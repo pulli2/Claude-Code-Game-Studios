@@ -10,6 +10,8 @@ var mats := LevelMaterials.new()
 var props: Props
 var layout := StreetLayout.new()
 var data: Dictionary
+## Erdgeschoss-Abschnitte der Fassaden: {"a", "c" (Enden), "n" (zur Straße), "kind"}.
+var fronts: Array[Dictionary] = []
 
 
 static func load_data(path: String = LEVEL_PATH) -> Dictionary:
@@ -62,6 +64,8 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 	var fire: Array = level["fire"]["pos"]
 	props.fire(decor, Vector3(fire[0], fire[1], fire[2]))
 	_puddles(decor)
+	var dressing := StreetDressing.new()
+	dressing.build(StreetDressing.plan(level, layout, fronts, lamp_spots()), prop_root, decor)
 	_skyline(decor)
 
 
@@ -221,6 +225,7 @@ func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 			q0 = c
 			q1 = a
 		batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+		fronts.append({"a": a - n * 0.04, "c": c - n * 0.04, "n": n, "kind": kind})
 		x += seg + 0.6
 
 
@@ -294,17 +299,25 @@ func _markings(batch: MeshBatcher) -> void:
 
 
 func _lamps(parent: Node3D) -> void:
+	for l in lamp_spots():
+		props.lamp(parent, l[0].x, l[0].z, l[1])
+
+
+## Laternenplätze: [Position, Richtung zur Fahrbahn].
+func lamp_spots() -> Array:
+	var out := []
 	var lx := 6.0
 	while lx < 70.0:
-		props.lamp(parent, lx, -7.6, Vector3.BACK)
+		out.append([Vector3(lx, 0, -7.6), Vector3.BACK])
 		if lx + 9.0 < 70.0:
-			props.lamp(parent, lx + 9.0, 7.6, Vector3.FORWARD)
+			out.append([Vector3(lx + 9.0, 0, 7.6), Vector3.FORWARD])
 		lx += 18.0
 	var z := 20.0
 	while z < 100.0:
-		props.lamp(parent, 72.4, z, Vector3.RIGHT)
-		props.lamp(parent, 87.6, z + 9.0, Vector3.LEFT)
+		out.append([Vector3(72.4, 0, z), Vector3.RIGHT])
+		out.append([Vector3(87.6, 0, z + 9.0), Vector3.LEFT])
 		z += 18.0
+	return out
 
 
 func _puddles(decor: Node3D) -> void:

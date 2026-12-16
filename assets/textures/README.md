@@ -29,3 +29,10 @@ Fassaden nehmen ein Foto aus diesen Ordnern und malen die Fenster darauf (ein Fo
 | `concrete/` | graue Fassade, Beton, Gesims (z. B. cracked_concrete_wall) |
 
 Ohne eigenen Ordner nehmen `curb` den Gehweg, `parapet` den Beton und `roof` den Asphalt.
+
+## Graffiti und Asphaltschäden
+
+`decals/` enthält ausgeschnittene Teile aus ambientCG GraffitiSet001 (`graffiti_00.png` … `graffiti_15.png`,
+512 px mit Alpha) und AsphaltDamageSet001 (`asphalt_damage_0.png` … `_3.png` mit `_nor_gl`-Normalen).
+`src/level/street_dressing.gd` legt sie als flache, halbtransparente Flächen auf Fassaden und Fahrbahn.
+Flächen statt Decal-Knoten, weil Decals im Kompatibilitäts-Renderer nicht gezeichnet werden.

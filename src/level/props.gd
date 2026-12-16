@@ -1,10 +1,17 @@
 class_name Props
 extends RefCounted
-## Requisiten aus Grundformen (Platzhalter für Modelle aus der Asset-Liste):
+## Requisiten: echte Modelle aus den Fächern (siehe [ModelSlots]), sonst Grundformen als Platzhalter:
 ## Autos, Lieferwagen, Fässer, Kisten, Sandsäcke, Container, Bäume, Laternen, Balkone, Feuer.
 ## Jede Requisite bringt ihre Kollision mit (Ebene 1 = Welt), damit Navigation und Deckung sie kennen.
 
 var mats: LevelMaterials
+
+## Höhe echter Baummodelle und größte Kronenbreite (die Straße ist 12 m breit).
+const TREE_HEIGHT := 7.5
+const TREE_MAX_CROWN := 6.5
+## Balkonmodell: Breite der Platte und Stauchung in der Höhe (Geländer ca. 1 m).
+const BALCONY_WIDTH := 2.8
+const BALCONY_SQUASH := 0.8
 
 
 func _init(materials: LevelMaterials) -> void:
@@ -158,7 +165,11 @@ func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 	cs0.shape = shape0
 	cs0.position.y = 1.6
 	b.add_child(cs0)
-	if _use_model(b, "nature/tree", 4.0, seed_value):
+	var m := ModelSlots.instance_fitted("nature/tree", TREE_HEIGHT, seed_value, true)
+	if m:
+		_clamp_width(m, TREE_MAX_CROWN)
+		m.rotation.y = float(seed_value % 17) * 0.37
+		b.add_child(m)
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -208,15 +219,26 @@ func balcony(parent: Node3D, x: float, z: float, y: float, out: Vector3) -> void
 	b.name = "Balkon"
 	b.position = Vector3(x, y, z + out.z * 0.65)
 	parent.add_child(b)
+	_shape(b, Vector3(2.8, 0.2, 1.3), Vector3(0, -0.1, 0))
+	_shape(b, Vector3(2.8, 1.0, 0.1), Vector3(0, 0.5, out.z * 0.63))
+	for s in [-1.0, 1.0]:
+		_shape(b, Vector3(0.1, 1.0, 1.3), Vector3(s * 1.4, 0.5, 0))
+	var m := ModelSlots.instance_fitted("props/balcony", BALCONY_WIDTH, int(x))
+	if m:
+		var holder := Node3D.new()
+		holder.position.y = -0.2
+		holder.scale.y = BALCONY_SQUASH
+		# Modell: Geländer vorn bei +z; zur Straße drehen
+		holder.rotation.y = 0.0 if out.z > 0.0 else PI
+		holder.add_child(m)
+		b.add_child(holder)
+		return
 	var conc := mats.get_mat(&"concrete")
 	var metal := mats.get_mat(&"metal")
 	_mesh(b, _box(Vector3(2.8, 0.2, 1.3)), Vector3(0, -0.1, 0), conc)
-	_shape(b, Vector3(2.8, 0.2, 1.3), Vector3(0, -0.1, 0))
 	_mesh(b, _box(Vector3(2.8, 1.0, 0.05)), Vector3(0, 0.5, out.z * 0.63), metal)
-	_shape(b, Vector3(2.8, 1.0, 0.1), Vector3(0, 0.5, out.z * 0.63))
 	for s in [-1.0, 1.0]:
 		_mesh(b, _box(Vector3(0.05, 1.0, 1.3)), Vector3(s * 1.4, 0.5, 0), metal)
-		_shape(b, Vector3(0.1, 1.0, 1.3), Vector3(s * 1.4, 0.5, 0))
 
 
 ## Brennendes Autowrack: Flammen, Rauch und flackerndes Licht.
@@ -316,6 +338,15 @@ func _use_model(parent: Node3D, slot: String, length: float, pick: int) -> bool:
 		return false
 	parent.add_child(m)
 	return true
+
+
+## Staucht ein Modell waagerecht, wenn es breiter als [param max_w] ist (z. B. ausladende Baumkronen).
+static func _clamp_width(m: Node3D, max_w: float) -> void:
+	var box := ModelSlots._bounds(m, Transform3D(Basis.from_scale(m.scale), Vector3.ZERO))
+	var w := maxf(box.size.x, box.size.z)
+	if w > max_w:
+		var f := max_w / w
+		m.scale = Vector3(m.scale.x * f, m.scale.y, m.scale.z * f)
 
 
 func _mesh(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material) -> MeshInstance3D:

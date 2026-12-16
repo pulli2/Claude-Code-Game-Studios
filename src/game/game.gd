@@ -192,6 +192,10 @@ func _spawn_enemies() -> void:
 		var e := Enemy.new()
 		var t: EnemyData = types.get(StringName(spec["type"]), types[&"scout"])
 		spec["y"] = float(spec.get("y", 0.0)) + 0.2
+		if not spec.get("stationary", false):
+			var free := SpawnClearance.clear_of_cars(Vector2(spec["x"], spec["z"]), level["cars"])
+			spec["x"] = free.x
+			spec["z"] = free.y
 		e.setup(t, difficulty, model_cfg, spec, idx, player, director, fx, sfx, func() -> float: return level_time)
 		add_child(e)
 		director.register(e)

@@ -1,14 +1,16 @@
 class_name Viewmodel
 extends Node3D
-## Die Waffe in der Hand (Ich-Perspektive): Platzhalter-Modelle aus Grundformen je Waffe,
-## Schwanken beim Laufen, Rückschlag, Zielhaltung (Kimme mittig) und Nachladebewegung.
-## Später durch Modelle aus der Asset-Liste ersetzbar (z. B. Sketchfab, CC-BY).
+## Die Waffe in der Hand (Ich-Perspektive): zuerst FPS-Arme mit Animationen (ArmsRig, Fach
+## viewmodels/<id>/), sonst das Waffenmodell (Fach weapons/<id>/), sonst Grundformen.
+## Dazu Schwanken beim Laufen, Rückschlag, Zielhaltung und Nachladebewegung.
 
 var _models: Dictionary = {}
 var _current: Node3D
 var _muzzle: Node3D
 var _t: float = 0.0
 var _swap: float = 0.0
+var _arms: ArmsRig
+var _rigs: Dictionary = {}
 const HIP := Vector3(0.16, -0.17, -0.46)
 const ADS := Vector3(0.0, -0.118, -0.3)
 
@@ -21,6 +23,9 @@ func show_weapon(w: WeaponData) -> void:
 		add_child(_models[w.id])
 	_current = _models[w.id]
 	_current.visible = true
+	_arms = _rigs.get(w.id)
+	if _arms:
+		_arms.play_idle()
 	_muzzle = _current.get_node("Muzzle")
 	_swap = 1.0
 
@@ -37,6 +42,12 @@ func animate(dt: float, move_k: float, aim_k: float, kick: float, reloading: boo
 	p.z += kick * 0.06
 	p.y += kick * 0.012
 	var rot := Vector3(kick * 0.12, 0, 0)
+	if _arms:
+		# Hände (und, wo vorhanden, Nachladen) kommen aus den Animationen des Arm-Pakets
+		_arms.update(move_k, kick, reloading)
+		if _arms.has_reload():
+			rot.x *= 0.4
+			reloading = false
 	if reloading:
 		p.y -= 0.08
 		rot += Vector3(-0.35, 0.3, 0.5)
@@ -58,6 +69,11 @@ const MODEL_FIT := {
 
 
 func _build(id: StringName) -> Node3D:
+	var rig := ArmsRig.create(id, -HIP)
+	if rig:
+		_rigs[id] = rig
+		_no_shadow(rig.root)
+		return rig.root
 	var real := _build_model(id)
 	if real:
 		return real

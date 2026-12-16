@@ -19,11 +19,25 @@ liegen nicht im Repository, sondern lokal in `assets/models/`.
 | Sandbag Wall | Mehdi Shahsavan | https://sketchfab.com/3d-models/sandbag-wall-24mb-35f39f3b391040169eb04d9a339d88a5 | Sandsäcke |
 | Jersey Barrier | emran.bayati | https://sketchfab.com/3d-models/jersey-barrier-b52246c9611a42a99a03b425535a0237 | Straßensperre |
 | Trash bags | Bohdan Lvov | https://sketchfab.com/3d-models/trash-bags-cd134204748b4e28a9e3494638cc595f | Müllsäcke |
+| 4 Linden Trees Pack (medium-Poly) | Sereib | https://sketchfab.com/3d-models/4-linden-trees-pack-medium-poly-b497c5f3f26344c29f27f53dc2ca74f4 | Straßenbäume (kahl) |
+| Game Ready Dumpster | Nathan.Goodman | https://sketchfab.com/3d-models/game-ready-dumpster-2001da965c74469c8e5f682387ca1f3a | Müllcontainer |
+| dumpster | YJ_ | https://sketchfab.com/3d-models/dumpster-989ea7f01b924859b3484ee27103e8d9 | Müllcontainer |
+| Balcony 3D Model Free | Zelda006 | https://sketchfab.com/3d-models/balcony-3d-model-free-fa632259b9204f4d9f26e48d8be3e5a2 | Balkone |
+| Rubble Pile - Photoscan (Optimized) | GameDev Nick | https://sketchfab.com/3d-models/rubble-pile-photoscan-optimized-5986d1487d9443b883d67b121c2c903c | Schutthaufen |
+| Pile of Old Tires | Оrрндп ЯТG | https://sketchfab.com/3d-models/pile-of-old-tires-3ee27bba4aa7400aac276fb07d47cb21 | Reifenstapel |
+| Traffic Cones | NotAnotherApocalypticCo. | https://sketchfab.com/3d-models/traffic-cones-e03b1d2dfdc0416bb8324d15573ea60c | Leitkegel |
+| Street Asset Pack | vmatthew | https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48 | Verkehrsschilder, Mülleimer, Hydrant, Kartonstapel |
+| SIGNBOARD SHOP LOCAL | vmmaniac | https://sketchfab.com/3d-models/signboard-shop-local-88b5a3258cca4e2284b89eb3ab70ada6 | Ladenschilder |
 
 **Poly Haven (CC0, keine Namensnennung nötig, hier trotzdem genannt):** Barrel 01, Wooden Military
-Crate, Street Lamp 01, Concrete Road Barrier, Covered Car, Metal Jerrycan, Ammo Box; Texturen asphalt_02,
+Crate, Street Lamp 01, Concrete Road Barrier, Concrete Road Barrier 02, Covered Car, Metal Jerrycan, Ammo Box,
+Old Tyre, Cardboard Box 01, Wooden Crate 01, Water Manhole Cover, Modular Metal Gutter, Rollershutter Door,
+Rollershutter Window 01, Utility Box 01, Exterior Aircon Unit; Texturen asphalt_02,
 concrete_floor_worn_001, cracked_concrete_wall, rusty_metal_02, red_brick, red_brick_03, beige_wall_001,
 grey_plaster; HDRI Potsdamer Platz. https://polyhaven.com
+
+**ambientCG (CC0):** GraffitiSet001 (Graffiti an den Fassaden), AsphaltDamageSet001 (Asphaltschäden).
+https://ambientcg.com
 
 **Mixamo (Adobe):** Soldaten Ch05, Ch15, Ch45, Ch49 und Animationen; Nutzung im Spiel erlaubt,
 Rohdateien werden nicht weitergegeben.
