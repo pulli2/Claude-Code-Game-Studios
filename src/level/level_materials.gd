@@ -12,43 +12,129 @@ var _cache: Dictionary = {}
 const TEXTURE_ROOT := "res://assets/textures"
 
 
+## Materialien ohne eigenen Texturordner nehmen den eines verwandten Materials.
+const ALIASES := {&"curb": &"walk", &"parapet": &"concrete", &"roof": &"asphalt"}
+
+## Fassaden: Fototextur (Ordner) und Farbton. Fenster werden auf die Fototextur gemalt.
+const FACADES := {
+	&"fBrick": [&"facade_brick", Color(1, 1, 1)],
+	&"fBrickL": [&"facade_brick_light", Color(1, 1, 1)],
+	&"fPlaster": [&"facade_plaster", Color(1, 1, 1)],
+	&"fPlasterL": [&"facade_plaster_light", Color(1.08, 1.06, 1.02)],
+	&"fBlue": [&"facade_plaster_light", Color(0.86, 0.95, 1.08)],
+	&"fGrey": [&"concrete", Color(0.86, 0.86, 0.88)],
+}
+
+
 func get_mat(id: StringName) -> StandardMaterial3D:
 	if not _cache.has(id):
-		var real := _from_files(id)
+		var real: StandardMaterial3D = null
+		if FACADES.has(id):
+			real = _facade_photo(FACADES[id][0], FACADES[id][1])
+		else:
+			real = _from_files(id)
+			if real == null and ALIASES.has(id):
+				real = _from_files(ALIASES[id])
 		_cache[id] = real if real else _make(id)
 	return _cache[id]
 
 
-## Baut ein PBR-Material aus Dateien im Texturordner, falls vorhanden.
-func _from_files(id: StringName) -> StandardMaterial3D:
+## Sucht in res://assets/textures/<id>/ die Farb-, Normal- und Rauheitstextur.
+func _find_maps(id: StringName) -> Dictionary:
+	var out := {}
 	var dir := DirAccess.open(TEXTURE_ROOT.path_join(String(id)))
 	if dir == null:
-		return null
-	var albedo := ""
-	var normal := ""
-	var rough := ""
+		return out
 	for f in dir.get_files():
 		var l := f.to_lower()
 		if l.ends_with(".import") or not (l.ends_with(".png") or l.ends_with(".jpg") or l.ends_with(".jpeg") or l.ends_with(".webp")):
 			continue
 		var path := TEXTURE_ROOT.path_join(String(id)).path_join(f)
+		if not ResourceLoader.exists(path):
+			continue
 		if "_diff" in l or "_color" in l or "albedo" in l or "basecolor" in l:
-			albedo = path
-		elif "_nor_gl" in l or "normalgl" in l or ("normal" in l and not "_nor_dx" in l and normal == ""):
-			normal = path
+			out["albedo"] = path
+		elif "_nor_gl" in l or "normalgl" in l or ("normal" in l and not "_nor_dx" in l and not out.has("normal")):
+			out["normal"] = path
 		elif "rough" in l:
-			rough = path
-	if albedo == "" or not ResourceLoader.exists(albedo):
+			out["rough"] = path
+	return out
+
+
+## Fassade aus Fototextur: ein Feld = 3 × 3 m mit einem Fenster; die Fototextur wird 2 × 2 gekachelt
+## (ein Foto ≈ 1,5 m, passend zu Poly-Haven-Ziegeln). Nur blit/fill, damit der Aufbau schnell bleibt.
+func _facade_photo(folder: StringName, tint: Color) -> StandardMaterial3D:
+	var maps := _find_maps(folder)
+	if not maps.has("albedo"):
 		return null
+	const S := 1024
+	const H := S / 2
+	# Fenster im 128er-Raster des Platzhalters (x 38–90, y 26–92), hier ×8
+	var win := Rect2i(304, 208, 416, 528)
+	var frame := win.grow(24)
+	var reveal := frame.grow(14)
+	var sill := Rect2i(win.position.x - 48, win.end.y + 24, win.size.x + 96, 32)
+	var albedo := _tile_photo(maps["albedo"], S, H, Image.FORMAT_RGB8)
+	albedo.fill_rect(reveal, Color(0.16, 0.15, 0.14))
+	albedo.fill_rect(frame, Color(0.86, 0.86, 0.83))
+	for y in win.size.y:
+		var t := float(y) / float(win.size.y)
+		albedo.fill_rect(Rect2i(win.position.x, win.position.y + y, win.size.x, 1), Color(0.1, 0.12, 0.15).lerp(Color(0.34, 0.4, 0.48), (1.0 - t) * 0.8))
+	albedo.fill_rect(Rect2i(win.position.x + win.size.x / 2 - 8, win.position.y, 16, win.size.y), Color(0.86, 0.86, 0.83))
+	albedo.fill_rect(Rect2i(win.position.x, win.position.y + 176, win.size.x, 16), Color(0.86, 0.86, 0.83))
+	albedo.fill_rect(sill, Color(0.62, 0.61, 0.58))
+	albedo.generate_mipmaps()
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(albedo)
+	m.albedo_texture = ImageTexture.create_from_image(albedo)
+	m.albedo_color = tint
 	m.vertex_color_use_as_albedo = true
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if normal != "" and ResourceLoader.exists(normal):
+	if maps.has("normal"):
+		var n := _tile_photo(maps["normal"], S, H, Image.FORMAT_RGB8)
+		n.fill_rect(reveal, Color(0.5, 0.5, 1.0))
+		n.fill_rect(sill, Color(0.5, 0.5, 1.0))
+		n.generate_mipmaps()
 		m.normal_enabled = true
-		m.normal_texture = load(normal)
-	if rough != "" and ResourceLoader.exists(rough):
-		m.roughness_texture = load(rough)
+		m.normal_texture = ImageTexture.create_from_image(n)
+	if maps.has("rough"):
+		var r := _tile_photo(maps["rough"], S, H, Image.FORMAT_RGB8)
+		r.fill_rect(frame, Color(0.5, 0.5, 0.5))
+		r.fill_rect(win, Color(0.06, 0.06, 0.06))
+		r.generate_mipmaps()
+		m.roughness_texture = ImageTexture.create_from_image(r)
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.roughness = 1.0
+	return m
+
+
+func _tile_photo(path: String, size: int, tile: int, fmt: Image.Format) -> Image:
+	var src := (load(path) as Texture2D).get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.clear_mipmaps()
+	src.convert(fmt)
+	src.resize(tile, tile, Image.INTERPOLATE_BILINEAR)
+	var img := Image.create(size, size, false, fmt)
+	for ty in size / tile:
+		for tx in size / tile:
+			img.blit_rect(src, Rect2i(0, 0, tile, tile), Vector2i(tx * tile, ty * tile))
+	return img
+
+
+## Baut ein PBR-Material aus Dateien im Texturordner, falls vorhanden.
+func _from_files(id: StringName) -> StandardMaterial3D:
+	var maps := _find_maps(id)
+	if not maps.has("albedo"):
+		return null
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(maps["albedo"])
+	m.vertex_color_use_as_albedo = true
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if maps.has("normal"):
+		m.normal_enabled = true
+		m.normal_texture = load(maps["normal"])
+	if maps.has("rough"):
+		m.roughness_texture = load(maps["rough"])
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.roughness = 1.0
 	else:
@@ -99,8 +185,9 @@ func _make(id: StringName) -> StandardMaterial3D:
 			g.metallic = 0.6
 			return g
 		&"puddle":
-			var p := _plain(Color(0.06, 0.07, 0.08), 0.02)
+			var p := _plain(Color(0.05, 0.06, 0.07, 0.6), 0.02)
 			p.metallic = 0.3
+			p.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			return p
 		&"leaves":
 			return _noise_mat(Color(0.2, 0.33, 0.14), Color(0.32, 0.45, 0.2), 0.9, 9, 0.25)

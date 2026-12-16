@@ -28,8 +28,9 @@ static func files(slot: String) -> PackedStringArray:
 
 
 ## Erzeugt das Modell für [param slot], skaliert so, dass seine längste waagerechte Seite
-## [param length] Meter misst. Längsachse wird auf x gelegt. Gibt null zurück, wenn das Fach leer ist.
-static func instance_fitted(slot: String, length: float, pick: int = 0) -> Node3D:
+## [param length] Meter misst (bei [param by_height] stattdessen die Höhe). Längsachse wird auf x gelegt.
+## Gibt null zurück, wenn das Fach leer ist.
+static func instance_fitted(slot: String, length: float, pick: int = 0, by_height: bool = false) -> Node3D:
 	var list := files(slot)
 	if list.is_empty():
 		return null
@@ -39,6 +40,7 @@ static func instance_fitted(slot: String, length: float, pick: int = 0) -> Node3
 	var model := ps.instantiate() as Node3D
 	if model == null:
 		return null
+	_lod(model)
 	var holder := Node3D.new()
 	holder.name = "Modell"
 	holder.add_child(model)
@@ -49,7 +51,7 @@ static func instance_fitted(slot: String, length: float, pick: int = 0) -> Node3
 	if box.size.z > box.size.x:
 		model.rotation.y = PI * 0.5
 		box = _bounds(model, model.transform)
-	var s := length / maxf(maxf(box.size.x, box.size.z), 0.001)
+	var s := length / maxf(box.size.y if by_height else maxf(box.size.x, box.size.z), 0.001)
 	holder.scale = Vector3.ONE * s
 	var center := box.get_center()
 	model.position -= Vector3(center.x, box.position.y, center.z)
@@ -74,3 +76,12 @@ static func _bounds(n: Node, xf: Transform3D) -> AABB:
 				ct = t * (c as Node3D).transform
 			stack.append([c, ct])
 	return out
+
+
+## Feinere Modelle in der Ferne vereinfachen lassen (Godot erzeugt die LODs beim Import) und
+## Schatten der Modelle beibehalten.
+static func _lod(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).lod_bias = 0.6
+	for c in n.get_children():
+		_lod(c)

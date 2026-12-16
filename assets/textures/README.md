@@ -15,3 +15,17 @@ sie dann statt der aus Code erzeugten Textur.
 Erkannt werden Poly-Haven-Namen (`…_diff_2k.jpg`, `…_nor_gl_2k.jpg`, `…_rough_2k.jpg`) und
 ambientCG-Namen (`…_Color.jpg`, `…_NormalGL.jpg`, `…_Roughness.jpg`). Eine Farbtextur reicht,
 Normal- und Rauheitstextur sind optional.
+
+## Fassaden
+
+Fassaden nehmen ein Foto aus diesen Ordnern und malen die Fenster darauf (ein Foto ≈ 1,5 m):
+
+| Ordner | Fassade |
+|---|---|
+| `facade_brick/` | dunkler Ziegel (z. B. red_brick_03) |
+| `facade_brick_light/` | heller Ziegel (z. B. red_brick) |
+| `facade_plaster/` | Putz beige (z. B. beige_wall_001) |
+| `facade_plaster_light/` | Putz hell/grau, auch bläulich getönt (z. B. grey_plaster) |
+| `concrete/` | graue Fassade, Beton, Gesims (z. B. cracked_concrete_wall) |
+
+Ohne eigenen Ordner nehmen `curb` den Gehweg, `parapet` den Beton und `roof` den Asphalt.

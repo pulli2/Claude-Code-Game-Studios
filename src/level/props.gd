@@ -131,7 +131,19 @@ func dumpster(parent: Node3D, x: float, z: float) -> void:
 	m.roughness = 0.6
 	_shape(b, Vector3(1.9, 1.35, 1.2), Vector3(0, 0.675, 0))
 	if not _use_model(b, "props/dumpster", 1.9, int(x)):
-		_mesh(b, _box(Vector3(1.9, 1.25, 1.2)), Vector3(0, 0.72, 0), m)
+		var rusty := mats.get_mat(&"metal")
+		var body := rusty.duplicate() as StandardMaterial3D
+		body.albedo_color = Color(0.45, 0.62, 0.5) if body.albedo_texture else m.albedo_color
+		_mesh(b, _box(Vector3(1.9, 1.15, 1.2)), Vector3(0, 0.72, 0), body)
+		_mesh(b, _box(Vector3(1.96, 0.06, 1.26)), Vector3(0, 1.33, 0.03), rusty).rotation.x = -0.08
+		for sx in [-0.75, 0.75]:
+			_mesh(b, _box(Vector3(0.12, 0.15, 1.0)), Vector3(sx, 0.08, 0), mats.get_mat(&"rubber"))
+	# Müllsäcke daneben (nur Optik, keine Kollision)
+	var bags := ModelSlots.instance_fitted("props/trash", 1.3, int(x + z))
+	if bags:
+		bags.position = Vector3(1.55, 0, 0.1)
+		bags.rotation.y = float(int(x * 13.0) % 7)
+		b.add_child(bags)
 
 
 func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
@@ -169,6 +181,17 @@ func lamp(parent: Node3D, x: float, z: float, dir: Vector3) -> void:
 	b.name = "Laterne"
 	b.position = Vector3(x, 0.15, z)
 	parent.add_child(b)
+	var cs := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.1
+	shape.height = 6.0
+	cs.shape = shape
+	cs.position.y = 3.0
+	b.add_child(cs)
+	var m := ModelSlots.instance_fitted("props/lamp", 4.6, int(x + z), true)
+	if m:
+		b.add_child(m)
+		return
 	var metal := mats.get_mat(&"metal")
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.06
@@ -177,13 +200,6 @@ func lamp(parent: Node3D, x: float, z: float, dir: Vector3) -> void:
 	_mesh(b, pole, Vector3(0, 3.0, 0), metal)
 	_mesh(b, _box(Vector3(0.08, 0.08, 1.3) if absf(dir.z) > 0.5 else Vector3(1.3, 0.08, 0.08)), Vector3(0, 5.95, 0) + dir * 0.65, metal)
 	_mesh(b, _box(Vector3(0.5, 0.14, 0.3)), Vector3(0, 5.85, 0) + dir * 1.25, metal)
-	var cs := CollisionShape3D.new()
-	var shape := CylinderShape3D.new()
-	shape.radius = 0.1
-	shape.height = 6.0
-	cs.shape = shape
-	cs.position.y = 3.0
-	b.add_child(cs)
 
 
 ## Balkon an der Fassade: Platte 2,8 × 1,3 m mit Geländer.

@@ -66,15 +66,25 @@ Kampf ──(6 s ohne Sicht)──► Suche (um deine letzte Position) ──(14
 - **Deckung:** sucht einen nahen Punkt, von dem aus du ihn nicht siehst, hockt und lädt nach.
 - **Flankieren:** sehen dich mehrere, schickt die KI einen auf eine Seitenposition.
 
-## 5. Was noch Platzhalter ist (und wie es realistisch wird)
+## 5. Echte Assets (Stand: Level 1)
 
-| Platzhalter | Ersetzen durch | Wie |
+Die Dateien aus der Asset-Liste sind aufbereitet und liegen auf deinem PC unter
+`C:\GoDot Projekte\00 Grafiken\fertig-fuer-godot\assets\`. Diesen `assets`-Ordner über den
+`assets`-Ordner des Godot-Projekts kopieren (vorhandene Ordner zusammenführen), Godot öffnen, warten bis
+der Import durch ist, F5. Fehlt eine Datei, nimmt das Spiel automatisch wieder den Platzhalter.
+
+| Bereich | Jetzt | Noch offen |
 |---|---|---|
-| Autos, Fässer, Kisten, Bäume, Sandsäcke, Container | Modelle aus der Asset-Liste (Sketchfab, GLB) | Datei in [`assets/models/<fach>/`](../../assets/models/README.md) legen – fertig |
-| Asphalt, Gehweg, Beton, Holz | Fototexturen (Poly Haven, CC0) | Dateien in [`assets/textures/<material>/`](../../assets/textures/README.md) legen |
-| Fassaden | echte Gebäudemodelle | nächster Schritt |
-| Waffe in der Hand | Waffenmodelle mit Händen (Sketchfab) | nächster Schritt |
-| Klänge (aus Code erzeugt) | Aufnahmen (Sonniss GDC Bundle) | nächster Schritt |
+| Autos, Wracks, Lieferwagen | 11 Modelle (Sketchfab, Poly Haven) | – |
+| Fässer, Kisten, Sandsäcke, Laternen, Sperre, Müllsäcke | Modelle | Müllcontainer (Modell fehlt, jetzt Rostblech-Textur) |
+| Fassaden, Asphalt, Gehweg, Beton, Metall | Fototexturen (Poly Haven), Fenster aufgemalt | echte Gebäudemodelle mit Balkonen |
+| Himmel | HDRI Potsdamer Platz | – |
+| Waffe in der Hand | Beretta Px4, AKM, Remington 870, RPG7 | Hände/Arme und Nachladeanimation |
+| Bäume | Platzhalter | Baummodell (z. B. Poly Haven) |
+| Klänge (aus Code erzeugt) | – | Aufnahmen (Sonniss GDC Bundle) |
+
+Wie die Fächer funktionieren: [`assets/models/README.md`](../../assets/models/README.md),
+[`assets/textures/README.md`](../../assets/textures/README.md). Urheber: [`CREDITS.md`](../../CREDITS.md).
 
 Godot selbst kann realistisch: Licht mit Schatten, Umgebungsverdeckung (SSAO), Spiegelungen (SSR),
 Bloom, Nebel und AgX-Farbumsetzung sind eingeschaltet. Den Look bestimmen am Ende die Modelle und Texturen.

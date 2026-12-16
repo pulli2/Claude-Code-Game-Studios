@@ -53,6 +53,18 @@ func _ready() -> void:
 
 # --- Aufbau --------------------------------------------------------------------------
 
+## Erste HDRI-Datei (Himmel-Panorama, z. B. von Poly Haven) aus res://assets/hdri/, sonst "".
+func _find_hdri() -> String:
+	var dir := DirAccess.open("res://assets/hdri")
+	if dir == null:
+		return ""
+	for f in dir.get_files():
+		var e := f.get_extension().to_lower()
+		if e in ["exr", "hdr"] and ResourceLoader.exists("res://assets/hdri/" + f):
+			return "res://assets/hdri/" + f
+	return ""
+
+
 func _build_environment() -> void:
 	var e: Dictionary = level["environment"]
 	var env := Environment.new()
@@ -64,6 +76,12 @@ func _build_environment() -> void:
 	sm.ground_bottom_color = Color(0.3, 0.32, 0.34)
 	sm.sun_angle_max = 18.0
 	sky.sky_material = sm
+	var hdri := _find_hdri()
+	if hdri != "":
+		var pm := PanoramaSkyMaterial.new()
+		pm.panorama = load(hdri)
+		pm.energy_multiplier = 1.0
+		sky.sky_material = pm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -88,6 +106,8 @@ func _build_environment() -> void:
 	env.fog_depth_end = fr[1]
 	env.fog_depth_curve = 1.6
 	env.fog_density = 0.6
+	if hdri != "":
+		env.fog_sky_affect = 0.15
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.04

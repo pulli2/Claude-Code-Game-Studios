@@ -47,7 +47,20 @@ func animate(dt: float, move_k: float, aim_k: float, kick: float, reloading: boo
 	rotation = rotation.lerp(rot, clampf(dt * 12.0, 0.0, 1.0))
 
 
+## Lage echter Waffenmodelle (Fach res://assets/models/weapons/<id>/): hinteres Ende (z) und
+## Oberkante (y) in der Hand, passend zu den Platzhaltern. Lauf zeigt nach -z.
+const MODEL_FIT := {
+	&"pistol": Vector2(0.06, 0.05),
+	&"mg": Vector2(0.3, 0.07),
+	&"shotgun": Vector2(0.32, 0.04),
+	&"rocket": Vector2(0.3, 0.1),
+}
+
+
 func _build(id: StringName) -> Node3D:
+	var real := _build_model(id)
+	if real:
+		return real
 	var root := Node3D.new()
 	root.name = String(id)
 	var dark := _mat(Color(0.08, 0.085, 0.09), 0.6, 0.4)
@@ -94,6 +107,41 @@ func _build(id: StringName) -> Node3D:
 		if c is GeometryInstance3D:
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return root
+
+
+## Echtes Waffenmodell aus dem Fach, falls vorhanden; Mündung an das vordere Ende gesetzt.
+func _build_model(id: StringName) -> Node3D:
+	var list := ModelSlots.files("weapons/" + String(id))
+	if list.is_empty() or not MODEL_FIT.has(id):
+		return null
+	var ps := load(list[0]) as PackedScene
+	if ps == null:
+		return null
+	var model := ps.instantiate() as Node3D
+	var root := Node3D.new()
+	root.name = String(id)
+	root.add_child(model)
+	var box := ModelSlots._bounds(model, Transform3D.IDENTITY)
+	var fit: Vector2 = MODEL_FIT[id]
+	model.position = Vector3(-box.get_center().x, fit.y - box.end.y, fit.x - box.end.z)
+	# leicht nach innen gedreht, damit die Seite der Waffe sichtbar ist
+	var turn := Node3D.new()
+	turn.rotation.y = 0.1
+	root.add_child(turn)
+	model.reparent(turn, false)
+	var m := Marker3D.new()
+	m.name = "Muzzle"
+	m.position = Vector3(0, fit.y - box.size.y * 0.3, fit.x - box.size.z)
+	root.add_child(m)
+	_no_shadow(model)
+	return root
+
+
+func _no_shadow(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_shadow(c)
 
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> void:

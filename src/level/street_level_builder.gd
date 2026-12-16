@@ -259,10 +259,18 @@ func _start_barrier(batch: MeshBatcher, world: StaticBody3D) -> void:
 	var s: Dictionary = data["start_barrier"]
 	var x := float(s["x"])
 	var z := float(s["z0"]) - 3.0
+	var k := 0
 	while z < float(s["z1"]) + 3.0:
-		batch.box(mats.get_mat(&"concrete"), Vector3(x - 0.3, 0, z), Vector3(x + 0.3, 1.0, z + 1.9), Vector2(2, 2))
-		batch.box(mats.get_mat(&"white"), Vector3(x - 0.31, 0.55, z), Vector3(x + 0.31, 0.7, z + 1.9), Vector2(2, 2), 1 | 2, Color(0.9, 0.2, 0.15))
+		var m := ModelSlots.instance_fitted("props/barrier", 1.95, k)
+		if m:
+			m.rotation.y = PI * 0.5
+			m.position = Vector3(x, 0, z + 0.95)
+			world.add_child(m)
+		else:
+			batch.box(mats.get_mat(&"concrete"), Vector3(x - 0.3, 0, z), Vector3(x + 0.3, 1.0, z + 1.9), Vector2(2, 2))
+			batch.box(mats.get_mat(&"white"), Vector3(x - 0.31, 0.55, z), Vector3(x + 0.31, 0.7, z + 1.9), Vector2(2, 2), 1 | 2, Color(0.9, 0.2, 0.15))
 		z += 2.0
+		k += 1
 	_collider(world, Vector3(x - 0.3, 0, float(s["z0"]) - 3.0), Vector3(x + 0.3, 6.0, float(s["z1"]) + 3.0))
 
 

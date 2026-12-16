@@ -185,3 +185,5 @@ assets/models/**/*.*
 !assets/models/README.md
 assets/textures/**/*.*
 !assets/textures/README.md
+assets/hdri/**/*.*
+!assets/hdri/README.md
