@@ -1,0 +1,844 @@
+{
+ "id": "k1_l1",
+ "campaign": "k1",
+ "name": "Die Straße",
+ "title": "Abschnitt 1 · Die Straße",
+ "goal": "Folge der Straße um die Kurve bis zum Hauseingang",
+ "short": "Häuserkampf entlang einer Straße mit Kurve – Balkonschützen, Autos als Deckung, MG und Schrotflinte liegen am Weg.",
+ "done": {
+  "title": "Straße gesichert",
+  "text": "Du hast den Hauseingang erreicht. Drinnen führt ein langer Flur zum Treppenhaus – danach arbeitest du dich Stockwerk für Stockwerk nach oben."
+ },
+ "_quelle": "Übernommen aus Einsatz Falke 3D V13, Funktion level1() und k1_levels.js. Koordinaten in Metern, y oben. Blickwinkel yaw wie im Original: Richtung = (cos yaw, 0, sin yaw).",
+ "spawn": [
+  4.7,
+  0,
+  -0.9,
+  0.3
+ ],
+ "environment": {
+  "sun_dir": [
+   -0.45,
+   -1,
+   -0.35
+  ],
+  "sun_color": [
+   1.0,
+   0.95,
+   0.85
+  ],
+  "sun_energy": 1.6,
+  "ambient": [
+   0.42,
+   0.47,
+   0.56
+  ],
+  "fog_color": [
+   0.8,
+   0.86,
+   0.93
+  ],
+  "fog_range": [
+   60,
+   260
+  ]
+ },
+ "ground": [
+  -20,
+  -60,
+  170,
+  150
+ ],
+ "sidewalks": [
+  [
+   -20,
+   -9,
+   89,
+   -6
+  ],
+  [
+   -20,
+   6,
+   74,
+   9
+  ],
+  [
+   71,
+   9,
+   74,
+   104
+  ],
+  [
+   86,
+   -9,
+   89,
+   104
+  ]
+ ],
+ "curbs": [
+  {
+   "from": [
+    -20,
+    -6
+   ],
+   "to": [
+    71,
+    -6
+   ],
+   "street_side": 1
+  },
+  {
+   "from": [
+    -20,
+    6
+   ],
+   "to": [
+    74,
+    6
+   ],
+   "street_side": -1
+  },
+  {
+   "from": [
+    74,
+    6
+   ],
+   "to": [
+    74,
+    104
+   ],
+   "street_side": 1
+  },
+  {
+   "from": [
+    86,
+    9
+   ],
+   "to": [
+    86,
+    104
+   ],
+   "street_side": -1
+  }
+ ],
+ "curve": {
+  "center": [
+   71,
+   9
+  ],
+  "radius": 15,
+  "outer_corner": [
+   86,
+   -6
+  ]
+ },
+ "building_rows": [
+  {
+   "x0": -20,
+   "x1": 89,
+   "side": -1,
+   "i0": 0,
+   "balconies": true,
+   "rotated": false
+  },
+  {
+   "x0": -20,
+   "x1": 71,
+   "side": 1,
+   "i0": 3,
+   "balconies": true,
+   "rotated": false
+  },
+  {
+   "x0": 12,
+   "x1": 95,
+   "side": 1,
+   "i0": 5,
+   "balconies": false,
+   "rotated": true
+  },
+  {
+   "x0": -30,
+   "x1": 95,
+   "side": -1,
+   "i0": 8,
+   "balconies": false,
+   "rotated": true
+  }
+ ],
+ "row_rotation": {
+  "cx": 80,
+  "cz": 9,
+  "_formel": "lokal (x,z) -> Welt (cx - z, cz + x)"
+ },
+ "facades": [
+  "fBrick",
+  "fPlaster",
+  "fBlue",
+  "fGrey",
+  "fBrickL",
+  "fPlasterL"
+ ],
+ "cars": [
+  [
+   19,
+   -1.8,
+   0,
+   [
+    0.25,
+    0.45,
+    0.75
+   ],
+   "sedan",
+   false
+  ],
+  [
+   46,
+   3,
+   0,
+   [
+    0.75,
+    0.2,
+    0.15
+   ],
+   "sedan",
+   false
+  ],
+  [
+   8,
+   4.3,
+   0,
+   [
+    0.6,
+    0.6,
+    0.2
+   ],
+   "sedan",
+   false
+  ],
+  [
+   58,
+   -4.4,
+   0,
+   [
+    0.3,
+    0.55,
+    0.35
+   ],
+   "sedan",
+   false
+  ],
+  [
+   40,
+   -1.6,
+   0,
+   [
+    0.34,
+    0.3,
+    0.28
+   ],
+   "sedan",
+   true
+  ],
+  [
+   7.3,
+   -0.9,
+   1,
+   [
+    0.92,
+    0.92,
+    0.9
+   ],
+   "van",
+   false
+  ],
+  [
+   83,
+   -2.6,
+   0,
+   [
+    0.85,
+    0.85,
+    0.82
+   ],
+   "sedan",
+   false
+  ],
+  [
+   77,
+   30,
+   1,
+   [
+    0.2,
+    0.2,
+    0.22
+   ],
+   "sedan",
+   false
+  ],
+  [
+   84,
+   46,
+   1,
+   [
+    0.5,
+    0.3,
+    0.6
+   ],
+   "sedan",
+   false
+  ],
+  [
+   76.4,
+   63,
+   1,
+   [
+    0.7,
+    0.55,
+    0.2
+   ],
+   "sedan",
+   false
+  ],
+  [
+   83.6,
+   78,
+   1,
+   [
+    0.25,
+    0.35,
+    0.6
+   ],
+   "sedan",
+   false
+  ]
+ ],
+ "_cars": "x, z, quer (1 = längs der z-Achse), Farbe, Typ, Wrack (brennt)",
+ "barrels": [
+  [
+   12,
+   -5.2
+  ],
+  [
+   12.8,
+   -4.6
+  ],
+  [
+   58,
+   7.4
+  ],
+  [
+   30,
+   0.6
+  ],
+  [
+   84.5,
+   38
+  ],
+  [
+   76,
+   86
+  ],
+  [
+   76.6,
+   86.6
+  ]
+ ],
+ "crates": [
+  [
+   36,
+   5.2,
+   1
+  ],
+  [
+   36.9,
+   5.2,
+   0.8
+  ],
+  [
+   65,
+   -5.2,
+   1
+  ],
+  [
+   65,
+   -5.2,
+   0.7,
+   0.9
+  ],
+  [
+   26,
+   -5,
+   1
+  ],
+  [
+   85,
+   58,
+   1
+  ],
+  [
+   85,
+   58,
+   0.7,
+   0.9
+  ],
+  [
+   75.5,
+   48,
+   1
+  ]
+ ],
+ "_crates": "x, z, Kantenlänge, optional: Höhe darunter (gestapelt)",
+ "sandbags": [
+  [
+   76.5,
+   94,
+   3.6
+  ],
+  [
+   83.5,
+   94,
+   3.6
+  ],
+  [
+   78,
+   70,
+   2.6
+  ]
+ ],
+ "dumpsters": [
+  [
+   52,
+   -7.6
+  ]
+ ],
+ "trees": [
+  [
+   42,
+   7.4
+  ],
+  [
+   60,
+   7.4
+  ],
+  [
+   15,
+   -7.4
+  ],
+  [
+   33,
+   -7.4
+  ],
+  [
+   69,
+   -7.4
+  ],
+  [
+   87.6,
+   26
+  ],
+  [
+   87.6,
+   44
+  ],
+  [
+   87.6,
+   62
+  ],
+  [
+   87.6,
+   80
+  ],
+  [
+   72.4,
+   35
+  ],
+  [
+   72.4,
+   53
+  ],
+  [
+   72.4,
+   71
+  ],
+  [
+   72.4,
+   89
+  ]
+ ],
+ "puddles": [
+  [
+   12,
+   1,
+   3,
+   2
+  ],
+  [
+   35,
+   -3.2,
+   2.5,
+   1.6
+  ],
+  [
+   63,
+   2,
+   3.6,
+   2.2
+  ],
+  [
+   78,
+   -1,
+   2.4,
+   1.6
+  ],
+  [
+   82,
+   34,
+   2.2,
+   3
+  ],
+  [
+   78,
+   58,
+   1.8,
+   2.6
+  ],
+  [
+   81,
+   84,
+   2,
+   3
+  ]
+ ],
+ "fire": {
+  "pos": [
+   40,
+   1.1,
+   -1.6
+  ]
+ },
+ "enemies": [
+  {
+   "type": "scout",
+   "x": 38,
+   "y": 0,
+   "z": -6.5,
+   "idle": "smoke",
+   "yaw0": 1.5707963267948966
+  },
+  {
+   "type": "scout",
+   "x": 46,
+   "y": 0,
+   "z": 4.6,
+   "idle": "talk",
+   "yaw0": -1.5707963267948966
+  },
+  {
+   "type": "scout",
+   "x": 46.3,
+   "y": 0,
+   "z": 2.6,
+   "idle": "talk",
+   "yaw0": 1.5707963267948966
+  },
+  {
+   "type": "scout",
+   "x": 62,
+   "y": 0,
+   "z": -4.5,
+   "idle": "patrol",
+   "route": [
+    [
+     62,
+     -4.5
+    ],
+    [
+     62,
+     4.5
+    ]
+   ]
+  },
+  {
+   "type": "heavy",
+   "x": 67,
+   "y": 0,
+   "z": 4,
+   "idle": "look",
+   "yaw0": 0,
+   "sweep": 0.9
+  },
+  {
+   "type": "scout",
+   "x": 84,
+   "y": 0,
+   "z": -6,
+   "idle": "look",
+   "yaw0": 1.5707963267948966,
+   "sweep": 1
+  },
+  {
+   "type": "scout",
+   "x": 77,
+   "y": 0,
+   "z": 4,
+   "idle": "patrol",
+   "route": [
+    [
+     77,
+     4
+    ],
+    [
+     70,
+     1.5
+    ]
+   ]
+  },
+  {
+   "type": "scout",
+   "x": 76,
+   "y": 0,
+   "z": 24,
+   "idle": "look",
+   "yaw0": 1.5707963267948966
+  },
+  {
+   "type": "scout",
+   "x": 84,
+   "y": 0,
+   "z": 31,
+   "idle": "smoke",
+   "yaw0": 3.141592653589793
+  },
+  {
+   "type": "scout",
+   "x": 79,
+   "y": 0,
+   "z": 36,
+   "idle": "patrol",
+   "route": [
+    [
+     79,
+     36
+    ],
+    [
+     79,
+     44
+    ]
+   ]
+  },
+  {
+   "type": "heavy",
+   "x": 80,
+   "y": 0,
+   "z": 52,
+   "idle": "look",
+   "yaw0": -1.5707963267948966,
+   "sweep": 0.7
+  },
+  {
+   "type": "scout",
+   "x": 86,
+   "y": 0,
+   "z": 48,
+   "idle": "talk",
+   "yaw0": 3.141592653589793
+  },
+  {
+   "type": "scout",
+   "x": 84.2,
+   "y": 0,
+   "z": 48.4,
+   "idle": "talk",
+   "yaw0": 0
+  },
+  {
+   "type": "scout",
+   "x": 82,
+   "y": 0,
+   "z": 65,
+   "idle": "look",
+   "yaw0": -1.5707963267948966
+  },
+  {
+   "type": "scout",
+   "x": 77,
+   "y": 0,
+   "z": 74,
+   "idle": "smoke",
+   "yaw0": 0
+  },
+  {
+   "type": "scout",
+   "x": 85,
+   "y": 0,
+   "z": 82,
+   "idle": "patrol",
+   "route": [
+    [
+     85,
+     82
+    ],
+    [
+     85,
+     72
+    ]
+   ]
+  },
+  {
+   "type": "heavy",
+   "x": 80,
+   "y": 0,
+   "z": 88,
+   "idle": "look",
+   "yaw0": -1.5707963267948966,
+   "sweep": 0.6
+  },
+  {
+   "type": "scout",
+   "x": 75,
+   "y": 0,
+   "z": 91,
+   "idle": "talk",
+   "yaw0": 0
+  },
+  {
+   "type": "scout",
+   "x": 77,
+   "y": 0,
+   "z": 91.2,
+   "idle": "talk",
+   "yaw0": 3.141592653589793
+  }
+ ],
+ "balcony_enemy": {
+  "type": "scout",
+  "stationary": true,
+  "idle": "look",
+  "sweep": 0.7,
+  "hearing_height": 8
+ },
+ "items": [
+  [
+   "M",
+   24,
+   6.8
+  ],
+  [
+   "G",
+   60,
+   -7.2
+  ],
+  [
+   "a",
+   48,
+   -7.2
+  ],
+  [
+   "a",
+   72.6,
+   34
+  ],
+  [
+   "a",
+   87.4,
+   60
+  ],
+  [
+   "z",
+   87.4,
+   20
+  ],
+  [
+   "z",
+   72.6,
+   80
+  ],
+  [
+   "m",
+   38.5,
+   7.2
+  ],
+  [
+   "m",
+   86.9,
+   44
+  ],
+  [
+   "m",
+   72.6,
+   70
+  ],
+  [
+   "m",
+   87.4,
+   92
+  ],
+  [
+   "R",
+   72.6,
+   20
+  ],
+  [
+   "r",
+   87.4,
+   74
+  ]
+ ],
+ "_items": "M = Maschinengewehr, G = Schrotflinte, R = Raketenwerfer (neu im Port), a = MG-Munition, z = Schrotpatronen, r = Raketen (neu), m = Medipack",
+ "loadout": {
+  "weapons": [
+   "pistol"
+  ],
+  "current": "pistol"
+ },
+ "quest": {
+  "text": "Folge der Straße bis zum Hauseingang",
+  "target": [
+   80,
+   103.5
+  ]
+ },
+ "checkpoints": [
+  {
+   "id": "curve",
+   "label": "Kurve",
+   "zone": [
+    70,
+    12,
+    90,
+    22
+   ]
+  }
+ ],
+ "exit": {
+  "x": 80,
+  "z_min": 102.8,
+  "half_width": 1.3
+ },
+ "end_house": {
+  "x0": 64,
+  "x1": 96,
+  "z0": 104.5,
+  "z1": 118,
+  "floors": 4,
+  "door_x": 80
+ },
+ "start_barrier": {
+  "x": -17,
+  "z0": -6,
+  "z1": 6
+ },
+ "lamps": {
+  "street_a": [
+   6,
+   70,
+   18
+  ],
+  "street_b": [
+   20,
+   100,
+   18
+  ]
+ }
+}

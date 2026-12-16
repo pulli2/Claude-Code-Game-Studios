@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DifficultyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/difficulty_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 2
+display_name = "Schwer"
+accuracy = 1.18
+damage = 1.45
+reaction = -0.15
+fire_rate = 0.9
+medkit_heal = 25
+checkpoint_heal = 0
+description = "Gegner treffen öfter und härter, reagieren schneller. Medipacks heilen nur 25."

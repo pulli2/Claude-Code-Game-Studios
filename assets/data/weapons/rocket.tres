@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rocket"
+display_name = "Raketenwerfer"
+slot = 4
+damage = 100.0
+fire_interval = 0.8
+spread = 0.0
+pellets = 1
+automatic = false
+ammo_type = &"rockets"
+magazine_size = 1
+reload_time = 1.8
+kick = 1.4
+recoil = 0.05
+falloff = &"none"
+projectile = true
+projectile_speed = 38.0
+blast_radius = 3.8
+blast_direct_damage = 100.0
+blast_min_damage = 20.0
+flash_range = 14.0
+noise_radius = 30.0

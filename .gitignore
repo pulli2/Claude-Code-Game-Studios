@@ -173,3 +173,15 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# === Einsatz Falke: lizenzierte Mixamo-Dateien bleiben lokal ===
+# Mixamo erlaubt die Nutzung im Spiel, aber nicht die Weitergabe der Rohdateien.
+assets/characters/mixamo/*
+!assets/characters/mixamo/README.md
+
+# Echte Modelle und Texturen (Sketchfab, Poly Haven …) bleiben vorerst lokal.
+# Lizenz je Datei prüfen, bevor sie ins öffentliche Repo kommen (CC-BY: Namensnennung in CREDITS).
+assets/models/**/*.*
+!assets/models/README.md
+assets/textures/**/*.*
+!assets/textures/README.md

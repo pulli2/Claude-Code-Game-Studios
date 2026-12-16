@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mg"
+display_name = "Maschinengewehr"
+slot = 2
+damage = 16.0
+fire_interval = 0.085
+spread = 0.024
+pellets = 1
+automatic = true
+ammo_type = &"mg"
+magazine_size = 30
+reload_time = 2.0
+kick = 0.35
+recoil = 0.011
+falloff = &"rifle"
+flash_range = 10.0
