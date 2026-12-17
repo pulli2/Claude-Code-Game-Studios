@@ -111,6 +111,22 @@ func build(shops: Array[Dictionary], parent: Node3D) -> void:
 	batch.commit(root)
 
 
+## Heruntergelassener Rollladen (Modell aus props/rollershutter_window) vor dem Schaufenster,
+## Kasten oben auf der Fassade. Gibt false zurück, wenn kein Modell da ist.
+func _shutter_model(root: Node3D, a: Vector3, d: Vector3, n: Vector3, win: Vector2, pick: int) -> bool:
+	var w := win.y - win.x + 0.16
+	var m := ModelSlots.instance_box("props/rollershutter_window", w, GLASS_TOP - SILL + 0.3, pick)
+	if m == null:
+		return false
+	var holder := Node3D.new()
+	holder.name = "Rollladen"
+	root.add_child(holder)
+	holder.position = a + d * ((win.x + win.y) * 0.5) + n * 0.12 + Vector3(0, SILL - 0.04, 0)
+	holder.rotation.y = atan2(n.x, n.z)
+	holder.add_child(m)
+	return true
+
+
 func _shop(batch: MeshBatcher, root: Node3D, s: Dictionary, rooms: ShopInteriors) -> void:
 	var info: Dictionary = SHOPS[s["shop"]]
 	var a: Vector3 = s["a"]
@@ -159,9 +175,10 @@ func _shop(batch: MeshBatcher, root: Node3D, s: Dictionary, rooms: ShopInteriors
 	_slab(batch, metal, a, d, n, door.y - 0.06, door.y, 0.0, GLASS_TOP, 0.0, 0.09)
 	match state:
 		"shutter":
-			var y := 1.1 + float(int(s["slot"]) % 3) * 0.25
-			_slab(batch, _mats.get_mat(&"garage"), a, d, n, win.x, win.y, y, GLASS_TOP, 0.11, 0.13)
-			_slab(batch, metal, a, d, n, win.x, win.y, GLASS_TOP - 0.02, SIGN_LO, 0.11, 0.2)
+			if not _shutter_model(root, a, d, n, win, int(s["slot"])):
+				var y := 1.1 + float(int(s["slot"]) % 3) * 0.25
+				_slab(batch, _mats.get_mat(&"garage"), a, d, n, win.x, win.y, y, GLASS_TOP, 0.11, 0.13)
+				_slab(batch, metal, a, d, n, win.x, win.y, GLASS_TOP - 0.02, SIGN_LO, 0.11, 0.2)
 		"boarded":
 			var k := int(s["slot"])
 			var planks := _mats.get_mat(&"wood")

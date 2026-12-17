@@ -22,6 +22,8 @@ var fx: Effects
 var sfx: SfxBank
 var hud: Hud
 var menus: Menus
+## Gespeicherte Spieler-Einstellungen (Blut an/aus).
+var settings := GameSettings.new()
 var builder: StreetLevelBuilder
 var enemies: Array[Enemy] = []
 var kills: int = 0
@@ -31,6 +33,7 @@ var _nav_region: NavigationRegion3D
 
 
 func _ready() -> void:
+	settings.load_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	level = StreetLevelBuilder.load_data()
 	if "--autostart" in OS.get_cmdline_user_args():
@@ -156,6 +159,7 @@ func _build_world() -> void:
 	add_child(director)
 	fx = Effects.new()
 	fx.name = "Effekte"
+	fx.blood_enabled = settings.blood_enabled
 	add_child(fx)
 	sfx = SfxBank.new()
 	sfx.name = "Klang"
@@ -231,6 +235,11 @@ func _build_ui() -> void:
 	menus.restart_requested.connect(_restart)
 	menus.checkpoint_requested.connect(_respawn_at_checkpoint)
 	menus.quit_requested.connect(func() -> void: get_tree().quit())
+	menus.blood_enabled = settings.blood_enabled
+	menus.blood_toggled.connect(func(on: bool) -> void:
+		settings.blood_enabled = on
+		settings.save_settings()
+		fx.blood_enabled = on)
 
 
 # --- Ablauf ----------------------------------------------------------------------------

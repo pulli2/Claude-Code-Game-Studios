@@ -58,6 +58,21 @@ static func instance_fitted(slot: String, length: float, pick: int = 0, by_heigh
 	return holder
 
 
+## Wie [method instance_fitted], aber auf Breite [param width] und Höhe [param height] gestreckt
+## (z. B. Rollläden, deren Lamellen waagerecht laufen); die Tiefe behält die Originalgröße.
+## Ursprung unten mittig, Vorderseite zeigt nach +z. Gibt null zurück, wenn das Fach leer ist.
+static func instance_box(slot: String, width: float, height: float, pick: int = 0) -> Node3D:
+	var holder := instance_fitted(slot, height, pick, true)
+	if holder == null or holder.get_child_count() == 0:
+		return holder
+	var model := holder.get_child(0) as Node3D
+	var box := _bounds(model, model.transform)
+	if box.size.x <= 0.0 or box.size.y <= 0.0:
+		return holder
+	holder.scale = Vector3(width / box.size.x, height / box.size.y, 1.0)
+	return holder
+
+
 static func _bounds(n: Node, xf: Transform3D) -> AABB:
 	var out := AABB()
 	var first := true

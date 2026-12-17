@@ -8,6 +8,11 @@ signal resume_requested
 signal restart_requested
 signal checkpoint_requested
 signal quit_requested
+## Der Spieler hat den Blut-Schalter umgelegt.
+signal blood_toggled(enabled: bool)
+
+## Aktueller Stand des Blut-Schalters (wird vom Spiel aus den Einstellungen gesetzt).
+var blood_enabled: bool = true
 
 var _panel: PanelContainer
 var _box: VBoxContainer
@@ -116,6 +121,7 @@ func show_start(level_title: String, level_short: String) -> void:
 	desc.text = difficulty_texts[_difficulty]
 	_box.add_child(desc)
 	_text("WASD laufen · Maus zielen · Linksklick schießen · Rechtsklick genau zielen\nShift sprinten · Leertaste springen · Strg/C ducken · Q/E lehnen · R nachladen · 1–4 Waffen · Esc Pause", 13, Color(0.75, 0.8, 0.86))
+	_blood_switch()
 	_button("Einsatz starten", func() -> void: start_requested.emit(_difficulty))
 
 
@@ -123,6 +129,7 @@ func show_pause() -> void:
 	_clear()
 	_title("PAUSE", 40)
 	_button("Weiter", func() -> void: resume_requested.emit())
+	_blood_switch()
 	_button("Level neu starten", func() -> void: restart_requested.emit(), false)
 	_button("Beenden", func() -> void: quit_requested.emit(), false)
 
@@ -144,6 +151,21 @@ func show_win(title: String, text: String, kills: int, total: int, time_s: float
 	_text("Die nächsten Level („Das Haus“, „Die Dächer“) folgen im nächsten Schritt.", 14, Color(0.6, 0.77, 0.94))
 	_button("Nochmal spielen", func() -> void: restart_requested.emit())
 	_button("Beenden", func() -> void: quit_requested.emit(), false)
+
+
+## Schalter „Blut: An/Aus“, mittig in einer eigenen Zeile.
+func _blood_switch() -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_box.add_child(row)
+	var c := CheckButton.new()
+	c.text = "Blut anzeigen"
+	c.button_pressed = blood_enabled
+	c.add_theme_font_size_override("font_size", 16)
+	c.toggled.connect(func(on: bool) -> void:
+		blood_enabled = on
+		blood_toggled.emit(on))
+	row.add_child(c)
 
 
 func hide_all() -> void:

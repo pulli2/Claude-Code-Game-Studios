@@ -67,3 +67,8 @@ Schritte: **Kenney, Impact Sounds** (footstep_concrete), https://kenney.nl/asset
 
 - Poly Haven (CC0, polyhaven.com): Texturen Painted Plaster Wall, White Plaster 02, Plaster Grey 04, Beige Wall 002, Brick Wall 001, Brick 4, Floor Tiles 06, Diagonal Parquet, Laminate Floor 02, Marble 01; Modelle Cash Register 01, Television 01/02, Bananas, Food Apple 01, Lemon, Cigarette Pack, Classic Laptop, Gamepad, Long Life Food, Russian Food Cans 01, Medical Tape, Metal Office Desk, Metal Stool 01, Modern Ceiling Lamp 01, Mounted Fluorescent Lights, Multi Cleaner Bottle, Ornate Mirror 01, Painted Wooden Shelves, Plastic Crate 02, Postcard Set 01, Round Wooden Table 01, Standing Chalkboard 01, Steel Frame Shelves 01/02, Tea Set 01, Wall Clock, Wicker Basket 01/02.
 - Sketchfab (Lizenz laut Downloadseite, Autoren dort genannt): Döner Kebab Grill, CC0 Newspaper Stack, Briefcase/Suitcase Low Poly, Apple iPhone 13 Pro Max, German Post Box, Bike Rack, Advertising Columns Asset Pack.
+
+## Rollläden und Blut (Dezember 2026)
+
+- Rolltore und Fenster-Rollläden: „Rollershutter Door“ und „Rollershutter Window 01–03“ von Poly Haven (CC0), https://polyhaven.com
+- Blutflecken (Albedo, Normal, ORM): selbst erzeugt, `assets/textures/blood/`

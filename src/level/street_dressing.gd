@@ -44,8 +44,7 @@ const SPEC := {
 	"aircon": ["props/aircon", 0.8, false, Vector3.ZERO, false],
 	"gutter": ["props/gutter_pipe", 1.0, true, Vector3.ZERO, false],
 	"funnel": ["props/gutter_top", 0.34, false, Vector3.ZERO, false],
-	"shutter_window": ["props/shutter_window", 2.4, false, Vector3.ZERO, false],
-	"shutter_door": ["props/shutter_door", 1.08, false, Vector3.ZERO, false],
+	"shutter_window": ["props/rollershutter_door", 2.45, true, Vector3.ZERO, true],
 	"shop_sign": ["props/shop_sign", 0.85, false, Vector3.ZERO, false],
 	"manhole": ["props/manhole", 0.7, false, Vector3.ZERO, false],
 }
@@ -106,7 +105,11 @@ static func plan(level: Dictionary, layout: StreetLayout, fronts: Array, lamps: 
 			if rng.randf() > AIRCON_CHANCE:
 				continue
 			var y := float(f) * StreetLayout.FLOOR_H + 1.2
-			var at := start + d * rng.randf_range(1.5, l - 1.5) + b.front * 0.19
+			# zwischen zwei Fenstern (Feldgrenze alle 3 m), nie vor einem Fenster
+			var gaps := int(floor((l - 0.5) / FacadeWindows.FIELD))
+			if gaps < 1:
+				continue
+			var at := start + d * (FacadeWindows.FIELD * float(rng.randi_range(1, gaps))) + b.front * 0.19
 			if _near_balcony(Vector3(at.x, y, at.z), layout):
 				continue
 			out.append({"kind": "aircon", "pos": Vector3(at.x, y, at.z), "yaw": _face_yaw(b.front), "size": 0.0})
@@ -213,14 +216,12 @@ static func _plan_fronts(out: Array[Dictionary], fronts: Array, _taken: Array[Ve
 			var parts := maxi(1, int(round(seg / 3.0)))
 			var w := seg / parts
 			for i in parts:
-				var mid := a + d * (w * (i + 0.5)) + n * 0.12
-				out.append({"kind": "shutter_window", "pos": mid, "yaw": _face_yaw(n), "size": minf(w - 0.4, 2.6), "pick": k + i})
+				var mid := a + d * (w * (i + 0.5)) + n * 0.15
+				out.append({"kind": "shutter_window", "pos": mid, "yaw": _face_yaw(n), "size": 2.45, "width": minf(w - 0.4, 2.7), "pick": 1 if (k + i) % 3 == 0 else 0})
 		else:
 			if k % 3 == 0:
 				var s := a + d * 0.45 + n * 0.45 + Vector3(0, 2.45, 0)
 				out.append({"kind": "shop_sign", "pos": s, "yaw": _face_yaw(n) + PI * 0.5, "size": 0.0, "pick": k})
-			if k % 5 == 1:
-				out.append({"kind": "shutter_door", "pos": c - d * 0.8 + n * 0.12, "yaw": _face_yaw(n), "size": 0.0, "pick": k})
 			if k % 2 == 0 and seg >= 3.0:
 				var g := a + d * (seg * 0.5) + n * 0.08 + Vector3(0, 1.35, 0)
 				out.append({"kind": "graffiti", "pos": g, "yaw": _face_yaw(n), "size": 1.4 + float(k % 4) * 0.25, "pick": k})
@@ -283,7 +284,11 @@ func build(items: Array[Dictionary], solid: Node3D, decor: Node3D) -> void:
 			continue
 		var spec: Array = SPEC[kind]
 		var size: float = it["size"] if float(it["size"]) > 0.0 and kind != "gutter" else spec[1]
-		var m := ModelSlots.instance_fitted(spec[0], size, int(it.get("pick", pick)), spec[2])
+		var m: Node3D
+		if it.has("width"):
+			m = ModelSlots.instance_box(spec[0], float(it["width"]), size, int(it.get("pick", pick)))
+		else:
+			m = ModelSlots.instance_fitted(spec[0], size, int(it.get("pick", pick)), spec[2])
 		if m == null:
 			continue
 		if not spec[4]:

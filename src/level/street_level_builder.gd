@@ -11,6 +11,9 @@ const SHOP_SEED := 4711
 const GROUND_H := 3.0
 
 var mats := LevelMaterials.new()
+var _windows: FacadeWindows
+## Pflanzen auf den Fensterbänken (ohne Kollision).
+var _window_plants: Node3D
 var props: Props
 var layout := StreetLayout.new()
 var data: Dictionary
@@ -37,6 +40,9 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 	world.name = "Weltkollision"
 	nav_region.add_child(world)
 
+	_window_plants = Node3D.new()
+	_window_plants.name = "Fensterpflanzen"
+	decor.add_child(_window_plants)
 	_ground(batch, world)
 	_buildings(batch, world, layout.buildings)
 	_backdrop(batch, world)
@@ -187,7 +193,7 @@ func _buildings(batch: MeshBatcher, world: StaticBody3D, list: Array[StreetLayou
 		# Vorderseite erst ab dem ersten Stock; das Erdgeschoss baut _shopfront mit Öffnungen für die Läden
 		var ff := _front_flag(b.front)
 		batch.box(mat, b.lo, b.hi, Vector2(3, 3), (1 | 2 | 16 | 32) & ~ff, Color.WHITE, u0)
-		batch.box(mat, Vector3(b.lo.x, GROUND_H, b.lo.z), b.hi, Vector2(3, 3), ff, Color.WHITE, u0)
+		_upper_wall(batch, b)
 		batch.box(mats.get_mat(&"roof"), Vector3(b.lo.x, b.hi.y, b.lo.z), Vector3(b.hi.x, b.hi.y + 0.01, b.hi.z), Vector2(4, 4), 4)
 		_collider(world, b.lo, b.hi)
 		# Brüstung an der Vorderkante, Gesims über dem Erdgeschoss
@@ -243,7 +249,7 @@ func _ground_wall(batch: MeshBatcher, b: StreetLayout.Building, holes: Array) ->
 	var p: Vector3 = span[0]
 	var d: Vector3 = span[1]
 	var l: float = span[2]
-	var mat := mats.get_mat(b.facade)
+	var mat := mats.facade(b.facade, &"plain")
 	var ff := _front_flag(b.front)
 	var u_org := b.lo.x if absf(b.front.z) > 0.5 else b.lo.z
 	var piece := func(u0: float, u1: float, y0: float, y1: float) -> void:
@@ -259,6 +265,43 @@ func _ground_wall(batch: MeshBatcher, b: StreetLayout.Building, holes: Array) ->
 		piece.call(h[0], h[1], h[3], GROUND_H)
 		cur = h[1]
 	piece.call(cur, l, 0.0, GROUND_H)
+
+
+## Fassade ab dem ersten Stock mit echten Fenstern (Öffnungen + FacadeWindows).
+func _upper_wall(batch: MeshBatcher, b: StreetLayout.Building) -> void:
+	var span := _face_span(b)
+	var p: Vector3 = span[0]
+	var d: Vector3 = span[1]
+	var l: float = span[2]
+	var mat := mats.facade(b.facade, &"open")
+	var ff := _front_flag(b.front)
+	var u_org := b.lo.x if absf(b.front.z) > 0.5 else b.lo.z
+	var top := b.hi.y
+	var piece := func(u0: float, u1: float, y0: float, y1: float) -> void:
+		if u1 - u0 < 0.001 or y1 - y0 < 0.001:
+			return
+		var q0 := p + d * u0
+		var q1 := p + d * u1
+		batch.box(mat, Vector3(minf(q0.x, q1.x), y0, minf(q0.z, q1.z)), Vector3(maxf(q0.x, q1.x), y1, maxf(q0.z, q1.z)), Vector2(3, 3), ff, Color.WHITE, u_org)
+	var holes := FacadeWindows.holes(l, b.floors)
+	var k := 1
+	while k < b.floors:
+		var y0 := k * GROUND_H
+		var y1 := minf(y0 + GROUND_H, top)
+		var cur := 0.0
+		for h in holes:
+			if absf(float(h[2]) - (y0 + FacadeWindows.HOLE_Y.x)) > 0.01:
+				continue
+			piece.call(cur, h[0], y0, y1)
+			piece.call(h[0], h[1], y0, h[2])
+			piece.call(h[0], h[1], h[3], y1)
+			cur = h[1]
+		piece.call(cur, l, y0, y1)
+		k += 1
+	piece.call(0.0, l, b.floors * GROUND_H, top)
+	if _windows == null:
+		_windows = FacadeWindows.new(mats)
+	_windows.build(batch, _window_plants, p, d, b.front, l, b.floors, b.seed_value)
 
 
 func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
@@ -280,14 +323,8 @@ func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 		var n := b.front
 		# Läden baut ShopFronts (Schaufenster, Tür, Schild); hier nur Garagen als Fläche
 		if not (kind == &"shop" or kind == &"shop2") or (c - a).length() < ShopFronts.MIN_WIDTH:
-			var mat := mats.get_mat(kind)
-			# Viereck zur Straße hin ausrichten
-			var q0 := a
-			var q1 := c
-			if (c - a).cross(Vector3.UP).dot(n) < 0.0:
-				q0 = c
-				q1 = a
-			batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+			# Garagen und zu schmale Läden: glatte Wand, davor echte Rolltore (StreetDressing)
+			kind = &"garage"
 		else:
 			var lay := ShopFronts.layout_span((c - a).length())
 			var win: Vector2 = lay["window"]

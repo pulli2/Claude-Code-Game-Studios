@@ -74,7 +74,20 @@ func _find_maps(id: StringName) -> Dictionary:
 ## Fassade aus Fototextur: ein Feld = 3 × 3 m (2048 Pixel) mit einem Fenster; das Foto wird je nach
 ## [param photo_m] 1-, 2- oder 3-mal gekachelt. Darauf kommen Fensterumrahmung und gemaltes Fenster
 ## (Farbe, Normal, Rauheit). Die Bilder werden komprimiert, damit sie wenig Grafikspeicher brauchen.
-func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: StringName) -> StandardMaterial3D:
+## Fassade mit echten Fensteröffnungen ([param kind] = &"open": Stuckrahmen ohne gemaltes Fenster)
+## oder ohne Fenster ([param kind] = &"plain", fürs Erdgeschoss). Andere Materialien: wie [method get_mat].
+func facade(id: StringName, kind: StringName) -> StandardMaterial3D:
+	if not FACADES.has(id):
+		return get_mat(id)
+	var key := StringName("%s_%s" % [id, kind])
+	if not _cache.has(key):
+		var f: Array = FACADES[id]
+		var real := _facade_photo(f[0], f[1], f[2], f[3] if kind == &"open" else &"", false)
+		_cache[key] = real if real else get_mat(id)
+	return _cache[key]
+
+
+func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: StringName, painted_window: bool = true) -> StandardMaterial3D:
 	var maps := _find_maps(folder)
 	if not maps.has("albedo"):
 		return null
@@ -86,12 +99,13 @@ func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: St
 	var reveal := frame.grow(14 * K)
 	var sill := Rect2i(win.position.x - 48 * K, win.end.y + 24 * K, win.size.x + 96 * K, 32 * K)
 	var albedo := _tile_photo(maps["albedo"], S, tile, Image.FORMAT_RGB8)
-	var painted := _window_images(folder)
-	var deco := _overlay_images(surround)
+	var painted := _window_images(folder) if painted_window else {}
+	var deco := _overlay_images(surround) if surround != &"" else {}
 	if deco.has("albedo"):
 		_stamp(albedo, deco["albedo"], Vector2i.ZERO)
 	if painted.is_empty():
-		_flat_window(albedo, win, frame, reveal, sill)
+		if painted_window:
+			_flat_window(albedo, win, frame, reveal, sill)
 	else:
 		_stamp(albedo, painted["albedo"], WINDOW_ORIGIN)
 	albedo.generate_mipmaps()
@@ -107,7 +121,7 @@ func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: St
 			_stamp(n, deco["normal"], Vector2i.ZERO)
 		if painted.has("normal"):
 			_stamp(n, painted["normal"], WINDOW_ORIGIN)
-		else:
+		elif painted_window:
 			n.fill_rect(reveal, Color(0.5, 0.5, 1.0))
 			n.fill_rect(sill, Color(0.5, 0.5, 1.0))
 		n.generate_mipmaps()
@@ -118,7 +132,7 @@ func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: St
 		var r := _tile_photo(maps["rough"], S, tile, Image.FORMAT_RGB8)
 		if painted.has("rough"):
 			_stamp(r, painted["rough"], WINDOW_ORIGIN)
-		else:
+		elif painted_window:
 			r.fill_rect(frame, Color(0.5, 0.5, 0.5))
 			r.fill_rect(win, Color(0.06, 0.06, 0.06))
 		r.generate_mipmaps()

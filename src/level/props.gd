@@ -90,6 +90,7 @@ func barrel(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 
 
 ## Oberkanten der Kisten je Standort (für Stapel).
+var _grates: Dictionary = {}
 var _crate_tops: Dictionary = {}
 
 
@@ -186,9 +187,15 @@ func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 	else:
 		m = ModelSlots.instance_fitted("nature/tree", height, seed_value, true)
 	if m:
+		# Stammfuß = Ursprung des Modells: Wurzeln und hängende Zweige reichen tiefer und weiter als der
+		# Stamm, deshalb nicht an der Unterkante ausrichten (sonst schwebt der Baum)
+		var inner := m.get_child(0) as Node3D
+		if inner:
+			inner.position = Vector3.ZERO
 		_clamp_width(m, TREE_MAX_CROWN)
 		m.rotation.y = float(seed_value % 17) * 0.37
 		b.add_child(m)
+		_tree_grate(b)
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -203,6 +210,43 @@ func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 		s.radius = r
 		s.height = r * 1.7
 		_mesh(b, s, Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(3.4, 4.6), rng.randf_range(-0.7, 0.7)), mats.get_mat(&"leaves"))
+
+
+## Baumscheibe im Gehweg: Erde mit gusseisernem Gitter und Rahmen.
+func _tree_grate(b: Node3D) -> void:
+	var soil := BoxMesh.new()
+	soil.size = Vector3(1.3, 0.02, 1.3)
+	_mesh(b, soil, Vector3(0, 0.0, 0), _grate_mat("soil"))
+	var bar := BoxMesh.new()
+	bar.size = Vector3(1.3, 0.03, 0.05)
+	for i in 2:
+		_mesh(b, bar, Vector3(0, 0.012, -0.625 + i * 1.25), _grate_mat("iron"))
+	var bar2 := BoxMesh.new()
+	bar2.size = Vector3(0.05, 0.03, 1.3)
+	for i in 2:
+		_mesh(b, bar2, Vector3(-0.625 + i * 1.25, 0.012, 0), _grate_mat("iron"))
+	var slat := BoxMesh.new()
+	slat.size = Vector3(1.2, 0.02, 0.025)
+	for i in 9:
+		var z := -0.5 + i * 0.125
+		if absf(z) < 0.2:
+			continue
+		_mesh(b, slat, Vector3(0, 0.012, z), _grate_mat("iron"))
+
+
+func _grate_mat(kind: String) -> StandardMaterial3D:
+	var key := "grate_" + kind
+	if not _grates.has(key):
+		var m := StandardMaterial3D.new()
+		if kind == "soil":
+			m.albedo_color = Color(0.2, 0.16, 0.12)
+			m.roughness = 1.0
+		else:
+			m.albedo_color = Color(0.13, 0.13, 0.13)
+			m.metallic = 0.7
+			m.roughness = 0.55
+		_grates[key] = m
+	return _grates[key]
 
 
 ## Blätter als ausgeschnittene Karten statt halbdurchsichtig (keine Sortierfehler, wirft Schatten).
