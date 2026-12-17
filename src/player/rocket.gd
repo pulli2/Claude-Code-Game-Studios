@@ -84,6 +84,12 @@ func _explode(p: Vector3, direct: Enemy, direct_body: PhysicalBone3D) -> void:
 		if alive:
 			any = true
 			killed = killed or not e.is_alive()
+			_fx.blood(c, push, true)
+			if not e.is_alive():
+				for pb in e.visual.ragdoll.get_children():
+					if pb is PhysicalBone3D:
+						_fx.blood_pool(pb, 1.6)
+						break
 		else:
 			# Leichen fliegen mit
 			for pb in e.visual.ragdoll.get_children():

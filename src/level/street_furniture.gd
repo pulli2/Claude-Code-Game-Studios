@@ -536,6 +536,15 @@ func _planter() -> Node3D:
 
 func _bus_shelter() -> Node3D:
 	var root := StaticBody3D.new()
+	# echtes Modell (Glaswände, Werbeplakat, Sitzbank), offene Seite nach +z
+	var model := ModelSlots.instance_fitted("props/bus_shelter", 3.39)
+	if model:
+		root.add_child(model)
+		_shape(root, Vector3(3.3, 2.0, 0.1), Vector3(0, 1.1, -0.55))
+		_shape(root, Vector3(0.1, 2.0, 1.1), Vector3(-1.65, 1.1, 0))
+		_shape(root, Vector3(0.1, 2.0, 1.1), Vector3(1.65, 1.1, 0))
+		_shape(root, Vector3(3.4, 0.1, 1.3), Vector3(0, 2.15, 0))
+		return root
 	var steel := _mat("galvanized")
 	var glass := _mat("shelter_glass")
 	var w := 4.0

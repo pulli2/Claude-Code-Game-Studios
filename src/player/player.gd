@@ -320,6 +320,8 @@ func _try_fire() -> void:
 				var dmg := CombatMath.player_hit_damage(w.damage, w.falloff, eye.distance_to(end), headshot, enemy.data.head_multiplier)
 				enemy.take_damage(dmg, headshot, d, col, 5.0 + w.damage * 0.12)
 				_fx.blood(end, d, headshot)
+				if was_alive and not enemy.is_alive():
+					_fx.blood_pool(col)
 				if was_alive:
 					hits_enemy = true
 					head_hit = head_hit or headshot

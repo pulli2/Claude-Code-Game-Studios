@@ -7,7 +7,7 @@ var _flash_mat: StandardMaterial3D
 var _tracer_mat: StandardMaterial3D
 var _decal_tex: Texture2D
 var _decals: Array[Node3D] = []
-const MAX_DECALS := 80
+const MAX_DECALS := 220
 const BLOOD_DIR := "res://assets/textures/blood/"
 ## Blut anzeigen (Spritzer, Nebel, Flecken an Wand und Boden). Aus: nur Stoffstaub.
 var blood_enabled: bool = true
@@ -105,21 +105,55 @@ func blood(pos: Vector3, dir: Vector3, strong: bool) -> void:
 	if not blood_enabled:
 		_burst(pos, n, Color(0.42, 0.4, 0.37, 0.6), 6, 1.2, 0.35, 0.07)
 		return
-	var dark := Color(0.32, 0.015, 0.02, 0.85)
-	_burst(pos, n, dark, 26 if strong else 14, 3.2, 0.35, 0.05)
-	_burst(pos, n, Color(0.38, 0.03, 0.03, 0.35), 8, 0.9, 0.6, 0.22)
+	var dark := Color(0.32, 0.015, 0.02, 0.9)
+	# dichter Sprühnebel, schwere Tropfen (fallen schnell) und eine rote Wolke
+	_burst(pos, n, dark, 48 if strong else 30, 4.5, 0.45, 0.05)
+	_burst(pos, n, Color(0.26, 0.01, 0.01, 0.95), 22 if strong else 14, 3.0, 0.8, 0.035, false, 14.0)
+	_burst(pos, -n, dark, 10 if strong else 6, 1.6, 0.35, 0.04)
+	_burst(pos, n, Color(0.4, 0.03, 0.03, 0.4), 12, 1.0, 0.8, 0.3)
 	if not is_inside_tree():
 		return
 	var space := get_world_3d().direct_space_state
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + n * 0.15, pos + n * blood_reach, 1))
-	if not hit.is_empty():
-		var dist: float = pos.distance_to(hit["position"])
-		var s := lerpf(0.8, 1.8, clampf(dist / blood_reach, 0.0, 1.0)) * (1.3 if strong else 1.0)
-		_splat(hit["position"], hit["normal"], s)
-	if strong or _blood_rng.randf() < 0.5:
-		var below := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + n * 0.4, pos + n * 0.4 + Vector3.DOWN * 3.0, 1))
+	# mehrere Spritzer hinter dem Getroffenen (Wand oder Boden), leicht gestreut
+	for k in (4 if strong else 3):
+		var jit := n + Vector3(_blood_rng.randf_range(-0.35, 0.35), _blood_rng.randf_range(-0.45, 0.2), _blood_rng.randf_range(-0.35, 0.35)) * (0.0 if k == 0 else 1.0)
+		jit = jit.normalized()
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + jit * 0.15, pos + jit * blood_reach, 1))
+		if not hit.is_empty():
+			var dist: float = pos.distance_to(hit["position"])
+			var s := lerpf(0.9, 2.0, clampf(dist / blood_reach, 0.0, 1.0)) * (1.35 if strong else 1.0) * (1.0 if k == 0 else 0.7)
+			_splat(hit["position"], hit["normal"], s)
+	# Tropfen am Boden unter und hinter dem Getroffenen
+	for k in (3 if strong else 2):
+		var o := n * _blood_rng.randf_range(0.0, 1.2) + Vector3(_blood_rng.randf_range(-0.4, 0.4), 0, _blood_rng.randf_range(-0.4, 0.4))
+		var below := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + o, pos + o + Vector3.DOWN * 3.0, 1))
 		if not below.is_empty():
-			_splat(below["position"], below["normal"], _blood_rng.randf_range(0.6, 1.0))
+			_splat(below["position"], below["normal"], _blood_rng.randf_range(0.6, 1.3))
+
+
+## Blutlache, die unter einem Toten langsam größer wird. [param body] ist ein Körperteil
+## (z. B. der getroffene Knochen); nach [param delay] Sekunden liegt der Körper still.
+func blood_pool(body: Node3D, delay: float = 1.2) -> void:
+	if not blood_enabled or not is_inside_tree():
+		return
+	await get_tree().create_timer(delay).timeout
+	if not is_instance_valid(body) or not body.is_inside_tree():
+		return
+	var p := body.global_position
+	var below := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 2.5, 1))
+	if below.is_empty():
+		return
+	if _splats.is_empty():
+		_splats = _load_splats()
+	var pool: Array = _splats.get("pool", [])
+	if pool.is_empty():
+		pool = _splats.get("floor", [])
+	if pool.is_empty():
+		return
+	var d := _decal(pool[_blood_rng.randi() % pool.size()], below["position"], below["normal"], 0.3)
+	var final := _blood_rng.randf_range(1.6, 2.3)
+	var tw := d.create_tween()
+	tw.tween_property(d, "size", Vector3(final, 0.2, final), _blood_rng.randf_range(5.0, 8.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## Blutfleck als Decal, liegt flach auf der getroffenen Fläche. Waagerechte Flächen bekommen
@@ -133,7 +167,11 @@ func _splat(at: Vector3, normal: Vector3, size: float) -> void:
 		pool = _splats.get("any", [])
 	if pool.is_empty():
 		return
-	var tex: Array = pool[_blood_rng.randi() % pool.size()]
+	_decal(pool[_blood_rng.randi() % pool.size()], at, normal, size)
+
+
+## Legt einen Blut-Decal ([Albedo, Normal, ORM]) flach auf die Fläche und begrenzt die Anzahl.
+func _decal(tex: Array, at: Vector3, normal: Vector3, size: float) -> Decal:
 	var d := Decal.new()
 	d.texture_albedo = tex[0]
 	if tex[1] != null:
@@ -141,7 +179,7 @@ func _splat(at: Vector3, normal: Vector3, size: float) -> void:
 	if tex[2] != null:
 		d.texture_orm = tex[2]
 	d.albedo_mix = 1.0
-	d.size = Vector3(size, 0.16, size)
+	d.size = Vector3(size, 0.2, size)
 	d.normal_fade = 0.3
 	add_child(d)
 	d.global_position = at
@@ -153,12 +191,13 @@ func _splat(at: Vector3, normal: Vector3, size: float) -> void:
 		var old: Node3D = _decals.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
+	return d
 
 
 ## Blutflecken aus assets/textures/blood/: blood_<wall|floor>_NN_albedo.png mit _normal und _orm.
 ## Fehlen sie, werden vier einfache Flecken aus Rauschen erzeugt.
 func _load_splats() -> Dictionary:
-	var out := {"wall": [], "floor": [], "any": []}
+	var out := {"wall": [], "floor": [], "pool": [], "any": []}
 	var dir := DirAccess.open(BLOOD_DIR)
 	if dir != null:
 		var seen := {}
@@ -173,7 +212,7 @@ func _load_splats() -> Dictionary:
 				continue
 			var nrm: Texture2D = load(base + "_normal.png") if ResourceLoader.exists(base + "_normal.png") else null
 			var orm: Texture2D = load(base + "_orm.png") if ResourceLoader.exists(base + "_orm.png") else null
-			var kind := "floor" if fname.begins_with("blood_floor") else "wall"
+			var kind := "pool" if fname.begins_with("blood_pool") else ("floor" if fname.begins_with("blood_floor") else "wall")
 			out[kind].append([alb, nrm, orm])
 	if out["wall"].is_empty() and out["floor"].is_empty():
 		for i in 4:
@@ -224,7 +263,7 @@ func explosion(pos: Vector3) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float, life: float, size: float, additive: bool = false) -> void:
+func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float, life: float, size: float, additive: bool = false, fall: float = 6.0) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.emitting = false
@@ -235,7 +274,7 @@ func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float,
 	p.spread = 45.0
 	p.initial_velocity_min = speed * 0.4
 	p.initial_velocity_max = speed
-	p.gravity = Vector3(0, -6.0 if not additive else 1.0, 0)
+	p.gravity = Vector3(0, -fall if not additive else 1.0, 0)
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.4
 	var curve := Curve.new()

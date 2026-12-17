@@ -72,3 +72,7 @@ Schritte: **Kenney, Impact Sounds** (footstep_concrete), https://kenney.nl/asset
 
 - Rolltore und Fenster-Rollläden: „Rollershutter Door“ und „Rollershutter Window 01–03“ von Poly Haven (CC0), https://polyhaven.com
 - Blutflecken (Albedo, Normal, ORM): selbst erzeugt, `assets/textures/blood/`
+- Bushaltestelle: „Modern Bus Stop Shelter“ von Ottto3d (CC BY 4.0), https://sketchfab.com/3d-models/2904d92a65b947e7bed44319bc320e84
+- „[FREE] BMW M3 E30“ (CC BY 4.0), https://sketchfab.com/3d-models/ac3c7013434e403e8faff87948caf422
+- „2000 Skoda Octavia“ (CC BY 4.0), https://sketchfab.com/3d-models/892e152237fa4e8bbeb6afb20169f0c2
+- „Mercedes Benz Sprinter 2006“ (CC BY 4.0), https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73
