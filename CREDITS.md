@@ -76,3 +76,7 @@ Schritte: **Kenney, Impact Sounds** (footstep_concrete), https://kenney.nl/asset
 - „[FREE] BMW M3 E30“ (CC BY 4.0), https://sketchfab.com/3d-models/ac3c7013434e403e8faff87948caf422
 - „2000 Skoda Octavia“ (CC BY 4.0), https://sketchfab.com/3d-models/892e152237fa4e8bbeb6afb20169f0c2
 - „Mercedes Benz Sprinter 2006“ (CC BY 4.0), https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73
+- Parkbank „Modular Street Seating“ und Metall-Kanister „Metal Jerrycan“ — Poly Haven, CC0
+- Schrotpatronen „Shotgun Shells“ und RPG-7-Granate „Low-poly RPG-7 granades“ — Sketchfab (Lizenz laut Download-Seite)
+- Schmerz- und Todeslaute „Damage Sounds – Male Audio Pack“ und „Death Sounds – Male Audio Pack“ — VoiceBosch, OpenGameArt, CC BY-SA 4.0
+- Interface- und Aufprallgeräusche — Kenney (www.kenney.nl), CC0

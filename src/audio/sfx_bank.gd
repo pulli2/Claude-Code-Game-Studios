@@ -40,6 +40,12 @@ func _ready() -> void:
 		var rec := recordings(SFX_ROOT.path_join(String(id)))
 		if not rec.is_empty():
 			_variants[id] = rec
+	# Nur als Aufnahme (kein Ersatzklang): Schmerzlaute und Todesschreie der Gegner
+	for id in [&"enemy_pain", &"enemy_death"]:
+		var rec := recordings(SFX_ROOT.path_join(String(id)))
+		if not rec.is_empty():
+			_streams[id] = rec[0]
+			_variants[id] = rec
 	_start_ambience()
 
 

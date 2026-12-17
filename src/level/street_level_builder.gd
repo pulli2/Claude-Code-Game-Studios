@@ -192,7 +192,8 @@ func _buildings(batch: MeshBatcher, world: StaticBody3D, list: Array[StreetLayou
 		var u0 := b.lo.x if along_x else b.lo.z
 		# Vorderseite erst ab dem ersten Stock; das Erdgeschoss baut _shopfront mit Öffnungen für die Läden
 		var ff := _front_flag(b.front)
-		batch.box(mat, b.lo, b.hi, Vector2(3, 3), (1 | 2 | 16 | 32) & ~ff, Color.WHITE, u0)
+		var sides := _side_walls(batch, b, list)
+		batch.box(mat, b.lo, b.hi, Vector2(3, 3), (1 | 2 | 16 | 32) & ~ff & ~sides, Color.WHITE, u0)
 		_upper_wall(batch, b)
 		batch.box(mats.get_mat(&"roof"), Vector3(b.lo.x, b.hi.y, b.lo.z), Vector3(b.hi.x, b.hi.y + 0.01, b.hi.z), Vector2(4, 4), 4)
 		_collider(world, b.lo, b.hi)
@@ -270,12 +271,75 @@ func _ground_wall(batch: MeshBatcher, b: StreetLayout.Building, holes: Array) ->
 ## Fassade ab dem ersten Stock mit echten Fenstern (Öffnungen + FacadeWindows).
 func _upper_wall(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 	var span := _face_span(b)
-	var p: Vector3 = span[0]
-	var d: Vector3 = span[1]
-	var l: float = span[2]
-	var mat := mats.facade(b.facade, &"open")
-	var ff := _front_flag(b.front)
 	var u_org := b.lo.x if absf(b.front.z) > 0.5 else b.lo.z
+	_window_wall(batch, b, span[0], span[1], span[2], b.front, _front_flag(b.front), u_org, 1)
+
+
+## Freie Seitenwände (kein Nachbarhaus daneben) bekommen echte Fenster auf allen Geschossen,
+## auch im Erdgeschoss; gibt die Bitmaske dieser Seiten zurück (die das Grundgerüst auslässt).
+func _side_walls(batch: MeshBatcher, b: StreetLayout.Building, all: Array[StreetLayout.Building]) -> int:
+	var mask := 0
+	var sides := []
+	if absf(b.front.z) > 0.5:
+		sides = [[Vector3.RIGHT, 1], [Vector3.LEFT, 2]]
+	else:
+		sides = [[Vector3.BACK, 16], [Vector3.FORWARD, 32]]
+	for sd in sides:
+		var n: Vector3 = sd[0]
+		if not _side_free(b, n, all):
+			continue
+		var p: Vector3
+		var d: Vector3
+		var l: float
+		var u_org: float
+		if absf(n.x) > 0.5:
+			p = Vector3(b.hi.x if n.x > 0.0 else b.lo.x, 0, b.lo.z)
+			d = Vector3.BACK
+			l = b.hi.z - b.lo.z
+			u_org = b.lo.z
+		else:
+			p = Vector3(b.lo.x, 0, b.hi.z if n.z > 0.0 else b.lo.z)
+			d = Vector3.RIGHT
+			l = b.hi.x - b.lo.x
+			u_org = b.lo.x
+		_window_wall(batch, b, p, d, l, n, int(sd[1]), u_org, 0)
+		# Gesims über dem Erdgeschoss wie an der Vorderseite
+		var g0 := p + Vector3(0, 3.0, 0)
+		var g1 := p + d * l + Vector3(0, 3.2, 0) + n * 0.12
+		batch.box(mats.get_mat(&"concrete"), Vector3(minf(g0.x, g1.x), g0.y, minf(g0.z, g1.z)), Vector3(maxf(g0.x, g1.x), g1.y, maxf(g0.z, g1.z)), Vector2(2, 2))
+		mask |= int(sd[1])
+	return mask
+
+
+## true, wenn an der Seite [param n] kein anderes Haus anliegt.
+static func _side_free(b: StreetLayout.Building, n: Vector3, all: Array[StreetLayout.Building]) -> bool:
+	for o in all:
+		if o == b:
+			continue
+		var gap := 0.0
+		var overlap := 0.0
+		if absf(n.x) > 0.5:
+			gap = (o.lo.x - b.hi.x) if n.x > 0.0 else (b.lo.x - o.hi.x)
+			overlap = minf(b.hi.z, o.hi.z) - maxf(b.lo.z, o.lo.z)
+		else:
+			gap = (o.lo.z - b.hi.z) if n.z > 0.0 else (b.lo.z - o.hi.z)
+			overlap = minf(b.hi.x, o.hi.x) - maxf(b.lo.x, o.lo.x)
+		if gap > -1.0 and gap < 1.5 and overlap > 1.0:
+			return false
+	return true
+
+
+func _wall_piece(batch: MeshBatcher, mat: Material, p: Vector3, d: Vector3, u0: float, u1: float, y0: float, y1: float, ff: int, u_org: float) -> void:
+	if u1 - u0 < 0.001:
+		return
+	var q0 := p + d * u0
+	var q1 := p + d * u1
+	batch.box(mat, Vector3(minf(q0.x, q1.x), y0, minf(q0.z, q1.z)), Vector3(maxf(q0.x, q1.x), y1, maxf(q0.z, q1.z)), Vector2(3, 3), ff, Color.WHITE, u_org)
+
+
+## Wand mit Fensteröffnungen ab Geschoss [param first] (0 = Erdgeschoss) und den Fenstern dahinter.
+func _window_wall(batch: MeshBatcher, b: StreetLayout.Building, p: Vector3, d: Vector3, l: float, n: Vector3, ff: int, u_org: float, first: int) -> void:
+	var mat := mats.facade(b.facade, &"open")
 	var top := b.hi.y
 	var piece := func(u0: float, u1: float, y0: float, y1: float) -> void:
 		if u1 - u0 < 0.001 or y1 - y0 < 0.001:
@@ -283,14 +347,38 @@ func _upper_wall(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 		var q0 := p + d * u0
 		var q1 := p + d * u1
 		batch.box(mat, Vector3(minf(q0.x, q1.x), y0, minf(q0.z, q1.z)), Vector3(maxf(q0.x, q1.x), y1, maxf(q0.z, q1.z)), Vector2(3, 3), ff, Color.WHITE, u_org)
-	var holes := FacadeWindows.holes(l, b.floors)
-	var k := 1
+	var holes := FacadeWindows.holes(l, b.floors, first)
+	var skipped := []
+	if first == 0:
+		# Seitenwand: im Erdgeschoss keine Fenster, deren Zimmer in einen Laden ragen würde
+		var front_u := l if b.front.dot(d) > 0.0 else 0.0
+		var keep := []
+		for h in holes:
+			var near := minf(absf(float(h[0]) - 0.6 - front_u), absf(float(h[1]) + 0.6 - front_u))
+			if float(h[2]) > GROUND_H or near > ShopInteriors.DEPTH + 0.5:
+				keep.append(h)
+			else:
+				skipped.append(h)
+		holes = keep
+	var plain := mats.facade(b.facade, &"plain")
+	var k := first
 	while k < b.floors:
 		var y0 := k * GROUND_H
 		var y1 := minf(y0 + GROUND_H, top)
 		var cur := 0.0
-		for h in holes:
-			if absf(float(h[2]) - (y0 + FacadeWindows.HOLE_Y.x)) > 0.01:
+		var row := []
+		for h in holes + skipped:
+			if absf(float(h[2]) - (y0 + FacadeWindows.HOLE_Y.x)) < 0.01:
+				row.append(h)
+		row.sort_custom(func(x: Array, z: Array) -> bool: return float(x[0]) < float(z[0]))
+		for h in row:
+			if h in skipped:
+				# ganzes Feld ohne Fenster (glatte Wand ohne Stuckrahmen)
+				var f0 := float(h[0]) - FacadeWindows.HOLE_U.x
+				var f1 := minf(f0 + FacadeWindows.FIELD, l)
+				piece.call(cur, f0, y0, y1)
+				_wall_piece(batch, plain, p, d, f0, f1, y0, y1, ff, u_org)
+				cur = f1
 				continue
 			piece.call(cur, h[0], y0, y1)
 			piece.call(h[0], h[1], y0, h[2])
@@ -301,7 +389,7 @@ func _upper_wall(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 	piece.call(0.0, l, b.floors * GROUND_H, top)
 	if _windows == null:
 		_windows = FacadeWindows.new(mats)
-	_windows.build(batch, _window_plants, p, d, b.front, l, b.floors, b.seed_value)
+	_windows.build(batch, _window_plants, p, d, n, holes, b.seed_value + ff * 7919)
 
 
 func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
@@ -379,7 +467,18 @@ func _end_house(batch: MeshBatcher, world: StaticBody3D) -> void:
 	var e: Dictionary = data["end_house"]
 	var lo := Vector3(e["x0"], 0, e["z0"])
 	var hi := Vector3(e["x1"], float(e["floors"]) * 3.0 + 0.6, e["z1"])
-	batch.box(mats.get_mat(&"fBrickL"), lo, hi, Vector2(3, 3), 1 | 2 | 16 | 32, Color.WHITE, lo.x)
+	# Vorderseite (−z, zur Straße): Erdgeschoss glatt mit Tür, darüber echte Fenster; freie Seiten ebenso
+	var house := StreetLayout.Building.new()
+	house.lo = lo
+	house.hi = hi
+	house.floors = int(e["floors"])
+	house.facade = &"fBrickL"
+	house.front = Vector3.FORWARD
+	house.seed_value = 4711
+	var sides := _side_walls(batch, house, layout.buildings)
+	batch.box(mats.get_mat(&"fBrickL"), lo, hi, Vector2(3, 3), (1 | 2 | 16) & ~sides, Color.WHITE, lo.x)
+	batch.box(mats.facade(&"fBrickL", &"plain"), lo, Vector3(hi.x, GROUND_H, hi.z), Vector2(3, 3), 32, Color.WHITE, lo.x)
+	_window_wall(batch, house, Vector3(lo.x, 0, lo.z), Vector3.RIGHT, hi.x - lo.x, Vector3.FORWARD, 32, lo.x, 1)
 	batch.box(mats.get_mat(&"roof"), Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y + 0.01, hi.z), Vector2(4, 4), 4)
 	_collider(world, lo, hi)
 	var dx := float(e["door_x"])

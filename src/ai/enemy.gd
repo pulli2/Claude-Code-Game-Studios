@@ -15,6 +15,8 @@ var difficulty: DifficultyData
 var brain: EnemyBrain
 var burst: BurstFire
 var visual: SoldierVisual
+## Frühester Zeitpunkt für den nächsten Schmerzlaut (gegen Dauerstöhnen bei Schrotladungen).
+var _pain_ready_ms := 0
 var nav: NavigationAgent3D
 var health: float
 var yaw: float = 0.0
@@ -116,8 +118,15 @@ func take_damage(amount: float, headshot: bool, dir: Vector3, hit_body: Physical
 	_hit_pending = true
 	_hit_from = _player.global_position if _player else global_position - dir
 	visual.play_hit(dir)
+	var head := global_position + Vector3(0, 1.6, 0)
 	if health <= 0.0:
+		# Kopfschuss: sofort still; sonst ein Todesschrei
+		if _sfx and not headshot:
+			_sfx.play_at(&"enemy_death", head, 2.0)
 		_die(dir.normalized() * impulse * (1.6 if headshot else 1.0), hit_body)
+	elif _sfx and Time.get_ticks_msec() >= _pain_ready_ms:
+		_pain_ready_ms = Time.get_ticks_msec() + 700
+		_sfx.play_at(&"enemy_pain", head, 0.0)
 
 
 func _die(impulse: Vector3, hit_body: PhysicalBone3D) -> void:

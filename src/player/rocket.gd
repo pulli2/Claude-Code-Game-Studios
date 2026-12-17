@@ -21,19 +21,32 @@ func setup(w: WeaponData, pos: Vector3, dir: Vector3, owner_ref: Player, directo
 	_fx = fx
 	_sfx = sfx
 	position = pos
-	var mi := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.03
-	c.bottom_radius = 0.05
-	c.height = 0.45
-	mi.mesh = c
-	mi.rotation.x = PI * 0.5
-	add_child(mi)
+	var round_model := _round_model()
+	if round_model:
+		add_child(round_model)
+	else:
+		var mi := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.03
+		c.bottom_radius = 0.05
+		c.height = 0.45
+		mi.mesh = c
+		mi.rotation.x = PI * 0.5
+		add_child(mi)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.3)
 	l.light_energy = 1.5
 	l.omni_range = 4.0
 	add_child(l)
+
+
+## Echte Panzerbüchsen-Granate (Fach weapons/rocket_round, Spitze nach -z), sonst null.
+static func _round_model() -> Node3D:
+	var list := ModelSlots.files("weapons/rocket_round")
+	if list.is_empty():
+		return null
+	var ps := load(list[0]) as PackedScene
+	return ps.instantiate() as Node3D if ps else null
 
 
 func _ready() -> void:

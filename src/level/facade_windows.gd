@@ -17,7 +17,14 @@ const HOLE_Y := Vector2(0.77, 2.50)
 const REVEAL := 0.18
 const ROOM := 1.6
 ## Anteil der Fenster mit Pflanze; nur bis zu dieser Entfernung vom Spielbereich (x).
-const PLANT_SHARE := 0.3
+const PLANT_SHARE := 0.45
+## Anteil der Zimmer mit Möbeln an der Rückwand: [Fach, Höhe, Unterkante über Fensterbank oder -1 = Boden].
+const FURNISH_SHARE := 0.7
+const BACK_ITEMS := [
+	["shop/painted_wooden_shelves", 1.7, -1.0], ["shop/steel_frame_shelves_02", 1.8, -1.0],
+	["shop/ornate_mirror_01", 0.8, 0.35], ["shop/wall_clock", 0.32, 0.9], ["shop/television_02", 0.5, 0.05],
+	["shop/potted_plant_02", 1.2, -1.0],
+]
 const PLANT_MIN_X := -70.0
 const PLANTS := [["shop/potted_plant_04", 0.95], ["shop/anthurium_botany_01", 0.8], ["shop/ceramic_vase_03", 0.9]]
 
@@ -30,10 +37,11 @@ func _init(mats: LevelMaterials) -> void:
 
 
 ## Öffnungen einer Fassade der Länge [param length] mit [param floors] Geschossen:
-## je Eintrag [u0, u1, y0, y1] (Meter, u ab Fassadenanfang). Erdgeschoss ausgenommen.
-static func holes(length: float, floors: int) -> Array:
+## je Eintrag [u0, u1, y0, y1] (Meter, u ab Fassadenanfang), ab Geschoss [param first]
+## (1 = ohne Erdgeschoss, an der Vorderseite liegen dort die Läden).
+static func holes(length: float, floors: int, first: int = 1) -> Array:
 	var out := []
-	for k in range(1, floors):
+	for k in range(first, floors):
 		var j := 0
 		while j * FIELD + HOLE_U.y <= length + 0.001:
 			out.append([j * FIELD + HOLE_U.x, j * FIELD + HOLE_U.y, k * FIELD + HOLE_Y.x, k * FIELD + HOLE_Y.y])
@@ -43,10 +51,10 @@ static func holes(length: float, floors: int) -> Array:
 
 ## Baut alle Fenster einer Fassade. [param p]: Fassadenanfang auf der Wandebene, [param d]: Richtung
 ## entlang der Fassade, [param n]: nach außen. [param seed_value] wählt Vorhänge, Licht und Pflanzen.
-func build(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: Vector3, length: float, floors: int, seed_value: int) -> void:
+func build(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: Vector3, hole_list: Array, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	for h in holes(length, floors):
+	for h in hole_list:
 		_window(batch, plant_root, p, d, n, h, rng)
 
 
@@ -104,8 +112,29 @@ func _window(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: 
 	_face(batch, wall, at.call(ru1, fy, r1), at.call(ru1, fy, r0), at.call(ru1, cy, r0), at.call(ru1, cy, r1), -d, n)
 	_face(batch, _mat("ceiling_lit" if lit else "ceiling"), at.call(ru0, cy, r0), at.call(ru1, cy, r0), at.call(ru1, cy, r1), at.call(ru0, cy, r1), Vector3.DOWN, n)
 	_face(batch, _mat("room_floor"), at.call(ru0, fy, r1), at.call(ru1, fy, r1), at.call(ru1, fy, r0), at.call(ru0, fy, r0), Vector3.UP, n)
-	# Bild oder Regal an der Rückwand
-	if rng.randf() < 0.6:
+	# Einrichtung: echte Modelle (Regal, Spiegel, Uhr, Fernseher, Deckenlampe) nahe am Spielbereich,
+	# weiter weg ein gerahmtes Bild an der Rückwand
+	var near := plant_root != null and p.x > PLANT_MIN_X
+	var placed := false
+	if near and rng.randf() < FURNISH_SHARE:
+		var spec: Array = BACK_ITEMS[rng.randi_range(0, BACK_ITEMS.size() - 1)]
+		var m := ModelSlots.instance_fitted(spec[0], float(spec[1]), rng.randi_range(0, 3), true)
+		if m:
+			_no_shadow(m)
+			plant_root.add_child(m)
+			var bu := lerpf(u0 + 0.2, u1 - 0.2, rng.randf())
+			var model_y := fy if float(spec[2]) < 0.0 else y0 + float(spec[2])
+			m.position = at.call(bu, model_y, r1 + 0.22)
+			m.look_at(m.position + n, Vector3.UP)
+			m.rotate_object_local(Vector3.UP, PI)
+			placed = true
+		if rng.randf() < 0.5:
+			var lamp := ModelSlots.instance_fitted("shop/modern_ceiling_lamp_01", 0.45, 0, true)
+			if lamp:
+				_no_shadow(lamp)
+				plant_root.add_child(lamp)
+				lamp.position = at.call(mid, cy - 0.45, (r0 + r1) * 0.5)
+	if not placed and rng.randf() < 0.6:
 		var px := lerpf(u0 + 0.1, u1 - 0.6, rng.randf())
 		_box(batch, _mat("picture_frame"), at, px, px + 0.5, y0 + 0.55, y0 + 0.92, r1 + 0.001, r1 + 0.025)
 		_face(batch, _mat("picture_%d" % rng.randi_range(0, 3)), at.call(px + 0.04, y0 + 0.59, r1 + 0.03), at.call(px + 0.46, y0 + 0.59, r1 + 0.03), at.call(px + 0.46, y0 + 0.88, r1 + 0.03), at.call(px + 0.04, y0 + 0.88, r1 + 0.03), n, n, true)
@@ -113,9 +142,11 @@ func _window(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: 
 	var cur := "curtain_%d" % rng.randi_range(0, 4)
 	var ct := t0 - 0.08
 	var cw := lerpf(0.3, 0.55, rng.randf())
-	_face(batch, _mat(cur), at.call(u0 - 0.15, y0 - 0.3, ct), at.call(u0 + cw, y0 - 0.3, ct), at.call(u0 + cw, y1 + 0.1, ct), at.call(u0 - 0.15, y1 + 0.1, ct), n, n)
+	_curtain(batch, _mat(cur), at, u0 - 0.15, u0 + cw, y0 - 0.3, y1 + 0.1, ct, n)
 	cw = lerpf(0.3, 0.55, rng.randf())
-	_face(batch, _mat(cur), at.call(u1 - cw, y0 - 0.3, ct), at.call(u1 + 0.15, y0 - 0.3, ct), at.call(u1 + 0.15, y1 + 0.1, ct), at.call(u1 - cw, y1 + 0.1, ct), n, n)
+	_curtain(batch, _mat(cur), at, u1 - cw, u1 + 0.15, y0 - 0.3, y1 + 0.1, ct, n)
+	# Gardinenstange
+	_box(batch, _mat("handle"), at, u0 - 0.25, u1 + 0.25, y1 + 0.1, y1 + 0.13, ct - 0.02, ct + 0.01)
 	if rng.randf() < 0.3:
 		# Rollo halb unten
 		var ry := lerpf(trans - 0.1, y1 - 0.2, rng.randf())
@@ -124,7 +155,7 @@ func _window(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: 
 	_box(batch, _mat("frame"), at, u0 - 0.05, u1 + 0.05, y0 - 0.02, y0 + 0.01, t0 - 0.22, t0)
 	if plant_root and rng.randf() < PLANT_SHARE and p.x > PLANT_MIN_X:
 		var spec: Array = PLANTS[rng.randi_range(0, PLANTS.size() - 1)]
-		var m := ModelSlots.instance_fitted(spec[0], 0.32 * float(spec[1]), rng.randi_range(3, 5), true)
+		var m := ModelSlots.instance_fitted(spec[0], 0.42 * float(spec[1]), rng.randi_range(3, 5), true)
 		if m:
 			_no_shadow(m)
 			plant_root.add_child(m)
@@ -133,6 +164,31 @@ func _window(batch: MeshBatcher, plant_root: Node3D, p: Vector3, d: Vector3, n: 
 
 
 # ---------------------------------------------------------------- Geometrie
+
+## Vorhang mit echten Falten: senkrechte Bahnen im Zickzack (Faltentiefe 4–5 cm, etwa alle 9 cm).
+func _curtain(batch: MeshBatcher, mat: Material, at: Callable, ua: float, ub: float, ya: float, yb: float, t: float, n: Vector3) -> void:
+	var count := maxi(4, int((ub - ua) / 0.11))
+	var prev_u := ua
+	var prev_t := t
+	for i in range(1, count + 1):
+		var u := lerpf(ua, ub, float(i) / float(count))
+		var tt := t + (0.07 if i % 2 == 1 else 0.0)
+		var a: Vector3 = at.call(prev_u, ya, prev_t)
+		var b: Vector3 = at.call(u, ya, tt)
+		var normal := (b - a).cross(Vector3.UP).normalized()
+		if normal.dot(n) < 0.0:
+			normal = -normal
+		var c: Vector3 = at.call(u, yb, tt)
+		var e: Vector3 = at.call(prev_u, yb, prev_t)
+		var u_a := (prev_u - ua)
+		var u_b := (u - ua)
+		if (b - a).cross(c - b).dot(normal) < 0.0:
+			batch.quad(mat, a, e, c, b, normal, Vector2(u_a, yb - ya), Vector2(u_a, 0), Vector2(u_b, 0), Vector2(u_b, yb - ya))
+		else:
+			batch.quad(mat, a, b, c, e, normal, Vector2(u_a, yb - ya), Vector2(u_b, yb - ya), Vector2(u_b, 0), Vector2(u_a, 0))
+		prev_u = u
+		prev_t = tt
+
 
 ## Viereck mit Normale [param normal]; UV in Metern (bei [param whole] das Bild genau einmal).
 func _face(batch: MeshBatcher, mat: Material, a: Vector3, b: Vector3, c: Vector3, e: Vector3, normal: Vector3, _n: Vector3, whole: bool = false) -> void:
@@ -201,7 +257,11 @@ func _mat(key: String) -> Material:
 			m = s.duplicate() as StandardMaterial3D
 			m.albedo_color = Color(0.85, 0.83, 0.8)
 		"room":
-			m.albedo_color = Color(0.2, 0.18, 0.16)
+			var w := _mats._from_files(&"facade_white_plaster_02")
+			if w:
+				m = w.duplicate() as StandardMaterial3D
+				m.uv1_scale = Vector3(0.5, 0.5, 1)
+			m.albedo_color = Color(0.5, 0.47, 0.43)
 			m.roughness = 0.9
 		"room_lit":
 			m.albedo_color = Color(0.45, 0.37, 0.28)
@@ -231,6 +291,7 @@ func _mat(key: String) -> Material:
 			if key.begins_with("curtain_"):
 				var cols := [Color(0.92, 0.88, 0.8), Color(0.62, 0.2, 0.18), Color(0.45, 0.55, 0.62), Color(0.96, 0.96, 0.94), Color(0.5, 0.56, 0.4)]
 				m.albedo_texture = _curtain_tex()
+				m.uv1_scale = Vector3(0.35, 1, 1)
 				m.albedo_color = cols[int(key.substr(8)) % cols.size()]
 				m.roughness = 0.95
 				m.cull_mode = BaseMaterial3D.CULL_DISABLED

@@ -26,7 +26,7 @@ const CURB_WEIGHTS := {
 const CAPS := {"bus_shelter": 1, "litfass": 2, "mailbox": 2, "parked_car": 4, "bike_rack": 5}
 ## Platzbedarf (Radius) am Boden.
 const FOOTPRINT := {
-	"bench": 1.0, "bollards": 1.6, "bike_rack": 1.3, "mailbox": 0.35, "litfass": 0.8, "planter": 0.7,
+	"bench": 1.3, "bollards": 1.6, "bike_rack": 1.3, "mailbox": 0.35, "litfass": 0.8, "planter": 0.7,
 	"crowd_barrier": 1.2, "trashbags": 0.8, "bus_shelter": 2.6, "parked_car": 2.4, "red_barrier": 1.2,
 	"drum": 0.45,
 }
@@ -384,6 +384,12 @@ func _model(kind: String, pick: int) -> Node3D:
 
 func _bench() -> Node3D:
 	var root := StaticBody3D.new()
+	# echte Parkbank (Holz und Stahl, 2,45 m) im Fach props/bench, sonst die gebaute
+	var m := ModelSlots.instance_fitted("props/bench", 0.87, 0, true)
+	if m:
+		root.add_child(m)
+		_shape(root, Vector3(2.4, 0.9, 0.62), Vector3(0, 0.45, 0))
+		return root
 	var steel := _mat("steel_dark")
 	var wood := _mat("bench_wood")
 	for sx in [-0.75, 0.75]:
