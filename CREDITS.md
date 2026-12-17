@@ -41,3 +41,11 @@ https://ambientcg.com
 
 **Mixamo (Adobe):** Soldaten Ch05, Ch15, Ch45, Ch49 und Animationen; Nutzung im Spiel erlaubt,
 Rohdateien werden nicht weitergegeben.
+
+## Klänge
+
+- Sonniss #GameAudioGDC Bundle 2026 (lizenzfrei, keine Namensnennung nötig): Explosionen
+  (Federico Soler – Effective Trailer Booms Vol. 2), Treffer (344 Audio – Cinematic Fight Vol. 1),
+  Nachladen (Epic Stock Media – HD Lock And Mechanism), Leer-Klicken (Epic Stock Media – HD Game
+  Materials), Alarm (Epic Stock Media – AAA Game Character Police Officer), Straßenatmosphäre
+  (Sonik Sound Library – Urban Life). Rohdateien liegen nur lokal.

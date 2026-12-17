@@ -187,3 +187,6 @@ assets/textures/**/*.*
 !assets/textures/README.md
 assets/hdri/**/*.*
 !assets/hdri/README.md
+# Sonniss-GDC-Klänge: Lizenz erlaubt keine Weitergabe der Rohdateien
+assets/audio/**/*.*
+!assets/audio/README.md

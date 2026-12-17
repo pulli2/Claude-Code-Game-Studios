@@ -2,10 +2,19 @@ class_name SfxBank
 extends Node
 ## Klänge aus Code (wie im Original per WebAudio synthetisiert): Schüsse je Waffe,
 ## gegnerische Schüsse, Treffer, Kopftreffer, Aufheben, Explosion, Leer-Klicken, Schmerz, Alarm.
-## Platzhalter, bis echte Aufnahmen (z. B. Sonniss GDC Bundle) eingesetzt werden.
+## Liegen echte Aufnahmen in res://assets/audio/sfx/<id>/ (ogg/wav), ersetzen sie den
+## synthetischen Klang; bei mehreren Dateien wird zufällig gewechselt. Eine Schleife in
+## res://assets/audio/ambience/ läuft als Straßenatmosphäre.
+
+const SFX_ROOT := "res://assets/audio/sfx"
+const AMBIENCE_ROOT := "res://assets/audio/ambience"
+## Lautstärke der Atmosphäre (dB).
+@export var ambience_db: float = -14.0
 
 const RATE := 22050
 var _streams: Dictionary = {}
+var _variants: Dictionary = {}
+var _ambience: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
 
@@ -26,6 +35,64 @@ func _ready() -> void:
 	_streams[&"hurt"] = _shot(0.18, 400.0, 150.0, 0.5)
 	_streams[&"alert"] = _chirp(0.25, 500.0, 300.0, 0.35)
 	_streams[&"reload"] = _clicks()
+	for id in _streams.keys():
+		var rec := recordings(SFX_ROOT.path_join(String(id)))
+		if not rec.is_empty():
+			_variants[id] = rec
+	_start_ambience()
+
+
+## Lädt alle Klangdateien eines Ordners (leer, wenn der Ordner fehlt).
+static func recordings(dir_path: String) -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	var names := PackedStringArray()
+	for f in dir.get_files():
+		var ext := f.get_extension().to_lower()
+		if ext == "import":
+			f = f.get_basename()
+			ext = f.get_extension().to_lower()
+		if ext in ["ogg", "wav", "mp3"] and not f in names:
+			names.append(f)
+	names.sort()
+	for f in names:
+		var path := dir_path.path_join(f)
+		var s: AudioStream = null
+		if ResourceLoader.exists(path):
+			s = load(path) as AudioStream
+		elif f.get_extension().to_lower() == "wav":
+			s = AudioStreamWAV.load_from_file(path)
+		elif f.get_extension().to_lower() == "ogg":
+			s = AudioStreamOggVorbis.load_from_file(path)
+		if s:
+			out.append(s)
+	return out
+
+
+func _stream(id: StringName) -> AudioStream:
+	if _variants.has(id):
+		var v: Array = _variants[id]
+		return v[_rng.randi() % v.size()]
+	return _streams.get(id)
+
+
+func _start_ambience() -> void:
+	var rec := recordings(AMBIENCE_ROOT)
+	if rec.is_empty():
+		return
+	var s := rec[0]
+	if s is AudioStreamOggVorbis:
+		(s as AudioStreamOggVorbis).loop = true
+	elif s is AudioStreamWAV:
+		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "Atmosphaere"
+	_ambience.stream = s
+	_ambience.volume_db = ambience_db
+	add_child(_ambience)
+	_ambience.play()
 
 
 ## Spielt [param id] ohne Raumklang (Spielerwaffen, Oberfläche).
@@ -33,7 +100,7 @@ func play(id: StringName, volume_db: float = 0.0) -> void:
 	if not _streams.has(id):
 		return
 	var p := AudioStreamPlayer.new()
-	p.stream = _streams[id]
+	p.stream = _stream(id)
 	p.volume_db = volume_db
 	p.pitch_scale = _rng.randf_range(0.94, 1.06)
 	add_child(p)
@@ -46,7 +113,7 @@ func play_at(id: StringName, pos: Vector3, volume_db: float = 0.0) -> void:
 	if not _streams.has(id) or not is_inside_tree():
 		return
 	var p := AudioStreamPlayer3D.new()
-	p.stream = _streams[id]
+	p.stream = _stream(id)
 	p.volume_db = volume_db
 	p.unit_size = 8.0
 	p.max_distance = 90.0
