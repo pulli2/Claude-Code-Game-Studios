@@ -240,6 +240,10 @@ func _act(dt: float) -> void:
 		_reload()
 	if _shoot_hold > 0.0:
 		want *= 0.0
+	# Während Nachladen oder Trefferreaktion bleibt der Gegner stehen; sonst gleitet er
+	# mit stillen Beinen seitwärts, weil die Ganzkörper-Animation die Laufbewegung ersetzt.
+	if visual.is_busy():
+		want *= 0.0
 	if nav.avoidance_enabled and want.length() > 0.01:
 		nav.velocity = want
 	else:

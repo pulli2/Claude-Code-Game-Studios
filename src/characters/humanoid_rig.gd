@@ -75,6 +75,14 @@ static func build(tint: Color, gun_model: StringName, seed_value: int) -> Skelet
 	var gun := Node3D.new()
 	gun.name = "Gun"
 	var long := gun_model == &"lmg"
+	if _real_gun(gun):
+		var att0 := BoneAttachment3D.new()
+		att0.name = "GunSocket"
+		att0.bone_name = PREFIX + "RightHand"
+		sk.add_child(att0)
+		gun.position = Vector3(0, -0.07, 0)
+		att0.add_child(gun)
+		return sk
 	var body := MeshInstance3D.new()
 	body.mesh = _box(Vector3(0.06, 0.1, 0.62 if not long else 0.8))
 	body.material_override = metal
@@ -102,6 +110,31 @@ static func build(tint: Color, gun_model: StringName, seed_value: int) -> Skelet
 	gun.position = Vector3(0, -0.07, 0)
 	att.add_child(gun)
 	return sk
+
+
+## Echtes Gewehr (Fach weapons/mg, z. B. AKM) statt Klötzen. Das Modell liegt mit dem Lauf
+## nach -z; gedreht, damit er nach +z zeigt, Griff an der Hand (Ursprung). Gibt false zurück,
+## wenn das Fach leer ist.
+static func _real_gun(gun: Node3D) -> bool:
+	var list := ModelSlots.files("weapons/mg")
+	if list.is_empty():
+		return false
+	var ps := load(list[0]) as PackedScene
+	if ps == null:
+		return false
+	var model := ps.instantiate() as Node3D
+	var box := ModelSlots._bounds(model, Transform3D.IDENTITY)
+	var turn := Node3D.new()
+	turn.rotation.y = PI
+	gun.add_child(turn)
+	turn.add_child(model)
+	# hinteres Ende (Schaft, +z im Modell) 0,33 m hinter der Hand, Oberkante 0,08 m über der Hand
+	model.position = Vector3(-box.get_center().x, 0.08 - box.end.y, 0.33 - box.end.z)
+	var muzzle := Marker3D.new()
+	muzzle.name = "Muzzle"
+	muzzle.position = Vector3(0, 0.03, box.size.z - 0.33)
+	gun.add_child(muzzle)
+	return true
 
 
 static func _limb(sk: Skeleton3D, bone: String, child: String, radius: float, mat: Material) -> void:

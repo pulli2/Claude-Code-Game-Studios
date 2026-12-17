@@ -18,6 +18,7 @@ var _muzzle: Node3D
 var _dead: bool = false
 var _current: StringName = &""
 var _oneshot_left: float = 0.0
+var _cfg: CharacterModelData
 var _proc: ProceduralAnimator
 
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 
 
 func _setup_mixamo(data: EnemyData, cfg: CharacterModelData, seed_value: int) -> void:
+	_cfg = cfg
 	var chars := MixamoLibrary.available_characters(cfg)
 	var ps := load(chars[seed_value % chars.size()]) as PackedScene
 	if ps == null:
@@ -156,9 +158,16 @@ func animate(dt: float, local_velocity: Vector2, aiming: bool, crouching: bool, 
 		anim = &"walk" if speed >= 0.25 and _anim.has_animation(&"walk") else &"idle"
 	_play(anim, 0.2)
 	if anim in [&"walk", &"run", &"walk_back", &"strafe_left", &"strafe_right"]:
-		_anim.speed_scale = clampf(speed / (3.6 if anim == &"run" else 1.4), 0.6, 1.6)
+		var natural: float = _cfg.natural_speed.get(String(anim), 3.6 if anim == &"run" else 1.4) if _cfg else 1.4
+		_anim.speed_scale = clampf(speed / natural, 0.6, 2.2)
 	else:
 		_anim.speed_scale = 1.0
+
+
+## true, solange eine Ganzkörper-Animation (Nachladen, Trefferreaktion) läuft und die
+## Beine nicht laufen können.
+func is_busy() -> bool:
+	return _oneshot_left > 0.0 and _proc == null
 
 
 ## Kurze Trefferreaktion.

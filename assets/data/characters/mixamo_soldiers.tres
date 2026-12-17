@@ -14,10 +14,17 @@ animation_files = {
 "idle": "Rifle Idle.fbx",
 "reload": "Reloading.fbx",
 "run": "Rifle Run.fbx",
-"strafe_left": "Strafe Left.fbx",
-"strafe_right": "Strafe Right.fbx",
+"strafe_left": "Walk Left.fbx",
+"strafe_right": "Walk Right.fbx",
 "walk": "Rifle Walk.fbx",
 "walk_back": "Walk Backward.fbx"
+}
+natural_speed = {
+"run": 2.9,
+"strafe_left": 1.78,
+"strafe_right": 1.78,
+"walk": 1.08,
+"walk_back": 1.78
 }
 strip_root_motion = true
 target_height = 1.8

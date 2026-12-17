@@ -17,3 +17,6 @@ extends Resource
 @export var strip_root_motion: bool = true
 ## Größe der Figur in Metern (Mixamo-Figuren werden darauf skaliert).
 @export var target_height: float = 1.8
+## Natürliche Laufgeschwindigkeit jeder Animation in m/s (aus der Hüftbewegung der Mixamo-Datei).
+## Die Abspielgeschwindigkeit wird daran angepasst, damit die Füße nicht rutschen.
+@export var natural_speed: Dictionary = {}
