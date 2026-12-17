@@ -15,19 +15,24 @@ const TEXTURE_ROOT := "res://assets/textures"
 ## Materialien ohne eigenen Texturordner nehmen den eines verwandten Materials.
 const ALIASES := {&"curb": &"concrete", &"parapet": &"concrete", &"roof": &"asphalt"}
 
-## Gemalte Fassadenfenster und wo sie im 1024er Fassadenfeld liegen (linke obere Ecke).
+## Gemalte Fassadenfenster, Fensterumrahmungen und wo sie im Fassadenfeld liegen (linke obere Ecke,
+## in Pixeln des 2048er Feldes = 3 × 3 m).
 const WINDOW_DIR := "res://assets/textures/facade_windows/"
 const WINDOW_VARIANTS := 6
-const WINDOW_ORIGIN := Vector2i(232, 140)
+const WINDOW_ORIGIN := Vector2i(464, 280)
+## Kantenlänge eines Fassadenfeldes in Pixeln (3 m), also rund 680 Pixel pro Meter.
+const FIELD_PX := 2048
 
-## Fassaden: Fototextur (Ordner) und Farbton. Fenster werden auf die Fototextur gemalt.
+## Fassaden: Fototextur (Ordner), Farbton, Meter pro Foto (1, 1,5 oder 3, damit das Feld nahtlos
+## kachelt) und Art der Fensterumrahmung (Putz: Stuckrahmen mit Verdachung, Ziegel: Ziegelsturz).
+## Die Fotos sind Poly-Haven-Scans (CC0) in 2K aus 4K-Vorlagen.
 const FACADES := {
-	&"fBrick": [&"facade_brick", Color(1, 1, 1)],
-	&"fBrickL": [&"facade_brick_light", Color(1, 1, 1)],
-	&"fPlaster": [&"facade_plaster", Color(1, 1, 1)],
-	&"fPlasterL": [&"facade_plaster_light", Color(1.08, 1.06, 1.02)],
-	&"fBlue": [&"facade_plaster_light", Color(0.86, 0.95, 1.08)],
-	&"fGrey": [&"concrete", Color(0.86, 0.86, 0.88)],
+	&"fBrick": [&"facade_brick_wall_001", Color(1, 1, 1), 1.0, &"brick"],
+	&"fBrickL": [&"facade_brick_4", Color(1, 1, 1), 1.0, &"brick"],
+	&"fPlaster": [&"facade_painted_plaster_wall", Color(1.06, 0.99, 0.88), 3.0, &"plaster"],
+	&"fPlasterL": [&"facade_white_plaster_02", Color(1.02, 1.0, 0.97), 3.0, &"plaster"],
+	&"fBlue": [&"facade_plaster_grey_04", Color(0.9, 0.97, 1.06), 3.0, &"plaster"],
+	&"fGrey": [&"facade_beige_wall_002", Color(1, 1, 1), 3.0, &"plaster"],
 }
 
 
@@ -35,7 +40,7 @@ func get_mat(id: StringName) -> StandardMaterial3D:
 	if not _cache.has(id):
 		var real: StandardMaterial3D = null
 		if FACADES.has(id):
-			real = _facade_photo(FACADES[id][0], FACADES[id][1])
+			real = _facade_photo(FACADES[id][0], FACADES[id][1], FACADES[id][2], FACADES[id][3])
 		else:
 			real = _from_files(id)
 			if real == null and ALIASES.has(id):
@@ -66,53 +71,89 @@ func _find_maps(id: StringName) -> Dictionary:
 	return out
 
 
-## Fassade aus Fototextur: ein Feld = 3 × 3 m mit einem Fenster; die Fototextur wird 2 × 2 gekachelt
-## (ein Foto ≈ 1,5 m, passend zu Poly-Haven-Ziegeln). Nur blit/fill, damit der Aufbau schnell bleibt.
-func _facade_photo(folder: StringName, tint: Color) -> StandardMaterial3D:
+## Fassade aus Fototextur: ein Feld = 3 × 3 m (2048 Pixel) mit einem Fenster; das Foto wird je nach
+## [param photo_m] 1-, 2- oder 3-mal gekachelt. Darauf kommen Fensterumrahmung und gemaltes Fenster
+## (Farbe, Normal, Rauheit). Die Bilder werden komprimiert, damit sie wenig Grafikspeicher brauchen.
+func _facade_photo(folder: StringName, tint: Color, photo_m: float, surround: StringName) -> StandardMaterial3D:
 	var maps := _find_maps(folder)
 	if not maps.has("albedo"):
 		return null
-	const S := 1024
-	const H := S / 2
-	# Fenster im 128er-Raster des Platzhalters (x 38–90, y 26–92), hier ×8
-	var win := Rect2i(304, 208, 416, 528)
-	var frame := win.grow(24)
-	var reveal := frame.grow(14)
-	var sill := Rect2i(win.position.x - 48, win.end.y + 24, win.size.x + 96, 32)
-	var albedo := _tile_photo(maps["albedo"], S, H, Image.FORMAT_RGB8)
+	const S := FIELD_PX
+	var tile := ceili(float(S) * photo_m / 3.0)
+	const K := FIELD_PX / 1024
+	var win := Rect2i(304 * K, 208 * K, 416 * K, 528 * K)
+	var frame := win.grow(24 * K)
+	var reveal := frame.grow(14 * K)
+	var sill := Rect2i(win.position.x - 48 * K, win.end.y + 24 * K, win.size.x + 96 * K, 32 * K)
+	var albedo := _tile_photo(maps["albedo"], S, tile, Image.FORMAT_RGB8)
 	var painted := _window_images(folder)
+	var deco := _overlay_images(surround)
+	if deco.has("albedo"):
+		_stamp(albedo, deco["albedo"], Vector2i.ZERO)
 	if painted.is_empty():
 		_flat_window(albedo, win, frame, reveal, sill)
 	else:
-		_stamp(albedo, painted["albedo"])
+		_stamp(albedo, painted["albedo"], WINDOW_ORIGIN)
 	albedo.generate_mipmaps()
+	_compress(albedo, Image.COMPRESS_SOURCE_SRGB)
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(albedo)
 	m.albedo_color = tint
 	m.vertex_color_use_as_albedo = true
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if maps.has("normal"):
-		var n := _tile_photo(maps["normal"], S, H, Image.FORMAT_RGB8)
+		var n := _tile_photo(maps["normal"], S, tile, Image.FORMAT_RGB8)
+		if deco.has("normal"):
+			_stamp(n, deco["normal"], Vector2i.ZERO)
 		if painted.has("normal"):
-			_stamp(n, painted["normal"])
+			_stamp(n, painted["normal"], WINDOW_ORIGIN)
 		else:
 			n.fill_rect(reveal, Color(0.5, 0.5, 1.0))
 			n.fill_rect(sill, Color(0.5, 0.5, 1.0))
 		n.generate_mipmaps()
+		_compress(n, Image.COMPRESS_SOURCE_NORMAL)
 		m.normal_enabled = true
 		m.normal_texture = ImageTexture.create_from_image(n)
 	if maps.has("rough"):
-		var r := _tile_photo(maps["rough"], S, H, Image.FORMAT_RGB8)
+		var r := _tile_photo(maps["rough"], S, tile, Image.FORMAT_RGB8)
 		if painted.has("rough"):
-			_stamp(r, painted["rough"])
+			_stamp(r, painted["rough"], WINDOW_ORIGIN)
 		else:
 			r.fill_rect(frame, Color(0.5, 0.5, 0.5))
 			r.fill_rect(win, Color(0.06, 0.06, 0.06))
 		r.generate_mipmaps()
+		_compress(r, Image.COMPRESS_SOURCE_GENERIC)
 		m.roughness_texture = ImageTexture.create_from_image(r)
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.roughness = 1.0
 	return m
+
+
+## Grafikkarten-Kompression (BC/S3TC), wo die Plattform sie anbietet; sonst bleibt das Bild, wie es ist.
+static func _compress(img: Image, source: Image.CompressSource) -> void:
+	if OS.has_feature("pc") and not OS.has_feature("headless"):
+		img.compress(Image.COMPRESS_S3TC, source)
+
+
+## Fensterumrahmung und Geschossband (surround_<art>.png und _n.png) für das ganze Feld.
+func _overlay_images(kind: StringName) -> Dictionary:
+	var out := {}
+	for pair in [["albedo", ".png"], ["normal", "_n.png"]]:
+		var img := _load_rgba(WINDOW_DIR + "surround_%s%s" % [kind, pair[1]])
+		if img:
+			out[pair[0]] = img
+	return out
+
+
+static func _load_rgba(path: String) -> Image:
+	if not ResourceLoader.exists(path):
+		return null
+	var img := (load(path) as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 ## Einfaches gemaltes Fenster (Ersatz, falls die gemalten Fensterbilder fehlen).
@@ -138,27 +179,22 @@ func _window_images(folder: StringName) -> Dictionary:
 		if FACADES[keys[i]][0] == folder:
 			variant = i
 			break
-	variant = (variant + hash(folder)) % WINDOW_VARIANTS
+	variant = absi(variant + hash(folder)) % WINDOW_VARIANTS
 	var base := WINDOW_DIR + "win_%d" % variant
 	for pair in [["albedo", ".png"], ["normal", "_n.png"], ["rough", "_r.png"]]:
-		var path: String = base + pair[1]
-		if ResourceLoader.exists(path):
-			var img := (load(path) as Texture2D).get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.clear_mipmaps()
-			img.convert(Image.FORMAT_RGBA8)
+		var img := _load_rgba(base + pair[1])
+		if img:
 			out[pair[0]] = img
 	if not out.has("albedo"):
 		return {}
 	return out
 
 
-## Setzt ein gemaltes Fensterbild (mit Transparenz) an seine Stelle im 1024er Fassadenfeld.
-func _stamp(dst: Image, src: Image) -> void:
+## Setzt ein gemaltes Bild (mit Transparenz) bei [param at] ins Fassadenfeld.
+func _stamp(dst: Image, src: Image, at: Vector2i) -> void:
 	var tmp := dst.duplicate() as Image
 	tmp.convert(Image.FORMAT_RGBA8)
-	tmp.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), WINDOW_ORIGIN)
+	tmp.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), at)
 	tmp.convert(dst.get_format())
 	dst.copy_from(tmp)
 
@@ -171,8 +207,9 @@ func _tile_photo(path: String, size: int, tile: int, fmt: Image.Format) -> Image
 	src.convert(fmt)
 	src.resize(tile, tile, Image.INTERPOLATE_BILINEAR)
 	var img := Image.create(size, size, false, fmt)
-	for ty in size / tile:
-		for tx in size / tile:
+	var n := ceili(float(size) / float(tile))
+	for ty in n:
+		for tx in n:
 			img.blit_rect(src, Rect2i(0, 0, tile, tile), Vector2i(tx * tile, ty * tile))
 	return img
 

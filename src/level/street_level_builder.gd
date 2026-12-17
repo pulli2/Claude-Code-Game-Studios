@@ -7,6 +7,8 @@ extends RefCounted
 const LEVEL_PATH := "res://assets/data/levels/k1_l1_strasse.json"
 ## Seed für die Auswahl der Läden (Namen, Zustand, Markisen).
 const SHOP_SEED := 4711
+## Höhe des Erdgeschosses (Ladenzone) in Metern.
+const GROUND_H := 3.0
 
 var mats := LevelMaterials.new()
 var props: Props
@@ -61,6 +63,21 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 		props.dumpster(prop_root, d[0], d[1])
 	for t in level["trees"]:
 		props.tree(prop_root, t[0], t[1], int(t[0] * 3 + t[1] * 7))
+	# Kulissenstraße hinter der Sperre: geparkte Autos und Laternen wie im Spielbereich
+	for c in level.get("backdrop", {}).get("cars", []):
+		var bcol: Array = c[3]
+		props.car(prop_root, c[0], c[1], int(c[2]) == 1, Color(bcol[0], bcol[1], bcol[2]), c[4], c[5])
+	var bl: Array = level.get("backdrop", {}).get("lamps", [])
+	if bl.size() == 3:
+		var lx: float = bl[0]
+		var side := 0
+		while lx > float(bl[1]):
+			if side % 2 == 0:
+				props.lamp(prop_root, lx, -7.6, Vector3.BACK)
+			else:
+				props.lamp(prop_root, lx, 7.6, Vector3.FORWARD)
+			lx -= float(bl[2]) * 0.5
+			side += 1
 	for t in level.get("backdrop", {}).get("trees", []):
 		props.tree(prop_root, t[0], t[1], int(t[0] * 3 + t[1] * 7))
 	for bal in layout.balconies:
@@ -167,7 +184,10 @@ func _buildings(batch: MeshBatcher, world: StaticBody3D, list: Array[StreetLayou
 		var mat := mats.get_mat(b.facade)
 		var along_x := absf(b.front.z) > 0.5
 		var u0 := b.lo.x if along_x else b.lo.z
-		batch.box(mat, b.lo, b.hi, Vector2(3, 3), 1 | 2 | 16 | 32, Color.WHITE, u0)
+		# Vorderseite erst ab dem ersten Stock; das Erdgeschoss baut _shopfront mit Öffnungen für die Läden
+		var ff := _front_flag(b.front)
+		batch.box(mat, b.lo, b.hi, Vector2(3, 3), (1 | 2 | 16 | 32) & ~ff, Color.WHITE, u0)
+		batch.box(mat, Vector3(b.lo.x, GROUND_H, b.lo.z), b.hi, Vector2(3, 3), ff, Color.WHITE, u0)
 		batch.box(mats.get_mat(&"roof"), Vector3(b.lo.x, b.hi.y, b.lo.z), Vector3(b.hi.x, b.hi.y + 0.01, b.hi.z), Vector2(4, 4), 4)
 		_collider(world, b.lo, b.hi)
 		# Brüstung an der Vorderkante, Gesims über dem Erdgeschoss
@@ -207,11 +227,46 @@ func _cornice(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 	batch.box(mats.get_mat(&"concrete"), Vector3(minf(lo.x, hi.x), lo.y, minf(lo.z, hi.z)), Vector3(maxf(lo.x, hi.x), hi.y, maxf(lo.z, hi.z)), Vector2(2, 2))
 
 
+## Bitmaske der Quaderseite, die in Richtung [param front] zeigt (siehe MeshBatcher.box).
+static func _front_flag(front: Vector3) -> int:
+	if front.z > 0.5:
+		return 16
+	if front.z < -0.5:
+		return 32
+	return 1 if front.x > 0.5 else 2
+
+
+## Erdgeschoss-Fassade (0 bis GROUND_H) mit Aussparungen [param holes] = [[u0, u1, y0, y1], …]
+## (u ab Fassadenanfang, nach u sortiert, ohne Überlappung).
+func _ground_wall(batch: MeshBatcher, b: StreetLayout.Building, holes: Array) -> void:
+	var span := _face_span(b)
+	var p: Vector3 = span[0]
+	var d: Vector3 = span[1]
+	var l: float = span[2]
+	var mat := mats.get_mat(b.facade)
+	var ff := _front_flag(b.front)
+	var u_org := b.lo.x if absf(b.front.z) > 0.5 else b.lo.z
+	var piece := func(u0: float, u1: float, y0: float, y1: float) -> void:
+		if u1 - u0 < 0.001 or y1 - y0 < 0.001:
+			return
+		var q0 := p + d * u0
+		var q1 := p + d * u1
+		batch.box(mat, Vector3(minf(q0.x, q1.x), y0, minf(q0.z, q1.z)), Vector3(maxf(q0.x, q1.x), y1, maxf(q0.z, q1.z)), Vector2(3, 3), ff, Color.WHITE, u_org)
+	var cur := 0.0
+	for h in holes:
+		piece.call(cur, h[0], 0.0, GROUND_H)
+		piece.call(h[0], h[1], 0.0, h[2])
+		piece.call(h[0], h[1], h[3], GROUND_H)
+		cur = h[1]
+	piece.call(cur, l, 0.0, GROUND_H)
+
+
 func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 	var span := _face_span(b)
 	var p: Vector3 = span[0] + b.front * 0.04
 	var d: Vector3 = span[1]
 	var l: float = span[2]
+	var holes: Array = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = b.seed_value
 	var x := 0.4
@@ -233,8 +288,15 @@ func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 				q0 = c
 				q1 = a
 			batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+		else:
+			var lay := ShopFronts.layout_span((c - a).length())
+			var win: Vector2 = lay["window"]
+			var door: Vector2 = lay["door"]
+			holes.append([x + win.x, x + win.y, ShopFronts.SILL, ShopFronts.GLASS_TOP])
+			holes.append([x + door.x, x + door.y, 0.0, ShopFronts.GLASS_TOP])
 		fronts.append({"a": a - n * 0.04, "c": c - n * 0.04, "n": n, "kind": kind})
 		x += seg + 0.6
+	_ground_wall(batch, b, holes)
 
 
 func _rooftop(batch: MeshBatcher, b: StreetLayout.Building) -> void:
@@ -266,6 +328,11 @@ func _backdrop(batch: MeshBatcher, world: StaticBody3D) -> void:
 		# Bordstein an der Fahrbahnseite
 		var zc: float = w[1] if absf(w[1]) < absf(w[3]) else w[3]
 		batch.box(mats.get_mat(&"curb"), Vector3(w[0], 0, zc - 0.075), Vector3(w[2], 0.16, zc + 0.075), Vector2(1, 1), 1 | 2 | 4 | 16 | 32)
+	# Mittelmarkierung
+	var mx: float = g[2] - 3.0
+	while mx > g[0]:
+		batch.box(mats.get_mat(&"white"), Vector3(mx - 3.0, 0, -0.1), Vector3(mx, 0.012, 0.1), Vector2(1, 1), 4)
+		mx -= 6.0
 	var far := StreetLayout.new()
 	far.compute({"building_rows": bd["building_rows"], "facades": data["facades"], "row_rotation": data.get("row_rotation", {})})
 	_buildings(batch, world, far.buildings)

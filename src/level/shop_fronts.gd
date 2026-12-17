@@ -1,12 +1,9 @@
 class_name ShopFronts
 extends RefCounted
-## Ladenfronten im Erdgeschoss: Schaufenster mit beleuchtetem Innenraum (Innenraum-Shader),
-## Ladentür, Rahmen, Sockel, Ladenschild mit Namen und teils Markise. Ein Teil der Läden ist
-## im Kampfgebiet verrammelt, halb zugerollt oder zerstört. Auswahl deterministisch per Seed.
-
-const INTERIOR_SHADER := preload("res://src/level/shaders/shop_interior.gdshader")
-## Gemalte Ladeneinrichtungen: NN.jpg = Rückwand, NNf.png = Auslage hinter der Scheibe.
-const INTERIOR_DIR := "res://assets/textures/shop_interiors/"
+## Ladenfronten im Erdgeschoss: Schaufenster aus echtem Glas mit eingerichtetem Ladenraum
+## dahinter (ShopInteriors), Ladentür, Rahmen, Sockel, Ladenschild mit Namen und teils Markise.
+## Ein Teil der Läden ist im Kampfgebiet verrammelt, halb zugerollt oder zerstört.
+## Auswahl deterministisch per Seed.
 
 ## Ladentypen: Name, Schildfarbe, Schriftfarbe, Wand-/Bodenfarbe, Licht, Warenfarben, Einrichtung.
 const SHOPS := [
@@ -34,6 +31,9 @@ const GLASS_TOP := 2.35
 const SIGN_LO := 2.45
 const SIGN_HI := 2.92
 const MIN_WIDTH := 2.6
+## Läden mit x größer als dieser Wert liegen im Spielbereich und bekommen eine echte Lampe
+## (dahinter nur leuchtende Deckenfelder, spart Rechenzeit).
+const LIGHT_MIN_X := -25.0
 
 var _mats: LevelMaterials
 var _cache: Dictionary = {}
@@ -105,12 +105,13 @@ func build(shops: Array[Dictionary], parent: Node3D) -> void:
 	root.name = "Laeden"
 	parent.add_child(root)
 	var batch := MeshBatcher.new()
+	var rooms := ShopInteriors.new(_mats)
 	for s in shops:
-		_shop(batch, root, s)
+		_shop(batch, root, s, rooms)
 	batch.commit(root)
 
 
-func _shop(batch: MeshBatcher, root: Node3D, s: Dictionary) -> void:
+func _shop(batch: MeshBatcher, root: Node3D, s: Dictionary, rooms: ShopInteriors) -> void:
 	var info: Dictionary = SHOPS[s["shop"]]
 	var a: Vector3 = s["a"]
 	var c: Vector3 = s["c"]
@@ -145,12 +146,17 @@ func _shop(batch: MeshBatcher, root: Node3D, s: Dictionary) -> void:
 	root.add_child(label)
 	label.global_position = a + d * (w * 0.5) + n * 0.165 + Vector3(0, (SIGN_LO + SIGN_HI) * 0.5, 0)
 	label.rotation.y = atan2(n.x, n.z)
-	# Glas mit Innenraum
+	# Ladenraum hinter der Fassadenöffnung, davor echtes Glas
 	var dark := state == "broken" or state == "boarded"
-	var mat := _interior(int(s["shop"]), dark)
-	_glass(batch, mat, a, d, n, win.x, win.y, SILL + 0.02, GLASS_TOP, 0.05)
-	_glass(batch, mat, a, d, n, door.x + 0.06, door.y - 0.06, 0.04, GLASS_TOP - 0.02, 0.05)
+	var lit := not dark
+	rooms.build(batch, root, a, d, n, w, win, door, info, lit, int(s["slot"]) * 131 + int(s["shop"]), lit and a.x > LIGHT_MIN_X)
+	var glass := _glass_mat(state == "broken")
+	_glass(batch, glass, a, d, n, win.x, win.y, SILL + 0.02, GLASS_TOP, 0.05)
+	_glass(batch, glass, a, d, n, door.x + 0.06, door.y - 0.06, 0.04, GLASS_TOP - 0.02, 0.05)
 	_slab(batch, metal, a, d, n, door.x + 0.06, door.y - 0.06, 1.0, 1.04, 0.05, 0.09)
+	# Türrahmen
+	_slab(batch, metal, a, d, n, door.x, door.x + 0.06, 0.0, GLASS_TOP, 0.0, 0.09)
+	_slab(batch, metal, a, d, n, door.y - 0.06, door.y, 0.0, GLASS_TOP, 0.0, 0.09)
 	match state:
 		"shutter":
 			var y := 1.1 + float(int(s["slot"]) % 3) * 0.25
@@ -177,7 +183,7 @@ func _slab(batch: MeshBatcher, mat: Material, a: Vector3, d: Vector3, n: Vector3
 	batch.box(mat, Vector3(minf(p0.x, p1.x), y0, minf(p0.z, p1.z)), Vector3(maxf(p0.x, p1.x), y1, maxf(p0.z, p1.z)), Vector2(1, 1), 63, color)
 
 
-## Glasfläche mit Innenraum-Shader; Größe in Metern steckt in der Vertexfarbe.
+## Glasfläche (zur Straße ausgerichtet).
 func _glass(batch: MeshBatcher, mat: Material, a: Vector3, d: Vector3, n: Vector3, u0: float, u1: float, y0: float, y1: float, t: float) -> void:
 	var q0 := a + d * u0 + n * t
 	var q1 := a + d * u1 + n * t
@@ -185,9 +191,8 @@ func _glass(batch: MeshBatcher, mat: Material, a: Vector3, d: Vector3, n: Vector
 		var tmp := q0
 		q0 = q1
 		q1 = tmp
-	var col := Color((u1 - u0) / 10.0, (y1 - y0) / 5.0, 0.0, 1.0)
 	batch.quad(mat, q0 + Vector3(0, y0, 0), q1 + Vector3(0, y0, 0), q1 + Vector3(0, y1, 0), q0 + Vector3(0, y1, 0), n,
-		Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0), col)
+		Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
 
 
 ## Schräge Stoffmarkise mit Volant.
@@ -250,109 +255,13 @@ func _canvas(accent: Color) -> StandardMaterial3D:
 	return _cache[key]
 
 
-func _interior(shop: int, dark: bool) -> ShaderMaterial:
-	var key := "int_%d_%s" % [shop, dark]
+## Schaufensterglas: klar und spiegelnd; zerstörte Läden mit trübem, verschmutztem Glas.
+func _glass_mat(broken: bool) -> StandardMaterial3D:
+	var key := "glass_%s" % broken
 	if not _cache.has(key):
-		var info: Dictionary = SHOPS[shop]
-		var m := ShaderMaterial.new()
-		m.shader = INTERIOR_SHADER
-		m.set_shader_parameter("back_tex", _back_wall(shop))
-		var front := _painted(INTERIOR_DIR + "%02df.png" % shop)
-		if front:
-			m.set_shader_parameter("front_tex", front)
-			m.set_shader_parameter("has_front", 1.0)
-		m.set_shader_parameter("wall_color", info["wall"])
-		m.set_shader_parameter("floor_color", info["floor"])
-		m.set_shader_parameter("light_color", info["light"])
-		m.set_shader_parameter("lit", 0.12 if dark else 1.0)
-		m.set_shader_parameter("glass_rough", 0.35 if dark else 0.06)
-		m.set_shader_parameter("sill", SILL)
+		var m := ShopInteriors.glass_material(0.4 if broken else 0.1)
+		if broken:
+			m.albedo_color = Color(0.35, 0.36, 0.34, 0.55)
+			m.roughness = 0.5
 		_cache[key] = m
 	return _cache[key]
-
-
-## Gemaltes Ladenbild aus [constant INTERIOR_DIR] laden; null, wenn es fehlt.
-static func _painted(path: String) -> Texture2D:
-	if ResourceLoader.exists(path):
-		return load(path) as Texture2D
-	return null
-
-
-## Rückwand des Ladens: das gemalte Bild aus [constant INTERIOR_DIR] („00.jpg“ … in der
-## Reihenfolge von [constant SHOPS]); fehlt es, eine einfache erzeugte Rückwand.
-func _back_wall(shop: int) -> Texture2D:
-	var painted := _painted(INTERIOR_DIR + "%02d.jpg" % shop)
-	if painted:
-		return painted
-	var info: Dictionary = SHOPS[shop]
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 900 + shop
-	var W := 256
-	var H := 128
-	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	var wall: Color = info["wall"]
-	img.fill(wall)
-	var goods: Array = info["goods"]
-	var style: String = info["style"]
-	var floor_y := int(H * 0.86)
-	img.fill_rect(Rect2i(0, floor_y, W, H - floor_y), (info["floor"] as Color).darkened(0.2))
-	match style:
-		"fridges":
-			var x := 6
-			while x < W - 40:
-				img.fill_rect(Rect2i(x, 18, 36, floor_y - 18), Color(0.85, 0.88, 0.9))
-				for r in 5:
-					var y := 24 + r * 17
-					img.fill_rect(Rect2i(x + 3, y + 12, 30, 2), Color(0.6, 0.62, 0.64))
-					var bx := x + 4
-					while bx < x + 32:
-						img.fill_rect(Rect2i(bx, y + rng.randi_range(0, 3), 3, 12), goods[rng.randi() % goods.size()])
-						bx += 4
-				x += 42
-		"mirrors":
-			for i in 4:
-				var x := 12 + i * 62
-				img.fill_rect(Rect2i(x, 20, 40, 52), Color(0.62, 0.7, 0.76))
-				img.fill_rect(Rect2i(x - 2, 74, 44, 6), Color(0.85, 0.85, 0.85))
-				img.fill_rect(Rect2i(x + 10, 80, 20, floor_y - 80), goods[0])
-		"plants":
-			for i in 140:
-				var cx := rng.randi_range(0, W)
-				var cy := rng.randi_range(40, floor_y)
-				var col: Color = goods[rng.randi() % goods.size()]
-				var r := rng.randi_range(3, 9)
-				img.fill_rect(Rect2i(cx - r, cy - r, r * 2, r * 2), col.darkened(rng.randf_range(0.0, 0.25)))
-			img.fill_rect(Rect2i(0, 14, W, 4), Color(0.4, 0.3, 0.2))
-		_:
-			# Regale
-			var rows := 5 if style == "shelves" else 4
-			for r in rows:
-				var y := 14 + r * int((floor_y - 30) / rows)
-				img.fill_rect(Rect2i(0, y + 14, W, 3), Color(0.55, 0.5, 0.45) if style != "shelves" else Color(0.85, 0.85, 0.85))
-				var x := 2
-				while x < W - 4:
-					var gw := rng.randi_range(3, 8)
-					var gh := rng.randi_range(6, 13)
-					if rng.randf() < 0.85:
-						img.fill_rect(Rect2i(x, y + 14 - gh, gw, gh), (goods[rng.randi() % goods.size()] as Color).darkened(rng.randf_range(0.0, 0.2)))
-					x += gw + 1
-			if style == "menu" or style == "screens" or style == "posters":
-				for i in 4:
-					var col: Color = Color(0.08, 0.08, 0.09) if style != "posters" else goods[i % goods.size()]
-					img.fill_rect(Rect2i(10 + i * 62, 8, 52, 30), col)
-					if style == "screens":
-						img.fill_rect(Rect2i(13 + i * 62, 11, 46, 24), Color(0.15, 0.4, 0.2).lerp(Color(0.2, 0.3, 0.6), float(i) / 3.0))
-					elif style == "menu":
-						for l in 5:
-							img.fill_rect(Rect2i(14 + i * 62, 12 + l * 5, rng.randi_range(20, 42), 2), Color(0.9, 0.85, 0.7))
-			if style in ["counter", "menu", "cafe", "magazines", "crates"]:
-				var top := floor_y - 30
-				img.fill_rect(Rect2i(20, top, W - 40, floor_y - top), (goods[0] as Color).darkened(0.45) if style != "menu" else Color(0.7, 0.72, 0.75))
-				img.fill_rect(Rect2i(20, top, W - 40, 3), Color(0.9, 0.9, 0.9))
-				if style == "crates":
-					var x := 6
-					while x < W - 20:
-						img.fill_rect(Rect2i(x, floor_y - 14, 18, 14), goods[rng.randi() % goods.size()])
-						x += 20
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)

@@ -422,6 +422,11 @@ func _bollards(pick: int) -> Node3D:
 
 func _bike_rack() -> Node3D:
 	var root := StaticBody3D.new()
+	var m := ModelSlots.instance_fitted("props/bike_rack", 2.1)
+	if m:
+		root.add_child(m)
+		_shape(root, Vector3(2.1, 0.75, 0.12), Vector3(0, 0.375, 0))
+		return root
 	var steel := _mat("galvanized")
 	for i in 3:
 		var x := (i - 1) * 0.9
@@ -434,6 +439,11 @@ func _bike_rack() -> Node3D:
 
 func _mailbox() -> Node3D:
 	var root := StaticBody3D.new()
+	var m := ModelSlots.instance_fitted("props/post_box", 1.25, 0, true)
+	if m:
+		root.add_child(m)
+		_shape(root, Vector3(0.5, 1.25, 0.45), Vector3(0, 0.625, 0))
+		return root
 	var yellow := _mat("post_yellow")
 	_cyl(root, 0.045, 0.85, Vector3(0, 0.425, 0), _mat("steel_dark"))
 	_box(root, Vector3(0.52, 0.5, 0.36), Vector3(0, 1.1, 0), yellow)
@@ -445,6 +455,17 @@ func _mailbox() -> Node3D:
 
 func _litfass(pick: int) -> Node3D:
 	var root := StaticBody3D.new()
+	var m := ModelSlots.instance_fitted("props/litfass", 3.4, pick, true)
+	if m:
+		root.add_child(m)
+		var mcs := CollisionShape3D.new()
+		var msh := CylinderShape3D.new()
+		msh.radius = 0.62
+		msh.height = 3.4
+		mcs.shape = msh
+		mcs.position.y = 1.7
+		root.add_child(mcs)
+		return root
 	var green := _mat("litfass_green")
 	_cyl(root, 0.7, 0.3, Vector3(0, 0.15, 0), green)
 	var posters := MeshInstance3D.new()
@@ -480,6 +501,19 @@ func _litfass(pick: int) -> Node3D:
 
 func _planter() -> Node3D:
 	var root := StaticBody3D.new()
+	var box := ModelSlots.instance_fitted("shop/planter_box_01", 1.4)
+	if box:
+		# Holzkübel (Poly Haven) mit echten Pflanzen
+		root.add_child(box)
+		var top := 0.425 * 1.4 / 0.913
+		for i in 3:
+			var plant := ModelSlots.instance_fitted("shop/anthurium_botany_01", 0.5, i + 1)
+			if plant:
+				plant.position = Vector3(-0.42 + i * 0.42, top - 0.04, 0)
+				plant.rotation.y = float(i) * 1.7
+				root.add_child(plant)
+		_shape(root, Vector3(1.4, top, 0.64), Vector3(0, top * 0.5, 0))
+		return root
 	var conc := _mats.get_mat(&"concrete")
 	_box(root, Vector3(1.4, 0.55, 0.7), Vector3(0, 0.275, 0), conc)
 	_box(root, Vector3(1.28, 0.04, 0.58), Vector3(0, 0.52, 0), _mat("soil"))
