@@ -5,6 +5,7 @@ extends RefCounted
 ## Jede Requisite bringt ihre Kollision mit (Ebene 1 = Welt), damit Navigation und Deckung sie kennen.
 
 var mats: LevelMaterials
+static var _leaf_mats: Dictionary = {}
 
 ## Höhe echter Baummodelle und größte Kronenbreite (die Straße ist 12 m breit).
 const TREE_HEIGHT := 7.5
@@ -165,7 +166,12 @@ func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 	cs0.shape = shape0
 	cs0.position.y = 1.6
 	b.add_child(cs0)
-	var m := ModelSlots.instance_fitted("nature/tree", TREE_HEIGHT, seed_value, true)
+	var height := TREE_HEIGHT * (0.85 + float(seed_value % 5) * 0.075)
+	var m := ModelSlots.instance_fitted("nature/tree_green", height, seed_value, true)
+	if m:
+		_leaf_cutout(m)
+	else:
+		m = ModelSlots.instance_fitted("nature/tree", height, seed_value, true)
 	if m:
 		_clamp_width(m, TREE_MAX_CROWN)
 		m.rotation.y = float(seed_value % 17) * 0.37
@@ -184,6 +190,26 @@ func tree(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 		s.radius = r
 		s.height = r * 1.7
 		_mesh(b, s, Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(3.4, 4.6), rng.randf_range(-0.7, 0.7)), mats.get_mat(&"leaves"))
+
+
+## Blätter als ausgeschnittene Karten statt halbdurchsichtig (keine Sortierfehler, wirft Schatten).
+static func _leaf_cutout(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh:
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(s) as BaseMaterial3D
+				if mat and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					if not _leaf_mats.has(mat):
+						var c := mat.duplicate() as BaseMaterial3D
+						c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+						c.alpha_scissor_threshold = 0.45
+						c.cull_mode = BaseMaterial3D.CULL_DISABLED
+						c.roughness = 0.85
+						_leaf_mats[mat] = c
+					mi.set_surface_override_material(s, _leaf_mats[mat])
+	for c in n.get_children():
+		_leaf_cutout(c)
 
 
 ## Straßenlaterne am Gehweg; [param dir] zeigt zur Fahrbahn.

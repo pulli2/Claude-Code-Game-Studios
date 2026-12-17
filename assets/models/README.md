@@ -14,6 +14,7 @@ bleiben dabei gleich. Mehrere Dateien in einem Fach werden abwechselnd verteilt.
 | `props/crate/` | Holzkisten | – |
 | `props/sandbags/` | Sandsackwälle | – |
 | `props/dumpster/` | Müllcontainer | Game Ready Dumpster, dumpster (YJ_) |
+| `nature/tree_green/` | Belaubte Straßenbäume, haben Vorrang vor `nature/tree/` (Blätter als Ausschnitt-Karten) | Trees (low-Poly, 4k Tris / Tree) |
 | `nature/tree/` | Straßenbäume (nach Höhe 7,5 m, Krone höchstens 6,5 m breit) | 4 Linden Trees Pack |
 | `props/balcony/` | Balkone (Platte 2,8 m, Kollision bleibt) | Balcony 3D Model Free |
 | `props/lamp/` | Straßenlaternen (nach Höhe 4,6 m eingepasst) | Poly Haven street_lamp_01 |

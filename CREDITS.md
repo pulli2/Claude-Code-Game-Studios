@@ -20,6 +20,7 @@ liegen nicht im Repository, sondern lokal in `assets/models/`.
 | Jersey Barrier | emran.bayati | https://sketchfab.com/3d-models/jersey-barrier-b52246c9611a42a99a03b425535a0237 | Straßensperre |
 | Trash bags | Bohdan Lvov | https://sketchfab.com/3d-models/trash-bags-cd134204748b4e28a9e3494638cc595f | Müllsäcke |
 | 4 Linden Trees Pack (medium-Poly) | Sereib | https://sketchfab.com/3d-models/4-linden-trees-pack-medium-poly-b497c5f3f26344c29f27f53dc2ca74f4 | Straßenbäume (kahl) |
+| Trees (low-Poly, 4k Tris / Tree) | Sereib | https://sketchfab.com/3d-models/trees-low-poly-4k-tris-tree-6fad6d1b2d7e4b2187ea6e6a721606ff | Straßenbäume (belaubt) |
 | Game Ready Dumpster | Nathan.Goodman | https://sketchfab.com/3d-models/game-ready-dumpster-2001da965c74469c8e5f682387ca1f3a | Müllcontainer |
 | dumpster | YJ_ | https://sketchfab.com/3d-models/dumpster-989ea7f01b924859b3484ee27103e8d9 | Müllcontainer |
 | Balcony 3D Model Free | Zelda006 | https://sketchfab.com/3d-models/balcony-3d-model-free-fa632259b9204f4d9f26e48d8be3e5a2 | Balkone |
@@ -49,3 +50,9 @@ Rohdateien werden nicht weitergegeben.
   Nachladen (Epic Stock Media – HD Lock And Mechanism), Leer-Klicken (Epic Stock Media – HD Game
   Materials), Alarm (Epic Stock Media – AAA Game Character Police Officer), Straßenatmosphäre
   (Sonik Sound Library – Urban Life). Rohdateien liegen nur lokal.
+
+## Klänge (CC0)
+
+| Sammlung | Urheber | Quelle | Im Spiel als |
+|---|---|---|---|
+| The Free Firearm Sound Library | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney | https://opengameart.org/content/the-free-firearm-sound-library | Schüsse von Pistole (Walther PPQ), MG (AK-47), Schrotflinte (Benelli Nova), Raketenwerfer (Mosin-Nagant, tiefer gestimmt, mit Rauschen), Gegner (AK-47, AR-15, PPSh) |
