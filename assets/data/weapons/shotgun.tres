@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shotgun"
+display_name = "Schrotflinte"
+slot = 3
+damage = 11.0
+fire_interval = 0.85
+spread = 0.065
+pellets = 9
+automatic = false
+ammo_type = &"shells"
+magazine_size = 7
+reload_time = 2.4
+kick = 1.0
+recoil = 0.05
+falloff = &"shotgun"
+flash_range = 12.0

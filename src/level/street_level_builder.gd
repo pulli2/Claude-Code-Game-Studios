@@ -1,0 +1,358 @@
+class_name StreetLevelBuilder
+extends RefCounted
+## Baut das Level "Die Straße" aus den Leveldaten (assets/data/levels/k1_l1_strasse.json):
+## Boden, Gehwege mit Bordstein-Rampen, Häuserzeilen, Balkone, Requisiten, Endhaus,
+## Kulisse und das Navigationsnetz für die Gegner.
+
+const LEVEL_PATH := "res://assets/data/levels/k1_l1_strasse.json"
+## Seed für die Auswahl der Läden (Namen, Zustand, Markisen).
+const SHOP_SEED := 4711
+
+var mats := LevelMaterials.new()
+var props: Props
+var layout := StreetLayout.new()
+var data: Dictionary
+## Erdgeschoss-Abschnitte der Fassaden: {"a", "c" (Enden), "n" (zur Straße), "kind"}.
+var fronts: Array[Dictionary] = []
+
+
+static func load_data(path: String = LEVEL_PATH) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Leveldaten fehlen: " + path)
+		return {}
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+## Baut alles unter [param nav_region] (statische Geometrie) und [param decor] (ohne Kollision).
+func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> void:
+	data = level
+	props = Props.new(mats)
+	layout.compute(level)
+	var batch := MeshBatcher.new()
+	var world := StaticBody3D.new()
+	world.name = "Weltkollision"
+	nav_region.add_child(world)
+
+	_ground(batch, world)
+	_buildings(batch, world)
+	_end_house(batch, world)
+	_start_barrier(batch, world)
+	_markings(batch)
+	batch.commit(nav_region)
+
+	var prop_root := Node3D.new()
+	prop_root.name = "Requisiten"
+	nav_region.add_child(prop_root)
+	for c in level["cars"]:
+		var col: Array = c[3]
+		props.car(prop_root, c[0], c[1], int(c[2]) == 1, Color(col[0], col[1], col[2]), c[4], c[5])
+	var k := 0
+	for b in level["barrels"]:
+		props.barrel(prop_root, b[0], b[1], k)
+		k += 1
+	for c in level["crates"]:
+		props.crate(prop_root, c[0], c[1], c[2], c[3] if c.size() > 3 else 0.0)
+	for s in level["sandbags"]:
+		props.sandbags(prop_root, s[0], s[1], s[2])
+	for d in level["dumpsters"]:
+		props.dumpster(prop_root, d[0], d[1])
+	for t in level["trees"]:
+		props.tree(prop_root, t[0], t[1], int(t[0] * 3 + t[1] * 7))
+	for bal in layout.balconies:
+		props.balcony(prop_root, bal.x, bal.z, bal.y, bal.out)
+	_lamps(prop_root)
+	var fire: Array = level["fire"]["pos"]
+	props.fire(decor, Vector3(fire[0], fire[1], fire[2]))
+	_puddles(decor)
+	var shops := ShopFronts.new(mats)
+	shops.build(ShopFronts.plan(fronts, SHOP_SEED), decor)
+	var dressing := StreetDressing.new()
+	dressing.build(StreetDressing.plan(level, layout, fronts, lamp_spots()), prop_root, decor)
+	_skyline(decor)
+
+
+## Positionen der Balkonschützen (stehen auf dem Balkon, 0,6 m vor der Fassade).
+func balcony_spots() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for bal in layout.balconies:
+		out.append(Vector3(bal.x, bal.y, bal.z + bal.out.z * 0.6))
+	return out
+
+
+## Richtung zur Straße für einen Balkon.
+func balcony_facing(i: int) -> Vector3:
+	return layout.balconies[i].out
+
+
+func _ground(batch: MeshBatcher, world: StaticBody3D) -> void:
+	var g: Array = data["ground"]
+	batch.box(mats.get_mat(&"asphalt"), Vector3(g[0], -0.3, g[1]), Vector3(g[2], 0, g[3]), Vector2(6, 6), 4)
+	_collider(world, Vector3(g[0], -1.0, g[1]), Vector3(g[2], 0, g[3]))
+	# Gehwege (15 cm hoch) – Kollision als Platte, Kanten als Rampen (Godot-Körper steigen keine Stufen)
+	for s in data["sidewalks"]:
+		var lo := Vector3(s[0], 0, s[1])
+		var hi := Vector3(s[2], 0.15, s[3])
+		batch.box(mats.get_mat(&"walk"), lo, hi, Vector2(2, 2), 4)
+		_collider(world, lo, hi)
+	for c in data["curbs"]:
+		var a := Vector3(c["from"][0], 0, c["from"][1])
+		var b := Vector3(c["to"][0], 0, c["to"][1])
+		var street := float(c["street_side"])
+		var along_x := absf(b.x - a.x) > absf(b.z - a.z)
+		if along_x:
+			batch.box(mats.get_mat(&"curb"), Vector3(minf(a.x, b.x), 0, a.z - 0.075), Vector3(maxf(a.x, b.x), 0.16, a.z + 0.075), Vector2(1, 1), 1 | 2 | 4 | 16 | 32)
+			_ramp(world, Vector3(minf(a.x, b.x), 0, a.z), Vector3(maxf(a.x, b.x), 0, a.z), Vector3(0, 0, street))
+		else:
+			batch.box(mats.get_mat(&"curb"), Vector3(a.x - 0.075, 0, minf(a.z, b.z)), Vector3(a.x + 0.075, 0.16, maxf(a.z, b.z)), Vector2(1, 1), 1 | 2 | 4 | 16 | 32)
+			_ramp(world, Vector3(a.x, 0, minf(a.z, b.z)), Vector3(a.x, 0, maxf(a.z, b.z)), Vector3(street, 0, 0))
+	# Außenecke der Kurve: Gehweg als Fächer (Radius 15 um die Kurvenmitte)
+	var cv: Dictionary = data["curve"]
+	var cen := Vector2(cv["center"][0], cv["center"][1])
+	var r := float(cv["radius"])
+	var corner := Vector2(cv["outer_corner"][0], cv["outer_corner"][1])
+	var n := 16
+	var walk := mats.get_mat(&"walk")
+	for i in n:
+		var a0 := float(i) / n * PI * 0.5
+		var a1 := float(i + 1) / n * PI * 0.5
+		var p := Vector2(cen.x + sin(a0) * r, cen.y - cos(a0) * r)
+		var q := Vector2(cen.x + sin(a1) * r, cen.y - cos(a1) * r)
+		var y := 0.15
+		batch.quad(walk, Vector3(corner.x, y, corner.y), Vector3(q.x, y, q.y), Vector3(p.x, y, p.y), Vector3(corner.x, y, corner.y), Vector3.UP,
+			corner / 2.0, q / 2.0, p / 2.0, corner / 2.0)
+		# Bordstein-Kante als schräge Rampe (Kollision)
+		var mid := (p + q) * 0.5
+		var nrm := (mid - cen).normalized()
+		var seg := (q - p)
+		var cs := CollisionShape3D.new()
+		var shape := ConvexPolygonShape3D.new()
+		var inner_p := p
+		var inner_q := q
+		var outer_p := p + nrm * 0.35
+		var outer_q := q + nrm * 0.35
+		shape.points = PackedVector3Array([
+			Vector3(inner_p.x, 0, inner_p.y), Vector3(inner_q.x, 0, inner_q.y),
+			Vector3(outer_p.x, 0.15, outer_p.y), Vector3(outer_q.x, 0.15, outer_q.y),
+			Vector3(outer_p.x, 0, outer_p.y), Vector3(outer_q.x, 0, outer_q.y)])
+		cs.shape = shape
+		world.add_child(cs)
+		batch.quad(mats.get_mat(&"curb"), Vector3(p.x, 0, p.y), Vector3(q.x, 0, q.y), Vector3(q.x, 0.16, q.y), Vector3(p.x, 0.16, p.y), Vector3(-nrm.x, 0, -nrm.y),
+			Vector2(0, 0), Vector2(seg.length(), 0), Vector2(seg.length(), 0.16), Vector2(0, 0.16))
+	# Kollision für den Fächer: grobe Platten
+	var x := cen.x
+	while x < corner.x:
+		var dx := x + 0.5 - cen.x
+		var ze := cen.y - sqrt(maxf(0.0, r * r - dx * dx))
+		if ze > corner.y:
+			_collider(world, Vector3(x, 0, corner.y), Vector3(x + 0.5, 0.15, maxf(corner.y, ze - 0.15)))
+		x += 0.5
+
+
+## Schräge Kante (35 cm) von der Fahrbahn auf den Gehweg entlang a→b; [param to_street] zeigt zur Fahrbahn.
+func _ramp(world: StaticBody3D, a: Vector3, b: Vector3, to_street: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	var o := to_street * 0.35
+	shape.points = PackedVector3Array([a, b, a + Vector3(0, 0.15, 0), b + Vector3(0, 0.15, 0), a + o, b + o])
+	cs.shape = shape
+	world.add_child(cs)
+
+
+func _buildings(batch: MeshBatcher, world: StaticBody3D) -> void:
+	for b in layout.buildings:
+		var mat := mats.get_mat(b.facade)
+		var along_x := absf(b.front.z) > 0.5
+		var u0 := b.lo.x if along_x else b.lo.z
+		batch.box(mat, b.lo, b.hi, Vector2(3, 3), 1 | 2 | 16 | 32, Color.WHITE, u0)
+		batch.box(mats.get_mat(&"roof"), Vector3(b.lo.x, b.hi.y, b.lo.z), Vector3(b.hi.x, b.hi.y + 0.01, b.hi.z), Vector2(4, 4), 4)
+		_collider(world, b.lo, b.hi)
+		# Brüstung an der Vorderkante, Gesims über dem Erdgeschoss
+		var t := 0.3
+		var front_lo := b.lo
+		var front_hi := b.hi
+		if b.front.z < -0.5:
+			front_hi.z = b.lo.z + t
+		elif b.front.z > 0.5:
+			front_lo.z = b.hi.z - t
+		elif b.front.x < -0.5:
+			front_hi.x = b.lo.x + t
+		else:
+			front_lo.x = b.hi.x - t
+		batch.box(mats.get_mat(&"parapet"), Vector3(front_lo.x, b.hi.y, front_lo.z), Vector3(front_hi.x, b.hi.y + 0.8, front_hi.z), Vector2(2, 2))
+		_cornice(batch, b)
+		_shopfront(batch, b)
+		_rooftop(batch, b)
+
+
+func _face_span(b: StreetLayout.Building) -> Array:
+	# [Startpunkt, Richtung entlang der Fassade, Länge, Fassadenebene-Punkt]
+	if absf(b.front.z) > 0.5:
+		var z := b.lo.z if b.front.z < 0.0 else b.hi.z
+		return [Vector3(b.lo.x, 0, z), Vector3.RIGHT, b.hi.x - b.lo.x]
+	var x := b.lo.x if b.front.x < 0.0 else b.hi.x
+	return [Vector3(x, 0, b.lo.z), Vector3.BACK, b.hi.z - b.lo.z]
+
+
+func _cornice(batch: MeshBatcher, b: StreetLayout.Building) -> void:
+	var span := _face_span(b)
+	var p: Vector3 = span[0]
+	var d: Vector3 = span[1]
+	var l: float = span[2]
+	var lo := p + Vector3(0, 3.0, 0)
+	var hi := p + d * l + Vector3(0, 3.2, 0) + b.front * 0.25
+	batch.box(mats.get_mat(&"concrete"), Vector3(minf(lo.x, hi.x), lo.y, minf(lo.z, hi.z)), Vector3(maxf(lo.x, hi.x), hi.y, maxf(lo.z, hi.z)), Vector2(2, 2))
+
+
+func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
+	var span := _face_span(b)
+	var p: Vector3 = span[0] + b.front * 0.04
+	var d: Vector3 = span[1]
+	var l: float = span[2]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = b.seed_value
+	var x := 0.4
+	while x < l - 3.0:
+		var seg := minf(l - 0.4 - x, 3.0 + float(rng.randi_range(0, 1)) * 3.0)
+		var kind := b.ground
+		if kind == &"mix":
+			kind = [&"shop", &"shop2", &"garage"][rng.randi_range(0, 2)]
+		var a := p + d * x
+		var c := p + d * (x + seg)
+		var n := b.front
+		# Läden baut ShopFronts (Schaufenster, Tür, Schild); hier nur Garagen als Fläche
+		if not (kind == &"shop" or kind == &"shop2") or (c - a).length() < ShopFronts.MIN_WIDTH:
+			var mat := mats.get_mat(kind)
+			# Viereck zur Straße hin ausrichten
+			var q0 := a
+			var q1 := c
+			if (c - a).cross(Vector3.UP).dot(n) < 0.0:
+				q0 = c
+				q1 = a
+			batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+		fronts.append({"a": a - n * 0.04, "c": c - n * 0.04, "n": n, "kind": kind})
+		x += seg + 0.6
+
+
+func _rooftop(batch: MeshBatcher, b: StreetLayout.Building) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = b.seed_value * 3 + 1
+	var n := 1 + rng.randi_range(0, 2)
+	for k in n:
+		var cx := lerpf(b.lo.x + 1.0, b.hi.x - 1.0, rng.randf())
+		var cz := lerpf(b.lo.z + 1.5, b.hi.z - 1.5, rng.randf())
+		var h := b.hi.y
+		if rng.randf() < 0.5:
+			batch.box(mats.get_mat(&"concrete"), Vector3(cx - 0.4, h, cz - 0.4), Vector3(cx + 0.4, h + 1.4 + rng.randf() * 1.2, cz + 0.4))
+		else:
+			batch.box(mats.get_mat(&"metal"), Vector3(cx - 0.6, h, cz - 0.45), Vector3(cx + 0.6, h + 0.9, cz + 0.45))
+
+
+func _end_house(batch: MeshBatcher, world: StaticBody3D) -> void:
+	var e: Dictionary = data["end_house"]
+	var lo := Vector3(e["x0"], 0, e["z0"])
+	var hi := Vector3(e["x1"], float(e["floors"]) * 3.0 + 0.6, e["z1"])
+	batch.box(mats.get_mat(&"fBrickL"), lo, hi, Vector2(3, 3), 1 | 2 | 16 | 32, Color.WHITE, lo.x)
+	batch.box(mats.get_mat(&"roof"), Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y + 0.01, hi.z), Vector2(4, 4), 4)
+	_collider(world, lo, hi)
+	var dx := float(e["door_x"])
+	# Tür (dunkles Holz) mit Rahmen und grüner Lampe darüber
+	batch.box(mats.get_mat(&"concrete"), Vector3(dx - 1.1, 0, lo.z - 0.12), Vector3(dx + 1.1, 2.6, lo.z), Vector2(1, 1), 1 | 2 | 4 | 32)
+	var door := StandardMaterial3D.new()
+	door.albedo_color = Color(0.22, 0.14, 0.08)
+	door.roughness = 0.7
+	batch.box(door, Vector3(dx - 0.8, 0.0, lo.z - 0.16), Vector3(dx + 0.8, 2.3, lo.z - 0.12), Vector2(1, 1), 32)
+	batch.box(mats.get_mat(&"lamp_green"), Vector3(dx - 0.6, 2.85, lo.z - 0.2), Vector3(dx + 0.6, 3.05, lo.z - 0.08))
+
+
+func _start_barrier(batch: MeshBatcher, world: StaticBody3D) -> void:
+	var s: Dictionary = data["start_barrier"]
+	var x := float(s["x"])
+	var z := float(s["z0"]) - 3.0
+	var k := 0
+	while z < float(s["z1"]) + 3.0:
+		var m := ModelSlots.instance_fitted("props/barrier", 1.95, k)
+		if m:
+			m.rotation.y = PI * 0.5
+			m.position = Vector3(x, 0, z + 0.95)
+			world.add_child(m)
+		else:
+			batch.box(mats.get_mat(&"concrete"), Vector3(x - 0.3, 0, z), Vector3(x + 0.3, 1.0, z + 1.9), Vector2(2, 2))
+			batch.box(mats.get_mat(&"white"), Vector3(x - 0.31, 0.55, z), Vector3(x + 0.31, 0.7, z + 1.9), Vector2(2, 2), 1 | 2, Color(0.9, 0.2, 0.15))
+		z += 2.0
+		k += 1
+	_collider(world, Vector3(x - 0.3, 0, float(s["z0"]) - 3.0), Vector3(x + 0.3, 6.0, float(s["z1"]) + 3.0))
+
+
+func _markings(batch: MeshBatcher) -> void:
+	var white := mats.get_mat(&"white")
+	var x := 0.0
+	while x < 68.0:
+		batch.box(white, Vector3(x, 0, -0.1), Vector3(x + 3, 0.012, 0.1), Vector2(1, 1), 4)
+		x += 6.0
+	var cv: Dictionary = data["curve"]
+	var cen := Vector2(cv["center"][0], cv["center"][1])
+	for i in 6:
+		var a0 := (i * 2 + 0.25) / 12.0 * PI * 0.5
+		var a1 := (i * 2 + 1.25) / 12.0 * PI * 0.5
+		var p := func(a: float, rr: float) -> Vector3: return Vector3(cen.x + sin(a) * rr, 0.012, cen.y - cos(a) * rr)
+		batch.quad(white, p.call(a0, 8.9), p.call(a1, 8.9), p.call(a1, 9.1), p.call(a0, 9.1), Vector3.UP, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+	var z := 16.0
+	while z < 98.0:
+		batch.box(white, Vector3(79.9, 0, z), Vector3(80.1, 0.012, z + 3), Vector2(1, 1), 4)
+		z += 6.0
+
+
+func _lamps(parent: Node3D) -> void:
+	for l in lamp_spots():
+		props.lamp(parent, l[0].x, l[0].z, l[1])
+
+
+## Laternenplätze: [Position, Richtung zur Fahrbahn].
+func lamp_spots() -> Array:
+	var out := []
+	var lx := 6.0
+	while lx < 70.0:
+		out.append([Vector3(lx, 0, -7.6), Vector3.BACK])
+		if lx + 9.0 < 70.0:
+			out.append([Vector3(lx + 9.0, 0, 7.6), Vector3.FORWARD])
+		lx += 18.0
+	var z := 20.0
+	while z < 100.0:
+		out.append([Vector3(72.4, 0, z), Vector3.RIGHT])
+		out.append([Vector3(87.6, 0, z + 9.0), Vector3.LEFT])
+		z += 18.0
+	return out
+
+
+func _puddles(decor: Node3D) -> void:
+	var b := MeshBatcher.new()
+	for p in data["puddles"]:
+		b.box(mats.get_mat(&"puddle"), Vector3(p[0] - p[2] * 0.5, 0.0, p[1] - p[3] * 0.5), Vector3(p[0] + p[2] * 0.5, 0.008, p[1] + p[3] * 0.5), Vector2(2, 2), 4)
+	b.commit(decor, false)
+
+
+## Ferne Stadt: einfache Blöcke außerhalb des Spielbereichs (verschwimmen im Dunst).
+func _skyline(decor: Node3D) -> void:
+	var b := MeshBatcher.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 515
+	var mat := mats.get_mat(&"skyline")
+	for k in 70:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(150.0, 260.0)
+		var c := Vector3(40.0 + cos(a) * d, 0, 45.0 + sin(a) * d)
+		var w := rng.randf_range(12.0, 30.0)
+		var h := rng.randf_range(20.0, 90.0)
+		b.box(mat, c - Vector3(w * 0.5, 0, w * 0.5), c + Vector3(w * 0.5, h, w * 0.5), Vector2(10, 10), 1 | 2 | 4 | 16 | 32)
+	b.commit(decor, false)
+
+
+func _collider(world: StaticBody3D, lo: Vector3, hi: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = hi - lo
+	cs.shape = s
+	cs.position = (lo + hi) * 0.5
+	world.add_child(cs)

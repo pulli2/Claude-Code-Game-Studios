@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CharacterModelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/character_model_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+folder = "res://assets/characters/mixamo"
+character_files = PackedStringArray("Ch05_nonPBR.fbx", "Ch15_nonPBR.fbx", "Ch45_nonPBR.fbx", "Ch49_nonPBR.fbx")
+animation_files = {
+"crouch_idle": "Idle Crouching.fbx",
+"death": "Rifle Death.fbx",
+"fire": "Firing Rifle.fbx",
+"hit": "Hit Reaction.fbx",
+"idle": "Rifle Idle.fbx",
+"reload": "Reloading.fbx",
+"run": "Rifle Run.fbx",
+"strafe_left": "Strafe Left.fbx",
+"strafe_right": "Strafe Right.fbx",
+"walk": "Rifle Walk.fbx",
+"walk_back": "Walk Backward.fbx"
+}
+strip_root_motion = true
+target_height = 1.8

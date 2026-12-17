@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pistol"
+display_name = "Pistole"
+slot = 1
+damage = 26.0
+fire_interval = 0.28
+spread = 0.008
+pellets = 1
+automatic = false
+ammo_type = &""
+magazine_size = 12
+reload_time = 1.3
+kick = 0.6
+recoil = 0.022
+falloff = &"rifle"
+flash_range = 8.0
