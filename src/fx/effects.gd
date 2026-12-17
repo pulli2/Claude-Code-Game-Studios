@@ -3,6 +3,8 @@ extends Node3D
 ## Kurzlebige Effekte: Mündungsfeuer (Licht + Blitz), Leuchtspuren, Einschläge mit Staub
 ## und Einschussloch, Blut, Explosionen. Alles aus Grundformen, ohne externe Dateien.
 
+const FX_DIR := "res://assets/textures/fx"
+var _fx_cache: Dictionary = {}
 var _flash_mat: StandardMaterial3D
 var _tracer_mat: StandardMaterial3D
 var _decal_tex: Texture2D
@@ -53,6 +55,15 @@ func muzzle_flash(pos: Vector3, range_m: float) -> void:
 	qm.size = Vector2(0.45, 0.45)
 	q.mesh = qm
 	q.material_override = _flash_mat
+	var shapes := _fx_textures("muzzle")
+	if not shapes.is_empty():
+		# echtes Mündungsfeuer (Kenney Particle Pack), zufällige Form und Drehung
+		var fm := _flash_mat.duplicate() as StandardMaterial3D
+		fm.albedo_texture = shapes[randi() % shapes.size()]
+		fm.albedo_color = Color(1.0, 0.85, 0.6)
+		q.material_override = fm
+		qm.size = Vector2(0.55, 0.55)
+		q.rotation.z = randf() * TAU
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(q)
 	q.global_position = pos
@@ -81,7 +92,16 @@ func tracer(a: Vector3, b: Vector3) -> void:
 
 ## Einschlag an einer Wand: Staubwolke, Funken bei Metall und ein Einschussloch.
 func impact(pos: Vector3, normal: Vector3, decal: bool = true) -> void:
-	_burst(pos + normal * 0.02, normal, Color(0.55, 0.52, 0.48, 0.8), 10, 1.6, 0.5, 0.12)
+	var smoke := _fx_textures("smoke")
+	var dirt := _fx_textures("dirt")
+	if smoke.is_empty():
+		_burst(pos + normal * 0.02, normal, Color(0.55, 0.52, 0.48, 0.8), 10, 1.6, 0.5, 0.12)
+	else:
+		_burst(pos + normal * 0.02, normal, Color(0.6, 0.57, 0.52, 0.55), 5, 0.9, 0.9, 0.35, false, 0.3, smoke[randi() % smoke.size()])
+		_burst(pos + normal * 0.02, normal, Color(0.42, 0.38, 0.33, 0.9), 8, 2.6, 0.45, 0.07, false, 9.0, dirt[randi() % dirt.size()] if not dirt.is_empty() else null)
+		var sparks := _fx_textures("spark")
+		if not sparks.is_empty() and randf() < 0.35:
+			_burst(pos + normal * 0.03, normal, Color(1.0, 0.75, 0.4, 1.0), 6, 4.0, 0.18, 0.08, true, 9.0, sparks[randi() % sparks.size()])
 	if decal:
 		var d := Decal.new()
 		d.texture_albedo = _decal_tex
@@ -250,8 +270,30 @@ static func _make_splat(seed_value: int) -> Image:
 
 ## Explosion: Feuerball, Rauch, Licht.
 func explosion(pos: Vector3) -> void:
-	_burst(pos, Vector3.UP, Color(1.0, 0.6, 0.2, 1.0), 40, 8.0, 0.5, 0.5, true)
-	_burst(pos, Vector3.UP, Color(0.15, 0.14, 0.13, 0.7), 30, 3.0, 2.2, 0.9)
+	var fire := _fx_textures("fire") + _fx_textures("flame")
+	var smoke := _fx_textures("smoke")
+	if fire.is_empty():
+		_burst(pos, Vector3.UP, Color(1.0, 0.6, 0.2, 1.0), 40, 8.0, 0.5, 0.5, true)
+	else:
+		for t in fire:
+			_burst(pos, Vector3.UP, Color(1.0, 0.5, 0.15, 1.0), 14, 6.0, 0.6, 1.4, true, 6.0, t)
+	if smoke.is_empty():
+		_burst(pos, Vector3.UP, Color(0.15, 0.14, 0.13, 0.7), 30, 3.0, 2.2, 0.9)
+	else:
+		for t in smoke:
+			_burst(pos, Vector3.UP, Color(0.16, 0.15, 0.14, 0.75), 10, 3.0, 2.6, 1.8, false, -0.6, t)
+	var scorch := _fx_textures("scorch")
+	if not scorch.is_empty():
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.5, pos + Vector3.DOWN * 2.0))
+		if not hit.is_empty():
+			var d := Decal.new()
+			d.texture_albedo = scorch[randi() % scorch.size()]
+			d.modulate = Color(0.08, 0.07, 0.06)
+			d.size = Vector3(3.2, 1.0, 3.2)
+			add_child(d)
+			d.global_position = hit["position"]
+			d.rotation.y = randf() * TAU
+			_decals.append(d)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.3)
 	l.light_energy = 8.0
@@ -263,7 +305,7 @@ func explosion(pos: Vector3) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float, life: float, size: float, additive: bool = false, fall: float = 6.0) -> void:
+func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float, life: float, size: float, additive: bool = false, fall: float = 6.0, tex: Texture2D = null) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.emitting = false
@@ -293,13 +335,42 @@ func _burst(pos: Vector3, dir: Vector3, color: Color, amount: int, speed: float,
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = Props.soft_dot()
+	m.albedo_texture = tex if tex else Props.soft_dot()
+	if tex:
+		p.angle_min = 0.0
+		p.angle_max = 360.0
 	qm.material = m
 	p.mesh = qm
 	add_child(p)
 	p.global_position = pos
 	p.emitting = true
 	_expire(p, life + 0.2)
+
+
+## Bilder aus res://assets/textures/fx/ (Kenney Particle Pack), deren Name mit [param prefix] beginnt.
+func _fx_textures(prefix: String) -> Array:
+	if _fx_cache.has(prefix):
+		return _fx_cache[prefix]
+	var out := []
+	var dir := DirAccess.open(FX_DIR)
+	if dir:
+		var names := PackedStringArray()
+		for f in dir.get_files():
+			f = f.trim_suffix(".import")
+			if f.begins_with(prefix) and f.get_extension() == "png" and not f in names:
+				names.append(f)
+		names.sort()
+		for f in names:
+			var path := FX_DIR.path_join(f)
+			var t: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+			if t == null:
+				var img := Image.load_from_file(path)
+				if img:
+					t = ImageTexture.create_from_image(img)
+			if t:
+				out.append(t)
+	_fx_cache[prefix] = out
+	return out
 
 
 func _expire(n: Node, t: float) -> void:

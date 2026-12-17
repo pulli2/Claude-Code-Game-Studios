@@ -80,3 +80,4 @@ Schritte: **Kenney, Impact Sounds** (footstep_concrete), https://kenney.nl/asset
 - Schrotpatronen „Shotgun Shells“ und RPG-7-Granate „Low-poly RPG-7 granades“ — Sketchfab (Lizenz laut Download-Seite)
 - Schmerz- und Todeslaute „Damage Sounds – Male Audio Pack“ und „Death Sounds – Male Audio Pack“ — VoiceBosch, OpenGameArt, CC BY-SA 4.0
 - Interface- und Aufprallgeräusche — Kenney (www.kenney.nl), CC0
+- Mündungsfeuer, Rauch, Funken, Feuer, Brandflecken — Kenney Particle Pack (www.kenney.nl), CC0
