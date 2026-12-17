@@ -3,7 +3,7 @@ extends RefCounted
 ## Streudeko für "Die Straße": Mülleimer, Verteilerkästen, Kartons, Reifen, Schutt an den
 ## Hauswänden, Hydranten und Schilder an der Bordsteinkante, Klimageräte und Fallrohre an den
 ## Fassaden, Rollläden vor Garagen, Ladenschilder, Graffiti, Asphaltschäden, Kanaldeckel und
-## Leitkegel vor der Startsperre.
+## Leitkegel vor der Startsperre. Möbel und Kleinkram plant und baut [StreetFurniture].
 ##
 ## [method plan] liefert reine Daten (testbar, gleiche Eingabe = gleiches Ergebnis),
 ## [method build] setzt sie mit den Modellen aus den Fächern um (siehe [ModelSlots]).
@@ -112,6 +112,7 @@ static func plan(level: Dictionary, layout: StreetLayout, fronts: Array, lamps: 
 			out.append({"kind": "aircon", "pos": Vector3(at.x, y, at.z), "yaw": _face_yaw(b.front), "size": 0.0})
 	_plan_fronts(out, fronts, taken)
 	_plan_street(out, level, cars)
+	out.append_array(StreetFurniture.plan(level, taken, out))
 	return out
 
 
@@ -275,6 +276,8 @@ func build(items: Array[Dictionary], solid: Node3D, decor: Node3D) -> void:
 	for it in items:
 		pick += 1
 		var kind: String = it["kind"]
+		if not SPEC.has(kind) and StreetFurniture.handles(kind):
+			continue
 		if kind == "graffiti" or kind == "asphalt":
 			_quad(decor, it)
 			continue
@@ -307,6 +310,7 @@ func build(items: Array[Dictionary], solid: Node3D, decor: Node3D) -> void:
 			# ein 1-m-Rohrstück auf Haushöhe strecken
 			m.scale.y *= float(it["size"])
 		root.add_child(m)
+	StreetFurniture.new().build(items, solid, decor)
 
 
 func _quad(decor: Node3D, it: Dictionary) -> void:

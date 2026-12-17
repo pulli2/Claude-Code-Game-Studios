@@ -13,7 +13,7 @@ const TEXTURE_ROOT := "res://assets/textures"
 
 
 ## Materialien ohne eigenen Texturordner nehmen den eines verwandten Materials.
-const ALIASES := {&"curb": &"walk", &"parapet": &"concrete", &"roof": &"asphalt"}
+const ALIASES := {&"curb": &"concrete", &"parapet": &"concrete", &"roof": &"asphalt"}
 
 ## Fassaden: Fototextur (Ordner) und Farbton. Fenster werden auf die Fototextur gemalt.
 const FACADES := {

@@ -28,6 +28,9 @@ bleiben dabei gleich. Mehrere Dateien in einem Fach werden abwechselnd verteilt.
 | `props/shutter_window/`, `shutter_door/` | Rollläden vor Garagen und Ladentüren | Poly Haven rollershutter_window_01, rollershutter_door |
 | `props/shop_sign/` | Ausleger-Ladenschilder | SIGNBOARD SHOP LOCAL |
 | `props/manhole/` | Kanaldeckel auf der Fahrbahn | Poly Haven water_manhole_cover |
+| `props/metal_barrier/`, `red_barrier/`, `oil_barrel/` | Absperrgitter, Wasser-Absperrung, Warnbaken (mit Kollision) | Street Asset Pack |
+| `props/trashbag/`, `bollard/` | Müllsack-Haufen am Bordstein, Poller | Street Asset Pack |
+| `props/litter/`, `props/shards/` | Flaschen, Becher, Glasscherben (MultiMesh, nur Optik) | Street Asset Pack |
 | `weapons/pistol/`, `mg/`, `shotgun/`, `rocket/` | Waffe in der Hand (Lauf nach −z, Maße in Metern) | Beretta Px4, AKM, Remington 870, RPG7 |
 
 Die Streudeko wird von `src/level/street_dressing.gd` verteilt (fester Zufall, Abstand zu Gegnern,

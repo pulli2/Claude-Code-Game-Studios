@@ -26,7 +26,7 @@ liegen nicht im Repository, sondern lokal in `assets/models/`.
 | Rubble Pile - Photoscan (Optimized) | GameDev Nick | https://sketchfab.com/3d-models/rubble-pile-photoscan-optimized-5986d1487d9443b883d67b121c2c903c | Schutthaufen |
 | Pile of Old Tires | Оrрндп ЯТG | https://sketchfab.com/3d-models/pile-of-old-tires-3ee27bba4aa7400aac276fb07d47cb21 | Reifenstapel |
 | Traffic Cones | NotAnotherApocalypticCo. | https://sketchfab.com/3d-models/traffic-cones-e03b1d2dfdc0416bb8324d15573ea60c | Leitkegel |
-| Street Asset Pack | vmatthew | https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48 | Verkehrsschilder, Mülleimer, Hydrant, Kartonstapel |
+| Street Asset Pack | vmatthew | https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48 | Verkehrsschilder, Mülleimer, Hydrant, Kartonstapel, Absperrgitter, Warnbaken, Müllsäcke, Flaschen, Becher, Glasscherben, Poller |
 | SIGNBOARD SHOP LOCAL | vmmaniac | https://sketchfab.com/3d-models/signboard-shop-local-88b5a3258cca4e2284b89eb3ab70ada6 | Ladenschilder |
 
 **Poly Haven (CC0, keine Namensnennung nötig, hier trotzdem genannt):** Barrel 01, Wooden Military

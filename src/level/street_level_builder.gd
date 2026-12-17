@@ -5,6 +5,8 @@ extends RefCounted
 ## Kulisse und das Navigationsnetz für die Gegner.
 
 const LEVEL_PATH := "res://assets/data/levels/k1_l1_strasse.json"
+## Seed für die Auswahl der Läden (Namen, Zustand, Markisen).
+const SHOP_SEED := 4711
 
 var mats := LevelMaterials.new()
 var props: Props
@@ -64,6 +66,8 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 	var fire: Array = level["fire"]["pos"]
 	props.fire(decor, Vector3(fire[0], fire[1], fire[2]))
 	_puddles(decor)
+	var shops := ShopFronts.new(mats)
+	shops.build(ShopFronts.plan(fronts, SHOP_SEED), decor)
 	var dressing := StreetDressing.new()
 	dressing.build(StreetDressing.plan(level, layout, fronts, lamp_spots()), prop_root, decor)
 	_skyline(decor)
@@ -216,15 +220,17 @@ func _shopfront(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 			kind = [&"shop", &"shop2", &"garage"][rng.randi_range(0, 2)]
 		var a := p + d * x
 		var c := p + d * (x + seg)
-		var mat := mats.get_mat(kind)
-		# Viereck zur Straße hin ausrichten
 		var n := b.front
-		var q0 := a
-		var q1 := c
-		if (c - a).cross(Vector3.UP).dot(n) < 0.0:
-			q0 = c
-			q1 = a
-		batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+		# Läden baut ShopFronts (Schaufenster, Tür, Schild); hier nur Garagen als Fläche
+		if not (kind == &"shop" or kind == &"shop2") or (c - a).length() < ShopFronts.MIN_WIDTH:
+			var mat := mats.get_mat(kind)
+			# Viereck zur Straße hin ausrichten
+			var q0 := a
+			var q1 := c
+			if (c - a).cross(Vector3.UP).dot(n) < 0.0:
+				q0 = c
+				q1 = a
+			batch.quad(mat, q0, q1, q1 + Vector3(0, 3, 0), q0 + Vector3(0, 3, 0), n, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
 		fronts.append({"a": a - n * 0.04, "c": c - n * 0.04, "n": n, "kind": kind})
 		x += seg + 0.6
 
