@@ -1,7 +1,7 @@
 class_name SfxBank
 extends Node
 ## Klänge aus Code (wie im Original per WebAudio synthetisiert): Schüsse je Waffe,
-## gegnerische Schüsse, Treffer, Kopftreffer, Aufheben, Explosion, Leer-Klicken, Schmerz, Alarm.
+## gegnerische Schüsse, Treffer, Kopftreffer, Aufheben, Explosion, Leer-Klicken, Schmerz, Alarm, Schritte.
 ## Liegen echte Aufnahmen in res://assets/audio/sfx/<id>/ (ogg/wav), ersetzen sie den
 ## synthetischen Klang; bei mehreren Dateien wird zufällig gewechselt. Eine Schleife in
 ## res://assets/audio/ambience/ läuft als Straßenatmosphäre.
@@ -35,6 +35,7 @@ func _ready() -> void:
 	_streams[&"hurt"] = _shot(0.18, 400.0, 150.0, 0.5)
 	_streams[&"alert"] = _chirp(0.25, 500.0, 300.0, 0.35)
 	_streams[&"reload"] = _clicks()
+	_streams[&"step"] = _shot(0.07, 500.0, 90.0, 0.18)
 	for id in _streams.keys():
 		var rec := recordings(SFX_ROOT.path_join(String(id)))
 		if not rec.is_empty():

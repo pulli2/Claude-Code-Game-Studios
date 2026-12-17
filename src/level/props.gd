@@ -89,18 +89,31 @@ func barrel(parent: Node3D, x: float, z: float, seed_value: int) -> void:
 	b.add_child(cs)
 
 
+## Oberkanten der Kisten je Standort (für Stapel).
+var _crate_tops: Dictionary = {}
+
+
 func crate(parent: Node3D, x: float, z: float, size: float, base_y: float) -> void:
+	# gestapelt: auf die echte Oberkante der Kiste darunter setzen (Modelle sind oft flacher als ihr Würfel)
+	var key := Vector2i(roundi(x * 10.0), roundi(z * 10.0))
+	if base_y > 0.0 and _crate_tops.has(key):
+		base_y = _crate_tops[key]
 	var b := StaticBody3D.new()
 	b.name = "Kiste"
-	b.position = Vector3(x, base_y + size * 0.5, z)
 	b.rotation.y = fmod(x * 0.37 + z * 0.11, 0.3) - 0.15
 	parent.add_child(b)
-	_shape(b, Vector3.ONE * size, Vector3.ZERO)
-	var holder := Node3D.new()
-	holder.position.y = -size * 0.5
-	b.add_child(holder)
-	if not _use_model(holder, "props/crate", size, int(x * 5 + z)):
+	var h := size
+	var m := ModelSlots.instance_fitted("props/crate", size, absi(int(x * 5 + z)))
+	if m:
+		var box := ModelSlots._bounds(m, Transform3D(Basis.from_scale(m.scale), Vector3.ZERO))
+		h = clampf(box.size.y, size * 0.25, size)
+		m.position.y = -h * 0.5
+		b.add_child(m)
+	else:
 		_mesh(b, _box(Vector3.ONE * size), Vector3.ZERO, mats.get_mat(&"wood"))
+	b.position = Vector3(x, base_y + h * 0.5, z)
+	_shape(b, Vector3(size, h, size), Vector3.ZERO)
+	_crate_tops[key] = base_y + h
 
 
 ## Sandsackwall, Länge entlang x.

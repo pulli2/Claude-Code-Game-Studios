@@ -45,6 +45,7 @@ var _crouch_k: float = 0.0
 var _lean: float = 0.0
 var _aim_k: float = 0.0
 var _bob: float = 0.0
+var _step_i: int = 0
 var _kick: float = 0.0
 var _shake: float = 0.0
 var _alive: bool = true
@@ -154,6 +155,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_sfx.play(&"reload", -4.0)
 
 
+## Ein Schritt pro halber Kopfwipp-Schwingung; leiser beim Schleichen, lauter beim Rennen.
+func _footstep(flat_speed: float) -> void:
+	var i := int(_bob * 2.0 / PI)
+	if i == _step_i or _sfx == null:
+		return
+	_step_i = i
+	var db := -16.0 if _crouching else (-9.0 if flat_speed > walk_speed * 1.2 else -12.0)
+	_sfx.play(&"step", db)
+
+
 func _physics_process(dt: float) -> void:
 	arsenal.tick(dt)
 	if not _alive:
@@ -212,6 +223,7 @@ func _physics_process(dt: float) -> void:
 	var flat_speed := Vector2(velocity.x, velocity.z).length()
 	if is_on_floor() and flat_speed > 0.5:
 		_bob += dt * flat_speed * 1.9
+		_footstep(flat_speed)
 	var bob_y := sin(_bob * 2.0) * 0.035 * clampf(flat_speed / walk_speed, 0.0, 1.4) * (1.0 - _aim_k * 0.8)
 	var eye := lerpf(STAND_EYE, CROUCH_EYE, _crouch_k)
 	head.position = Vector3(_lean * lean_offset, eye + bob_y - absf(_lean) * 0.06, 0)

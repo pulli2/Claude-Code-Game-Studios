@@ -31,7 +31,17 @@ func setup(p_kind: String, pos: Vector3, try_take: Callable) -> void:
 	_t = pos.x * 0.37
 
 
+## Modell-Fächer für echte Modelle je Kennbuchstabe und ihre Länge (längste waagerechte Seite, Meter).
+const MODEL_SLOTS := {
+	"M": ["weapons/mg", 0.9], "G": ["weapons/shotgun", 0.95], "R": ["weapons/rocket", 1.0],
+	"a": ["pickups/ammo", 0.55], "z": ["pickups/shells", 0.55], "r": ["pickups/rockets", 0.85],
+	"m": ["pickups/medkit", 0.55], "A": ["pickups/armor", 0.6],
+}
+
+
 func _build() -> void:
+	if _build_model():
+		return
 	var col := Color(0.25, 0.3, 0.2)
 	var size := Vector3(0.36, 0.22, 0.26)
 	match kind:
@@ -72,6 +82,31 @@ func _build() -> void:
 			cross.material_override = cm
 			cross.position = Vector3(0, 0, 0.145)
 			_model.add_child(cross)
+
+
+## Echtes Modell aus dem Fach laden (siehe [constant MODEL_SLOTS]); false, wenn das Fach leer ist.
+## Schrotpatronen nehmen notfalls die Munitionskiste.
+func _build_model() -> bool:
+	if not MODEL_SLOTS.has(kind):
+		return false
+	var slot: String = MODEL_SLOTS[kind][0]
+	var length: float = MODEL_SLOTS[kind][1]
+	var m := ModelSlots.instance_fitted(slot, length)
+	if m == null and kind == "z":
+		m = ModelSlots.instance_fitted("pickups/ammo", length)
+	if m == null:
+		return false
+	# Modell mittig über den Drehpunkt setzen (instance_fitted stellt es auf den Boden)
+	m.position.y -= 0.12
+	_model.add_child(m)
+	# leichter Schimmer, damit man Gegenstände auf der Straße erkennt
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.95, 0.8) if kind in ["M", "G", "R"] else Color(0.9, 1.0, 0.9)
+	glow.light_energy = 0.35
+	glow.omni_range = 1.4
+	glow.position.y = 0.4
+	_model.add_child(glow)
+	return true
 
 
 func _process(delta: float) -> void:

@@ -28,12 +28,16 @@ liegen nicht im Repository, sondern lokal in `assets/models/`.
 | Pile of Old Tires | Оrрндп ЯТG | https://sketchfab.com/3d-models/pile-of-old-tires-3ee27bba4aa7400aac276fb07d47cb21 | Reifenstapel |
 | Traffic Cones | NotAnotherApocalypticCo. | https://sketchfab.com/3d-models/traffic-cones-e03b1d2dfdc0416bb8324d15573ea60c | Leitkegel |
 | Street Asset Pack | vmatthew | https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48 | Verkehrsschilder, Mülleimer, Hydrant, Kartonstapel, Absperrgitter, Warnbaken, Müllsäcke, Flaschen, Becher, Glasscherben, Poller |
+| Military Vest | PrasadSawant | https://sketchfab.com/3d-models/military-vest-7759ea95ef6d49d59255bddc674d469e | Schutzweste zum Aufheben |
 | SIGNBOARD SHOP LOCAL | vmmaniac | https://sketchfab.com/3d-models/signboard-shop-local-88b5a3258cca4e2284b89eb3ab70ada6 | Ladenschilder |
 
 **Poly Haven (CC0, keine Namensnennung nötig, hier trotzdem genannt):** Barrel 01, Wooden Military
 Crate, Street Lamp 01, Concrete Road Barrier, Concrete Road Barrier 02, Covered Car, Metal Jerrycan, Ammo Box,
 Old Tyre, Cardboard Box 01, Wooden Crate 01, Water Manhole Cover, Modular Metal Gutter, Rollershutter Door,
-Rollershutter Window 01, Utility Box 01, Exterior Aircon Unit; Texturen asphalt_02,
+Rollershutter Window 01, Utility Box 01, Exterior Aircon Unit, Medical Box (Medipack); für die Schaufenster
+(als Bild gerendert) Croissant, Hamburger Buns, Carrot Cake, Strawberry Chocolate Cake, Potted Plant 01/02/04,
+Anthurium Botany 01, Ceramic Vase 01, Planter Box 01, Plastic Crate 01, Wine Bottles 01, Barber Shop Chair 01,
+Coffee Cart 01; Texturen asphalt_02,
 concrete_floor_worn_001, cracked_concrete_wall, rusty_metal_02, red_brick, red_brick_03, beige_wall_001,
 grey_plaster; HDRI Potsdamer Platz. https://polyhaven.com
 
@@ -52,6 +56,8 @@ Rohdateien werden nicht weitergegeben.
   (Sonik Sound Library – Urban Life). Rohdateien liegen nur lokal.
 
 ## Klänge (CC0)
+
+Schritte: **Kenney, Impact Sounds** (footstep_concrete), https://kenney.nl/assets/impact-sounds
 
 | Sammlung | Urheber | Quelle | Im Spiel als |
 |---|---|---|---|

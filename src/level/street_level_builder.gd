@@ -36,7 +36,8 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 	nav_region.add_child(world)
 
 	_ground(batch, world)
-	_buildings(batch, world)
+	_buildings(batch, world, layout.buildings)
+	_backdrop(batch, world)
 	_end_house(batch, world)
 	_start_barrier(batch, world)
 	_markings(batch)
@@ -60,6 +61,8 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 		props.dumpster(prop_root, d[0], d[1])
 	for t in level["trees"]:
 		props.tree(prop_root, t[0], t[1], int(t[0] * 3 + t[1] * 7))
+	for t in level.get("backdrop", {}).get("trees", []):
+		props.tree(prop_root, t[0], t[1], int(t[0] * 3 + t[1] * 7))
 	for bal in layout.balconies:
 		props.balcony(prop_root, bal.x, bal.z, bal.y, bal.out)
 	_lamps(prop_root)
@@ -70,7 +73,6 @@ func build(level: Dictionary, nav_region: NavigationRegion3D, decor: Node3D) -> 
 	shops.build(ShopFronts.plan(fronts, SHOP_SEED), decor)
 	var dressing := StreetDressing.new()
 	dressing.build(StreetDressing.plan(level, layout, fronts, lamp_spots()), prop_root, decor)
-	_skyline(decor)
 
 
 ## Positionen der Balkonschützen (stehen auf dem Balkon, 0,6 m vor der Fassade).
@@ -160,8 +162,8 @@ func _ramp(world: StaticBody3D, a: Vector3, b: Vector3, to_street: Vector3) -> v
 	world.add_child(cs)
 
 
-func _buildings(batch: MeshBatcher, world: StaticBody3D) -> void:
-	for b in layout.buildings:
+func _buildings(batch: MeshBatcher, world: StaticBody3D, list: Array[StreetLayout.Building]) -> void:
+	for b in list:
 		var mat := mats.get_mat(b.facade)
 		var along_x := absf(b.front.z) > 0.5
 		var u0 := b.lo.x if along_x else b.lo.z
@@ -249,6 +251,26 @@ func _rooftop(batch: MeshBatcher, b: StreetLayout.Building) -> void:
 			batch.box(mats.get_mat(&"metal"), Vector3(cx - 0.6, h, cz - 0.45), Vector3(cx + 0.6, h + 0.9, cz + 0.45))
 
 
+## Die Straße läuft hinter der Startsperre weiter (nur zum Ansehen, der Spieler kommt nicht hin):
+## Fahrbahn, Gehwege, Bordsteine und Häuserzeilen aus „backdrop“ in den Leveldaten. Die Häuser
+## haben Kollision, damit nichts hindurchfliegt; die Sperre bleibt das Ende des Spielbereichs.
+func _backdrop(batch: MeshBatcher, world: StaticBody3D) -> void:
+	var bd: Dictionary = data.get("backdrop", {})
+	if bd.is_empty():
+		return
+	var g: Array = bd["ground"]
+	batch.box(mats.get_mat(&"asphalt"), Vector3(g[0], -0.3, g[1]), Vector3(g[2], 0, g[3]), Vector2(6, 6), 4)
+	_collider(world, Vector3(g[0], -1.0, g[1]), Vector3(g[2], 0, g[3]))
+	for w in bd["sidewalks"]:
+		batch.box(mats.get_mat(&"walk"), Vector3(w[0], 0, w[1]), Vector3(w[2], 0.15, w[3]), Vector2(2, 2), 4)
+		# Bordstein an der Fahrbahnseite
+		var zc: float = w[1] if absf(w[1]) < absf(w[3]) else w[3]
+		batch.box(mats.get_mat(&"curb"), Vector3(w[0], 0, zc - 0.075), Vector3(w[2], 0.16, zc + 0.075), Vector2(1, 1), 1 | 2 | 4 | 16 | 32)
+	var far := StreetLayout.new()
+	far.compute({"building_rows": bd["building_rows"], "facades": data["facades"], "row_rotation": data.get("row_rotation", {})})
+	_buildings(batch, world, far.buildings)
+
+
 func _end_house(batch: MeshBatcher, world: StaticBody3D) -> void:
 	var e: Dictionary = data["end_house"]
 	var lo := Vector3(e["x0"], 0, e["z0"])
@@ -330,22 +352,6 @@ func _puddles(decor: Node3D) -> void:
 	var b := MeshBatcher.new()
 	for p in data["puddles"]:
 		b.box(mats.get_mat(&"puddle"), Vector3(p[0] - p[2] * 0.5, 0.0, p[1] - p[3] * 0.5), Vector3(p[0] + p[2] * 0.5, 0.008, p[1] + p[3] * 0.5), Vector2(2, 2), 4)
-	b.commit(decor, false)
-
-
-## Ferne Stadt: einfache Blöcke außerhalb des Spielbereichs (verschwimmen im Dunst).
-func _skyline(decor: Node3D) -> void:
-	var b := MeshBatcher.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 515
-	var mat := mats.get_mat(&"skyline")
-	for k in 70:
-		var a := rng.randf() * TAU
-		var d := rng.randf_range(150.0, 260.0)
-		var c := Vector3(40.0 + cos(a) * d, 0, 45.0 + sin(a) * d)
-		var w := rng.randf_range(12.0, 30.0)
-		var h := rng.randf_range(20.0, 90.0)
-		b.box(mat, c - Vector3(w * 0.5, 0, w * 0.5), c + Vector3(w * 0.5, h, w * 0.5), Vector2(10, 10), 1 | 2 | 4 | 16 | 32)
 	b.commit(decor, false)
 
 
