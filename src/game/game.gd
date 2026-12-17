@@ -181,6 +181,8 @@ func _spawn_player() -> void:
 
 
 func _spawn_enemies() -> void:
+	if not settings.enemies_enabled:
+		return
 	var model_cfg: CharacterModelData = load("res://assets/data/characters/mixamo_soldiers.tres")
 	var types := {&"scout": load("res://assets/data/enemies/scout.tres"), &"heavy": load("res://assets/data/enemies/heavy.tres")}
 	var list: Array = level["enemies"].duplicate(true)
@@ -240,6 +242,14 @@ func _build_ui() -> void:
 		settings.blood_enabled = on
 		settings.save_settings()
 		fx.blood_enabled = on)
+	menus.enemies_enabled = settings.enemies_enabled
+	menus.enemies_toggled.connect(func(on: bool) -> void:
+		settings.enemies_enabled = on
+		settings.save_settings()
+		# Level neu aufbauen; aus der Pause direkt weiterspielen, sonst zurück ins Startmenü
+		skip_menu = phase == Phase.PAUSED
+		get_tree().paused = false
+		get_tree().reload_current_scene())
 
 
 # --- Ablauf ----------------------------------------------------------------------------

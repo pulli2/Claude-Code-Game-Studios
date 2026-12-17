@@ -10,9 +10,12 @@ signal checkpoint_requested
 signal quit_requested
 ## Der Spieler hat den Blut-Schalter umgelegt.
 signal blood_toggled(enabled: bool)
+## Gegner an/aus (aus = Level ohne Gegner ansehen); das Level wird dafür neu aufgebaut.
+signal enemies_toggled(enabled: bool)
 
 ## Aktueller Stand des Blut-Schalters (wird vom Spiel aus den Einstellungen gesetzt).
 var blood_enabled: bool = true
+var enemies_enabled: bool = true
 
 var _panel: PanelContainer
 var _box: VBoxContainer
@@ -153,9 +156,18 @@ func show_win(title: String, text: String, kills: int, total: int, time_s: float
 	_button("Beenden", func() -> void: quit_requested.emit(), false)
 
 
-## Schalter „Blut: An/Aus“, mittig in einer eigenen Zeile.
+## Schalter „Blut: An/Aus“ und „Gegner: An/Aus“, mittig in einer eigenen Zeile.
 func _blood_switch() -> void:
+	var g := CheckButton.new()
+	g.text = "Gegner (aus = Level ansehen)"
+	g.button_pressed = enemies_enabled
+	g.add_theme_font_size_override("font_size", 16)
+	g.toggled.connect(func(on: bool) -> void:
+		enemies_enabled = on
+		enemies_toggled.emit(on))
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	row.add_child(g)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_box.add_child(row)
 	var c := CheckButton.new()
