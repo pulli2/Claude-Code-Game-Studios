@@ -15,6 +15,11 @@ const TEXTURE_ROOT := "res://assets/textures"
 ## Materialien ohne eigenen Texturordner nehmen den eines verwandten Materials.
 const ALIASES := {&"curb": &"concrete", &"parapet": &"concrete", &"roof": &"asphalt"}
 
+## Gemalte Fassadenfenster und wo sie im 1024er Fassadenfeld liegen (linke obere Ecke).
+const WINDOW_DIR := "res://assets/textures/facade_windows/"
+const WINDOW_VARIANTS := 6
+const WINDOW_ORIGIN := Vector2i(232, 140)
+
 ## Fassaden: Fototextur (Ordner) und Farbton. Fenster werden auf die Fototextur gemalt.
 const FACADES := {
 	&"fBrick": [&"facade_brick", Color(1, 1, 1)],
@@ -75,14 +80,11 @@ func _facade_photo(folder: StringName, tint: Color) -> StandardMaterial3D:
 	var reveal := frame.grow(14)
 	var sill := Rect2i(win.position.x - 48, win.end.y + 24, win.size.x + 96, 32)
 	var albedo := _tile_photo(maps["albedo"], S, H, Image.FORMAT_RGB8)
-	albedo.fill_rect(reveal, Color(0.16, 0.15, 0.14))
-	albedo.fill_rect(frame, Color(0.86, 0.86, 0.83))
-	for y in win.size.y:
-		var t := float(y) / float(win.size.y)
-		albedo.fill_rect(Rect2i(win.position.x, win.position.y + y, win.size.x, 1), Color(0.1, 0.12, 0.15).lerp(Color(0.34, 0.4, 0.48), (1.0 - t) * 0.8))
-	albedo.fill_rect(Rect2i(win.position.x + win.size.x / 2 - 8, win.position.y, 16, win.size.y), Color(0.86, 0.86, 0.83))
-	albedo.fill_rect(Rect2i(win.position.x, win.position.y + 176, win.size.x, 16), Color(0.86, 0.86, 0.83))
-	albedo.fill_rect(sill, Color(0.62, 0.61, 0.58))
+	var painted := _window_images(folder)
+	if painted.is_empty():
+		_flat_window(albedo, win, frame, reveal, sill)
+	else:
+		_stamp(albedo, painted["albedo"])
 	albedo.generate_mipmaps()
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(albedo)
@@ -91,20 +93,74 @@ func _facade_photo(folder: StringName, tint: Color) -> StandardMaterial3D:
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if maps.has("normal"):
 		var n := _tile_photo(maps["normal"], S, H, Image.FORMAT_RGB8)
-		n.fill_rect(reveal, Color(0.5, 0.5, 1.0))
-		n.fill_rect(sill, Color(0.5, 0.5, 1.0))
+		if painted.has("normal"):
+			_stamp(n, painted["normal"])
+		else:
+			n.fill_rect(reveal, Color(0.5, 0.5, 1.0))
+			n.fill_rect(sill, Color(0.5, 0.5, 1.0))
 		n.generate_mipmaps()
 		m.normal_enabled = true
 		m.normal_texture = ImageTexture.create_from_image(n)
 	if maps.has("rough"):
 		var r := _tile_photo(maps["rough"], S, H, Image.FORMAT_RGB8)
-		r.fill_rect(frame, Color(0.5, 0.5, 0.5))
-		r.fill_rect(win, Color(0.06, 0.06, 0.06))
+		if painted.has("rough"):
+			_stamp(r, painted["rough"])
+		else:
+			r.fill_rect(frame, Color(0.5, 0.5, 0.5))
+			r.fill_rect(win, Color(0.06, 0.06, 0.06))
 		r.generate_mipmaps()
 		m.roughness_texture = ImageTexture.create_from_image(r)
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.roughness = 1.0
 	return m
+
+
+## Einfaches gemaltes Fenster (Ersatz, falls die gemalten Fensterbilder fehlen).
+func _flat_window(albedo: Image, win: Rect2i, frame: Rect2i, reveal: Rect2i, sill: Rect2i) -> void:
+	albedo.fill_rect(reveal, Color(0.16, 0.15, 0.14))
+	albedo.fill_rect(frame, Color(0.86, 0.86, 0.83))
+	for y in win.size.y:
+		var t := float(y) / float(win.size.y)
+		albedo.fill_rect(Rect2i(win.position.x, win.position.y + y, win.size.x, 1), Color(0.1, 0.12, 0.15).lerp(Color(0.34, 0.4, 0.48), (1.0 - t) * 0.8))
+	albedo.fill_rect(Rect2i(win.position.x + win.size.x / 2 - 8, win.position.y, 16, win.size.y), Color(0.86, 0.86, 0.83))
+	albedo.fill_rect(Rect2i(win.position.x, win.position.y + 176, win.size.x, 16), Color(0.86, 0.86, 0.83))
+	albedo.fill_rect(sill, Color(0.62, 0.61, 0.58))
+
+
+## Gemalte Fenster (Laibung, Rahmen, Vorhänge, Spiegelung) aus [constant WINDOW_DIR]:
+## win_<n>.png, win_<n>_n.png (Normal), win_<n>_r.png (Rauheit). Die Variante n hängt von der
+## Fassade ab, damit nebeneinanderstehende Häuser verschiedene Vorhänge haben.
+func _window_images(folder: StringName) -> Dictionary:
+	var out := {}
+	var keys: Array = FACADES.keys()
+	var variant := 0
+	for i in keys.size():
+		if FACADES[keys[i]][0] == folder:
+			variant = i
+			break
+	variant = (variant + hash(folder)) % WINDOW_VARIANTS
+	var base := WINDOW_DIR + "win_%d" % variant
+	for pair in [["albedo", ".png"], ["normal", "_n.png"], ["rough", "_r.png"]]:
+		var path: String = base + pair[1]
+		if ResourceLoader.exists(path):
+			var img := (load(path) as Texture2D).get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.clear_mipmaps()
+			img.convert(Image.FORMAT_RGBA8)
+			out[pair[0]] = img
+	if not out.has("albedo"):
+		return {}
+	return out
+
+
+## Setzt ein gemaltes Fensterbild (mit Transparenz) an seine Stelle im 1024er Fassadenfeld.
+func _stamp(dst: Image, src: Image) -> void:
+	var tmp := dst.duplicate() as Image
+	tmp.convert(Image.FORMAT_RGBA8)
+	tmp.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), WINDOW_ORIGIN)
+	tmp.convert(dst.get_format())
+	dst.copy_from(tmp)
 
 
 func _tile_photo(path: String, size: int, tile: int, fmt: Image.Format) -> Image:

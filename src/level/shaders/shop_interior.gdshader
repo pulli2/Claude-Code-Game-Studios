@@ -6,6 +6,11 @@ shader_type spatial;
 render_mode cull_back;
 
 uniform sampler2D back_tex : source_color, filter_linear_mipmap;
+// Auslage direkt hinter der Scheibe (mit Transparenz), 4 m breit und 2 m hoch ab Fußboden, wiederholt
+uniform sampler2D front_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float has_front = 0.0;
+uniform float front_depth = 0.55;
+uniform vec2 front_size = vec2(4.0, 2.0);
 uniform vec3 wall_color : source_color = vec3(0.8);
 uniform vec3 floor_color : source_color = vec3(0.4);
 uniform vec3 light_color : source_color = vec3(1.0, 0.95, 0.85);
@@ -59,13 +64,27 @@ void fragment() {
 		col = mix(wall_color, texture(back_tex, suv).rgb, 0.6);
 		shade = 0.75;
 	}
-	// nach hinten etwas dunkler
+	// nach hinten etwas dunkler, Lichtkegel von oben auf der Rückwand
 	shade *= mix(1.0, 0.65, clamp(-h.z / depth, 0.0, 1.0));
+	shade *= 0.85 + 0.3 * smoothstep(0.0, 1.0, (h.y - lo.y) / (hi.y - lo.y)) * (0.6 + 0.4 * cos(h.x * 2.4));
+	vec3 room = col * light_color * shade;
+	// Auslage: Ebene kurz hinter dem Glas (vor dem Raum)
+	if (has_front > 0.5) {
+		float tf = -front_depth / min(dir.z, -1e-4);
+		if (tf < th) {
+			vec3 fp = p + dir * tf;
+			vec2 fuv = vec2(fp.x / front_size.x + 0.13, 1.0 - (fp.y + sill) / front_size.y);
+			if (fuv.y > 0.0 && fuv.y < 1.0) {
+				vec4 fc = texture(front_tex, fuv);
+				room = mix(room, fc.rgb * light_color * 1.05, fc.a);
+			}
+		}
+	}
 	// Spiegelung (Fresnel): oben Himmel, unten die Straße gegenüber
 	float fr = 0.07 + 0.6 * pow(1.0 - clamp(dot(VIEW, n), 0.0, 1.0), 3.0);
 	vec3 refl = mix(vec3(0.22, 0.22, 0.23), vec3(0.62, 0.66, 0.72), smoothstep(-0.15, 0.25, -dir.y));
 	ALBEDO = vec3(0.02);
-	EMISSION = mix(col * light_color * shade * lit * 0.62, refl * reflect_strength, fr);
+	EMISSION = mix(room * lit * 0.62, refl * reflect_strength, fr);
 	ROUGHNESS = glass_rough;
 	SPECULAR = 0.65;
 	METALLIC = 0.0;

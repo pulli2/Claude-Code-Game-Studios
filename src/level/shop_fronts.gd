@@ -5,6 +5,8 @@ extends RefCounted
 ## im Kampfgebiet verrammelt, halb zugerollt oder zerstört. Auswahl deterministisch per Seed.
 
 const INTERIOR_SHADER := preload("res://src/level/shaders/shop_interior.gdshader")
+## Gemalte Ladeneinrichtungen: NN.jpg = Rückwand, NNf.png = Auslage hinter der Scheibe.
+const INTERIOR_DIR := "res://assets/textures/shop_interiors/"
 
 ## Ladentypen: Name, Schildfarbe, Schriftfarbe, Wand-/Bodenfarbe, Licht, Warenfarben, Einrichtung.
 const SHOPS := [
@@ -255,6 +257,10 @@ func _interior(shop: int, dark: bool) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = INTERIOR_SHADER
 		m.set_shader_parameter("back_tex", _back_wall(shop))
+		var front := _painted(INTERIOR_DIR + "%02df.png" % shop)
+		if front:
+			m.set_shader_parameter("front_tex", front)
+			m.set_shader_parameter("has_front", 1.0)
 		m.set_shader_parameter("wall_color", info["wall"])
 		m.set_shader_parameter("floor_color", info["floor"])
 		m.set_shader_parameter("light_color", info["light"])
@@ -265,8 +271,19 @@ func _interior(shop: int, dark: bool) -> ShaderMaterial:
 	return _cache[key]
 
 
-## Rückwand des Ladens (gemalt): Regale mit Waren, Theke, Kühlschränke … je nach Einrichtung.
-func _back_wall(shop: int) -> ImageTexture:
+## Gemaltes Ladenbild aus [constant INTERIOR_DIR] laden; null, wenn es fehlt.
+static func _painted(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+
+## Rückwand des Ladens: das gemalte Bild aus [constant INTERIOR_DIR] („00.jpg“ … in der
+## Reihenfolge von [constant SHOPS]); fehlt es, eine einfache erzeugte Rückwand.
+func _back_wall(shop: int) -> Texture2D:
+	var painted := _painted(INTERIOR_DIR + "%02d.jpg" % shop)
+	if painted:
+		return painted
 	var info: Dictionary = SHOPS[shop]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 900 + shop
