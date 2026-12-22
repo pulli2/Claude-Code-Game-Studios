@@ -1,0 +1,155 @@
+# Herkunft und Lizenzen
+
+Alles unter `assets/haus/` entsteht aus `blender/kit.py`, `blender/house.py` und `blender/hof.py` (eigene Arbeit).
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/asphalt_02 (2K) | https://polyhaven.com/a/asphalt_02 | CC0 |
+| textures/bitumen (2K) | https://polyhaven.com/a/bitumen | CC0 |
+| textures/brick_4 (2K) | https://polyhaven.com/a/brick_4 | CC0 |
+| textures/concrete_wall_008 (2K) | https://polyhaven.com/a/concrete_wall_008 | CC0 |
+| textures/fine_grained_wood (2K) | https://polyhaven.com/a/fine_grained_wood | CC0 |
+| textures/floor_tiles_06 (2K) | https://polyhaven.com/a/floor_tiles_06 | CC0 |
+| textures/floor_tiles_08 (2K) | https://polyhaven.com/a/floor_tiles_08 | CC0 |
+| textures/floral_jacquard (2K) | https://polyhaven.com/a/floral_jacquard | CC0 |
+| textures/herringbone_parquet (2K) | https://polyhaven.com/a/herringbone_parquet | CC0 |
+| textures/interior_tiles (2K) | https://polyhaven.com/a/interior_tiles | CC0 |
+| textures/long_white_tiles (2K) | https://polyhaven.com/a/long_white_tiles | CC0 |
+| textures/marble_01 (2K) | https://polyhaven.com/a/marble_01 | CC0 |
+| textures/oak_veneer_01 (2K) | https://polyhaven.com/a/oak_veneer_01 | CC0 |
+| textures/painted_plaster_wall (2K) | https://polyhaven.com/a/painted_plaster_wall | CC0 |
+| textures/plastered_wall (2K) | https://polyhaven.com/a/plastered_wall | CC0 |
+| textures/roof_slates_03 (2K) | https://polyhaven.com/a/roof_slates_03 | CC0 |
+| textures/rough_linen (2K) | https://polyhaven.com/a/rough_linen | CC0 |
+| textures/square_cobblestone (2K) | https://polyhaven.com/a/square_cobblestone | CC0 |
+| textures/square_concrete_pavers (2K) | https://polyhaven.com/a/square_concrete_pavers | CC0 |
+| textures/white_stucco (2K) | https://polyhaven.com/a/white_stucco | CC0 |
+| models/CashRegister_01 (2K) | https://polyhaven.com/a/CashRegister_01 | CC0 |
+| models/Chandelier_03 (2K) | https://polyhaven.com/a/Chandelier_03 | CC0 |
+| models/ClassicConsole_01 (2K) | https://polyhaven.com/a/ClassicConsole_01 | CC0 |
+| models/ClassicNightstand_01 (2K) | https://polyhaven.com/a/ClassicNightstand_01 | CC0 |
+| models/GothicBed_01 (2K) | https://polyhaven.com/a/GothicBed_01 | CC0 |
+| models/Rockingchair_01 (2K) | https://polyhaven.com/a/Rockingchair_01 | CC0 |
+| models/SchoolChair_01 (2K) | https://polyhaven.com/a/SchoolChair_01 | CC0 |
+| models/Television_01 (2K) | https://polyhaven.com/a/Television_01 | CC0 |
+| models/Ukulele_01 (2K) | https://polyhaven.com/a/Ukulele_01 | CC0 |
+| models/bar_chair_round_01 (2K) | https://polyhaven.com/a/bar_chair_round_01 | CC0 |
+| models/book_encyclopedia_set_01 (2K) | https://polyhaven.com/a/book_encyclopedia_set_01 | CC0 |
+| models/brass_pot_01 (2K) | https://polyhaven.com/a/brass_pot_01 | CC0 |
+| models/brass_vase_01 (2K) | https://polyhaven.com/a/brass_vase_01 | CC0 |
+| models/calathea_orbifolia_01 (2K) | https://polyhaven.com/a/calathea_orbifolia_01 | CC0 |
+| models/cardboard_box_01 (2K) | https://polyhaven.com/a/cardboard_box_01 | CC0 |
+| models/carrot_cake (2K) | https://polyhaven.com/a/carrot_cake | CC0 |
+| models/ceramic_vase_01 (2K) | https://polyhaven.com/a/ceramic_vase_01 | CC0 |
+| models/ceramic_vase_02 (2K) | https://polyhaven.com/a/ceramic_vase_02 | CC0 |
+| models/chess_set (2K) | https://polyhaven.com/a/chess_set | CC0 |
+| models/classic_laptop (2K) | https://polyhaven.com/a/classic_laptop | CC0 |
+| models/croissant (2K) | https://polyhaven.com/a/croissant | CC0 |
+| models/desk_lamp_arm_01 (2K) | https://polyhaven.com/a/desk_lamp_arm_01 | CC0 |
+| models/dining_chair_02 (2K) | https://polyhaven.com/a/dining_chair_02 | CC0 |
+| models/dining_table (2K) | https://polyhaven.com/a/dining_table | CC0 |
+| models/drawer_cabinet (2K) | https://polyhaven.com/a/drawer_cabinet | CC0 |
+| models/electric_stove (2K) | https://polyhaven.com/a/electric_stove | CC0 |
+| models/fancy_picture_frame_01 (2K) | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 |
+| models/fancy_picture_frame_02 (2K) | https://polyhaven.com/a/fancy_picture_frame_02 | CC0 |
+| models/food_apple_01 (2K) | https://polyhaven.com/a/food_apple_01 | CC0 |
+| models/football (2K) | https://polyhaven.com/a/football | CC0 |
+| models/hanging_industrial_lamp (2K) | https://polyhaven.com/a/hanging_industrial_lamp | CC0 |
+| models/hanging_picture_frame_01 (2K) | https://polyhaven.com/a/hanging_picture_frame_01 | CC0 |
+| models/hanging_picture_frame_02 (2K) | https://polyhaven.com/a/hanging_picture_frame_02 | CC0 |
+| models/hanging_picture_frame_03 (2K) | https://polyhaven.com/a/hanging_picture_frame_03 | CC0 |
+| models/lemon (2K) | https://polyhaven.com/a/lemon | CC0 |
+| models/metal_trash_can (2K) | https://polyhaven.com/a/metal_trash_can | CC0 |
+| models/mid_century_lounge_chair (2K) | https://polyhaven.com/a/mid_century_lounge_chair | CC0 |
+| models/modern_arm_chair_01 (2K) | https://polyhaven.com/a/modern_arm_chair_01 | CC0 |
+| models/modern_ceiling_lamp_01 (2K) | https://polyhaven.com/a/modern_ceiling_lamp_01 | CC0 |
+| models/modern_coffee_table_01 (2K) | https://polyhaven.com/a/modern_coffee_table_01 | CC0 |
+| models/modern_wooden_cabinet (2K) | https://polyhaven.com/a/modern_wooden_cabinet | CC0 |
+| models/ornate_mirror_01 (2K) | https://polyhaven.com/a/ornate_mirror_01 | CC0 |
+| models/painted_wooden_table (2K) | https://polyhaven.com/a/painted_wooden_table | CC0 |
+| models/planter_box_01 (2K) | https://polyhaven.com/a/planter_box_01 | CC0 |
+| models/planter_box_02 (2K) | https://polyhaven.com/a/planter_box_02 | CC0 |
+| models/potted_plant_01 (2K) | https://polyhaven.com/a/potted_plant_01 | CC0 |
+| models/potted_plant_02 (2K) | https://polyhaven.com/a/potted_plant_02 | CC0 |
+| models/potted_plant_04 (2K) | https://polyhaven.com/a/potted_plant_04 | CC0 |
+| models/round_wooden_table_02 (2K) | https://polyhaven.com/a/round_wooden_table_02 | CC0 |
+| models/shrub_01 (2K) | https://polyhaven.com/a/shrub_01 | CC0 |
+| models/side_table_01 (2K) | https://polyhaven.com/a/side_table_01 | CC0 |
+| models/sofa_03 (2K) | https://polyhaven.com/a/sofa_03 | CC0 |
+| models/standing_chalkboard_01 (2K) | https://polyhaven.com/a/standing_chalkboard_01 | CC0 |
+| models/steel_frame_shelves_01 (2K) | https://polyhaven.com/a/steel_frame_shelves_01 | CC0 |
+| models/strawberry_chocolate_cake (2K) | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 |
+| models/street_lamp_01 (2K) | https://polyhaven.com/a/street_lamp_01 | CC0 |
+| models/tea_set_01 (2K) | https://polyhaven.com/a/tea_set_01 | CC0 |
+| models/throw_pillows_01 (2K) | https://polyhaven.com/a/throw_pillows_01 | CC0 |
+| models/trashbag (2K) | https://polyhaven.com/a/trashbag | CC0 |
+| models/vintage_day_bed (2K) | https://polyhaven.com/a/vintage_day_bed | CC0 |
+| models/vintage_electric_kettle (2K) | https://polyhaven.com/a/vintage_electric_kettle | CC0 |
+| models/vintage_oil_lamp (2K) | https://polyhaven.com/a/vintage_oil_lamp | CC0 |
+| models/wall_clock (2K) | https://polyhaven.com/a/wall_clock | CC0 |
+| models/water_manhole_cover (2K) | https://polyhaven.com/a/water_manhole_cover | CC0 |
+| models/wicker_basket_01 (2K) | https://polyhaven.com/a/wicker_basket_01 | CC0 |
+| models/wine_barrel_01 (2K) | https://polyhaven.com/a/wine_barrel_01 | CC0 |
+| models/wine_bottles_01 (2K) | https://polyhaven.com/a/wine_bottles_01 | CC0 |
+| models/wooden_bookshelf_worn (2K) | https://polyhaven.com/a/wooden_bookshelf_worn | CC0 |
+| models/wooden_bowl_01 (2K) | https://polyhaven.com/a/wooden_bowl_01 | CC0 |
+| models/wooden_crate_01 (2K) | https://polyhaven.com/a/wooden_crate_01 | CC0 |
+| models/wooden_cutting_board (2K) | https://polyhaven.com/a/wooden_cutting_board | CC0 |
+| models/wooden_display_shelves_01 (2K) | https://polyhaven.com/a/wooden_display_shelves_01 | CC0 |
+| models/caged_hanging_light (2K) | https://polyhaven.com/a/caged_hanging_light | CC0 |
+| models/celandine_01 (2K) | https://polyhaven.com/a/celandine_01 | CC0 |
+| models/compost_bags (2K) | https://polyhaven.com/a/compost_bags | CC0 |
+| models/dandelion_01 (2K) | https://polyhaven.com/a/dandelion_01 | CC0 |
+| models/fern_02 (2K) | https://polyhaven.com/a/fern_02 | CC0 |
+| models/flower_empodium (2K) | https://polyhaven.com/a/flower_empodium | CC0 |
+| models/flower_gazania (2K) | https://polyhaven.com/a/flower_gazania | CC0 |
+| models/flower_ursinia (2K) | https://polyhaven.com/a/flower_ursinia | CC0 |
+| models/garden_gloves_01 (2K) | https://polyhaven.com/a/garden_gloves_01 | CC0 |
+| models/garden_gnome (2K) | https://polyhaven.com/a/garden_gnome | CC0 |
+| models/garden_hose_wall_mounted_01 (2K) | https://polyhaven.com/a/garden_hose_wall_mounted_01 | CC0 |
+| models/garden_sprinkler_01 (2K) | https://polyhaven.com/a/garden_sprinkler_01 | CC0 |
+| models/grass_medium_02 (2K) | https://polyhaven.com/a/grass_medium_02 | CC0 |
+| models/hand_plane_no4 (2K) | https://polyhaven.com/a/hand_plane_no4 | CC0 |
+| models/handsaw_wood (2K) | https://polyhaven.com/a/handsaw_wood | CC0 |
+| models/hatchet (2K) | https://polyhaven.com/a/hatchet | CC0 |
+| models/industrial_wall_lamp (2K) | https://polyhaven.com/a/industrial_wall_lamp | CC0 |
+| models/metal_jerrycan (2K) | https://polyhaven.com/a/metal_jerrycan | CC0 |
+| models/metal_toolbox (2K) | https://polyhaven.com/a/metal_toolbox | CC0 |
+| models/outdoor_table_chair_set_01 (2K) | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0 |
+| models/painted_wooden_bench (2K) | https://polyhaven.com/a/painted_wooden_bench | CC0 |
+| models/periwinkle_plant (2K) | https://polyhaven.com/a/periwinkle_plant | CC0 |
+| models/planter_box_03 (2K) | https://polyhaven.com/a/planter_box_03 | CC0 |
+| models/planter_pot_clay (2K) | https://polyhaven.com/a/planter_pot_clay | CC0 |
+| models/rubber_boots (2K) | https://polyhaven.com/a/rubber_boots | CC0 |
+| models/rusted_spade_01 (2K) | https://polyhaven.com/a/rusted_spade_01 | CC0 |
+| models/seeding_tray_01 (2K) | https://polyhaven.com/a/seeding_tray_01 | CC0 |
+| models/shrub_02 (2K) | https://polyhaven.com/a/shrub_02 | CC0 |
+| models/shrub_03 (2K) | https://polyhaven.com/a/shrub_03 | CC0 |
+| models/stone_fire_pit (2K) | https://polyhaven.com/a/stone_fire_pit | CC0 |
+| models/tree_stump_01 (2K) | https://polyhaven.com/a/tree_stump_01 | CC0 |
+| models/trowel_01 (2K) | https://polyhaven.com/a/trowel_01 | CC0 |
+| models/watering_can_metal_01 (2K) | https://polyhaven.com/a/watering_can_metal_01 | CC0 |
+| models/wooden_axe (2K) | https://polyhaven.com/a/wooden_axe | CC0 |
+| models/wooden_broom (2K) | https://polyhaven.com/a/wooden_broom | CC0 |
+| models/wooden_bucket_01 (2K) | https://polyhaven.com/a/wooden_bucket_01 | CC0 |
+| models/wooden_bucket_02 (2K) | https://polyhaven.com/a/wooden_bucket_02 | CC0 |
+| models/wooden_hammer_01 (2K) | https://polyhaven.com/a/wooden_hammer_01 | CC0 |
+| models/wooden_ladder (2K) | https://polyhaven.com/a/wooden_ladder | CC0 |
+| models/wooden_picnic_table (2K) | https://polyhaven.com/a/wooden_picnic_table | CC0 |
+| models/wooden_stool_01 (2K) | https://polyhaven.com/a/wooden_stool_01 | CC0 |
+| textures/brown_planks_03 (2K) | https://polyhaven.com/a/brown_planks_03 | CC0 |
+| textures/cobblestone_floor_04 (2K) | https://polyhaven.com/a/cobblestone_floor_04 | CC0 |
+| textures/farm_soil (2K) | https://polyhaven.com/a/farm_soil | CC0 |
+| textures/gravel_floor_02 (2K) | https://polyhaven.com/a/gravel_floor_02 | CC0 |
+| textures/leafy_grass (2K) | https://polyhaven.com/a/leafy_grass | CC0 |
+| textures/roof_07 (2K) | https://polyhaven.com/a/roof_07 | CC0 |
+| textures/rough_plaster_brick (2K) | https://polyhaven.com/a/rough_plaster_brick | CC0 |
+| textures/wood_planks_grey (2K) | https://polyhaven.com/a/wood_planks_grey | CC0 |
+| hdri/sky.hdr | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 |
+| hdri/abend.hdr | https://polyhaven.com/a/qwantani_dusk_2_puresky | CC0 |
+| bilder/foto_0 bis foto_3 | Ausschnitte aus Poly Haven HDRIs: kloofendal_43d_clear, rosendal_plains_1, venice_sunset, potsdamer_platz | CC0 |
+| decals/leak_* | https://ambientcg.com (Leaking001, 003, 005, 008, 010A) | CC0 |
+| models/skoda_octavia.glb | tonielpro520, https://sketchfab.com/3d-models/892e152237fa4e8bbeb6afb20169f0c2 | CC BY, Namensnennung nötig |
+| models/mercedes_sprinter.glb | Max (Max-5532), https://sketchfab.com/3d-models/mercedes-benz-sprinter-2006-f69de1315bb049c8946d57f6006acd73 | CC BY, Namensnennung nötig |
+| models/bmw_e30.glb | https://sketchfab.com/3d-models/ac3c7013434e403e8faff87948caf422 | **vor Veröffentlichung prüfen** |
+| models/linden_green.glb | Sereib, https://sketchfab.com/3d-models/4-linden-trees-pack-medium-poly-b497c5f3f26344c29f27f53dc2ca74f4 | **vor Veröffentlichung prüfen** |

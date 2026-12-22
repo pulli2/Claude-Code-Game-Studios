@@ -1,0 +1,27 @@
+# QA-Log Probehaus
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| 1 | Schwarze Pixel an Gardinen (Potenz einer negativen Zahl im Shader) | Wert begrenzt |
+| 2 | Sonne am Himmel stand nicht dort, wo das Licht herkommt | Himmel passend gedreht |
+| 3 | Deckenleiste des Hausflurs lief quer durchs Treppenhaus | Leiste endet am Flur |
+| 4 | Treppenholz zu rot | Eichenfurnier dunkel getönt |
+| 5 | Bücherregale und Bilderrahmen leer | gefüllt |
+| 6 | Außenwände in den Räumen andersfarbig als Innenwände | Raumfarben auf allen Wänden |
+| 7 | Bögen und Käfigschatten an der Decke | Würfelschatten, Lampenkörper werfen keinen Schatten |
+| 8 | Zweiter Treppenlauf endete 12 cm unter dem Podest, Figur blieb hängen | Rampe verschoben |
+| 9 | Geländer versperrte den Ausgang auf das oberste Podest | entfernt |
+| 10 | Schlafzimmertür blockierte offen den Weg in der Küche | schlägt jetzt ins Schlafzimmer auf |
+| 11 | Küchenstühle kippten um (Kollision mit der Tischdecke) | Tische mit genauer Kollisionsform |
+| 12 | Pflanze im Café kippte um und versperrte den Weg zum Lager | fest aufgestellt |
+| 13 | Alle Lampen im Haus wurden immer berechnet | nur Lampen des eigenen Geschosses, ferne ohne Schatten |
+| 14 | Café in manchen Bildern ganz weiß und schwarz, auch durchs Schaufenster | Auslöser ist die Spiegelsonde des Cafés (eingegrenzt durch Aus- und Einschalten); entfernt, Spiegelungen kommen dort aus GI und SSR. Welches Material den ungültigen Wert liefert, ist offen |
+| 15 | Griffe von Markise und Feuerstelle lagen am Weltursprung | Körper ohne Physik-Synchronisierung aufbauen |
+| 16 | Kantholz im Hof zu orange | Ton entsättigt |
+| 17 | Efeu als dünne schwarze Ranken | kleinere, hellere Blätter, dichterer Wuchs |
+| 18 | Axt stand auf dem Stiel, Besen stand frei | Axt steckt im Hackklotz, Besen lehnt an der Mauer |
+| 19 | Hochbeet mit dürren Stängeln | Kräuter und Blumen, dichter gepflanzt |
+| 20 | Straßenbild zeichnete den ganzen Hof mit (15 Mio. Dreiecke) | Straßenraum und Hof blenden sich gegenseitig aus, Nachbarfenster ohne Fasen |
+| 21 | Schublade der Werkbank nicht erreichbar | Blickpunkt im Rundgang korrigiert |
+
+Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
