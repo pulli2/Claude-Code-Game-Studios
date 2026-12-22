@@ -75,7 +75,9 @@ func cull_lamps() -> void:
 	for l in lamps:
 		var d := l.position - c
 		l.visible = d.length() < (30.0 if outside else 14.0) and (outside or absf(d.y - 1.0) < 2.3)
-		l.shadow_enabled = l.get_meta("shadow") and d.length() < 7.5
+		var shade: bool = l.get_meta("shadow") and d.length() < 7.5
+		if l.shadow_enabled != shade: # jedes Setzen erzwingt neue Schattenbilder, auch ohne Änderung
+			l.shadow_enabled = shade
 
 
 ## Abendstimmung: Dämmerungshimmel, Straßenlaternen an.

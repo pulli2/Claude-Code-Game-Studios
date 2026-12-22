@@ -23,5 +23,7 @@
 | 19 | Hochbeet mit dürren Stängeln | Kräuter und Blumen, dichter gepflanzt |
 | 20 | Straßenbild zeichnete den ganzen Hof mit (15 Mio. Dreiecke) | Straßenraum und Hof blenden sich gegenseitig aus, Nachbarfenster ohne Fasen |
 | 21 | Schublade der Werkbank nicht erreichbar | Blickpunkt im Rundgang korrigiert |
+| 22 | Lampenschatten wurden in jedem Durchlauf neu berechnet, auch ohne Änderung | `shadow_enabled` wird nur noch bei einem Wechsel gesetzt |
+| 23 | Pflanzkübel an der Hauswand war leer (im Rundgang-Video noch zu sehen) | Erde und Farne eingesetzt, Prüfbild gut, Rundgangtest danach 0 Fehler |
 
 Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`

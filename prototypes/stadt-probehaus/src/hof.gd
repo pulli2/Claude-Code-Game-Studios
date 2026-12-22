@@ -76,6 +76,9 @@ func _furniture() -> void:
 	for q in [["planter_pot_clay", 6.05, 17.95, 1.2], ["planter_pot_clay", 8.8, 17.95, 1.2], ["planter_pot_clay", 5.6, 18.05, 0.9], ["planter_pot_clay", 14.05, 17.9, 1.1]]:
 		s.put(q[0], q[1], q[2], -0.02, q[1] * 60, {"scale": q[3], "mass": 3.0})
 		plant("flower_gazania", ["_h_LOD0", "_g_LOD0"][int(q[1]) % 2], q[1], q[2], 0.17 * q[3], 1.5)
+	s.box(8.97, 12.19, 0.30, 9.73, 12.71, 0.68, "erde", false) # Kübel an der Hauswand
+	for i in 3:
+		plant("fern_02", ["_b", "_c", "_a"][i], 9.13 + i * 0.22, 12.45, 0.67, 0.6)
 	# Feuerplatz
 	s.put("stone_fire_pit", FIRE.x, FIRE.y, -0.012, 0, {"solid": false})
 	s.put("painted_wooden_bench", FIRE.x + 1.45, FIRE.y + 0.75, -0.012, -62)
