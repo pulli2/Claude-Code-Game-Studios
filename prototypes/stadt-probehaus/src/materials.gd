@@ -233,6 +233,18 @@ const T := {
 	"wand_sonne": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.96, 0.89, 0.74)},
 	"wand_fische": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.95, 0.91, 0.81)},
 	"wand_ruhe": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.60, 0.68, 0.74)},
+	# Obergeschosse der Straßenhäuser
+	"tapete_damast_rot": {"tex": "tapete_damast", "tile": 1.25, "tint": Color(0.62, 0.16, 0.13)},
+	"tapete_damast_gruen": {"tex": "tapete_damast", "tile": 1.25, "tint": Color(0.26, 0.42, 0.33)},
+	"tapete_damast_gold": {"tex": "tapete_damast", "tile": 1.25, "tint": Color(1.05, 0.84, 0.52)},
+	"tapete_damast_blau": {"tex": "tapete_damast", "tile": 1.25, "tint": Color(0.30, 0.42, 0.58)},
+	"tapete_ranken": {"tex": "tapete_ranken", "tile": 1.5},
+	"tapete_ranken_rosa": {"tex": "tapete_ranken", "tile": 1.5, "tint": Color(1.0, 0.80, 0.76)},
+	"tapete_deco_petrol": {"tex": "tapete_deco", "tile": 1.4, "tint": Color(0.26, 0.52, 0.56)},
+	"tapete_deco_schwarz": {"tex": "tapete_deco", "tile": 1.4, "tint": Color(0.42, 0.38, 0.34)},
+	"tapete_streifen_blau": {"tex": "tapete_streifen", "tile": 1.3, "tint": Color(0.66, 0.80, 0.94)},
+	"tapete_streifen_creme": {"tex": "tapete_streifen", "tile": 1.3, "tint": Color(1.10, 1.02, 0.86)},
+	"tapete_streifen_salbei": {"tex": "tapete_streifen", "tile": 1.3, "tint": Color(0.74, 0.86, 0.70)},
 	"wasser": {"water": true},
 	"glas": {"glass": true},
 }

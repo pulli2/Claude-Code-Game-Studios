@@ -25,6 +25,7 @@ var yard_side := Node3D.new()
 ## Lage des Hauses, das gerade eingerichtet wird (Lampen, Kollision und Spiegelungen rechnen in Hauskoordinaten).
 var house_frame := Transform3D.IDENTITY
 var row: StadtHaeuser
+var upper: StadtStockwerke ## Obergeschosse der Straßenhäuser
 var into: Node3D ## Ziel für put() und box()
 var _photo := 0
 
@@ -55,6 +56,12 @@ func _ready() -> void:
 	_leaks()
 	_occluders()
 	_awnings()
+	var houses := {}
+	for f in row.flats:
+		houses[f.name] = f
+	upper = StadtStockwerke.new(self, row, houses)
+	into = self
+	house_frame = Transform3D.IDENTITY
 	player = StadtPlayer.new()
 	add_child(player)
 	player.position = v(6.15, -2.6, 0.05)
@@ -64,6 +71,7 @@ func _ready() -> void:
 func _process(_dt: float) -> void:
 	cull_lamps()
 	row.tick(get_viewport().get_camera_3d())
+	upper.tick(get_viewport().get_camera_3d())
 	yard.tick(Time.get_ticks_msec() / 1000.0)
 
 

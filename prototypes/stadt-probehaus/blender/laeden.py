@@ -673,8 +673,8 @@ def cinema(H, r, W, c):
     o.p("filmstrip_projector_8mm", 2.6, -.28, 1.04, 30)
     o.p("vintage_microwave", 1.7, -.25, 1.04, 180, scale=.5)
     for i, x in enumerate((x0 + .02, x1 - .02)):
-        poster(H, f"gemaelde_{(1, 5)[i]}", x, 2.0, 1.7, .95, 1.3, 90 if i == 0 else -90)
-    H.props += [["potted_plant_01", x0 + .7, .95, 0, 0, {}], ["Megaphone_01", cx + .2, 3.05, 1.04, 200, {}]]
+        poster(H, f"gemaelde_{(1, 5)[i]}", x, (4.4, 2.0)[i], 1.7, .95, 1.3, 90 if i == 0 else -90)
+    H.props += [["potted_plant_01", x1 - .7, .95, 0, 0, {}], ["Megaphone_01", cx + .2, 3.05, 1.04, 200, {}]]
     zc = H.S["F"][1] - .30
     for i, x in enumerate((cx - 2.45, cx + 2.45)):            # Plakate neben der Kasse
         poster(H, f"gemaelde_{(6, 3)[i]}", x, 3.6, 1.9, .95, 1.35, 0)

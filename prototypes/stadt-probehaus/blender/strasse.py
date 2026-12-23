@@ -365,7 +365,7 @@ def shell(H):
         hs = [hole(q, x, z) for kk, _, x, z, q in ups if kk == k]
         e = S.get("erker")
         if e and k in e["k"]:
-            hs.append(rect(e["x"] - 1.0, z0 + .02, e["x"] + 1.0, z0 + 2.65))
+            hs.append(rect(e["x"] - 1.0, z0 + .02, e["x"] + 1.0, z0 + erker_h(S, k)))
         b.prism(rect(0, z0, W, z1), hs, -yo, -T, front(), S["wand"], "wand_innen", S["wand"] if S["wand"].startswith("zieg") else trim)
         if dy:
             b.box(0, yo, z0 - .02, W, .05 - dy * (k - 1), z0 + .002, "fachwerk")
@@ -753,6 +753,12 @@ def layout(S):
     return P
 
 
+def erker_h(S, k):
+    """Lichte Höhe der Öffnung zum Erker in Etage k."""
+    F = S["F"]
+    return round(min(2.65, (F[k + 1] - SLAB if k + 1 < len(F) else S["top"] - .25) - F[k] - .10), 2)
+
+
 def rear_windows(S, P):
     """Hoffenster [(x Mitte, z, Breite, Höhe)]: Treppe auf halber Höhe, Schlafzimmer, Bad, Lager; auch für stockwerke.py."""
     F, out = S["F"], []
@@ -761,9 +767,10 @@ def rear_windows(S, P):
     for k in range(len(F) - 1):
         out.append(((P["hall"][0] + P["hall"][2]) / 2, (F[k] + F[k + 1]) / 2 + 1.0, 1.1, 1.35))
     for k in range(1, len(F)):
-        out.append(((P["bed"][0] + P["bed"][2]) / 2, F[k] + .85, 1.2, 1.7))
+        hoch = round((F[k + 1] - SLAB if k + 1 < len(F) else S["top"] - .25) - F[k] - .20, 2)      # Sturz unter der Decke, auch in niedrigen Etagen
+        out.append(((P["bed"][0] + P["bed"][2]) / 2, F[k] + .85, 1.2, round(min(1.7, hoch - .85), 2)))
         if P["wide"]:
-            out.append(((P["bath"][0] + P["bath"][2]) / 2, F[k] + 1.3, .8, 1.2))
+            out.append(((P["bath"][0] + P["bath"][2]) / 2, F[k] + 1.3, .8, round(min(1.2, hoch - 1.3), 2)))
     out.append(((P["store"][0] + P["store"][2]) / 2, 1.8, 1.1, 1.2))
     return out
 
@@ -873,7 +880,7 @@ def interior(H):
             b.box(xb, 7.44, z, xb + .12, Y1, zt, c["bett"])
         # Farbschichten
         south = lambda x0, x1, m: b.prism(rect(x0, z, x1, zt), [_clip(hole(q, x, zz), x0, x1, z, zt) for kk, _, x, zz, q in upper_openings(S) if kk == 1 and x0 < x < x1]
-                                          + ([rect(S["erker"]["x"] - 1.0, z + .02, S["erker"]["x"] + 1.0, z + 2.65)] if S.get("erker") and x0 < S["erker"]["x"] < x1 else []),
+                                          + ([rect(S["erker"]["x"] - 1.0, z + .02, S["erker"]["x"] + 1.0, z + erker_h(S, 1))] if S.get("erker") and x0 < S["erker"]["x"] < x1 else []),
                                           -T, -T - e, front(), m)
         north = lambda x0, x1, m: b.prism(rect(x0, z, x1, zt), [rect(x - w / 2, zz, x + w / 2, zz + hh) for x, zz, w, hh in rear if x0 < x < x1 and z < zz < zt], -Y1, -Y1 + e, front(), m)
         south(sx0, sx1, c["wohn"])
