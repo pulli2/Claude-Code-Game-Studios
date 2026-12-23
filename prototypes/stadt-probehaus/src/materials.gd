@@ -74,7 +74,7 @@ const T := {
 	"putz_rosa_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "fassade": ""},
 	"putz_gruen_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "fassade": ""},
 	"putz_ocker_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "fassade": ""},
-	"putz_blau_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.48, 0.64, 0.78), "flat": 1.0, "fassade": ""},
+	"putz_blau_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "fassade": ""},
 	"putz_grau_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "fassade": ""},
 	"fassade_kino": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "kino", "feld": Vector3(11.4, 5.4, 10.0)},
 	"fassade_baeckerei": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "baeckerei", "feld": Vector3(7.5, 3.5, 5.5)},
@@ -82,7 +82,7 @@ const T := {
 	"fassade_friseur": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "alt": Color(0.84, 0.76, 0.58), "fassade": "friseur", "feld": Vector3(9.9, 4.0, 12.0)},
 	"fassade_hotel": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "hotel", "feld": Vector3(12, 4.6, 15.6)},
 	"fassade_brasserie": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "alt": Color(0.86, 0.80, 0.68), "fassade": "brasserie", "feld": Vector3(12, 4.3, 9.8)},
-	"fassade_uhren": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.48, 0.64, 0.78), "flat": 1.0, "alt": Color(0.82, 0.76, 0.62), "fassade": "uhren", "feld": Vector3(7, 3.7, 8.6)},
+	"fassade_uhren": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "alt": Color(0.82, 0.76, 0.62), "fassade": "uhren", "feld": Vector3(7, 3.7, 8.6)},
 	"fassade_apotheke": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "alt": Color(0.72, 0.71, 0.68), "fassade": "apotheke", "feld": Vector3(10.5, 3.9, 12.4)},
 	# Sicht- und Quadermauerwerk, jeder Stein altert für sich (src/shaders/mauer.gdshader)
 	"ziegel_rot_a": {"tex": "red_brick", "tile": 1.9, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "mauer": ""},
