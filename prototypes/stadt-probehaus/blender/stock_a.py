@@ -268,7 +268,7 @@ def kleiderstange(o, w=1.0, n=4, seed=0, mat="lack_schwarz"):
             x = -w / 2 + (i + .7) * w / (n + .4)
             b.tube([(x, -.22, z + .016), (x, -.236, z + .008), (x, -.236, z - .02), (x, -.22, z - .045), (x, -.22, z - .07)], .002, "edelstahl", 6)
             q = MeshBuilder()
-            sm._jacke(q, 0, 0, ("stoff_ziegel", "stoff_taube", "stoff_senf", "stoff_salbei", "stoff_weiss", "vorhang_dunkel")[(i + seed) % 6], r.random() * 9, r.uniform(.62, .95))
+            sm._jacke(q, 0, 0, ("wolle_ziegel", "wolle_taube", "leinen_natur", "wolle_salbei", "leinen_taube", "leinen_nacht")[(i + seed) % 6], r.random() * 9, r.uniform(.62, .95))
             b.add(q, Matrix.Translation((x, -.22, z - .05)) @ Matrix.Rotation(HALF + r.uniform(-.2, .2), 4, "Z") @ Matrix.Translation((0, .12, 0)))
         return b
     o.fix(piece(f"kleiderstange_{w}_{n}_{seed}_{mat}", f, .001))
