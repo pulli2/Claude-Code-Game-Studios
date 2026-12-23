@@ -346,6 +346,9 @@ func _road() -> void:
 	for i in 11: # Zebrastreifen vor dem Schultor
 		box(11.6, -12.9 + i * 0.52, G - 0.2, 14.8, -12.64 + i * 0.52, G - 0.115, "lack_weiss", false)
 	box(-700, -700, G - 1.0, 700, 700, G - 0.45, "asphalt")
+	# Höfe zwischen den Häusern liegen fast auf Gehweghöhe, sonst steht das Schulgelände wie ein Podest
+	box(-95, -5.0, G - 0.5, 125, 40.2, G - 0.06, "asphalt")
+	box(-95, -47.5, G - 0.5, 125, -15.35, G - 0.06, "asphalt")
 	# Grundstücke
 	box(-3.0, -5.0, G - 0.4, 50.0, -4.0, G - 0.01, "gehweg")
 	box(0.0, 13.0, G - 0.4, 32.0, 25.0, G, "hofbelag")

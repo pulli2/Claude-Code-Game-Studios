@@ -56,6 +56,7 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 45 | Hallenlampen hingen ohne Verbindung unter der Dachschräge | Stangen bis zur Decke |
 | 46 | Fußbälle lagen platt am Boden (Modell enthält auch einen luftleeren Ball) | überall der aufgepumpte Ball |
 | 47 | Baum stand mitten auf dem Weg des Spielplatzes, Spaten stand frei im Sand | Weg gekürzt, Spaten entfernt |
+| 48 | Schulgelände stand am Rand wie ein Podest über dem Nachbarhof | Höfe auf Gehweghöhe gebracht |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 
