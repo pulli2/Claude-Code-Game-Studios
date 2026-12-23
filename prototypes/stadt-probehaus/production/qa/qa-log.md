@@ -73,6 +73,18 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 62 | Teile der Balkonplatte am Weinhaus ohne Material | neue Fasenflächen übernehmen das Material des Nachbarn |
 | 63 | Schadstelle am Kino lag hinter dem Leuchtschild, Quader am Weinhaus blasig verwittert, weiße Häuser zu grau | gesperrt, Bruchform und Ton angepasst |
 | 64 | Tafeln der Ladenschilder von Buchladen, Weinhaus und Brasserie von vorn unsichtbar (umgedrehte Normalen) | Rahmen von der Tafel getrennt |
+| 65 | Bäume wirkten komisch (Hinweis Chris): 4.700 Dreiecke, riesige hängende Blätter; Hecken als dunkle Blöcke mit losen Büscheln | eigene Bäume, Sträucher und Hecken mit Blattfotos (`tools/pflanzen.py`, `src/pflanzen.gd`), drei Detailstufen; Prüfbilder `b_*.jpg` ohne indirektes Licht (Rechner ohne Grafikkarte); an festen Kamerapunkten geprüft, Spieltest, Bedienung und Raumprüfung danach fehlerfrei |
+| 66 | Weißer Glanz auf Blattspitzen im Gegenlicht | Blattoberfläche rauer |
+| 67 | Spielplatz an der Hecke: 18,8 Mio. Dreiecke je Bild | Schatten nah aus dem mittleren Netz, Hecken schalten ab 6 m um |
+| 68 | Lücke in der Hecke genau am Umschaltpunkt der Detailstufen | alle Stufen einer Pflanze mit gleicher Hüllbox |
+| 69 | `hof_rueck`: weiße Flecken an der Haustür | nur im Prüfbild nach dem Größenwechsel (SSR/SSIL), bei fortlaufendem Bild (`FR=12`) nicht vorhanden; solche Prüfbilder mit `FR` rechnen |
+| 70 | Obergeschosse: Ölgemälde unscharf und oft doppelt | 14 neue Gemälde mit 1800 Bildpunkten (`tools/gemaelde.py`), je Etage andere |
+| 71 | Obergeschoss im Kino: 31 Mio. Schatten-Dreiecke je Bild, Lampen verdrängten sich im Schattenspeicher | oben eigene Aufteilung des Speichers, Zierteile ohne Schatten: 13 Mio., ruhende Lampen 0 |
+| 72 | Möbel der Obergeschosse wurden von der Straße aus mitgezeichnet (7.300 Aufrufe) | erscheinen erst auf Augenhöhe der Etage |
+| 73 | Ausgeschaltete Kinoleinwand war schwarz und spiegelte | helle Leinwand, Bild nur im Betrieb |
+| 74 | Heller runder Fleck neben dem Vorhang im Kinosalon | Fensterlicht sitzt jetzt vor dem Vorhang |
+| 75 | Schiffsmodelle kippten aus dem Regal, Dusche beim Friseur stand im Schlafzimmer, Mäntel wie Säcke | Standfuß und tiefer Schwerpunkt, Seite je Haus gespiegelt, neue Mäntel mit Kragen und Knöpfen |
+| 76 | `pruefung.gd` meldete zwei Etagen fälschlich als unerreichbar (Rundung der Höhe) | Suche mit Spielraum, 248 Räume erreichbar |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

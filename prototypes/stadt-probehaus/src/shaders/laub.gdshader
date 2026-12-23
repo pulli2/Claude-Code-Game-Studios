@@ -1,0 +1,52 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, alpha_to_coverage;
+// Laub mit Blattfoto: durchscheinend, weiche Kronennormalen, Wind.
+// COLOR: R Himmelslicht am Blatt, G Farbton, B Windstärke, A Phase.
+uniform sampler2D bild : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D normalen : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float relief : hint_range(0.0, 2.0) = 0.0;
+uniform float glanz : hint_range(0.0, 1.0) = 0.2;
+uniform float rau : hint_range(0.0, 1.0) = 0.66;
+uniform float durchlass : hint_range(0.0, 2.0) = 0.7;
+uniform float wind = 1.0;
+varying vec4 blatt;
+
+void vertex() {
+	blatt = COLOR;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float t = TIME;
+	float boe = 0.6 + 0.4 * sin(t * 0.45 + w.x * 0.05 + w.z * 0.07);
+	vec3 zug = vec3(sin(t * 1.1 + w.x * 0.35), 0.35 * sin(t * 1.7 + w.z * 0.6), cos(t * 0.9 + w.z * 0.35)) * 0.030;
+	vec3 zittern = vec3(sin(t * 5.3 + COLOR.a * 40.0 + VERTEX.y * 9.0), cos(t * 6.1 + COLOR.a * 60.0), sin(t * 4.7 + COLOR.a * 50.0 + VERTEX.x * 9.0)) * 0.005;
+	VERTEX += (zug + zittern) * COLOR.b * boe * wind;
+	if (IN_SHADOW_PASS) { // Schatten etwas hinter das Blatt rücken, sonst beschattet es sich selbst
+		VERTEX -= (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[2].xyz * 0.055, 0.0)).xyz;
+	}
+}
+
+void fragment() {
+	vec4 c = texture(bild, UV);
+	c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.6, 0.1))), c.rgb, 0.86); // im Sonnenlicht sonst zu satt
+	// kleine Mip-Stufen verlieren Deckung: Alpha nachziehen, damit ferne Kronen nicht ausdünnen
+	float stufe = textureQueryLod(bild, UV).x;
+	ALPHA = clamp(c.a * (1.0 + max(stufe, 0.0) * 0.28), 0.0, 1.0);
+	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	ALPHA_ANTIALIASING_EDGE = 0.30;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(bild, 0));
+	float hell = mix(0.55, 1.0, blatt.r);
+	vec3 ton = mix(vec3(0.80, 0.88, 0.90), vec3(1.10, 1.08, 0.92), blatt.g);
+	ALBEDO = c.rgb * ton * hell;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL; // Kronennormale gilt für beide Blattseiten
+		ALBEDO *= vec3(1.06, 1.05, 1.02);
+	}
+	if (relief > 0.0) {
+		NORMAL_MAP = texture(normalen, UV).rgb;
+		NORMAL_MAP_DEPTH = relief;
+	}
+	ROUGHNESS = rau;
+	SPECULAR = glanz * blatt.r;
+	AO = mix(0.55, 1.0, blatt.r);
+	AO_LIGHT_AFFECT = 0.25;
+	BACKLIGHT = c.rgb * vec3(0.90, 1.12, 0.55) * durchlass * hell;
+}

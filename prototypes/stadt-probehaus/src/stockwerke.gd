@@ -236,7 +236,7 @@ func _dome(l: Array) -> void:
 func _pane(f: Dictionary, q: Array) -> void:
 	var l := AreaLight3D.new()
 	var into_room: Vector3 = s.v(q[5], q[6], 0)
-	var at: Vector3 = s.v(q[0], q[1], q[2] + q[4] / 2.0) - into_room * 0.05
+	var at: Vector3 = s.v(q[0], q[1], q[2] + q[4] / 2.0) + into_room * 0.22 # vor dem Vorhang
 	l.transform = f.frame * Transform3D(Basis.looking_at(into_room), at)
 	l.area_size = Vector2(q[3] - 0.15, q[4] - 0.15)
 	l.light_color = Color(0.86, 0.93, 1.0)

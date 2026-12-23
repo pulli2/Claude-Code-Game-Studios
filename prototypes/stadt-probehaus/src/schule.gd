@@ -613,7 +613,10 @@ func _border(x0: float, x1: float, y0: float, y1: float) -> void:
 	var u := x0 + 0.25
 	while u < x1 - 0.15:
 		var plant: Array = StadtVorort.BEET[rng.randi() % StadtVorort.BEET.size()]
-		row._many(plant[0], u, (y0 + y1) / 2.0 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, {"only": [plant[1]], "scale": plant[2] * rng.randf_range(0.85, 1.15), "fern": true})
+		if plant[1] == "":
+			pflanze(plant[0], u, (y0 + y1) / 2.0 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, plant[2] * rng.randf_range(0.85, 1.15))
+		else:
+			row._many(plant[0], u, (y0 + y1) / 2.0 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, {"only": [plant[1]], "scale": plant[2] * rng.randf_range(0.85, 1.15), "fern": true})
 		u += 0.46
 
 

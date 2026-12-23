@@ -15,6 +15,7 @@ var movables: Array[Movable] = []
 var loose: Array[RigidBody3D] = []
 var env: WorldEnvironment
 var sun: DirectionalLight3D
+var baumart := "linde" ## Straßenbäume dieses Ortes: linde oder ahorn
 var player: StadtPlayer
 var lamps: Array[OmniLight3D] = []
 var street_lights: Array[OmniLight3D] = []
@@ -839,13 +840,22 @@ func _outside() -> void:
 		put(q[0], q[1], q[2], -0.15, q[3], {"far": true})
 
 
-## Straßenbaum mit aufgeasteter Krone: Laub beginnt über Kopfhöhe, der Stamm wird bis zum Boden verlängert.
+## Straßenbaum mit Krone über Kopfhöhe, zwei Wuchsformen im Wechsel. size 0.5 entspricht rund 9 m Höhe.
 func tree(x: float, y: float, deg: float, ground := -0.02, size := 0.5) -> void:
-	put("linden_hoch", x, y, ground - 0.05, deg, {"scale": size, "solid": false, "far": true})
+	var form := "a" if absi(roundi(x * 3.0 + y)) % 2 == 0 else "b"
+	pflanze("%s_strasse_%s" % [baumart, form], x, y, ground, deg, size * 1.9)
 	var s := CylinderShape3D.new()
 	s.height = 3.0
-	s.radius = 0.55 * size
+	s.radius = 0.36 * size
 	_static(s, v(x, y, ground + 1.4))
+
+
+## Baum oder Strauch aus assets/pflanzen, ohne Kollision (Arten: tools/pflanzen.py).
+func pflanze(art: String, x: float, y: float, z: float, deg: float, size := 1.0) -> Node3D:
+	var n := StadtPflanzen.neu(art)
+	n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(deg)).scaled(Vector3.ONE * size), v(x, y, z))
+	into.add_child(n)
+	return n
 
 
 ## Regenschlieren unter Sohlbänken und Gesimsen.

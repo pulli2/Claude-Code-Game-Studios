@@ -27,6 +27,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/himmel_kappen.py` | begrenzt die Sonnenscheibe im Himmelsbild |
 | `tools/bilder_kita.py` | Straßenteppich und Bilderbücher |
 | `tools/bilder_schule.py`, `tools/klang.py` | Landkarte, Globus, Tafelbilder, Kinderbilder; Klang der Schulglocke |
+| `tools/pflanzen.py`, `src/pflanzen.gd` | Bäume, Sträucher, Hecken: Netze und Texturen erzeugen (numpy, scipy, Pillow), laden, Detailstufen |
 | `src/haeuser.gd` | stellt Häuser auf, richtet sie ein, entfernte Straßenstücke und Skyline |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
@@ -36,6 +37,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/materials.gd` | PBR-Material zu jedem Materialnamen |
 | `src/street.gd` | Straße, Einrichtung, Licht, bewegliche Teile, Abendstimmung (`evening()`) |
 | `src/tour.gd`, `tools/walk_test.gd` | Rundgang mit echter Spielerkollision als Test |
+| `tools/bildrate.tscn` | misst die Bildrate an fünf Punkten, mit und ohne Pflanzen: öffnen, F6, etwa drei Minuten warten |
 | `tools/shots.gd`, `tools/film.gd` | Prüfbilder und Film |
 
 Begehbar: Grundschule mit zwei Geschossen und Turnhalle, Kindergarten, Spielplatz; das Probehaus mit Café, vier Wohngeschossen, Hof und Garten; 13 Häuser der Straße mit Laden oder Werkstatt, Lager und einer Wohnung; zwei Einfamilienhäuser; in den vier Türmen Halle, Aufzug und einzelne Geschosse.

@@ -42,7 +42,7 @@ func _ground() -> void:
 	for q in [[-39.0, 12.0, -0.15, 36.0], [14.75, 12.0, 53.0, 36.0], [-0.15, 27.3, 14.75, 36.0]]: # Nachbargrundstücke
 		s.box(q[0], q[1], -0.4, q[2], q[3], -0.05, "rasen")
 	for q in [[-5.0, 17.0, 40, 0.5], [18.5, 20.0, 200, 0.45], [-9.5, 23.0, 90, 0.55], [23.0, 15.8, 10, 0.4], [5.0, 31.8, 300, 0.5], [13.2, 32.5, 70, 0.42], [-14.0, 31.0, 150, 0.5], [32.0, 24.0, 20, 0.55]]:
-		s.put("linden_green", q[0], q[1], -0.1, q[2], {"scale": q[3], "solid": false, "far": true})
+		s.pflanze("linde_strasse_a" if q[2] % 20 else "ahorn_strasse_b", q[0], q[1], -0.05, q[2], q[3] * 1.7)
 	s.probe(0.2, 12.05, -0.3, 14.4, 26.95, 7.0, false)
 
 
@@ -86,7 +86,7 @@ func _furniture() -> void:
 	s.put("tree_stump_01", FIRE.x + 1.25, FIRE.y - 0.95, -0.03, 60, {"scale": 0.36})
 	s.put("wooden_axe", FIRE.x + 1.51, FIRE.y - 0.95, 0.70, 0, {"solid": false}).rotate(Vector3.BACK, PI - 0.42) # steckt im Hackklotz
 	# Garten
-	s.put("linden_green", 11.4, 20.9, -0.15, 120, {"scale": 0.36, "solid": false, "far": true})
+	s.pflanze("ahorn_strasse_b", 11.4, 20.9, -0.035, 120, 0.62)
 	var trunk := CylinderShape3D.new()
 	trunk.radius = 0.16
 	trunk.height = 3.0
@@ -99,6 +99,9 @@ func _furniture() -> void:
 
 ## Einzelne Pflanze aus einem Pflanzen-Set, ohne Kollision.
 func plant(set_name: String, part: String, x: float, y: float, z: float, size: float) -> void:
+	if part == "":
+		s.pflanze(set_name, x, y, z, _r.randf() * 360.0, size)
+		return
 	s.put(set_name, x, y, z, _r.randf() * 360.0, {"only": [part], "scale": size, "solid": false})
 
 
@@ -136,7 +139,7 @@ func _bounds(h: Node3D) -> AABB:
 
 func _beds() -> void:
 	# Staudenbeete an den Mauern: hinten hoch, vorn niedrig
-	var tall := [["shrub_02", "_a", 0.62], ["shrub_02", "_c", 0.55], ["fern_02", "_b", 1.0], ["shrub_02", "_d", 0.6], ["periwinkle_plant", "_02_LOD0", 1.5], ["fern_02", "_c", 1.0]]
+	var tall := [["lorbeer", "", 0.42], ["hartriegel", "", 0.38], ["fern_02", "_b", 1.0], ["hasel", "", 0.27], ["periwinkle_plant", "_02_LOD0", 1.5], ["fern_02", "_c", 1.0]]
 	var low := [["flower_gazania", "_h_LOD0", 1.3], ["celandine_01", "_c_LOD0", 1.2], ["flower_empodium", "_a_LOD0", 1.4], ["periwinkle_plant", "_01_LOD0", 1.0], ["flower_ursinia", "_c_LOD0", 1.3],
 		["flower_gazania", "_f_LOD0", 1.3], ["fern_02", "_a", 0.8], ["flower_empodium", "_c_LOD0", 1.5], ["shrub_03", "_a", 1.2]]
 	for bi in BEDS.size():

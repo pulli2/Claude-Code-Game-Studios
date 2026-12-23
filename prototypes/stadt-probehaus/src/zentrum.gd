@@ -7,6 +7,7 @@ const TOWERS := {"deco": [-30.0, 0.0, 0.0], "glas": [30.0, 0.0, 0.0], "kontor": 
 
 
 func _ready() -> void:
+	baumart = "ahorn"
 	base()
 	var src := load_houses("hochhaus")
 	add_child(src)
@@ -93,7 +94,7 @@ func _blocks() -> void:
 			if rng.randf() < 0.08 and not near: # Park
 				plates[1].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 				for i in 9 if c.length() < 420.0 else 0:
-					row._many("linden_green", c.x + rng.randf_range(-30, 30), c.y + rng.randf_range(-19, 19), 0.0, rng.randf() * 360, {"scale": rng.randf_range(0.7, 1.1), "fern": true})
+					pflanze("buche_park_a" if i % 3 else "linde_strasse_b", c.x + rng.randf_range(-30, 30), c.y + rng.randf_range(-19, 19), 0.0, rng.randf() * 360, rng.randf_range(0.8, 1.15))
 				continue
 			plates[2].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 			for side: float in [1.0, -1.0]:

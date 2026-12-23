@@ -23,8 +23,8 @@ func _ready() -> void:
 	start(-10.0, -5.6, G + 0.05)
 
 
-## Beete an der Hauswand: Modell, Variante, Größe
-const BEET := [["shrub_02", "_d", 0.45], ["flower_gazania", "_h_LOD0", 1.5], ["periwinkle_plant", "_02_LOD0", 1.4], ["flower_ursinia", "_c_LOD0", 1.5], ["fern_02", "_b", 0.7], ["flower_empodium", "_c_LOD0", 1.6], ["shrub_02", "_b", 0.35]]
+## Beete an der Hauswand: Modell, Variante, Größe. Ohne Variante: Strauch aus assets/pflanzen
+const BEET := [["lorbeer", "", 0.38], ["flower_gazania", "_h_LOD0", 1.5], ["periwinkle_plant", "_02_LOD0", 1.4], ["flower_ursinia", "_c_LOD0", 1.5], ["fern_02", "_b", 0.7], ["flower_empodium", "_c_LOD0", 1.6], ["buchskugel", "", 0.75]]
 
 
 func _road() -> void:
@@ -46,9 +46,10 @@ func _road() -> void:
 			_far_tree(p.x, p.y, rng.randf_range(0.8, 1.25))
 
 
-## Baum als Sammelnetz (Waldrand, Gärten weiter weg).
+## Baum ohne Kollision (Waldrand, Gärten weiter weg).
 func _far_tree(x: float, y: float, size: float) -> void:
-	row._many("linden_green", x, y, G - 0.2, rng.randf() * 360, {"scale": size, "fern": true})
+	var art := "linde_strasse_a" if size < 0.7 else ["buche_park_a", "linde_strasse_b", "ahorn_strasse_a"][rng.randi() % 3] as String
+	pflanze(art, x, y, G - 0.05, rng.randf() * 360, size if art.begins_with("buche") else size * 1.3)
 
 
 func _neighbours(src: Node3D) -> void:
@@ -115,7 +116,10 @@ func _garden_klinker() -> void:
 		var u: float = q[0] + 0.25
 		while u < q[1] - 0.15:
 			var plant: Array = BEET[rng.randi() % BEET.size()]
-			row._many(plant[0], u, -0.3 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, {"only": [plant[1]], "scale": plant[2] * rng.randf_range(0.85, 1.15), "fern": true})
+			if plant[1] == "":
+				pflanze(plant[0], u, -0.3 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, plant[2] * rng.randf_range(0.85, 1.15))
+			else:
+				row._many(plant[0], u, -0.3 + rng.randf_range(-0.1, 0.1), G + 0.02, rng.randf() * 360, {"only": [plant[1]], "scale": plant[2] * rng.randf_range(0.85, 1.15), "fern": true})
 			u += 0.42
 	# Garten hinten
 	lawn(a, 0.0, x, 24.0, [[x - 0.3, 0, x, 9.2]])

@@ -3,7 +3,6 @@ extends "res://src/street.gd"
 ## Gemeinsame Grundlage der weiteren Orte (Wohnviertel, Zentrum): Licht, Straße, Häuser aus JSON, Hecken, Rasen, Aufzüge.
 
 var data := {} ## Hausname -> Eintrag aus der JSON-Datei
-var sprigs: Array[Mesh] = []
 var blades: Array[Mesh] = []
 var rng := RandomNumberGenerator.new()
 
@@ -111,97 +110,26 @@ func start(x: float, y: float, z := 0.05, deg := 0.0) -> void:
 
 
 # --- Garten -----------------------------------------------------------------------------------------
-## Geschnittene Hecke: einzelne Blätter in Büscheln auf leicht unebener Oberfläche, dunkler Kern dahinter, mit Kollision.
+## Geschnittene Hecke aus Stücken von rund 1 m, an den Enden Stücke mit belaubter Stirnseite. Mit Kollision.
 func hedge(x0: float, y0: float, x1: float, y1: float, h := 1.1, ground := -0.3, thick := 0.55) -> void:
-	if sprigs.is_empty():
-		_sprigs()
-	var mat := StadtHof.leaf_material(Color(0.050, 0.110, 0.022), Color(0.21, 0.34, 0.075), 0.004, 0.06)
-	var a := Vector2(minf(x0, x1), minf(y0, y1)) - Vector2.ONE * thick / 2.0
-	var b := Vector2(maxf(x0, x1), maxf(y0, y1)) + Vector2.ONE * thick / 2.0
-	# Flächen: Ecke, Laufrichtung, Breite, Normale; die Oberseite steht getrennt
-	var along := b.x - a.x > b.y - a.y
-	var length := maxf(b.x - a.x, b.y - a.y)
-	var tiles := ceili(length / 2.0)
-	for i in tiles:
-		var u0 := length * i / tiles
-		var u1 := length * (i + 1) / tiles
-		var pts: Array[Transform3D] = []
-		for side in 3:
-			var area := (u1 - u0) * (thick if side == 2 else h)
-			for q in int(area * 130.0):
-				pts.append(_leaf_spot(a, along, thick, h, ground, side, rng.randf_range(u0, u1), rng.randf()))
-		for end in 2: # Stirnseiten
-			if i == (0 if end == 0 else tiles - 1):
-				for q in int(thick * h * 130.0):
-					pts.append(_leaf_spot(a, along, thick, h, ground, 3 + end, length * end, rng.randf()))
-		for k in range(pts.size() - 1, 0, -1): # mischen, damit die ferne Auswahl alle Seiten bedeckt
-			var m := rng.randi() % (k + 1)
-			var was := pts[k]
-			pts[k] = pts[m]
-			pts[m] = was
-		var cut := pts.size() / 4
-		for part: Array in [[pts.slice(0, cut), 70.0, 2.1], [pts.slice(cut), 16.0, 1.0]]:
-			var at: Array = part[0]
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = sprigs[i % 3]
-			mm.instance_count = at.size()
-			for k in at.size():
-				mm.set_instance_transform(k, at[k].scaled_local(Vector3.ONE * float(part[2])))
-			var g := MultiMeshInstance3D.new()
-			g.multimesh = mm
-			g.material_override = mat
-			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			g.visibility_range_end = part[1]
-			into.add_child(g)
-	box(a.x + 0.03, a.y + 0.03, ground, b.x - 0.03, b.y - 0.03, ground + h - 0.03, "heckenkern")
-
-
-## Lage eines Büschels: Seite 0/1 lang, 2 oben, 3/4 Stirn. Blätter zeigen nach außen.
-func _leaf_spot(a: Vector2, along: bool, thick: float, h: float, ground: float, side: int, u: float, t: float) -> Transform3D:
-	var bulge := 0.022 * sin(u * 3.1) + 0.018 * sin(u * 7.7 + t * 5.0) + rng.randf_range(-0.02, 0.025)
-	var p: Vector3 # u längs, quer, Höhe
-	var n: Vector3
-	match side:
-		0, 1:
-			p = Vector3(u, -bulge if side == 0 else thick + bulge, t * h)
-			n = Vector3(0, -1 if side == 0 else 1, 0.25)
-		2:
-			p = Vector3(u, t * thick, h + bulge)
-			n = Vector3(0, 0, 1)
-		_:
-			p = Vector3(u + (-bulge if side == 3 else bulge), rng.randf() * thick, t * h)
-			n = Vector3(-1 if side == 3 else 1, 0, 0.25)
-	if not along:
-		p = Vector3(p.y, p.x, p.z)
-		n = Vector3(n.y, n.x, n.z)
-	var out := v(n.x, n.y, n.z).normalized()
-	var turn := Basis(Quaternion(Vector3.UP, out)) * Basis(Vector3.UP, rng.randf() * TAU)
-	return Transform3D(turn.scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), v(a.x + p.x, a.y + p.y, ground + p.z))
-
-
-## Drei Büschel aus je acht gefalteten Blättern, Blattspitzen nach oben und außen.
-func _sprigs() -> void:
-	for k in 3:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in 8:
-			var turn := Basis(Vector3.UP, i * TAU / 8.0 + rng.randf_range(-0.3, 0.3)) * Basis(Vector3.RIGHT, rng.randf_range(0.25, 1.25))
-			var o := Vector3(rng.randf_range(-0.045, 0.045), rng.randf_range(-0.015, 0.02), rng.randf_range(-0.045, 0.045))
-			var l := rng.randf_range(0.042, 0.062)
-			var w := l * 0.30
-			var base := o
-			var tip := o + turn * Vector3(0, -0.004, l)
-			var mid := o + turn * Vector3(0, -0.003, l * 0.45)
-			for sx: float in [-1.0, 1.0]:
-				var edge := o + turn * Vector3(sx * w, 0.006, l * 0.42)
-				var tri := [base, mid, edge, mid, tip, edge] if sx < 0 else [base, edge, mid, mid, edge, tip]
-				var n := (turn * Vector3(-sx * 0.35, 1, 0)).normalized()
-				for q: Vector3 in tri:
-					st.set_normal(n)
-					st.set_uv(Vector2(0.5, clampf((q - o).length() / l, 0.0, 1.0)))
-					st.add_vertex(q)
-		sprigs.append(st.commit())
+	var along := absf(x1 - x0) > absf(y1 - y0)
+	var length := maxf(absf(x1 - x0), absf(y1 - y0)) + thick
+	var start := (minf(x0, x1) if along else minf(y0, y1)) - thick / 2.0
+	var parts := [["hecke_frei", length / 2.0, length / 2.0]] # Art, Mitte, Streckung in der Länge
+	if length >= 4.0:
+		var n := maxi(roundi(length - 4.0), 1)
+		var one := (length - 4.0) / n
+		parts = [["hecke_frei", 1.0, 1.0], ["hecke_frei", length - 1.0, 1.0]]
+		for i in n if one > 0.05 else 0:
+			parts.append(["hecke", 2.0 + (i + 0.5) * one, one])
+	for p: Array in parts:
+		var at: float = start + p[1]
+		var turn := (0.0 if along else 90.0) + (180.0 if rng.randf() < 0.5 else 0.0)
+		var g := pflanze(p[0], at if along else x0, y0 if along else at, ground, turn)
+		g.scale = Vector3(p[2], h / 1.2, thick / 0.6)
+	var s := BoxShape3D.new()
+	s.size = Vector3(length, h, thick) if along else Vector3(thick, h, length)
+	_static(s, v((x0 + x1) / 2.0, (y0 + y1) / 2.0, ground + h / 2.0))
 
 
 ## Lattenzaun aus Kiefer.

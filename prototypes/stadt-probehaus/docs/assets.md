@@ -287,7 +287,10 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | models/skoda_octavia.glb | tonielpro520, https://sketchfab.com/3d-models/892e152237fa4e8bbeb6afb20169f0c2 | CC BY, Namensnennung nötig |
 | models/mercedes_sprinter.glb | Max (Max-5532), https://sketchfab.com/3d-models/mercedes-benz-sprinter-2006-f69de1315bb049c8946d57f6006acd73 | CC BY, Namensnennung nötig |
 | models/bmw_e30.glb | https://sketchfab.com/3d-models/ac3c7013434e403e8faff87948caf422 | **vor Veröffentlichung prüfen** |
-| models/linden_green.glb und linden_hoch.glb (daraus abgeleitet) | Sereib, https://sketchfab.com/3d-models/4-linden-trees-pack-medium-poly-b497c5f3f26344c29f27f53dc2ca74f4 | **vor Veröffentlichung prüfen** |
+| models/linden_green.glb (nur noch vom Flughafen verwendet) | Sereib, https://sketchfab.com/3d-models/4-linden-trees-pack-medium-poly-b497c5f3f26344c29f27f53dc2ca74f4 | **vor Veröffentlichung prüfen** |
+| pflanzen/*.glb, zweig_*.png | eigene Arbeit, `tools/pflanzen.py` | CC0-Quellen, siehe unten |
+| pflanzen/laub_*.png (2K) | https://ambientcg.com: LeafSet002, 004, 009, 010, 014, 018, 022, 024 | CC0 |
+| pflanzen/bark_brown_01_*, bark_brown_02_*, sakura_bark_* (2K) | https://polyhaven.com/a/bark_brown_01, https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/sakura_bark | CC0 |
 | blender/schriften/Cinzel.ttf | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 |
 | blender/schriften/Lobster.ttf | https://fonts.google.com/specimen/Lobster | SIL OFL 1.1 |
 | blender/schriften/AbrilFatface.ttf | https://fonts.google.com/specimen/Abril+Fatface | SIL OFL 1.1 |
