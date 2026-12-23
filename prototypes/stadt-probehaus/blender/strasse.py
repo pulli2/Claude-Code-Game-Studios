@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import house as h  # noqa: E402
 import moebel as mo  # noqa: E402
+import putz  # noqa: E402
 from kit import *  # noqa: E402,F403
 
 T, D, SLAB, t = .42, 12.0, .30, .14
@@ -33,7 +34,7 @@ def local(x, y, z, rot=0.0):
 
 
 # ---- Fenster und Fassadenteile ----------------------------------------------------------------------
-def arch(x, z, w, hh, rise, n=14):
+def arch(x, z, w, hh, rise, n=28):
     """Öffnung mit Bogen: Rechteck bis hh - rise, darüber Ellipsenbogen."""
     a = w / 2
     s = z + hh - rise
@@ -214,6 +215,7 @@ class Bau(h.House):
         self.S, self.deco, self.solid = S, [], []
 
     fern = False                                              # Fernfassade ohne Innenräume, alles in einem Netz
+    alt = False                                               # Stuck und Werkstein altern (nur Altbaustraße)
 
     def put(self, me, x=0, y=0, z=0, rot=0.0, **k):
         if self.fern:
@@ -227,6 +229,7 @@ class Bau(h.House):
         self.solid.append((me, local(x, y, z, rot)))
 
     def finish(self):
+        netze = []
         for name, parts in (("zier", self.deco), ("wand", self.solid)):
             obs = []
             for me, M in parts:
@@ -244,6 +247,13 @@ class Bau(h.House):
             with bpy.context.temp_override(active_object=base, selected_editable_objects=[base] + obs, object=base):
                 bpy.ops.object.join()
             base.parent = self.root
+            netze.append(base)
+        if self.alt:
+            import abnutzung
+            bpy.context.view_layer.update()
+            bvh = None if self.fern else abnutzung.umgebung(netze)
+            for o in netze:
+                abnutzung.altern(o, o.name, bvh=bvh, geometrie=not self.fern)
 
 
 def spread(W, n, m=1.45):
@@ -293,7 +303,7 @@ def put_upper(H, k, i, x, z, q, y=0.0, rot=0.0):
         H.z(piece(f"fasche_{st}_{w}x{hh}_{trim}", lambda: surround(w, hh, st, trim), 0), x, y, z, rot)
     elif st == "bogen":
         rise = q.get("rise", w / 2)
-        H.z(piece(f"bogenfasche_{w}x{hh}_{rise}_{trim}", lambda: arch_surround(w, hh, rise, trim), 0), x, y, z, rot)
+        H.z(piece(f"bogenfasche_{w}x{hh}_{rise}_{trim}_{S.get('schmuck')}", lambda: arch_surround(w, hh, rise, trim, key=not S.get("schmuck")), 0), x, y, z, rot)
     elif st == "sturz":                                       # Steinsturz und Eckblöcke im Mauerwerk
         def lintel():
             b = MeshBuilder()
@@ -336,6 +346,29 @@ def put_upper(H, k, i, x, z, q, y=0.0, rot=0.0):
         H.z(piece(f"blumenkasten_{w}", lambda: flowerbox(w), 0), x, y, z + .06, rot)
 
 
+def attika_schwung(S, x):
+    """Oberkante des Jugendstilgiebels an der Stelle x (auch für Felder)."""
+    c, e = S.get("mitte", S["W"] / 2), putz.np.exp
+    return S["top"] + .8 + 1.55 * e(-((x - c) / 1.7) ** 2) + .22 * e(-((x - c) / .5) ** 2)
+
+
+def wand_oben(S):
+    """Oberkante der Putzfläche als Funktion von x (samt Attika) für die Alterungsmaske."""
+    c, top = S["W"] / 2, S["top"]
+    if S["dach"] != "flach":
+        return None
+    if S.get("attika_form") == "schwung":
+        return lambda x: attika_schwung(S, x)
+    if S.get("attika_form") == "treppen":
+        return lambda x: top + putz.np.select([abs(x - c) < w for w in (1.1, 1.9, 2.7)], [3.0, 2.4, 1.7], .9)
+    return lambda x: x * 0 + top + S.get("attika", .9)
+
+
+def wand_material(S):
+    """Straßenputz: bei Häusern mit S["alt"] das Material mit Alterungsmaske."""
+    return "fassade_" + S["name"].removeprefix("fern_") if S.get("alt") is not None else S["wand"]
+
+
 def shell(H):
     """Außenwände mit allen Öffnungen, Sockel, Gesimse."""
     S = H.S
@@ -344,6 +377,15 @@ def shell(H):
     ups = upper_openings(S)
     b = MeshBuilder()
     eg = S["eg"]
+    if S.get("rohr") and S.get("alt") is not None:
+        S["alt"].setdefault("sperr", []).append((S["rohr"] - .07, F[1], S["rohr"] + .07, top + 1))
+    if S.get("schmuck"):
+        for art, a, x, z, sperr in schmuck_plan(S):
+            H.z(ornament(H, art, **a), x, 0, z)
+            if S.get("alt") is not None:
+                S["alt"].setdefault("sperr", []).append(sperr)
+        for z, hh, d in S.get("gesimse", ())[:1]:             # Eierstab unter dem Gurtgesims
+            H.z(ornament(H, "eierstab", round(W, 2), .07, trim), W / 2, 0, z - .07)
     holes, notches = [], []
     for q in eg:
         a, c = q["x"] - q["w"] / 2, q["x"] + q["w"] / 2
@@ -359,7 +401,14 @@ def shell(H):
         out += [p[0]] + (p[:1:-1] if rise else [p[3], p[2]]) + [p[1]]
     out += [(W, 0), (W, F[1]), (0, F[1])]
     b.prism(out, holes, 0, -T, front(), S["wand_eg"], "wand_innen", S["wand_eg"])
-    for k in range(1, len(F)):
+    H.putz = None
+    if S.get("alt") is not None and not dy:                   # Putzhaut mit Bruchstellen, ein Stück über alle Obergeschosse
+        H.putz = putz.plan(S, ups, wand_oben(S))
+        hs, e = [hole(q, x, z) for _, _, x, z, q in ups], S.get("erker")
+        if e:
+            hs += [rect(e["x"] - 1.0, F[k] + .02, e["x"] + 1.0, F[k] + erker_h(S, k)) for k in e["k"]]
+        putz.haut(b, H.putz, hs, wand_material(S), T, trim)
+    for k in range(1, len(F)) if not H.putz else ():
         z0, z1 = F[k], F[k + 1] if k + 1 < len(F) else top
         yo = -dy * k
         hs = [hole(q, x, z) for kk, _, x, z, q in ups if kk == k]
@@ -378,13 +427,16 @@ def shell(H):
     # Sockel und Gesimse
     b, x = MeshBuilder(), 0
     if S.get("sockel", True):
-        for a, c in sorted((q["x"] - q["w"] / 2, q["x"] + q["w"] / 2) for q in eg if q.get("s", 0) <= .7) + [(W, W)]:
+        for a, c in sorted((q["x"] - q["w"] / 2 - .008, q["x"] + q["w"] / 2 + .008) for q in eg if q.get("s", 0) <= .7) + [(W, W)]:
             if a - x > .04:
                 b.box(x, -.06, -.2, a, .01, .52, S.get("sockelstein", "granit"))
                 b.sweep([(a, .52), (x, .52)], [(0, -.01), (0, .06), (-.03, .04), (-.03, -.01)], front(), S.get("sockelstein", "granit"))
             x = c
     for z, hh, d in S.get("gesimse", ()):
         b.sweep([(W, z), (0, z)], [(-p, q) for p, q in p_cornice(hh, d)], front(), trim)
+        if S.get("alt") is not None:                          # Zinkabdeckung mit Gefälle und Tropfkante, deckt die Fuge zur Wand
+            v = max(q for _, q in p_cornice(hh, d)) + .014
+            b.sweep([(W, z), (0, z)], [(.03 - hh, -.012), (.03 - hh, v), (-hh - .006, v), (-hh - .05, -.012)], front(), "zink")
     if S.get("baender"):                                      # Steinbänder im Ziegelmauerwerk
         z = F[1] + .35
         busy = [(x - q["w"] / 2 - .26, x + q["w"] / 2 + .26, zz - .16, zz + q["h"] + .38) for _, _, x, zz, q in ups]
@@ -508,7 +560,7 @@ def bay(H):
     I = [(-1.0, T), (-1.0, .02), (-.78, -.56), (.78, -.56), (1.0, .02), (1.0, T)]
     ks = e["k"]
     zb = F[ks[0]] - .25
-    zt = F[ks[-1] + 1] - .1 if ks[-1] + 1 < len(F) else S["top"] - 1.1
+    zt = F[ks[-1] + 1] - .1 if ks[-1] + 1 < len(F) else S["top"] - .45
     b = MeshBuilder()
     for (ax, ay), (cx, cy) in zip(P, P[1:]):
         L = math.dist((ax, ay), (cx, cy))
@@ -519,25 +571,36 @@ def bay(H):
         hs = []
         rot = math.atan2(d[1], d[0])
         for k in ks:
-            z, hh = F[k] + .7, 1.85
+            z = F[k] + .7
+            hh = round(min(1.85, zt - .12 - z), 2)            # im obersten Geschoss niedriger, sonst ragt es über den Erker
             hs.append(rect(L / 2 - w / 2, z, L / 2 + w / 2, z + hh))
             c = to(L / 2, 0, -.0)
-            H.z(piece(f"erkerfenster_{w}_{S.get('fenster', 'lack_weiss')}", lambda: _bay_window(w, hh, S.get("fenster", "lack_weiss")), 0), c[0] + x0, c[1], z, rot)
+            H.z(piece(f"erkerfenster_{w}x{hh}_{S.get('fenster', 'lack_weiss')}", lambda: _bay_window(w, hh, S.get("fenster", "lack_weiss")), 0), c[0] + x0, c[1], z, rot)
             b.add(_panel(L, F[k] + .12, z - .14, to, trim))
+            if S.get("schmuck"):                              # Fasche und Sohlbank am Erkerfenster
+                a0, a1 = L / 2 - w / 2, L / 2 + w / 2
+                b.sweep([(a1, z), (a1, z + hh), (a0, z + hh), (a0, z)], [(-o, q) for o, q in p_architrave(.10, .045)], to, trim)
+                b.sweep([(a1 + .13, z), (a0 - .13, z)], [(0, -.10), (0, .075), (.045, .085), (.075, .05), (.075, -.10)], to, trim)
+            if S.get("schmuck"):
+                bw, a = round(L - .46, 2), (k + 1) % 2
+                H.z(ornament(H, "relieffeld", bw, .32, trim, a, tris=3200 if L > 1 else 1500), c[0] + x0, c[1], F[k] + .18, rot)
         b.prism(rect(0, zb, L, zt), hs, 0, -.20, to, wall, "wand_innen", trim)
     rev = lambda p: [(q[0], q[1]) for q in p]
     PL = lambda u, v, d: (u, v, d)
     for k in ks:
-        b.prism(rev(P[:1] + P[1:]) , [], F[k] - .22, F[k], PL, S.get("boden_og", "parkett"))
-    b.prism(rev(P), [], zt - .06, zt, PL, "decke")
+        b.prism([(q[0] * .985, q[1] * .97 + (.02 if q[1] == 0 else 0)) for q in P], [], F[k] - .22, F[k], PL, S.get("boden_og", "parkett"))
+    b.prism([(q[0] * .985, q[1] * .97 + (.02 if q[1] == 0 else 0)) for q in P], [], zt - .06, zt, PL, "decke")
+    if S.get("schmuck"):
+        H.z(ornament(H, "erkerkonsole", tuple(P), .92, trim, tris=7000), x0, 0, zb)
     rings = []                                                                      # Konsole unter dem Erker
-    for f, z in ((1.0, zb), (1.04, zb - .08), (.92, zb - .16), (.62, zb - .48), (.30, zb - .78), (.12, zb - .92)):
+    for f, z in () if S.get("schmuck") else ((1.0, zb), (1.04, zb - .08), (.92, zb - .16), (.62, zb - .48), (.30, zb - .78), (.12, zb - .92)):
         rings.append([(p[0] * (f if f < 1 else f), p[1] * f + .01, z) for p in P] + [(P[-1][0] * f, .05, z), (P[0][0] * f, .05, z)])
     for r, s in zip(rings, rings[1:]):
         for j in range(len(r)):
             b.face([r[j], r[(j + 1) % len(r)], s[(j + 1) % len(r)], s[j]], trim)
-    b.face(rings[0], trim)
-    b.face(rings[-1][::-1], trim)
+    if rings:
+        b.face(rings[0], trim)
+        b.face(rings[-1][::-1], trim)
     path = [(p[0], p[1]) for p in P]
     for k in list(ks[1:]) + [None]:
         z = F[k] - .16 if k else zt
@@ -548,20 +611,64 @@ def bay(H):
     H.w(to_mesh(m2, "erker", 0))
     r = MeshBuilder()                                                               # Haube
     if e.get("dach", "haube") == "haube":
-        prev = None
-        for i in range(9):
-            a = i / 8
-            f = math.cos(a * math.pi / 2) ** .7 if i < 8 else .02
-            ring = [(p[0] * 1.06 * f + x0, p[1] * 1.10 * f, zt + .16 + 1.1 * math.sin(a * math.pi / 2)) for p in P]
+        prev, hz, n = None, .86, 14                                                 # Glockenform mit Stehfalzen
+        plan_ = [P[0]]
+        for (ax, ay), (cx, cy) in zip(P, P[1:]):
+            m = 2 if cx - ax < 1 else 5
+            plan_ += [(ax + (cx - ax) * j / m, ay + (cy - ay) * j / m) for j in range(1, m + 1)]
+        glocke = lambda t: ((1.05 * math.cos(t * math.pi / 2) ** .62 if t < .93 else .02 + .34 * ((1 - t) / .07) ** .8), hz * math.sin(t * math.pi / 2) ** 1.05)
+        ring = lambda t, o=0.0: [(q[0] * (glocke(t)[0] + o) + x0, q[1] * (glocke(t)[0] + o) * 1.02, zt + .17 + glocke(t)[1] + o * .5) for q in plan_]
+        for i in range(n + 1):
+            cur = ring(i / n)
             if prev:
-                for j in range(3):
-                    r.face([prev[j], prev[j + 1], ring[j + 1], ring[j]], "kupfer", sheet=True)
-            prev = ring
-        r.lathe([(.05, zt + 1.2), (.09, zt + 1.3), (.03, zt + 1.42), (.012, zt + 1.75), (.0005, zt + 1.78)], x0, -.03, "kupfer", 12)
+                for j in range(len(cur) - 1):
+                    r.face([prev[j], prev[j + 1], cur[j + 1], cur[j]], "kupfer", True, sheet=True)
+            prev = cur
+        for j in range(1, len(plan_) - 1):
+            r.tube([ring(i / n, .008)[j] for i in range(n)], .011, "kupfer", 5)
+        r.lathe([(.05, zt + hz + .12), (.10, zt + hz + .19), (.085, zt + hz + .24), (.03, zt + hz + .29), (.012, zt + hz + .42), (.0005, zt + hz + .46)], x0, -.03, "kupfer", 14)
         H.z(to_mesh(r, "haube", 0))
     else:
         r.add(railing(1.85, .8, fine=False), Matrix.Translation((x0 - .925, -.76, zt + .16)))
         H.z(to_mesh(r, "erkergitter", 0))
+
+
+def ornament(H, form, *a, mass=1.0, **k):
+    """Stuckornament aus stuck.py, `mass` skaliert; Fernhäuser bekommen dieselbe Form stark ausgedünnt."""
+    import stuck
+    key = f"orn_{form}_{a}_{k}_{mass}"
+    if key not in h.CACHE:
+        h.CACHE[key] = getattr(stuck, form)(*a, **k)
+        h.CACHE[key].transform(Matrix.Scale(mass, 4))
+    if not H.fern:
+        return h.CACHE[key]
+    if key + "_fern" not in h.CACHE:
+        ob = bpy.data.objects.new("x", h.CACHE[key].copy())
+        bpy.context.scene.collection.objects.link(ob)
+        ob.modifiers.new("d", "DECIMATE").ratio = .22
+        h.CACHE[key + "_fern"] = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(ob)
+    return h.CACHE[key + "_fern"]
+
+
+def schmuck_plan(S):
+    """[(art, Argumente, x, z, Sperrfläche)] für die Wand: unten reich, nach oben schlichter."""
+    trim, out = S.get("stein", "stuck"), []
+    for k, i, x, z, q in upper_openings(S):
+        if q.get("st") != "bogen":
+            continue
+        w, hh, rise = q["w"], q["h"], q.get("rise", q["w"] / 2)
+        out.append(("schlussstein", dict(mat=trim, art={1: 0, 2: 2}.get(k, 3), tris=4500 if k == 1 else 2400), x, z + hh - .03, (x - .24, z + hh, x + .24, z + hh + .55)))
+        if k == 1:
+            for s in (-1, 1):
+                out.append(("bogenranke", dict(w=w, rise=rise, mat=trim, seite=s, art=(i + (s > 0)) % 2, tris=3000), x, z + hh - rise,
+                            (min(x, x + s * (w / 2 + .72)), z + hh - rise - .22, max(x, x + s * (w / 2 + .72)), z + hh + .55)))
+        if k == 2:
+            out.append(("gehaenge", dict(w=round(w + .1, 2), h=.44, mat=trim, art=1, tris=3200), x, z - .66, (x - w / 2 - .12, z - .70, x + w / 2 + .12, z)))
+    if S.get("attika_form") == "schwung":
+        c, zz = S.get("mitte", S["W"] / 2), S["top"] + 1.35
+        out.append(("okuluskranz", dict(rx=.34, rz=.46, mat=trim, tris=2800), c, zz, (c - .55, zz - .85, c + .55, zz + .7)))
+    return out
 
 
 def _panel(L, z0, z1, to, mat):
@@ -601,6 +708,21 @@ def downpipe(b, x, z, y0, F1):
     b.tube([(x, y0, z), (x, y0, z - .1), (x, -.14, z - .5), (x, -.14, .22), (x, -.2, .08), (x, -.3, .04)], .048, "zink", 10)
     for q in range(1, int(z / 2.2)):
         b.lathe([(.05, q * 2.2 - .02), (.058, q * 2.2 - .02), (.058, q * 2.2 + .02), (.05, q * 2.2 + .02)], x, -.14, "zink", 10)
+
+
+def rohr_attika(b, S, x):
+    """Regenrohr einer Attika: Speier mit Kasten, Rohr mit Muffen und Schellen, durch das Gurtgesims geführt."""
+    z = S["top"] + .30
+    b.box(x - .06, -.06, z - .05, x + .06, .02, z + .05, "zink")
+    b.prism([(x - .15, z + .12), (x + .15, z + .12), (x + .15, z - .10), (x + .06, z - .26), (x - .06, z - .26), (x - .15, z - .10)][::-1], [], .03, .24, front(), "zink")
+    b.box(x - .17, -.26, z + .12, x + .17, -.01, z + .15, "zink")
+    b.tube([(x, -.135, z - .24), (x, -.135, .30), (x, -.16, .16), (x, -.24, .07)], .046, "zink", 12)
+    n = int((z - 1) / 1.9)
+    for i in range(n + 1):
+        q = 1.0 + i * (z - 1.6) / n
+        b.lathe([(.046, q - .05), (.054, q - .05), (.056, q + .03), (.051, q + .05), (.046, q + .05)], x, -.135, "zink", 12)
+        b.lathe([(.046, q - .30), (.058, q - .30), (.058, q - .265), (.046, q - .265)], x, -.135, "schmiedeeisen", 12)
+        b.box(x - .012, -.09, q - .30, x + .012, .02, q - .265, "schmiedeeisen")
 
 
 def roof(H):
@@ -696,22 +818,24 @@ def roof(H):
         chimney(b, W * .70, D * .6, top + 1.2, zr + .7)
     else:                                                     # flach hinter Attika
         A = S.get("attika", .9)
-        b.box(0, 0, top, W, .30, top + A, S["wand"]) if not S.get("attika_form") else None
+        b.box(0, 0, top, W, .30, top + A, wand_material(S)) if not S.get("attika_form") else None
         if S.get("attika_form") == "schwung":                 # Jugendstilgiebel
             p = [(0, top), (W, top), (W, top + .8)]
             c = S.get("mitte", W / 2)
             n = 28
-            p += [(x, top + .8 + 1.55 * math.exp(-((x - c) / 1.7) ** 2) + .22 * math.exp(-((x - c) / .5) ** 2)) for x in [W - i * W / n for i in range(1, n)]]
+            p += [(x, float(attika_schwung(S, x))) for x in [W - i * W / n for i in range(1, n)]]
             p += [(0, top + .8)]
-            b.prism(p, [[(c + .34 * math.cos(TAU * i / 20), top + 1.35 + .46 * math.sin(TAU * i / 20)) for i in range(20)]], 0, -.30, front(), S["wand"])
+            b.prism(p, [[(c + .34 * math.cos(TAU * i / 20), top + 1.35 + .46 * math.sin(TAU * i / 20)) for i in range(20)]], 0, -.30, front(), wand_material(S))
             b.sweep(p[2:], [(.02, -.34), (.02, .07), (-.09, .10), (-.12, -.34)], front(), S.get("stein", "stuck"))
         elif S.get("attika_form") == "treppen":               # Art déco
             c = W / 2
             for w2, zz in ((W / 2, .9), (2.7, 1.7), (1.9, 2.4), (1.1, 3.0)):
-                b.box(max(0, c - w2), -.02 * (4 - w2 / 2), top, min(W, c + w2), .30, top + zz, S["wand"])
+                b.box(max(0, c - w2), -.02 * (4 - w2 / 2), top, min(W, c + w2), .30, top + zz, wand_material(S))
                 b.box(max(0, c - w2) - (0 if w2 > 4 else .04), -.12, top + zz, min(W, c + w2) + (0 if w2 > 4 else .04), .34, top + zz + .08, S.get("stein", "stuck"))
         else:
             b.box(0, -.07, top + A, W, .36, top + A + .08, S.get("stein", "stuck"))
+        if S.get("rohr"):
+            rohr_attika(b, S, S["rohr"])
         b.box(0, .3, top - .05, W, D, top + .06, "bitumen")
         b.box(0, D - .25, top, W, D, top + .45, S.get("seite", "ziegel"))
         for x0, x1 in ((0, .25), (W - .25, W)):
@@ -994,7 +1118,10 @@ def ground(H):
             H.put(piece("ladentuer_" + col, lambda: panel_door(1.12, 2.5, col, (.30,), glazed=1), .003), x - .56, .15, .01, move=("dreh", 86))
         elif art == "haus":
             dm = S.get("haustuer", "eiche_dunkel")
-            H.w(piece(f"hauseingang_{w}x{hh}_{dm}", lambda: dye(h.entrance_frame(w, hh), {"eiche_dunkel": dm}), .003), x)
+            zier = bool(S.get("schmuck"))
+            H.w(piece(f"hauseingang_{w}x{hh}_{dm}_{zier}", lambda: dye(h.entrance_frame(w, hh, not zier), {"eiche_dunkel": dm}), .003), x)
+            if zier:                                          # Frauenkopf über der Haustür
+                H.z(ornament(H, "schlussstein", "stuck", 1, 3500, mass=.70), x, 0, hh - .06)
             hd = lambda: panel_door(w / 2 - .085, 2.40, dm, (.22, .52), t=.06, glazed=1)
             H.put(piece(f"haustuer_{w}_{dm}", hd, .003), x - w / 2 + .08, .22, .01, move=("dreh", 86))
             H.put(piece(f"haustuer_r_{w}_{dm}", lambda: h.mirror(hd()), .003), x + w / 2 - .08, .22, .01, move=("dreh", -86))
@@ -1053,7 +1180,7 @@ def backdrop(H):
 
 def build(S, fern=False):
     H = Bau(S)
-    H.fern = fern
+    H.fern, H.alt = fern, True
     H.P, H.stairs, H.rear = layout(S), [], []
     shell(H)
     if S.get("fachwerk"):
@@ -1202,7 +1329,7 @@ NORD = [
     dict(name="blumen", W=6.5, F=[0, 3.4], top=6.2, laden="blumen", wand="putz_rosa", wand_eg="putz_rosa", stein="stuck", farbe="lack_salbei", dach="trauf", ziegel="ziegel_ton", neigung=.85, gauben=[3.25], flur="r",
          eg=[ft(1.95, 2.7, 2.85), ft(6.5 - L_, 1.25, 2.85, "haus")], ax=[1.4, 3.3, 5.1], og=[dict(w=1.0, h=1.45, s=.8, st="rahmen", laden="lack_salbei", kasten=True)], gesimse=[(3.15, .14, .10)], kranz="einfach", haustuer="lack_salbei",
          schild=dict(t="Fleurs de Lucie", x=1.95, z=2.90, w=2.7, h=.34, f="Pacifico", gr=.22), markisen=(), stil=3, vorhaenge=("gardine", "vorhang_b"), innen=dict(laden="wand_weiss", boden="boden_terra", wohn="wand_rosa", bett="wand_schlaf", bad="wand_weiss", boden_og="dielen_hell"), hinten="putz_rosa"),
-    dict(name="friseur", W=9.9, F=[0, 4.0, 7.4, 10.6], top=13.4, laden="friseur", wand="putz_gruen", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_petrol", dach="flach", attika_form="schwung", mitte=4.95, flur="l", fenster="lack_creme",
+    dict(name="friseur", W=9.9, F=[0, 4.0, 7.4, 10.6], top=13.4, laden="friseur", wand="putz_gruen", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_petrol", dach="flach", attika_form="schwung", mitte=4.95, alt=dict(stellen=8, flicken=3, seed=9), schmuck=True, rohr=.24, flur="l", fenster="lack_creme",
          eg=[ft(R_, 1.45, 3.1, "haus"), ft(4.3, 1.7, 3.1), fw(7.25, 3.6, 3.1)], ax=[1.55, 4.95, 8.35], og=[dict(t="arch", w=1.35, h=2.15, rise=.67, st="bogen", s=.7), dict(t="arch", w=1.35, h=2.1, rise=.67, st="bogen", s=.7), dict(t="arch", w=1.35, h=1.8, rise=.67, st="bogen", s=.7)],
          erker=dict(x=4.95, k=(1, 2, 3)), gesimse=[(3.72, .26, .16)], schild=dict(t="Salon Colette", x=7.75, z=3.16, w=3.5, h=.42, f="PoiretOne", gr=.34), nase=dict(form="oval", t="Coiffeur", x=9.55, z=3.3, f="PoiretOne", gr=.15), haustuer="lack_petrol", stil=0,
          vorhaenge=("vorhang_d", "vorhang_b"), innen=dict(laden="wand_rosa", boden="boden_schach", wohn="wand_gruen", bett="wand_eltern", bad="wand_bad", boden_og="parkett_schraeg")),
@@ -1272,6 +1399,8 @@ def main(out):
         if only and S["name"] not in only:
             continue
         H = build(S)
+        if H.putz:                                            # Maske fürs Material, Zeile gehört in src/materials.gd
+            print(putz.bericht(H.putz), "\n   ", putz.maske(H.putz, os.path.join(out, "masken")))
         H.root.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rot, 4, "Z")
         roots.append(H.root)
         tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in H.root.children)
@@ -1282,6 +1411,8 @@ def main(out):
     bpy.context.view_layer.update()
     os.makedirs(out, exist_ok=True)
     h.export(roots, os.path.join(out, "strasse.glb"))
+    if "stuck" in sys.modules:
+        sys.modules["stuck"].atlas_speichern(os.path.join(out, "..", "textures", "stuck_orn", "stuck_orn.png"))
     if not only:
         ferne(out)
     json.dump(data, open(os.path.join(out, "strasse.json"), "w"), ensure_ascii=False, separators=(",", ":"))

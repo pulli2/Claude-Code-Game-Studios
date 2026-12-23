@@ -64,6 +64,10 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 53 | Bad, Küche, Halle, Klassenzimmer, Lehrerzimmer und Bibliothek ebenfalls kahl | Paneele, Vorhänge, Bilder, Regale, Handtuchleiste, WC-Türen |
 | 54 | Bauklötze kippten vor dem Regal um, Teddys fielen von den Betten | versetzt beziehungsweise fest |
 | 55 | Oberer Schulflur leer, Linoleum dort und in Naturkunde grell türkis | Parkett, Balkendecke, Vorhänge, Sitzecke, Regalwand, Teppiche; Spieltest und Raumprüfung danach fehlerfrei |
+| 56 | Fassade Salon Colette: glatter Putz, scharfe Kanten, Schlusssteine und Felder nur Klötze, Konsole des Erkers eine Pyramide | Putzhaut mit echten Ausbrüchen bis auf den Ziegel, Risse, Alterungsmaske, abgestoßene Kanten, Stuckornamente, Akanthuskonsole |
+| 57 | Fenster im obersten Erkergeschoss fehlte, Wandausschnitt ragte in die Haube; Platten im Erker flackerten | Erkerhöhe und Ausschnitt aufeinander abgestimmt, Platten eingerückt |
+| 58 | Sockel flackerte am Türgewände, kein Regenfallrohr am Haus | Sockel gekürzt, Rohr mit Rinnenkasten |
+| 59 | Über dem Gurtgesims blieb ein 2 cm hoher Fliesenstreifen sichtbar | Zinkabdeckung mit Gefälle |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

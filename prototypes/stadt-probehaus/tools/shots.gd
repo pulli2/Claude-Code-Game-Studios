@@ -1,6 +1,9 @@
 extends SceneTree
 ## Prüfbilder aus festen Kamerapunkten: godot -s tools/shots.gd -- <ordner> <name,name|alle> [breite]
 const CAMS := {
+	"fa_haus": [[30.6, -13.6, 1.7], [36.4, 0.0, 6.9], 66, 0.82],
+	"fa_nah": [[34.6, -3.6, 1.7], [33.0, 0.0, 5.4], 66, 0.82],
+	"fa_zeile": [[21.0, -12.8, 1.7], [38.5, 0.0, 6.6], 56, 0.82],
 	"strasse": [[-4.5, -12.2, 1.7], [7.0, 0.0, 5.6], 68, 0.82],
 	"front": [[7.3, -15.0, 1.7], [7.3, 0, 7.4], 75, 0.82],
 	"fassade": [[1.2, -4.6, 1.7], [5.0, 0, 6.2], 60, 0.82],
