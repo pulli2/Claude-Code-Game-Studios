@@ -247,6 +247,16 @@ def bakery(H, r, W, c):
                 q.fix(piece("kastenbrot", lambda: loaf(.32, .15, .14, 3, 3), 0), x, -.22, z, HALF + .08 * (k % 3), False)
                 x += .19
             k += 1
+    at = 3.3                                                   # Bord mit Broten und Gläsern, darunter Körbe
+    bo = Ort(H, *W["O"].at(at, 0, 1.42), W["O"].rot)
+    bo.fix(piece("brotbord", lambda: wall_shelf(2.4, .84, .26, "eiche", 2, 0), .002))
+    zs = list(levels(.84, 2, 0))
+    for i in range(6):
+        bo.fix(piece("kastenbrot", lambda: loaf(.32, .15, .14, 3, 3), 0), .30 + i * .20, -.14, zs[0], HALF + .06 * (i % 3), False)
+    shelf_props(bo, 2.4, .84, 2, .26, [("ceramic_vase_02", dict(scale=.8), .2), ("long_life_food", {}, .20), ("wooden_bowl_01", {}, .28)], random.Random(5), x0=1.55)
+    for i, n_ in enumerate(("wicker_basket_01", "wicker_basket_02", "wooden_crate_01")):
+        W["O"].p(n_, at + .35 + i * .8, -.36, 0, i * 9)
+    W["O"].p("hanging_picture_frame_03", at + 3.2, 0, 1.85, mode="wall")
     for i, x in enumerate((x0 + .8,)):
         H.props.append(["round_wooden_table_02", x, 2.2, 0, 0, {}])
         for s in (-1, 1):

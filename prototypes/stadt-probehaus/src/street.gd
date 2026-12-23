@@ -453,7 +453,10 @@ func _book_set() -> Node3D:
 		var light := (load("res://assets/haus/buecher.glb") as PackedScene).instantiate()
 		_books_mesh = (light.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		for i in _books_mesh.get_surface_count():
-			_books_mesh.surface_set_material(i, mats[_books_mesh.surface_get_material(i).resource_name])
+			var kind: String = _books_mesh.surface_get_material(i).resource_name
+			var mat := (mats[kind] as BaseMaterial3D).duplicate() as BaseMaterial3D
+			mat.vertex_color_use_as_albedo = kind.ends_with("cover")
+			_books_mesh.surface_set_material(i, mat)
 		light.free()
 	var root := Node3D.new()
 	var mi := MeshInstance3D.new()

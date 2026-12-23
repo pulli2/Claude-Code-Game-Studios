@@ -228,6 +228,10 @@ func _parts(n: String, o: Dictionary) -> Array:
 	return out
 
 
+## Einbandfarben der Buchreihen, multipliziert mit der Textur
+const EINBAND := [Color(1, 1, 1), Color(0.55, 0.75, 0.95), Color(0.95, 0.45, 0.35), Color(0.45, 0.85, 0.55), Color(0.60, 0.55, 0.50), Color(1, 0.85, 0.65)]
+
+
 func _flush() -> void:
 	for parent: Node3D in _batch:
 		for key: String in _batch[parent]:
@@ -236,15 +240,19 @@ func _flush() -> void:
 				var mm := MultiMesh.new()
 				mm.transform_format = MultiMesh.TRANSFORM_3D
 				mm.mesh = part[0]
+				var books := key.begins_with("book_encyclopedia_set_01")
+				mm.use_colors = books
 				mm.instance_count = at.size()
 				for i in at.size():
 					mm.set_instance_transform(i, at[i] * part[1])
+					if books:
+						mm.set_instance_color(i, EINBAND[absi(hash(at[i].origin.snappedf(0.01))) % EINBAND.size()])
 				var g := MultiMeshInstance3D.new()
 				g.multimesh = mm
 				g.lod_bias = 0.25
 				if not "|fern|" in key:
 					g.visibility_range_end = clampf(float(part[2]) * 50.0, 14.0, 32.0) + 4.0
-				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if float(part[2]) < 0.45 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if float(part[2]) < 0.45 or "|zelle|" in key else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				parent.add_child(g)
 	_batch.clear()
 

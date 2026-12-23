@@ -130,8 +130,13 @@ func hedge(x0: float, y0: float, x1: float, y1: float, h := 1.1, ground := -0.3,
 			if i == (0 if end == 0 else tiles - 1):
 				for q in int(thick * h * 130.0):
 					pts.append(_leaf_spot(a, along, thick, h, ground, 3 + end, length * end, rng.randf()))
+		for k in range(pts.size() - 1, 0, -1): # mischen, damit die ferne Auswahl alle Seiten bedeckt
+			var m := rng.randi() % (k + 1)
+			var was := pts[k]
+			pts[k] = pts[m]
+			pts[m] = was
 		var cut := pts.size() / 4
-		for part: Array in [[pts.slice(0, cut), 70.0, 1.9], [pts.slice(cut), 16.0, 1.0]]:
+		for part: Array in [[pts.slice(0, cut), 70.0, 2.1], [pts.slice(cut), 16.0, 1.0]]:
 			var at: Array = part[0]
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
