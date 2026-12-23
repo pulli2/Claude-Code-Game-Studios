@@ -242,7 +242,7 @@ func _pane(f: Dictionary, q: Array) -> void:
 	l.light_color = Color(0.86, 0.93, 1.0)
 	l.light_energy = DAYLIGHT * q[3] * q[4]
 	l.light_specular = 0.3
-	l.area_range = 9.0
+	l.area_range = 14.0 # reicht über die ganze Etage hinaus, sonst zeichnet sich die Grenze als helle Scheibe auf der Wand ab
 	l.shadow_enabled = true
 	l.shadow_bias = 0.04
 	l.visible = false
@@ -426,6 +426,8 @@ func _screen(f: Dictionary, here: Node3D, g: Dictionary) -> void:
 	off.albedo_color = Color(0.012, 0.013, 0.015)
 	off.roughness = 0.12
 	m.material_override = off
+	var canvas := g.has("leinwand") # Projektion: ausgeschaltet sieht man die helle Leinwand dahinter
+	m.visible = not canvas
 	here.add_child(m)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 0, 0.5)
@@ -445,6 +447,7 @@ func _screen(f: Dictionary, here: Node3D, g: Dictionary) -> void:
 			m.material_override = mt
 		else:
 			m.material_override = off
+		m.visible = on or not canvas
 		glow.visible = on
 		_tv_on += 1 if on else -1
 		_play())
