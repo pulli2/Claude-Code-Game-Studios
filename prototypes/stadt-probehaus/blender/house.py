@@ -314,7 +314,7 @@ def text_mesh(txt, size, mat, depth=.018, font=None, align="CENTER"):
     return me
 
 
-def entrance_frame(w, h):
+def entrance_frame(w, h, key=True):
     """Hauseingang: Stuckrahmen, Blendrahmen, Oberlicht mit Ziergitter, Stufe."""
     b, x = MeshBuilder(), w / 2
     b.sweep([(x, 0), (x, h), (-x, h), (-x, 0)], [(-o, d) for o, d in p_architrave(.2, .10)], front(), "stuck")
@@ -323,7 +323,8 @@ def entrance_frame(w, h):
     b.box(-x - .2, -.05, z, x + .2, .02, z + .1, "stuck")
     for s in (-1, 1):
         b.add(console(.16, .42, .22), Matrix.Translation((s * (x + .11), -.05, z + .1)))
-    b.prism([(-.11, h - .02), (.11, h - .02), (.15, z + .1), (-.15, z + .1)], [], 0, .14, front(), "stuck")
+    if key:
+        b.prism([(-.11, h - .02), (.11, h - .02), (.15, z + .1), (-.15, z + .1)], [], 0, .14, front(), "stuck")
     k = 2.42
     b.box(-x, .20, 0, -x + .08, .30, h, "eiche_dunkel")
     b.box(x - .08, .20, 0, x, .30, h, "eiche_dunkel")
@@ -978,7 +979,8 @@ def export(roots, path):
         for o in r.children_recursive:
             o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=False, export_yup=True,
-                              export_materials="EXPORT", export_texcoords=True, export_normals=True, export_tangents=False)
+                              export_materials="EXPORT", export_texcoords=True, export_normals=True, export_tangents=False,
+                              export_vertex_color="ACTIVE")
     print(os.path.basename(path), os.path.getsize(path) // 1024, "KB")
 
 

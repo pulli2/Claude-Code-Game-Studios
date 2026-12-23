@@ -68,12 +68,21 @@ const T := {
 	"putz_neu_weiss": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(1.16, 1.14, 1.08), "wall": true, "flat": 0.9, "age": 0.3},
 	"putz_neu_ocker": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.9, "age": 0.35},
 	"putz_neu_grau": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 0.9, "age": 0.35},
-	"putz_gruen": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.56, 0.68, 0.52), "wall": true, "flat": 0.85},
+	"putz_gruen": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "fassade": "", "flat": 1.0},
+	# Straßenputz mit Alterungsmaske; "fassade" und "feld" (Breite, z0, Höhe) gibt blender/strasse.py je Haus aus
+	"fassade_friseur": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "alt": Color(0.84, 0.76, 0.58), "fassade": "friseur", "feld": Vector3(9.9, 4.0, 12.0)},
+	"unterputz": {"tex": "plastered_wall", "tile": 1.3, "tint": Color(0.98, 0.93, 0.84), "satt": 0.7, "reste": 0.0, "grob": 1.0},
+	"ziegel_alt": {"tex": "brick_4", "tile": 1.05, "tint": Color(0.96, 0.88, 0.84), "satt": 0.72, "reste": 0.42},
 	"putz_ocker": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.85},
 	"putz_grau": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 0.85},
-	"fliesen_fassade": {"tex": "long_white_tiles", "tile": 1.1, "rough_mul": 0.5, "tint": Color(0.13, 0.27, 0.23)},
+	"fliesen_fassade": {"tile_shader": true, "tint": Color(0.13, 0.27, 0.23)}, # Metrofliesen 7,5 x 15 cm
 	"stein_hell": {"tex": "concrete_wall_008", "tile": 1.8, "tint": Color(1.25, 1.20, 1.08), "wall": true, "flat": 0.5},
 	"stein_grau": {"tex": "concrete_wall_008", "tile": 1.8, "tint": Color(0.84, 0.83, 0.81), "wall": true, "flat": 0.4},
+	# Gealterter Stuck und Werkstein: Namen setzt blender/abnutzung.py, Vertexfarben steuern die Alterung
+	"stuck_alt": {"alt": 1.0, "haut": Color(0.89, 0.84, 0.72), "darunter": Color(0.74, 0.69, 0.60), "stein": Color(0.78, 0.67, 0.50)},
+	"stein_hell_alt": {"alt": 0.0, "haut": Color(0.80, 0.75, 0.65), "darunter": Color(0.76, 0.71, 0.61), "stein": Color(0.95, 0.86, 0.69)},
+	"stein_grau_alt": {"alt": 0.0, "haut": Color(0.66, 0.65, 0.62), "darunter": Color(0.60, 0.59, 0.57), "stein": Color(0.77, 0.75, 0.70)},
+	"granit_alt": {"alt": 0.0, "haut": Color(0.50, 0.49, 0.48), "darunter": Color(0.46, 0.45, 0.44), "stein": Color(0.60, 0.59, 0.57), "korn": 0.6},
 	"fachwerk": {"tex": "fine_grained_wood", "tile": 1.1, "tint": Color(0.30, 0.22, 0.17)},
 	"ziegel_ton": {"tex": "clay_roof_tiles_02", "tile": 2.6, "tint": Color(0.72, 0.62, 0.58)},
 	"schiefer_grau": {"tex": "grey_roof_tiles_02", "tile": 2.2, "tint": Color(0.72, 0.74, 0.78)},
@@ -270,6 +279,17 @@ static func _make(n: String, c: Dictionary) -> Material:
 		return StandardMaterial3D.new()
 	if c.has("water"):
 		return water(0.0)
+	if c.has("fassade"):
+		return _fassade(c)
+	if c.has("satt"):
+		return _kern(c)
+	if c.has("alt"):
+		return _stein(c)
+	if c.has("tile_shader"):
+		var f := ShaderMaterial.new()
+		f.shader = load("res://src/shaders/fliese.gdshader")
+		f.set_shader_parameter("tint", c.tint)
+		return f
 	if c.has("wall") or c.has("gray") or c.has("veins"):
 		return _shader(c)
 	var m := StandardMaterial3D.new()
@@ -316,6 +336,22 @@ static func _make(n: String, c: Dictionary) -> Material:
 	return m
 
 
+## Gealterter Stuck (alt = 1, gestrichen) oder Naturstein (alt = 0).
+static func _stein(c: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/shaders/stein.gdshader")
+	m.set_shader_parameter("t_stein", tex("rough_concrete", "diff"))
+	m.set_shader_parameter("t_stein_n", tex("rough_concrete", "nor"))
+	m.set_shader_parameter("t_haut", tex("painted_plaster_wall", "diff"))
+	m.set_shader_parameter("t_haut_n", tex("painted_plaster_wall", "nor"))
+	m.set_shader_parameter("t_orn", load("res://assets/textures/stuck_orn/stuck_orn.png")) # Ornamente aus blender/stuck.py
+	m.set_shader_parameter("anstrich", float(c.alt))
+	m.set_shader_parameter("korn", float(c.get("korn", 0.0)))
+	for k: String in ["haut", "darunter", "stein"]:
+		m.set_shader_parameter(k, c[k])
+	return m
+
+
 static func _shader(c: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	var kind := "marble" if c.has("veins") else ("cloth" if c.has("gray") else "wall")
@@ -334,6 +370,44 @@ static func _shader(c: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter("age", float(c.get("age", 1.0)))
 	if kind == "sheer":
 		m.set_shader_parameter("alpha", float(c.alpha))
+	return m
+
+
+static func _pbr(shader: String, c: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/shaders/%s.gdshader" % shader)
+	for k: String in ["diff", "nor", "arm"]:
+		m.set_shader_parameter("t_" + k, tex(c.tex, k))
+	m.set_shader_parameter("tile", float(c.tile))
+	m.set_shader_parameter("tint", c.get("tint", Color.WHITE))
+	return m
+
+
+## Straßenputz; "fassade" ist der Name der Maske in assets/haus/masken oder leer (Erker, Nebenflächen).
+static func _fassade(c: Dictionary) -> ShaderMaterial:
+	var m := _pbr("fassade", c)
+	m.set_shader_parameter("t_korn", tex("white_stucco", "nor"))
+	m.set_shader_parameter("flatten", float(c.get("flat", 0.85)))
+	if c.fassade == "":
+		return m
+	var f: Vector3 = c.feld
+	m.set_shader_parameter("mit_maske", true)
+	m.set_shader_parameter("t_maske", load("res://assets/haus/masken/%s.png" % c.fassade))
+	m.set_shader_parameter("t_risse", load("res://assets/haus/masken/%s_risse.png" % c.fassade))
+	m.set_shader_parameter("breite", f.x)
+	m.set_shader_parameter("z0", f.y)
+	m.set_shader_parameter("hoehe", f.z)
+	m.set_shader_parameter("versatz", Vector2(hash(c.fassade) % 97, hash(c.fassade) % 89))
+	if c.has("alt"):
+		m.set_shader_parameter("alt_farbe", c.alt)
+	return m
+
+
+## Unterputz und Ziegel in den Bruchstellen.
+static func _kern(c: Dictionary) -> ShaderMaterial:
+	var m := _pbr("kern", c)
+	for k: String in ["satt", "reste", "grob"]:
+		m.set_shader_parameter(k, float(c.get(k, 0.0)))
 	return m
 
 
