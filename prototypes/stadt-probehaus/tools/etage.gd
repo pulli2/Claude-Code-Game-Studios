@@ -2,7 +2,7 @@ extends SceneTree
 ## Bilddienst für einzelne Etagen, ohne die ganze Straße und ohne Import: liest die glb- und json-Dateien aus assets/haus/stock direkt.
 ## Läuft dauerhaft, weil nur das erste Bild (Übersetzen der Shader) langsam ist. Bedienung über tools/bild.sh.
 ## Auftrag: Zeile 1 "haus breite modi", danach je Zeile eine Ansicht "name k u,y,z u,y,z [fov] [ev]" oder "name k plan".
-## Modi (kommagetrennt): grob = Stellprobe ohne Schatten, gi = mit SDFGI wie im Spiel, auf = Türen auf, an = alles Bedienbare betätigt, - = keine
+## Modi (kommagetrennt): grob = Stellprobe ohne Schatten, gi = mit SDFGI wie im Spiel, auf = Türen auf, an = alles Bedienbare betätigt, last = Zeichenlast ausgeben, - = keine
 
 class Buehne extends StadtOrt:
 	func _ready() -> void: base()
@@ -101,6 +101,37 @@ func _job(job: PackedStringArray) -> void:
 				for l: Light3D in f.lamps: l.shadow_enabled = false
 		for n in (30 if g.sdfgi_enabled else (2 if "grob" in mode else 3)): await process_frame
 		await RenderingServer.frame_post_draw
+		if "last" in mode:
+			await _load_report(s, st)
 		root.get_texture().get_image().save_png("%s/%s.png" % [dir, q[0]])
 		print("%s %d ms" % [q[0], Time.get_ticks_msec() - t0])
 	s.free()
+
+
+## Zeichenlast: Schatten über mehrere Bilder (ruhende Lampen dürfen nichts kosten), dann einzeln je Lampe.
+func _load_report(s: Node3D, st: StadtStockwerke) -> void:
+	Engine.max_physics_steps_per_frame = 90
+	var kind := Viewport.RENDER_INFO_TYPE_SHADOW
+	var row := []
+	for i in 10:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		row.append(root.get_render_info(kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000)
+	s.sun.shadow_enabled = false
+	await process_frame
+	await RenderingServer.frame_post_draw
+	print("   Bild %d k, Schatten je Bild %s, ohne Sonne %d k" % [root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000, row, root.get_render_info(kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+	var on: Array = st.active.lamps.filter(func(l: Light3D) -> bool: return l.visible and l.shadow_enabled) if not st.active.is_empty() else []
+	print("   Lichter mit Schatten: ", s.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return l.is_visible_in_tree() and l.shadow_enabled).map(func(l: Light3D) -> String: return l.get_class().left(4)))
+	for l: Light3D in on: l.shadow_enabled = false
+	for l: Light3D in on:
+		l.shadow_enabled = true
+		var each := []
+		for i in 3:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			each.append(root.get_render_info(kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000)
+		print("   Lampe ", l.get_meta("raum", "?"), " Reichweite ", l.omni_range, ": ", each)
+		l.shadow_enabled = false
+	for l: Light3D in on: l.shadow_enabled = true
+	s.sun.shadow_enabled = true

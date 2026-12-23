@@ -16,6 +16,8 @@ func _go() -> void:
 	var place := OS.get_cmdline_user_args()[0]
 	var s := (load("res://src/%s.tscn" % place) as PackedScene).instantiate() as Node3D
 	root.add_child(s)
+	if place == "main":
+		s.upper.build_all()
 	var was: Array[Vector3] = []
 	for b: RigidBody3D in s.loose:
 		was.append(b.global_position)
@@ -71,7 +73,7 @@ func _go() -> void:
 			while y < q[3] - 0.3:
 				var p := f * Vector3(x, r[3], -y)
 				total += 1
-				var h: Variant = seen.get(_key(p))
+				var h: Variant = seen.get(_key(p + Vector3.UP * 0.12), seen.get(_key(p - Vector3.UP * 0.12)))
 				if h != null: n += 1
 				y += CELL
 			x += CELL
@@ -118,6 +120,11 @@ func _rooms(place: String, s: Node3D) -> Array:
 			var f := Transform3D(Basis(Vector3.UP, d.rot), Vector3(d.x, 0, -d.y))
 			for k: String in d.raeume:
 				out.append([d.name + " " + k, f, d.raeume[k], 0.0 if k in ["shop", "store", "hall"] else d.F[1]])
+			var file := "res://assets/haus/stock/%s.json" % d.name # Obergeschosse
+			if FileAccess.file_exists(file):
+				for e: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(file)):
+					for k: String in e.raeume:
+						out.append(["%s %d. OG %s" % [d.name, e.k, k], f, e.raeume[k], e.z])
 	elif place == "vorort":
 		for n: Array in [["klinker", s.KLINKER_X], ["flachdach", s.FLACH_X]]:
 			for k: String in s.data[n[0]].raeume:

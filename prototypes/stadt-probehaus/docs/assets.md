@@ -305,3 +305,80 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | blender/scans/marble_bust_01 (Frauenkopf an der Fassade) | https://polyhaven.com/a/marble_bust_01 | CC0 |
 | textures/{red_brick, yellow_brick, red_brick_03, mixed_brick_wall, sandstone_blocks_08}/{form, stein}.png | berechnet von tools/mauerkarten.py aus den Höhenkarten derselben Poly-Haven-Texturen (https://polyhaven.com/a/red_brick usw.) | CC0 |
 | textures/stuck_orn, haus/masken/* | eigene Arbeit (erzeugt von blender/stuck.py und blender/putz.py) | eigene Arbeit |
+
+## Obergeschosse der Straßenhäuser
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| models/Chandelier_01 (2K) | https://polyhaven.com/a/Chandelier_01 | CC0 |
+| models/CoffeeTable_01 (2K) | https://polyhaven.com/a/CoffeeTable_01 | CC0 |
+| models/GothicCabinet_01 (2K) | https://polyhaven.com/a/GothicCabinet_01 | CC0 |
+| models/GothicCommode_01 (2K) | https://polyhaven.com/a/GothicCommode_01 | CC0 |
+| models/Shelf_01 (2K) | https://polyhaven.com/a/Shelf_01 | CC0 |
+| models/WoodenChair_01 (2K) | https://polyhaven.com/a/WoodenChair_01 | CC0 |
+| models/WoodenTable_01 (2K) | https://polyhaven.com/a/WoodenTable_01 | CC0 |
+| models/WoodenTable_03 (2K) | https://polyhaven.com/a/WoodenTable_03 | CC0 |
+| models/brass_vase_02 (2K) | https://polyhaven.com/a/brass_vase_02 | CC0 |
+| models/brass_vase_04 (2K) | https://polyhaven.com/a/brass_vase_04 | CC0 |
+| models/cement_bag (2K) | https://polyhaven.com/a/cement_bag | CC0 |
+| models/ceramic_vase_04 (2K) | https://polyhaven.com/a/ceramic_vase_04 | CC0 |
+| models/chinese_armchair (2K) | https://polyhaven.com/a/chinese_armchair | CC0 |
+| models/chinese_chandelier (2K) | https://polyhaven.com/a/chinese_chandelier | CC0 |
+| models/chinese_commode (2K) | https://polyhaven.com/a/chinese_commode | CC0 |
+| models/chinese_console_table (2K) | https://polyhaven.com/a/chinese_console_table | CC0 |
+| models/chinese_screen_panels (2K) | https://polyhaven.com/a/chinese_screen_panels | CC0 |
+| models/chinese_sofa (2K) | https://polyhaven.com/a/chinese_sofa | CC0 |
+| models/chinese_stool (2K) | https://polyhaven.com/a/chinese_stool | CC0 |
+| models/chinese_tea_table (2K) | https://polyhaven.com/a/chinese_tea_table | CC0 |
+| models/dartboard (2K) | https://polyhaven.com/a/dartboard | CC0 |
+| models/gothic_coffee_table (2K) | https://polyhaven.com/a/gothic_coffee_table | CC0 |
+| models/gothic_statue (2K) | https://polyhaven.com/a/gothic_statue | CC0 |
+| models/horse_head (2K) | https://polyhaven.com/a/horse_head | CC0 |
+| models/industrial_wall_sconce (2K) | https://polyhaven.com/a/industrial_wall_sconce | CC0 |
+| models/jug_01 (2K) | https://polyhaven.com/a/jug_01 | CC0 |
+| models/lantern_chandelier_01 (2K) | https://polyhaven.com/a/lantern_chandelier_01 | CC0 |
+| models/lion_head (2K) | https://polyhaven.com/a/lion_head | CC0 |
+| models/metal_jug (2K) | https://polyhaven.com/a/metal_jug | CC0 |
+| models/metal_stool_01 (2K) | https://polyhaven.com/a/metal_stool_01 | CC0 |
+| models/modern_coffee_table_02 (2K) | https://polyhaven.com/a/modern_coffee_table_02 | CC0 |
+| models/modified_thermos (2K) | https://polyhaven.com/a/modified_thermos | CC0 |
+| models/old_bed_frame (2K) | https://polyhaven.com/a/old_bed_frame | CC0 |
+| models/painted_wooden_cabinet (2K) | https://polyhaven.com/a/painted_wooden_cabinet | CC0 |
+| models/painted_wooden_sofa (2K) | https://polyhaven.com/a/painted_wooden_sofa | CC0 |
+| models/plastic_broom (2K) | https://polyhaven.com/a/plastic_broom | CC0 |
+| models/plunger (2K) | https://polyhaven.com/a/plunger | CC0 |
+| models/postcard_set_01 (2K) | https://polyhaven.com/a/postcard_set_01 | CC0 |
+| models/round_spectacles (2K) | https://polyhaven.com/a/round_spectacles | CC0 |
+| models/round_wooden_table_01 (2K) | https://polyhaven.com/a/round_wooden_table_01 | CC0 |
+| models/scandinavian_masonry_heater (2K) | https://polyhaven.com/a/scandinavian_masonry_heater | CC0 |
+| models/side_table_tall_01 (2K) | https://polyhaven.com/a/side_table_tall_01 | CC0 |
+| models/small_wooden_table_01 (2K) | https://polyhaven.com/a/small_wooden_table_01 | CC0 |
+| models/spinning_wheel_01 (2K) | https://polyhaven.com/a/spinning_wheel_01 | CC0 |
+| models/standing_picture_frame_02 (2K) | https://polyhaven.com/a/standing_picture_frame_02 | CC0 |
+| models/steel_frame_shelves_02 (2K) | https://polyhaven.com/a/steel_frame_shelves_02 | CC0 |
+| models/steel_frame_shelves_03 (2K) | https://polyhaven.com/a/steel_frame_shelves_03 | CC0 |
+| models/vintage_binocular (2K) | https://polyhaven.com/a/vintage_binocular | CC0 |
+| models/vintage_stapler (2K) | https://polyhaven.com/a/vintage_stapler | CC0 |
+| models/vintage_wooden_drawer_01 (2K) | https://polyhaven.com/a/vintage_wooden_drawer_01 | CC0 |
+| models/wooden_stool_02 (2K) | https://polyhaven.com/a/wooden_stool_02 | CC0 |
+| models/wooden_table_02 (2K) | https://polyhaven.com/a/wooden_table_02 | CC0 |
+| textures/tapete_damast (2K) | eigene Arbeit (`tools/tapeten.py`) | eigen |
+| textures/tapete_deco (2K) | eigene Arbeit (`tools/tapeten.py`) | eigen |
+| textures/tapete_ranken (2K) | eigene Arbeit (`tools/tapeten.py`) | eigen |
+| textures/tapete_streifen (2K) | eigene Arbeit (`tools/tapeten.py`) | eigen |
+| klang/ (klick, wasser, dusche, spuelung, holz, radio, klavier, ticken, gong, tippen, motor) | eigene Arbeit, errechnet mit `tools/klaenge.py` | eigen |
+| haus/stock/ (Räume, Möbel, Modelle) | eigene Arbeit (`blender/stockwerke.py`, `stockmoebel.py`, `stock_*.py`) | eigen |
+| bilder/gemaelde_7.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/alps_field | CC0 |
+| bilder/gemaelde_8.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/autumn_park | CC0 |
+| bilder/gemaelde_9.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/autumn_forest_04 | CC0 |
+| bilder/gemaelde_10.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/belfast_sunset | CC0 |
+| bilder/gemaelde_11.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/bell_park_pier | CC0 |
+| bilder/gemaelde_12.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/chinese_garden | CC0 |
+| bilder/gemaelde_13.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/chinese_garden | CC0 |
+| bilder/gemaelde_14.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/fish_hoek_beach | CC0 |
+| bilder/gemaelde_15.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/flower_road | CC0 |
+| bilder/gemaelde_16.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/lake_pier | CC0 |
+| bilder/gemaelde_17.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/venice_sunrise | CC0 |
+| bilder/gemaelde_18.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/venice_sunrise | CC0 |
+| bilder/gemaelde_19.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/greenwich_park | CC0 |
+| bilder/gemaelde_20.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/bell_park_pier | CC0 |

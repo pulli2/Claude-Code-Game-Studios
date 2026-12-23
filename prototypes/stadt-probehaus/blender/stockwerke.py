@@ -30,7 +30,7 @@ T, Y1, t, e = st.T, st.D - st.T, st.t, .008
 HALF = math.pi / 2
 piece = h.piece
 
-GRUPPEN = ("stock_a", "stock_b", "stock_c", "stock_d")        # Module mit PLAN = {(haus, geschoss): funktion}
+GRUPPEN = ("stock_a", "stock_b", "stock_c", "stock_d", "stock_e")  # Module mit PLAN = {(haus, geschoss): funktion}
 
 
 class Ort(la.Ort):
@@ -88,7 +88,7 @@ class Raum:
         self.E.H.rugs.append([a, y0, c, y1, stoff, round(self.E.z + self.E.fb, 4)])
 
     def bild(self, seite, pos, z, n, w, hh, holz=True):
-        """Bild aus assets/bilder (z. B. gemaelde_1 … 6, foto_0 … 3), z = Bildmitte über dem Boden."""
+        """Bild aus assets/bilder (z. B. gemaelde_1 … 20, foto_0 … 3), z = Bildmitte über dem Boden."""
         self.an(seite, pos).p("bild:" + n, 0, 0, z, w=w, h=hh, **(dict(holz=1) if holz else {}))
 
 

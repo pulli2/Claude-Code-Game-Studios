@@ -16,6 +16,7 @@ var _jobs: Array[Callable] = []
 var _busy := {}
 var _tv: SubViewport
 var _tv_on := 0
+var _atlas_up := false
 
 
 ## houses: Hausname -> {frame, w}. names leer = alle Häuser mit Datei.
@@ -40,7 +41,7 @@ func _init(street: Node3D, row: StadtHaeuser, houses: Dictionary, names: PackedS
 			stuff.visible = false
 			node.add_child(stuff)
 			for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if "_zier" in m.name else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			floors.append({"d": d, "node": node, "stuff": stuff, "frame": houses[n].frame, "w": houses[n].w, "state": 0, "lamps": [], "panes": [], "parts": {}})
 
 
@@ -154,6 +155,20 @@ func _loose(m: MeshInstance3D, mass: float) -> void:
 	var c := CollisionShape3D.new()
 	c.shape = m.mesh.create_convex_shape(true, true)
 	b.add_child(c)
+	var a := m.mesh.get_aabb()
+	if a.size.y > 1.2 * minf(a.size.x, a.size.z): # hohe schmale Dinge: fester Fuß und tiefer Schwerpunkt, damit sie stehen
+		var foot := AABB(a.get_center() * Vector3(1, 0, 1) + Vector3.UP * a.position.y, Vector3.ZERO)
+		for p: Vector3 in m.mesh.get_faces():
+			if p.y < a.position.y + a.size.y * 0.04:
+				foot = foot.expand(p)
+		var q := CollisionShape3D.new()
+		var x := BoxShape3D.new()
+		x.size = Vector3(foot.size.x, a.size.y * 0.05, foot.size.z)
+		q.shape = x
+		q.position = Vector3(foot.get_center().x, a.position.y + a.size.y * 0.025, foot.get_center().z)
+		b.add_child(q)
+		b.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		b.center_of_mass = Vector3(foot.get_center().x, a.position.y + a.size.y * 0.2, foot.get_center().z)
 	var p := m.get_parent()
 	p.add_child(b)
 	b.transform = m.transform
@@ -498,7 +513,8 @@ func tick(cam: Camera3D) -> void:
 		if inside and level:
 			active = f
 		f.node.visible = front or (inside and p.y > f.d.z - 4.5) or (p.z < -12.0 and dx < 30.0)
-		f.stuff.visible = (inside and absf(p.y - f.d.z - 1.5) < 2.6) or (front and dx < 12.0)
+		# Von der Straße aus sieht man durch die Fenster nur die Decke. Möbel erscheinen erst, wenn man etwa auf Augenhöhe steht.
+		f.stuff.visible = (inside and absf(p.y - f.d.z - 1.5) < 2.6) or (front and dx < 12.0 and p.y > f.d.z - 1.5)
 	_lights(c)
 
 
@@ -529,6 +545,17 @@ func _work(cam: Camera3D) -> void:
 		_busy = {}
 
 
+## Oben brauchen bis zu 5 Lampen und 4 Fenster je einen großen Platz im Schattenspeicher (Lampen zwei). In der Voreinstellung
+## gibt es nur 8, dann verdrängen sie sich gegenseitig und werden jedes Bild neu gezeichnet. Darum gilt oben eine eigene Aufteilung.
+func _shadow_atlas(upstairs: bool) -> void:
+	if upstairs == _atlas_up:
+		return
+	_atlas_up = upstairs
+	var vp := s.get_viewport()
+	vp.positional_shadow_atlas_quad_2 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4 if upstairs else Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16
+	vp.positional_shadow_atlas_quad_3 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4 if upstairs else Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_64
+
+
 ## Nur die Etage, auf der man steht, ist beleuchtet; die nächsten Lampen werfen Schatten, damit kein Licht durch Wände fällt.
 func _lights(c: Vector3) -> void:
 	for f in floors:
@@ -553,6 +580,7 @@ func _lights(c: Vector3) -> void:
 			var lit: bool = on and l.global_position.distance_to(c) < 13.0
 			if l.visible != lit:
 				l.visible = lit
+	_shadow_atlas(not active.is_empty())
 	if active.is_empty():
 		return
 	for l: OmniLight3D in s.lamps: # Lampen der Geschosse darunter und darüber
