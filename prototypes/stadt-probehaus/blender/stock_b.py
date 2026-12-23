@@ -1888,7 +1888,7 @@ def gitterbett(o, m="lack_weiss", decke="stoff_sterne"):
         for k in range(13):
             x = -W + .03 + (k + 1) * (2 * W - .06) / 14
             b.tube([(x, .001, .045), (x, .001, .50)], .0075, m, 8)
-    teil(o, "gitterbettseite", seite, 0, -D + .012, .335, ("rollo", .24) if False else ("kipp", 118))
+    teil(o, "gitterbettseite", seite, 0, -D + .012, .335, ("kipp", 118))
 
 
 def mobile(o, x, y, z):
@@ -2079,11 +2079,6 @@ def krabbeldecke(b):
             b.add(q, ort((x, y, zt - .16)) @ drehen(HALF, "X"))
 
 
-def ecke_auf(o, m, w=1.95):
-    """Couchdecke, lässig über eine Sofaecke geworfen."""
-    pass
-
-
 def friseur3(E):
     """3. OG: junge Familie mit Baby; helle Hölzer, Salbei und Senf."""
     E.H.n = 1000 * E.k
@@ -2101,15 +2096,14 @@ def friseur3(E):
     kueche(R.an("B", 3.62), "lack_weiss", "eiche", "fliesen_bad", "k_salbei", "l")
     o = R.an("F", 1.70, .40)
     tisch(o.neu(0, 0, 0, 0), 1.20, .74, .75, "eiche", "lack_weiss")
-    o.p("dining_chair_02", .02, -.52, 0, 0, mass=4.0)
-    o.p("dining_chair_02", -.80, .02, 0, -90, mass=4.0)
+    o.p("dining_chair_02", .02, -.66, 0, 0, mass=4.0)
+    o.p("dining_chair_02", -.92, .02, 0, -90, mass=4.0)
     o.fix(piece("hochstuhl", hochstuhl, .002), .88, .02, 0, -HALF)
     o.p("wooden_bowl_02", -.05, .14, .752, 0, mass=.5, scale=.8)
     for i, (x, y) in enumerate(((-.09, .14), (-.02, .11), (-.03, .18))):
         o.p("food_apple_01", x, y, .775, i * 70, solid=False)
     o.p("tea_set_01", -.32, -.14, .752, 0, only=["cup_small_01"], mass=.2)
     pinnwand(R.an("F", 2.86), .7, .5, 1.55, 14)
-    R.an("N", .62).p("metal_trash_can", 0, -.24, 0, 0, scale=.62, solid=False) if False else None
     # Wohnzimmer
     R = E.raum("wohnen", V + .14, T, U, N, "wand_familie", "parkett_eiche", stuck=.05, stoff="leinen_natur", gardine=True)
     R.lampe("modern_ceiling_lamp_01", 4.6, 2.35, 1.2, 6.5, .60)
@@ -2121,13 +2115,13 @@ def friseur3(E):
     o = R.frei(4.72, 2.30, "F", .012)
     fest(o, "krabbeldecke", krabbeldecke, fase=0, solid=False)
     o.fix(piece("teddy_stoff_ziegel", lambda: ki.teddy(), 0), .78, .62, 0, .5, solid=False)
-    ding(o, "ringpyramide", ki.ringpyramide, -.72, -.42, 0, 0, .3) if False else o.move(piece("ringpyramide", ki.ringpyramide, 0), -.70, .60, 0, ("lose", .3))
+    o.move(piece("ringpyramide", ki.ringpyramide, 0), -.70, .60, 0, ("lose", 3))
     fernseher(R.an("B", 1.85), 1.10, 1.5, "eiche")
     o = R.an("N", 3.62)
     regal_ = [("ceramic_vase_03", dict(scale=.7), .20), ("book_encyclopedia_set_01", {}, .30), ("carved_wooden_elephant", {}, .28), ("potted_plant_04", dict(scale=.7), .25), ("Camera_01", {}, .22), ("book_encyclopedia_set_01", {}, .30), ("wicker_basket_01", dict(scale=.5), .28)]
     teile_regal(o, 1.10, 1.95, "eiche", 5, regal_, 4)
     R.an("S", 3.18).p("blume:calathea_orbifolia_01", 0, -.32, 0, 40)
-    R.an("S", 6.10).p("pachira_aquatica_01", 0, -.36, 0, 0, scale=.85)
+    R.an("S", 6.05).p("potted_plant_01", 0, -.42, 0, 120, scale=.85)
     # Diele
     R = E.raum("diele", 0, N + .14, U, 7.30, "wand_flur", "parkett_eiche", stuck=.05, paneel=1.05, paneelfarbe="k_salbei")
     R.lampe(u=U - 1.6)
@@ -2138,7 +2132,6 @@ def friseur3(E):
     schuhe(R.an("N", 1.55), "stoff_senf", .25, -.2)
     o = R.an("B", 6.05)
     fest(o, "waeschestaender", waeschestaender, 0, -.72, fase=0)
-    o.p("wicker_basket_01", 1.0, -.30, 0, 0, scale=.9, solid=True) if False else None
     R.bild("S", 3.55, 1.60, "foto_1", .62, .44)
     R.bild("S", 4.25, 1.60, "foto_0", .40, .52)
     o = R.an("S", 3.55)
@@ -2149,10 +2142,9 @@ def friseur3(E):
     o = R.an("F", 1.75)
     gitterbett(o)
     mobile(o, 0, -.36, C)
-    o.p("bild:kind_4", 0, 0, 1.62, w=.52, h=.37) if False else R.bild("F", 1.75, 1.62, "kind_4", .52, .37)
+    R.bild("F", 1.75, 1.62, "kind_4", .52, .37)
     o = R.an("F", 3.35)
     wickelkommode(o)
-    tischlampe(o, "friseur3wickel", -.62 + .20, -.12, 1.03, "stoff", energie=.4) if False else None
     R.bild("F", 3.35, 1.62, "kind_2", .52, .37)
     o = R.an("F", 4.75)
     mo.set_play_shelf(o.H, *o.at(-.745, 0, 0), o.rot)
@@ -2160,7 +2152,7 @@ def friseur3(E):
         o.fix(piece(f"spielzeug_{x}", f_, 0), x - (.17 if x > 0 else 0), -.20, .772, r_, solid=False)
     o.fix(piece("teddy_stoff_taube", lambda: ki.teddy("stoff_taube"), 0), .02, -.20, .772, .1, solid=False)
     o.p("rubber_duck_toy", -.22, -.20, .772, 30, mass=.2)
-    R.teppich(0, 0, 0, 0) if False else R.frei(7.80, 2.45, "F").fix(piece("rundteppich", lambda: ki.rundteppich(.82), 0), solid=False)
+    R.frei(7.80, 2.45, "F").fix(piece("rundteppich", lambda: ki.rundteppich(.82), 0), solid=False)
     o = R.frei(7.18, 1.22, 150)
     o.p("Rockingchair_01", 0, 0, 0, 0, scale=.95)
     o = R.an("B", 3.55)
@@ -2179,13 +2171,12 @@ def friseur3(E):
     R.bild("B", 9.75, 1.65, "gemaelde_5", .90, .66)
     R.teppich(.9, 8.75, 3.0, 10.75, "wolle_taube")
     schrank(R.an("F", 9.95), "lack_weiss")
-    R.an("F", 9.10).p("ornate_mirror_01", 0, 0, 1.45, mode="wall", scale=1.15) if False else None
     R.an("F", 11.05).p("wicker_basket_01", 0, -.30, 0, 0, scale=.8)
-    R.an("B", 11.20).p("potted_plant_02", 0, -.33, 0, 0, scale=.9)
+    R.an("S", 1.2).p("potted_plant_02", 0, -.46, 0, 0, scale=.8)
     # Bad
     R = E.raum("bad", B + .12, 7.44, U, Y1, "wand_blau", "boden_terrazzo", kachel=("fliesen_bad", 1.45), stuck=.04, vorhang="rollo", stoff="stoff_weiss", heizung=False)
     R.lampe(energie=1.0, reichweite=4.5)
-    dusche(R.an("N", B + .12, 0), "l")
+    dusche(R.an("N", B + .12, 0), "l" if E.rechts else "r")
     wc(R.an("F", 8.65))
     waschbecken(R.an("F", 9.60))
     waschmaschine(R.an("B", 9.40))

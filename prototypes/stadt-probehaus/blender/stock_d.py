@@ -436,7 +436,7 @@ def buerostuhl(o, m="leder", x=0, y=0, rot=0.0, sitz=.47):
         b.tube([(.11, -.02, z - .075), (.24, -.02, z - .085)], .006, "lack_schwarz", 8)
         return b
     q.fix(piece(f"fusskreuz_{sitz}", fuss, 0))
-    q.move(piece(f"drehstuhl_{m}_{sitz}", schale, 0), 0, 0, 0, ("dreh", 110))
+    q.move(piece(f"drehstuhl_{m}_{sitz}", schale, 0), 0, 0, 0, ("dreh", 75))
 
 
 def schalenstuhl(o, m="lack_weiss", x=0, y=0, rot=0.0, holz="kiefer"):
@@ -949,7 +949,6 @@ def becken_(r):
     q.lathe(p, 0, 0, "messing", 40)
     for k in range(7):
         a = .09 + k * (r - .11) / 7
-        q.lathe([(a, .0072 - .02 * a / r * .9), (a + .002, .0074 - .02 * a / r * .9)], 0, 0, "messing", 40) if False else None
     q.lathe([(.012, .018), (.018, .020), (.018, .032), (.004, .036)], 0, 0, "stoff_ziegel", 12)
     b.add(q)
     return b
@@ -1200,7 +1199,6 @@ def mischpult(o, kanaele=24):
         b.add(q, T3(0, .135, .945, rx=-12))
         return b
     o.fix(piece(f"mischpult_{kanaele}", pult, 0))
-    rechner(o, 0, .30, .965, 0, .56, False) if False else None
 
     def taste():
         b = MeshBuilder()
@@ -1467,7 +1465,7 @@ def pfanne(b, x, y, z, r, m="messing", haengt=True):
         q.lathe([(r * .80, 0), (r, .045), (r + .004, .047), (r - .003, .047), (r * .79, .004), (.001, .0038)], 0, 0, m, 26)
         q.tube(ki.fein([(r - .004, 0, .034), (r + .06, 0, .050), (r + .20, 0, .060)], 4), .007, "schmiedeeisen", 8)
         q.tube([(r + .20 + .013 * math.cos(TAU * k / 10), 0, .060 + .013 * math.sin(TAU * k / 10)) for k in range(11)], .004, "schmiedeeisen", 6)
-    an(b, f, x, y, z - r - .21, 0, 90 if False else -90, 0) if haengt else an(b, f, x, y, z)
+    an(b, f, x, y, z - r - .21, 0, -90, 0) if haengt else an(b, f, x, y, z)
 
 
 def topfhimmel(o, l=1.9, w=.62, zd=1.0):
@@ -1564,7 +1562,7 @@ def messerleiste(o, x, z):
         b.box(-.26, -.016, -.022, .26, 0, .022, "eiche_dunkel")
         for i, l in enumerate((.24, .21, .18, .15, .13, .20)):
             a = -.21 + i * .083
-            b.prism([(a - .004, -.13 + .11), (a + .022, .02 - .0), (a + .022, .02 - l), (a + .006, .02 - l + .03), (a - .004, .02 - l * .6)][::1] if False else [(a, .025), (a + .026, .025), (a + .026, .06 - l), (a + .004, .045 - l * .55)], [], .017, .0195, front(), "edelstahl")
+            b.prism([(a, .025), (a + .026, .025), (a + .026, .06 - l), (a + .004, .045 - l * .55)], [], .017, .0195, front(), "edelstahl")
             b.box(a + .003, -.027, .025, a + .024, -.010, .125, "lack_schwarz")
             for zz in (.05, .09):
                 scheibe(b, .003, .001, "messing", a + .0135, -.027, zz, 90, n=8)
@@ -1854,7 +1852,7 @@ def musikbox(o):
         i = w / 2 - .13
         b.prism([(-i, .80)] + [(-i * math.cos(a), .88 + i * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]] + [(i, .80)], [], d + .001, d + .004, front(), "lack_schwarz")
         for k in range(9):                                    # Platten im Fenster
-            an(b, lambda q: q.lathe([(.082, 0), (.082, .002), (.028, .0022)], 0, 0, "lack_schwarz", 20), -.20 + k * .05 - .02, -d - .035 if False else -d - .010, .95, 0, 78)
+            an(b, lambda q: q.lathe([(.082, 0), (.082, .002), (.028, .0022)], 0, 0, "lack_schwarz", 20), -.20 + k * .05 - .02, -d - .010, .95, 0, 78)
         scheibe(b, .10, .003, "lack_schwarz", .0, -d - .010, 1.02, 60)
         scheibe(b, .035, .004, "lack_orange", .0, -d - .012, 1.0215, 60)
         b.box(-i, -d - .05, .66, i, -d, .69, "edelstahl")
@@ -1997,7 +1995,7 @@ def urinal(o, z=.60):
         b.tube([(0, -.05, z + .56), (0, -.05, z + .80), (0, 0, z + .80)], .012, "edelstahl", 10)
         return b
     o.fix(piece(f"urinal_{z}", f, 0))
-    n = o.move(piece("wc_taste", lambda: MeshBuilder(), 0) if False else piece("urinaltaste", _druecker, 0), 0, -.062, z + .70, ("kipp", 8))
+    n = o.move(piece("urinaltaste", _druecker, 0), 0, -.062, z + .70, ("kipp", 8))
     o.geraet("klang", n, 0, -.1, z + .4, datei="spuelung")
 
 
@@ -2075,8 +2073,6 @@ def wasserspender(o):
             b.tube([(x, -.375, .80), (x, -.375, .775)], .008, "lack_weiss", 8)
         b.lathe([(.05, .98), (.05, 1.02), (.13, 1.07), (.135, 1.10), (.130, 1.16), (.135, 1.18), (.130, 1.24), (.135, 1.26), (.135, 1.36), (.10, 1.385), (.001, 1.39)], 0, -.18, "aquariumglas", 26)
         b.lathe([(.045, 1.0), (.126, 1.075), (.126, 1.27), (.001, 1.272)], 0, -.18, "aquariumglas", 26)
-        for i in range(5):
-            b.lathe([(.030, .62 + i * .012), (.036, .70 + i * .012), (.034, .70 + i * .012)], .19, -.18, "papier", 14) if False else None
         return b
     o.fix(piece("wasserspender", f, 0))
 
@@ -2478,7 +2474,6 @@ def zahnarztstuhl(o, m="lack_petrol"):
         for s in (-1, 1):                                     # Armlehnen
             b.tube(ki.fein([(s * .24, .04, .42), (s * .325, .04, .44), (s * .335, .04, .60)], 4), .016, "edelstahl", 10)
             polster(b, s * .335 - .035, -.26, .60, s * .335 + .035, .12, .64, .018, m)
-        b.box(-.05, -.62, .12, .05, -.52, .16, "lack_schwarz") if False else None
         # Fußanlasser
         b.prism(ki.rrect(.42, -.62, .66, -.40, .06, 5), [], 0, .05, plan(), "lack_grau")
         b.tube([(.44, -.60, .07), (.64, -.42, .07)], .010, "edelstahl", 8)
@@ -2529,10 +2524,9 @@ def zahnarztstuhl(o, m="lack_petrol"):
             b.tube([(x, -.42, .10), (x, -.455, .135)], .015, "lack_grau", 10)
             b.tube(ki.fein([(x, -.39, .140), (x, -.46, .165), (x, -.52, .150)], 3), .009, ("edelstahl", "messing", "edelstahl", "lack_grau", "edelstahl")[i], 10)
             b.tube(ki.fein([(x, -.41, .06), (x, -.47, -.12), (x + .01, -.44, -.30), (x + .01, -.32, -.24), (x, -.28, .06)], 5), .0055, "k_taube", 6)
-        b.tube([(-.10, -.40, .09), (-.10, -.52, .09)], .009, "edelstahl", 8) if False else None
         return b
     n = o.move(piece("op_leuchte", leuchte, 0), .58, .40, 1.93, ("dreh", -42))
-    o.move(piece("instrumententisch", tisch_, 0), -.52, -.30, .85, ("dreh", -48))
+    o.move(piece("instrumententisch", tisch_, 0), -.52, -.30, .85, ("dreh", -30))
     k = o.move(piece("wassertaste", _druecker, 0), .53, .10, .82, ("kipp", 6))
     o.geraet("wasser", k, .60, .27, 1.115, l=.165)
 
@@ -2590,7 +2584,7 @@ def roentgenarm(o, z=1.55):
         an(b, lambda q: (polster(q, -.07, -.07, -.10, .07, .07, .08, .04, "lack_weiss"), q.lathe([(.032, -.30), (.036, -.30), (.036, -.10), (.032, -.10)], 0, 0, "lack_grau", 20)), .52, -.40, -.05, rx=-30)
         return b
     o.fix(piece(f"roentgenwand_{z}", f, .003), solid=False)
-    o.move(piece("roentgenarm", arm, 0), 0, -.14, z + .02, ("dreh", 55))
+    o.move(piece("roentgenarm", arm, 0), 0, -.14, z + .02, ("dreh", 38))
 
 
 def gebiss(o, x, y, z, k=1.0):
@@ -2681,7 +2675,6 @@ def laufband(o):
         return b
     o.fix(piece("laufband", f, 0))
     q = o.neu(0, 0, 0, math.pi)
-    q.geraet("tv", None, 0, .575, 1.40, w=.44, h=.24) if False else None
 
     def taste():
         b = MeshBuilder()
@@ -2922,7 +2915,6 @@ def schreiner2(E):
     mo.set_plan_chest(o.H, x, y, z, o.rot)
     lose(o, piece("baukoerper_0", lambda: baukoerper(0), .001), -.40, -.28, .917, .2, .6)
     lose(o, piece("baukoerper_1", lambda: baukoerper(1), .001), .38, -.42, .917, -.3, .4)
-    o.p("magnifying_glass_01", .02, -.55, .917, 0, solid=False) if False else None
     lose(o, piece("dreikant", _dreikant, 0), .0, -.62, .917, .1, .2)
     planrollen(o, -.92, -.22, 0, 7, 2)
     for x, a, w, hh, s in ((-.42, "ansicht", .84, .60, 1), (.46, "lageplan", .78, .60, 2)):
@@ -2940,7 +2932,7 @@ def schreiner2(E):
     o.p("modern_wooden_cabinet", 0, -.27, 0, scale=.88)
     materialwand(o, 1.9, 1.05, 1.62)
     for i, (m, x, y) in enumerate((("marmor", -.80, -.25), ("ziegel_rot", -.62, -.32), ("eiche_dunkel", -.50, -.20), ("messing", .18, -.30), ("boden_terrazzo", .34, -.22), ("k_ziegel", .47, -.34))):
-        lose(o, musterplatte(m, *((.12, .12), (.22, .10), (.15, .15))[i % 3]), x, y, .604 if False else .60, i * .3, .4)
+        lose(o, musterplatte(m, *((.12, .12), (.22, .10), (.15, .15))[i % 3]), x, y, .60, i * .3, .4)
     o = R.frei(U - .98, 5.22, "N")                            # Windfang aus Stahl und Glas
     stahlglas(o, 1.90, 2.60)
     raumtext(o, "STUDIO 48", .13, 0, -.026, 1.62, "lack_weiss", "PoiretOne")
@@ -2960,7 +2952,6 @@ def schreiner2(E):
     styroschneider(o, .55, -.36, .871)
     o.p("spray_paint_bottles", .98, -.18, .871, 0, mass=.3)
     o.p("industrial_pipe_lamp", -.88, -.18, .871, 30, an="licht", lz=.30, ly=.06, energie=.7, reichweite=3.0, hell=True, solid=False)
-    o.p("wooden_hammer_01", .05, -.16, .885, 0, mode="floor", solid=False) if False else None
     lochwand(o, 1.5, .62, 1.62)
     o.p("wooden_stool_01", -.3, -1.0, 0, 15, mass=3.0, scale=1.12)
     o = R.an("F", 4.45)
@@ -3134,7 +3125,7 @@ def platten(o):
     """An der Wand lehnende Platten: Holz, Kork, Schaum."""
     def f():
         b = MeshBuilder()
-        for i, (w, hh, m) in enumerate((("eiche", 0, 0), ("kork", 0, 0)) if False else ((.95, 1.35, "kiefer"), (.85, 1.20, "stoff_weiss"), (.80, 1.05, "kork"), (.62, .90, "eiche_dunkel"))):
+        for i, (w, hh, m) in enumerate(((.95, 1.35, "kiefer"), (.85, 1.20, "stoff_weiss"), (.80, 1.05, "kork"), (.62, .90, "eiche_dunkel"))):
             an(b, lambda q: q.box(-w / 2, -.010, 0, w / 2, 0, hh, m), (i % 2) * .05, -.18 - i * .013, 0, rx=-(7.2 - i * .5))
         return b
     o.fix(piece("lehnplatten", f, .002))
@@ -3197,14 +3188,12 @@ def schreiner3(E):
     fluegel(R.frei(3.05, 1.38, "B"))
     klavierbank(R.frei(2.86, 1.38, "B"), 0, -.02)
     o = R.an("S", 3.0)
-    o.p("industrial_wall_lamp", 0, 0, 2.05, mode="wall", an="licht", lz=.0, ly=-.25, energie=.5, reichweite=3.5, hell=True) if False else None
     # Sitzgruppe
     R.teppich(1.75, 3.05, 4.55, 5.15, "teppich_rot")
     R.frei(3.15, 4.62, "S", .012).p("sofa_02", 0, 0)
     R.frei(3.15, 4.62, "S", .012).p("throw_pillows_01", .52, .02, .40, -14, first=True, solid=False, scale=.85)
     o = R.frei(3.10, 3.55, "S", .012)
     o.p("industrial_coffee_table", 0, 0, 0, 0, scale=.75)
-    o.p("Ukulele_01", 0, .0, 0, 0, mass=.4) if False else None
     buchstapel(o, 3, -.14, .10, .485, 21)
     o.p("tea_set_01", .16, -.08, .485, 0, only=["cup_small_01"], mass=.2)
     papiere(o, .10, .14, .484, 3, 9, .10, .08)
@@ -3223,7 +3212,6 @@ def schreiner3(E):
     haube(o, .90)
     espresso(o, 1.50, -.10, .898)
     o.p("brass_pan_01", 1.04, -.17, .906, 160, mass=1.0, scale=.9)
-    o.p("wooden_cutting_board", .06, -.30, .898, 98, solid=False, scale=.8) if False else None
     x, y, z = o.at(2.13, -.02)
     mo.set_fridge(E.H, x, y, z, o.rot, "emaille_rot")
     o = R.frei(1.38, 5.32, "S")
@@ -3260,7 +3248,6 @@ def schreiner3(E):
     geraeteschrank(o)
     for i in range(3):
         goldplatte(R.an("F", 3.35), (i - 1) * .56, 1.72, ("messing", "edelstahl", "messing")[i])
-    R.bild("B", 3.3, 1.75, "foto_2", .62, .44) if False else None
     mikrofon(R.an("N", K0 + 1.55), 0, -.36, .5)
     R.an("N", K0 + 1.75).p("wooden_stool_01", -.30, -.45, 0, 10, mass=3.0, scale=1.1)
     schaumstoff(R.an("N", K0 + 1.72), 0, 1.70, 3, 3)
@@ -3443,11 +3430,10 @@ def brasserie2(E):
     R.an("F", 2.05).p("brass_vase_01", .52, -.17, 1.122, 0, mass=1.5, scale=.62)
     sofa(R.an("B", 1.82), 2.15, "stoff_ziegel", kissen=("stoff_senf", "leinen_natur"))
     R.teppich(5.85, .95, 7.95, 3.25, "teppich")
-    R.frei(6.85, 2.0, "F", .012).p("modern_coffee_table_01", 0, 0, 0, 90 if False else 0, scale=.95)
+    R.frei(6.85, 2.0, "F", .012).p("modern_coffee_table_01", 0, 0, 0, 0, scale=.95)
     buchstapel(R.frei(6.85, 2.0, "F", .012), 3, .02, -.28, .375, 31)
     R.frei(6.85, 2.0, "F", .012).p("tea_set_01", .05, .25, .375, 0, only=["cup_small_01"], mass=.2)
     R.frei(7.15, 3.55, 8, .0).p("GreenChair_01", 0, 0, 0, 0)
-    R.an("F", .80).p("potted_plant_01", 0, -.36, 0, 80, scale=.95) if False else None
     R.an("N", 5.75).p("GothicCommode_01", 0, -.32, 0, 0, scale=.85)
     R.an("N", 5.75).p("ceramic_vase_01", -.25, -.30, 1.032, 0, mass=1.0)
     R.bild("N", 5.75, 1.95, "gemaelde_3", .72, .52)
@@ -3495,8 +3481,6 @@ def brasserie2(E):
     o.p("ClassicConsole_01", 0, -.32, 0, 0, scale=.9)
     o.p("ornate_mirror_01", 0, 0, 1.55, mode="wall", scale=1.1)
     o.p("antique_ceramic_vase_01", -.45, -.28, .858, 0, mass=1.5, scale=.8)
-    o.p("alarm_clock_01", .40, -.26, .858, -10, mass=.3, an="klang:ticken") if False else o.p("vintage_pocket_watch", .40, -.26, .858, 0, solid=False, mode="floor") if False else None
-    R.frei(3.10, 10.55, -160 + 180, 0).p("Rockingchair_01", 0, 0, 0, 0) if False else None
     R.an("F", 9.9).p("chinese_stool", 0, -.32, 0, 0, mass=4.0, scale=.8)
     buchstapel(R.an("F", 9.9), 4, 0, -.31, .505, 44)
     # Bad
@@ -3583,7 +3567,6 @@ def brasserie3(E):
     q.p("wooden_bowl_02", .72, -.38, 1.121, 0, mass=.2)
     for i in range(4):
         q.p("bar_chair_round_01", .42 + i * .84, -1.02, 0, 180 + i * 17, mass=5.0)
-    raumtext(R.an("N", 4.05) if False else R.an("N", 1.98), "CLUB 147", .10, 0, -.36, 2.33, "schriftgold", "Limelight", .004) if False else None
     # Wände
     queuestaender(R.an("F", 3.35), 7, .90)
     musikbox(R.an("F", .98))
@@ -3608,7 +3591,7 @@ def brasserie3(E):
     R.lampe(u=K0 + 1.33, y=1.9, energie=.8, reichweite=4.0)
     R.lampe(u=K0 + 1.33, y=4.4, energie=1.0, reichweite=4.0)
     o = R.an("N", K0 + 1.33)
-    dartplatz(o, 1.73 if False else 1.66)
+    dartplatz(o, 1.66)
     o.fix(piece("abwurflinie", lambda: E._quader(-.45, -.02, 0, .45, .02, .010, "messing"), .003), 0, -2.37, 0, solid=False)
     o = R.an("F", 1.55)
     stehtisch(o.neu(0, -.42))
@@ -3648,7 +3631,6 @@ def brasserie3(E):
     o = R.an("N", 5.30)
     o.p("ClassicConsole_01", -.10, -.31, 0, 0, scale=.82)
     o.p("brass_vase_01", -.45, -.28, .782, 0, mass=1.5, scale=.7)
-    o.p("wooden_candlestick", 0, -.42, .742, 0, mass=.4) if False else None
     R.an("N", 1.05).p("potted_plant_02", 0, -.40, 0, 0)
     # WC
     R = E.raum("wc", B + .12, 7.44, U, Y1, "wand_gruen", "boden_schach", kachel=("fliesen", 1.45), stuck=.05, vorhang="rollo", stoff="stoff_weiss", heizung=False)
@@ -3657,7 +3639,6 @@ def brasserie3(E):
     waschbecken(R.an("F", 9.10))
     handtuch(R.an("F", 9.95), "stoff_weiss", .45)
     urinal(R.an("B", 9.75))
-    R.an("B", 8.7).p("korean_fire_extinguisher_01", 0, -.20, 0, 0, scale=.9) if False else None
 
 
 def apotheke2(E):
@@ -3684,9 +3665,8 @@ def apotheke2(E):
     o = R.an("S", 5.60)
     garderobe(o, .90, 3, 5)
     wasserspender(R.an("N", 4.92))
-    poster(R.an("S", 3.25) if False else R.an("N", 2.75), "auge", 0, 1.62)
-    R.an("S", 6.62).p("potted_plant_01", 0, -.36, 0, 0, scale=.95) if False else None
-    R.an("N", 2.05).p("potted_plant_02", 0, -.38, 0, 0, scale=.85)
+    poster(R.an("N", 2.48), "auge", 0, 1.70)
+    R.an("N", 2.48).p("potted_plant_02", 0, -.40, 0, 0, scale=.85)
     # Wartezimmer
     R = E.raum("warten", 0, T, 3.20, 5.20, "wand_familie", "linoleum", stuck=.05, vorhang="schal", stoff="leinen_taube")
     R.lampe(energie=1.2)
@@ -3705,10 +3685,7 @@ def apotheke2(E):
     R.bild("F", 2.55, 1.62, "gemaelde_5", 1.0, .72)
     R.an("N", 1.0).p("wall_clock", 0, 0, 1.95, mode="wall")
     o = R.an("N", .88)
-    o.p("painted_wooden_shelves", -.35, -.20, 0, 0, scale=.9) if False else None
-    ki.set_buecher(o.H, o, -.55, 4, 3, 3) if False else None
     kinderecke(R, .62, 4.62)
-    R.an("B", .78).p("potted_plant_01", 0, -.42, 0, 0, scale=.9) if False else None
     # Sprechzimmer
     R = E.raum("sprechzimmer", 3.34, T, U, 5.20, "wand_weiss", "parkett_eiche", stuck=.08, vorhang="schal", stoff="stoff_salbei", waende=dict(B="k_nebel"))
     R.lampe(u=4.7, y=2.2, energie=1.1, reichweite=5.0)
@@ -3727,7 +3704,7 @@ def apotheke2(E):
     buecherregal(R.an("B", 3.05), 1.10, 2.10, "eiche", 7)
     sehtafel(R.an("N", 5.20))
     personenwaage(R.an("N", 4.86)) if False else personenwaage(R.an("N", 5.72))
-    glasschrank(R.an("N", 6.52), .90, 1.85)
+    glasschrank(R.an("N", 6.40), .90, 1.85)
     poster(R.an("F", 2.20), "skelett", 0, 1.62)
     # Labor
     R = E.raum("labor", K0, T, K1, 5.86, "wand_weiss", "linoleum_blau", stuck=.04, vorhang="rollo", stoff="stoff_weiss")
@@ -3746,7 +3723,6 @@ def apotheke2(E):
     glasschrank(o, 1.10, 1.85, 5)
     o = R.an("N", K0 + 1.85)
     blutentnahme(o)
-    poster(R.an("B", 2.90) if False else R.an("N", K0 + 1.0), "skelett", 0, 1.62) if False else None
     R.bild("N", K0 + 1.85, 1.62, "foto_1", .60, .42)
     # Untersuchung
     R = E.raum("untersuchung", 0, 7.44, B - .02, Y1, "wand_weiss", "linoleum", stuck=.05, vorhang="schal", stoff="stoff_salbei", waende=dict(B="k_nebel"))
@@ -3763,9 +3739,8 @@ def apotheke2(E):
     o.p("medical_tape", 1.45, -.30, .899, 0, mass=.05)
     o.p("medical_tape", 1.52, -.24, .899, 40, mass=.05)
     poster(R.an("S", 1.30), "skelett", 0, 1.62)
-    aktenschrank(R.an("S", 2.42), .46, "lack_weiss", 4, 1.0) if False else None
-    R.an("N", 4.35).p("wheelchair_01", 0, -.62, 0, 12, scale=.9)
-    R.an("N", .75).p("potted_plant_02", 0, -.42, 0, 0, scale=.9)
+    R.an("N", 3.22).p("wheelchair_01", 0, -.74, 0, 0, scale=.9)
+    R.an("S", .52).p("potted_plant_02", 0, -.42, 0, 0, scale=.9)
     # WC
     R = E.raum("wc", B + .12, 7.44, U, Y1, "wand_weiss", "boden_bad", kachel=("fliesen", 1.45), stuck=.04, vorhang="rollo", stoff="stoff_weiss", heizung=False)
     R.lampe(energie=1.0, reichweite=4.5)
@@ -3850,10 +3825,10 @@ def apotheke3(E):
     raumtext(R.an("B", 6.55), "ZAHNÄRZTE AM KAI", .095, 0, -.004, 1.52, "lack_weiss", "PoiretOne", .008)
     schuhbank = R.an("S", 5.75)
     garderobe(schuhbank, .90, 2, 8)
-    R.an("N", 2.6).p("modern_wooden_cabinet", 0, -.27, 0, 0, scale=.72)
-    R.an("N", 2.6).p("ceramic_vase_03", .55, -.24, .492, 0, mass=1.0)
-    prospekte(R.an("N", 2.6), -.30, -.20, .492)
-    R.bild("N", 2.6, 1.62, "gemaelde_6", 1.05, .72)
+    R.an("N", 2.80).p("modern_wooden_cabinet", 0, -.30, 0, 0, scale=.66)
+    R.an("N", 2.80).p("ceramic_vase_03", .55, -.27, .452, 0, mass=1.0)
+    prospekte(R.an("N", 2.80), -.30, -.23, .452)
+    R.bild("N", 2.80, 1.62, "gemaelde_6", 1.05, .72)
     # Behandlung 1 und 2
     for name, u0, u1, m, wand, st_ in (("behandlung_1", 0, 3.20, "lack_petrol", "k_nebel", "leinen_taube"), ("behandlung_2", 3.34, U, "k_ziegel_hell", "k_creme", "leinen_natur")):
         eins = u0 == 0
@@ -3867,24 +3842,21 @@ def apotheke3(E):
         rollhocker(o, 1.05, .85, m, .50) if not eins else None
         if eins:                                              # Schrankzeile an der Brandwand
             q = R.an("B", 2.90)
-            zeile(q, [(.55, "lade"), (.55, "spuele"), (.55, "lade")], "lack_weiss", "marmor", "fliesen", [], d=.42 if False else .50)
+            zeile(q, [(.55, "lade"), (.55, "spuele"), (.55, "lade")], "lack_weiss", "marmor", "fliesen", [], d=.50)
             q.p("multi_cleaner_bottle", 1.0, -.10, .899, 0, mass=.4, scale=.8) if False else q.p("all_purpose_cleaner", .96, -.10, .899, 0, mass=.4, scale=.7)
             q.p("medical_tape", .25, -.25, .899, 0, mass=.05)
             gebiss(q, 1.40, -.24, .899, .8)
             fernseher(R.an("B", 1.55), .80, wandhoch=1.62) if False else roentgenbild(R.an("B", 3.72), 1.62)
             poster(R.an("N", 1.05), "zahn", 0, 1.62)
-            R.an("N", 1.05).p("side_table_01", -.0, -.26, 0, 0, mass=4.0, scale=.85) if False else glasschrank(R.an("N", 1.72) if False else R.an("N", .55), .80, 1.45, 8) if False else None
             roentgenarm(R.an("F", 3.75), 1.55)
         else:
             q = R.an("F", 3.05)
             zeile(q, [(.60, "lade"), (.60, "spuele"), (.60, "lade")], "lack_weiss", "marmor", "fliesen", [], d=.50)
             q.p("medical_box", 1.50, -.26, .899, 4, mass=1.0, scale=.75)
             roentgenbild(R.an("F", 2.15), 1.62)
-            rechner(R.an("F", 2.70), .0, -.10, .899) if False else None
             poster(R.an("N", 5.60), "zahn", 0, 1.62)
             R.an("N", 6.55).p("potted_plant_01", 0, -.38, 0, 0, scale=.9)
             glasschrank(R.an("B", 2.10), .90, 1.85, 9)
-            roentgenarm(R.an("B", 3.55), 1.55) if False else None
     # Sterilisation und Labor
     R = E.raum("sterilisation", K0, T, K1, 5.86, "wand_weiss", "linoleum_blau", stuck=0, vorhang="rollo", stoff="stoff_weiss", waende=dict(N="lack_petrol"))
     R.lampe(u=K0 + 1.3, y=1.8, energie=1.1, reichweite=5.0)
@@ -3922,7 +3894,7 @@ def apotheke3(E):
     fernseher(R.an("S", 1.60), 1.10, wandhoch=1.60)
     wasserspender(R.an("F", 10.55))
     kinderecke(R, 3.55, 11.10)
-    R.an("N", .55).p("potted_plant_01", 0, -.40, 0, 0, scale=.95)
+    R.an("N", 1.42).p("potted_plant_01", 0, -.42, 0, 0, scale=.95)
     # WC
     R = E.raum("wc", B + .12, 7.44, U, Y1, "wand_weiss", "boden_terrazzo", kachel=("fliesen_gruen", 1.45), stuck=0, vorhang="rollo", stoff="stoff_weiss", heizung=False)
     R.lampe(energie=1.0, reichweite=4.5)
@@ -3937,7 +3909,7 @@ def zahnlogo(o, z):
         b = MeshBuilder()
         p = [(-.085, .10), (-.10, .03), (-.075, -.03), (-.062, -.12), (-.035, -.13), (-.018, -.06), (0, -.035), (.018, -.06), (.035, -.13), (.062, -.12), (.075, -.03), (.10, .03), (.085, .10), (.045, .125), (0, .105), (-.045, .125)]
         q = [(v.x, v.y + z) for v in ki.smooth([(*a, 0) for a in p + p[:1]], 4)][:-1]
-        b.prism(q, [versatz(q[::-1], .012)[::-1] if False else versatz(q, -.012 if False else .012)], .004, .022, front(), "lack_weiss")
+        b.prism(q, [versatz(q, .012)], .004, .022, front(), "lack_weiss")
         return b
     o.fix(piece(f"zahnlogo_{z}", f, 0), solid=False)
 
@@ -3956,7 +3928,7 @@ def zahnregal(o, z=1.50):
                 m = ("papier", "papier_creme", "k_creme", "papier")[r.randint(0, 3)]
                 n = 16
                 p = [(x + .052 * math.cos(math.pi * k / n), -.055 - .070 * math.sin(math.pi * k / n)) for k in range(n + 1)]
-                b.prism(p[::-1] if False else p, [], zz + .022, zz + .050, plan(), m)
+                b.prism(p, [], zz + .022, zz + .050, plan(), m)
                 for k in range(11):
                     a = math.pi * (k + .5) / 11
                     b.lathe([(.0060, zz + .050), (.0075, zz + .058), (.0050, zz + .068)], x + .040 * math.cos(a), -.055 - .056 * math.sin(a), m, 7)
@@ -4000,7 +3972,7 @@ def apotheke4(E):
     # Küche
     o = R.an("B", 1.28)
     einbaukuehl(o, "k_nebel", 2.15)
-    zeile(o.neu(.60), [(.60, "lade"), (.60, "spuele"), (.60, "gs"), (.60, "herd"), (.60, "l")], "k_nebel", "marmor_dunkel", "marmor_dunkel", [(0, .60, "l"), (.60, .60, "r"), (1.20, .60, "l"), (2.40, .60, "r")])
+    zeile(o.neu(.60), [(.60, "lade"), (.60, "spuele"), (.60, "gs"), (.60, "herd"), (.60, "l")], "k_nebel", "marmor_dunkel", "marmor_dunkel", [(0, .60, "r"), (.60, .60, "r"), (1.20, .60, "l"), (2.40, .60, "r")])
     haube(o.neu(.60), 2.10, 1.52, .60, 2.54, "lack_schwarz")
     espresso(o, .88, -.10, .899, "lack_schwarz")
     o.p("wooden_cutting_board", 3.32, -.28, .899, 85, mass=.6)
@@ -4022,14 +3994,11 @@ def apotheke4(E):
     zeitschriften(o, -.20, -.10, .268, 3, 4)
     o = R.an("F", 2.20)
     fernseher(o, 1.55, 2.10, "eiche")
-    o.p("gaming_console", -.60, -.20, .452, 0, mass=1.0, scale=.85) if False else None
     monitorbox(o, 1.28, -.22, 0, 0, .34, .62)
     monitorbox(o, -1.28, -.22, 0, 0, .34, .62)
     R.bild("N", 1.55, 1.55, "gemaelde_6", 1.35, .95)
     bogenlampe(R.frei(3.75, 4.35, "S"))
     R.an("N", 3.05).p("steel_frame_shelves_02", 0, -.27, 0, 0, scale=.95)
-    for z, n, k in ((.50, "ceramic_vase_01", .9), (.93, "potted_plant_04", 1.0), (1.36, "ceramic_vase_04", .8), (.07, "wicker_basket_02", 1.0)):
-        R.an("N", 3.05).p(n, 0, -.27, z, 20, solid=False, scale=k) if False else None
     R.an("N", 4.42).p("potted_plant_01", 0, -.40, 0, 0)
     # Fitnessraum
     R = E.raum("fitness", K0, T, K1, 5.86, "wand_weiss", "gummi_platten", stuck=0, vorhang="rollo", stoff="stoff_weiss", waende=dict(B="k_nacht"))
@@ -4045,7 +4014,6 @@ def apotheke4(E):
     boxsack(R.frei(K0 + 1.95, 5.22, "S", E.hoehe - .008))
     gymnastikball(R.an("B", 3.20), -.05, -.33)
     raumtext(R.an("B", 2.55), "NO EXCUSES", .20, 0, -.004, 1.92, "lack_gelb", "BebasNeue", .008)
-    R.an("B", 3.55).p("wall_clock", 0, 0, 1.95, mode="wall") if False else None
     # Diele
     R = E.raum("diele", 0, 5.34, U, 7.30, "wand_weiss", "parkett_eiche", stuck=0, waende=dict(B="k_nacht"))
     R.lampe(u=1.7, y=6.32, energie=.9, reichweite=4.5)
@@ -4058,7 +4026,6 @@ def apotheke4(E):
     garderobe(o, 1.10, 3, 6)
     fahrrad = R.an("B", 6.32)
     R.bild("B", 6.32, 1.60, "foto_3", 1.05, .74)
-    R.an("S", 4.25).p("ornate_mirror_01", 0, 0, 1.55, mode="wall", scale=1.6) if False else None
     R.bild("S", 4.10, 1.60, "gemaelde_4", .85, .62)
     R.bild("S", 6.55, 1.60, "foto_0", .42, .58)
     # Schlafzimmer
@@ -4069,8 +4036,6 @@ def apotheke4(E):
     einbauschrank(R.an("F", 9.95), 2.4, 2.25, "lack_weiss")
     R.bild("B", 9.75, 1.65, "gemaelde_1", 1.35, .82)
     fernseher(R.an("S", 1.75), 1.00, wandhoch=1.55)
-    R.an("N", .55).p("potted_plant_02", 0, -.42, 0, 0, scale=.95)
-    R.frei(4.05, 8.10 + 3.05, "S").p("folding_wooden_stool", 0, 0, 0, 0) if False else None
     # Bad
     R = E.raum("bad", B + .12, 7.44, U, Y1, "wand_weiss", "boden_terrazzo", kachel=("marmor_dunkel", 2.10), stuck=0, vorhang="rollo", stoff="stoff_weiss", heizung=False)
     R.lampe(energie=1.0, reichweite=4.5)

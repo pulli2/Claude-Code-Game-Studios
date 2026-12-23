@@ -154,6 +154,20 @@ func _loose(m: MeshInstance3D, mass: float) -> void:
 	var c := CollisionShape3D.new()
 	c.shape = m.mesh.create_convex_shape(true, true)
 	b.add_child(c)
+	var a := m.mesh.get_aabb()
+	if a.size.y > 1.2 * minf(a.size.x, a.size.z): # hohe schmale Dinge: fester Fuß und tiefer Schwerpunkt, damit sie stehen
+		var foot := AABB(a.get_center() * Vector3(1, 0, 1) + Vector3.UP * a.position.y, Vector3.ZERO)
+		for p: Vector3 in m.mesh.get_faces():
+			if p.y < a.position.y + a.size.y * 0.04:
+				foot = foot.expand(p)
+		var q := CollisionShape3D.new()
+		var x := BoxShape3D.new()
+		x.size = Vector3(foot.size.x, a.size.y * 0.05, foot.size.z)
+		q.shape = x
+		q.position = Vector3(foot.get_center().x, a.position.y + a.size.y * 0.025, foot.get_center().z)
+		b.add_child(q)
+		b.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		b.center_of_mass = Vector3(foot.get_center().x, a.position.y + a.size.y * 0.2, foot.get_center().z)
 	var p := m.get_parent()
 	p.add_child(b)
 	b.transform = m.transform

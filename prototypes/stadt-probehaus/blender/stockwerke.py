@@ -30,7 +30,7 @@ T, Y1, t, e = st.T, st.D - st.T, st.t, .008
 HALF = math.pi / 2
 piece = h.piece
 
-GRUPPEN = ("stock_a", "stock_b", "stock_c", "stock_d")        # Module mit PLAN = {(haus, geschoss): funktion}
+GRUPPEN = ("stock_a", "stock_b", "stock_c", "stock_d", "stock_e")  # Module mit PLAN = {(haus, geschoss): funktion}
 
 
 class Ort(la.Ort):

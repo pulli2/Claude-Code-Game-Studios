@@ -1979,7 +1979,7 @@ def kino1(E):
     K.tisch(q, .34, .26, .782, .55, 3.4)
     R.frei(9.62, 2.10, "B", .012).p("mid_century_lounge_chair", 0, 0, 0, 8, scale=.95)
     for y, d in ((1.45, 96), (2.75, 84)):
-        R.frei(7.25, y, d, .012).p("GreenChair_01", mass=6.0)
+        R.frei(7.33, y, d, .012).p("GreenChair_01", mass=6.0)
     o = R.an("S", 5.85)
     o.p("sofa_02", 0, -.46, 0, 0, scale=1.05)
     for i, (u, a) in enumerate(((5.05, 2), (5.85, 5), (6.65, 3))):
@@ -1999,8 +1999,6 @@ def kino1(E):
     o = R.an("F", 3.72)
     o.p("filmstrip_projector_8mm", 0, -.31, 1.022, 0, scale=.85)
     R.bild("F", 1.05, 1.70, "gemaelde_1", 1.0, .72)
-    K2 = R.an("S", 7.85)
-    K2.p("standing_chalkboard_01", 0, -.52, 0, 0, scale=.95)
     garderobe(R.an("B", 1.35), .7, 1, 4)
     R.an("B", 2.35).p("vintage_grandfather_clock_01", 0, -.29, 0, 0, scale=.95, an="klang:gong")
     # Filmarchiv

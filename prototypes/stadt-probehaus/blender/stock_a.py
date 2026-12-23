@@ -1975,7 +1975,7 @@ def modellbahn(o, l=1.95, w=1.24, z=.80):
                 x, y = P[j][i]
                 hm = Q[j][i][2] - z
                 steil = max(abs(Q[j][i][2] - Q[j][i + 1][2]), abs(Q[j][i][2] - Q[j + 1][i][2]))
-                m = "k_grau" if False else ("stein_grau" if steil > .024 else ("k_salbei_dunkel" if hm > .06 else "wolle_salbei"))
+                m = ("stein_grau" if steil > .024 else ("k_salbei_dunkel" if hm > .06 else "wolle_salbei"))
                 b.face([Q[j][i], Q[j][i + 1], Q[j + 1][i + 1], Q[j + 1][i]], m, True, True)
         # Gleis: Schotter, Schwellen, Schienen
         def gleis(P0, z_):
@@ -2342,7 +2342,7 @@ def spielzeug(art, rot=0.0, masse=.4, **k):
                 b = MeshBuilder()
                 b.box(-.055, -.045, 0, .055, .045, .022, "eiche_dunkel")
                 for s in (-1, 1):
-                    b.lathe([(.017, .022), (.019, .06), (.017, .14)], s * .021, 0, "lack_schwarz" if False else "k_creme", 14)
+                    b.lathe([(.017, .022), (.019, .06), (.017, .14)], s * .021, 0, "k_creme", 14)
                     b.lathe([(.020, .022), (.020, .055)], s * .021, 0, "lack_schwarz", 14)
                     b.tube([(s * .050, 0, .245), (s * .062, -.004, .19), (s * .056, -.012, .145)], .012, "lack_rot", 10)
                     ki.ball(b, s * .056, -.013, .136, .012, .012, .012, "k_creme", 10)
@@ -2428,7 +2428,7 @@ def buch2(E):
     R.an("S", 1.75).p("chinese_console_table", 0, -.24, scale=.9)
     R.an("S", 1.75).p("antique_ceramic_vase_01", -.55, -.22, .595, 0, mass=2.0, scale=.9)
     R.an("S", 1.75).p("ornate_mirror_01", .1, 0, 1.55, mode="wall", scale=1.2)
-    buchstapel(R.an("S", 1.75), 5, .45, -.2, .595, 9)
+    buchstapel(R.an("S", 1.75), 5, .32, -.24, .595, 9)
     garderobe(R.an("F", 5.78), .6, 2, 1)
     schuhe(R.an("F", 5.78), "leder", 0, -.2)
     R.teppich(1.0, 5.9, 4.2, 6.8, "teppich_rot")
@@ -2544,7 +2544,7 @@ def buch3(E):
     verstaerker(R.an("F", 2.30), 0, -.18)
     o = R.an("B", 1.55)
     schreibtisch(o, 1.25, .58, "eiche", "lack_schwarz", rechts=False)
-    o.p("boombox", weg(E, "B", -.30), -.22, .762, 8, an="klang:radio", scale=.8, solid=False)
+    o.p("boombox", weg(E, "B", -.30), -.30, .762, 8, an="klang:radio", scale=.8, solid=False)
     o.p("industrial_pipe_lamp", weg(E, "B", .45), -.20, .762, 20, an="licht", lz=.24, ly=-.08, solid=False)
     o.p("cassette_player", weg(E, "B", .08), -.30, .762, 10, solid=False, scale=.8)
     papiere(o, weg(E, "B", .15), -.42, .762, 5, 3, .25, .15)
@@ -2808,7 +2808,7 @@ def baeckerei2(E):
     o.p("ornate_mirror_01", 0, 0, 1.55, mode="wall", scale=1.1)
     deckchen(o, 0, -.24, .838, .16)
     o.p("jug_01", 0, -.24, .840, 20, mass=.8)
-    R.an("B", 6.32).p("vintage_telephone_wall_clock", 0, -.10, 1.25, an="klang:klick", solid=False)
+    R.an("B", 6.32).p("vintage_telephone_wall_clock", 0, 0, 1.50, mode="wall", solid=False)
     R.an("B", 5.70).p("potted_plant_01", 0, -.33, 0, 0, scale=.8)
     R.teppich(.9, 5.95, 3.4, 6.75, "teppich_rot")
     R.bild("N", 2.05, 1.62, "gemaelde_5", .72, .55)
@@ -2914,7 +2914,7 @@ def uhren2(E):
     R.an("F", 3.12).p("fancy_picture_frame_02", 0, 0, 1.80, mode="wall", scale=.85)
     # Uhrenwand
     o = R.an("B", .98)
-    o.p("vintage_grandfather_clock_01", 0, -.23, an="klang:gong")
+    o.p("vintage_grandfather_clock_01", 0, -.28, an="klang:gong")
     regulator(R.an("B", 1.78), 0, 1.72)
     for y, z, art, r, holz, blatt in ((2.42, 2.02, "sonne", .10, "eiche", "papier"), (2.44, 1.42, "rund", .10, "lack_wein", "papier"), (2.98, 1.70, "achteck", .15, "eiche_dunkel", "papier"), (3.02, 2.24, "emaille", .10, "eiche", "porzellan"),
                                        (3.55, 2.10, "rund", .16, "eiche", "k_creme"), (3.50, 1.48, "brett", .085, "k_ziegel", "papier")):
@@ -3090,7 +3090,6 @@ def uhren3(E):
         q.p("wooden_stool_01", a, 0, 0, d, mass=3.0)
     q.p("modified_thermos", .12, .10, .714, 0, mass=.7)
     tasse(q, -.14, -.08, .714, "k_nacht", .5)
-    q.p("long_life_food", .14, -.12, .714, 0, only=["sardines"], mass=.2)
     plakat(o, "welle", 1.52, .50, .70, 0, rahmen="kiefer")
     o = R.an("N", K0 + 1.55)
     regal(o, 1.1, 1.9, "kiefer", 5, "bunt", 31, frei=(0, 1, 2, 3, 4))
@@ -3106,7 +3105,7 @@ def spielzeug2(E):
     E.huelle(kammer=E.tuer(4.4, "+", "+", "glas"))
     E.wand("y", 5.20, 0, U, E.tuer(2.15, "+", "-", mat="lack_rot"), E.tuer(4.45, "+", "-", "glas"))
     E.wand("u", 2.95, T, 5.20)
-    E.wand("y", 7.30, 0, U, E.tuer(B - .75, "+", "+", mat="lack_blau"), E.tuer(U - 1.0, "+", "+", mat="lack_blau"))
+    E.wand("y", 7.30, 0, U, E.tuer(B - .75, "+", "+", mat="lack_blau"), E.tuer(U - .62, "+", "+", mat="lack_blau"))
     E.wand("u", B - .02, 7.44, Y1)
 
     # Werkstatt
@@ -3183,8 +3182,8 @@ def spielzeug2(E):
     # Schlafzimmer
     R = E.raum("schlafen", 0, 7.44, B - .02, Y1, "tapete_streifen_blau", "parkett", stuck=.10, stoff="stoff_ziegel")
     R.lampe()
-    bett(R.an("B", 10.0), 1.4, "eiche", "stoff_ziegel", 1.0, 6, 2, "side_table_01", False)
-    for y, s in ((8.92, 1), (11.08, 2)):
+    bett(R.an("B", 10.12), 1.4, "eiche", "stoff_ziegel", 1.0, 6, 2, "side_table_01", False)
+    for y, s in ((9.04, 1), (11.20, 2)):
         tischlampe(R.an("B", y), 0, -.26, .552, "ceramic_vase_01", .42, .168, "papier_creme", .12)
     schrank(R.an("S", 1.0), "eiche")
     R.teppich(1.1, 8.5, 2.8, 11.0, "teppich_blau")
@@ -3201,7 +3200,7 @@ def spielzeug2(E):
     dusche(R.an("S", B + .135), "l")
     waschbecken(R.an("F", 9.65))
     wc(R.an("F", 8.85))
-    waschmaschine(R.an("N", U - .40))
+    waschmaschine(R.an("N", U - .55))
     o = R.an("B", 10.0)
     o.p("side_table_01", 0, -.26, 0, 0)
     o.p("rubber_duck_toy", 0, -.24, .552, 200, mass=.2, scale=.5)

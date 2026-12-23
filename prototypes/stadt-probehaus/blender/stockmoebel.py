@@ -245,27 +245,78 @@ def garderobe(o, w=.9, jacken=3, seed=0):
         for x in haken:
             b.tube([(x, -.02, 1.66), (x, -.075, 1.66), (x, -.085, 1.685)], .006, "messing", 8)
             b.tube([(x, -.02, 1.62), (x, -.05, 1.60), (x, -.065, 1.62)], .006, "messing", 8)
-        for i, x in enumerate(r.sample(haken[::2], min(jacken, len(haken[::2])))):
-            _jacke(b, x, 1.655, ("stoff_taube", "stoff_ziegel", "stoff_senf", "stoff_salbei", "vorhang_dunkel")[(i + seed) % 5], r.random() * 9, r.uniform(.72, .95))
+        frei = haken[::math.ceil(.36 / (w / n))]
+        for i, x in enumerate(r.sample(frei, min(jacken, len(frei)))):
+            _jacke(b, x, 1.655, ("wolle_taube", "leder", "leinen_nacht", "leinen_natur", "wolle_ziegel", "leinen_taube", "wolle_salbei")[(i * 2 + seed) % 7], r.random() * 9, r.uniform(.74, .95), .74)
         return b
     o.fix(piece(f"garderobe_{w}_{jacken}_{seed}", f, 0), solid=False)
 
 
-def _jacke(b, x, z, m, seed, lang):
-    """Am Haken hängende Jacke: geraffter Stoff mit Ärmeln."""
-    def koerper(u, v):
+def _jacke(ziel, xx, z, m, seed, lang, schmal=.80):
+    """Am Aufhänger hängender Mantel: abfallende Schultern, Ärmel mit Aufschlag, Revers, Knopfleiste und Taschen."""
+    b, x = MeshBuilder(), 0.0
+    r = random.Random(seed)
+    f1, f2, schwung = r.random() * TAU, r.random() * TAU, r.uniform(-.02, .02)
+    knick = lambda q: q * q * (3 - 2 * q)
+
+    def halb(v):                                              # halbe Breite: Kragen, Schulter, Taille, Saum
+        s = min(1.0, v / .17)
+        return .050 + .125 * knick(s) ** .8 - .012 * math.exp(-((v - .48) / .16) ** 2) + .035 * max(0.0, v - .45)
+
+    def rumpf(u, v):
         a = u * TAU
-        breit = .035 + .15 * min(1, v * 3.2) ** .7 + .03 * v
-        tief = .025 + .075 * min(1, v * 2.5) + .012 * math.sin(a * 5 + seed) * v
-        falte = 1 + .10 * math.sin(a * 6 + seed) * v
-        return x + breit * math.cos(a) * falte, -.10 + tief * math.sin(a) * falte - .01, z - v * lang + .012 * math.sin(a * 4 + seed) * v
-    mo.cloth(b, koerper, 40, 16, m)
+        c, q = math.cos(a), math.sin(a)
+        tief = .032 + .040 * min(1.0, v / .22) + .012 * v
+        fv = max(0.0, v - .15)
+        zug = .010 * math.sin(a * 7 + f1) * fv + .006 * math.sin(a * 13 + f2 + v * 2) * fv      # Falten laufen zum Saum hin aus
+        e = abs(c) ** .8 * (1 if c > 0 else -1)
+        return (x + schwung * v + (halb(v) + zug) * e, -.085 - (tief + zug * 1.6) * q * (1.0 if q > 0 else .75) - .010 * v,
+                z - .015 - v * lang - .055 * min(1.0, v / .10) * abs(e) ** 1.6 * max(0.0, 1 - v * 1.2) + .006 * math.sin(a * 5 + f2) * v)
+    mo.cloth(b, rumpf, 72, 34, m)
+    vorn = lambda dx, v, vor=.004: (rumpf((math.acos(max(-1, min(1, (abs(dx / halb(v)) ** 1.25) * (1 if dx > 0 else -1)))) / TAU), v)[1] - vor)
+    zv = lambda v: z - .015 - v * lang
     for s in (-1, 1):
-        def arm(u, v, s=s):
+        lae = min(.62, lang * .74)
+
+        def arm(u, v, s=s):                                   # Ärmel: aus der Schulter, leicht gebeugt nach vorn
             a = u * TAU
-            r = .052 - .014 * v
-            return x + s * (.13 + .06 * v ** .6) + r * math.cos(a), -.11 + .02 * v + r * .8 * math.sin(a), z - .10 - v * .60
-        mo.cloth(b, arm, 14, 10, m)
+            q = .058 - .016 * v + .003 * math.sin(v * 24 + f1 + s) * math.sin(a + f2) + .004 * math.exp(-((v - .5) / .10) ** 2) * math.sin(v * 60)
+            kopf = min(1.0, v / .06) ** .5
+            return (x + schwung * v + s * (.140 + .055 * min(1.0, v * 3.2) ** .7 + .012 * v) + q * .80 * kopf * math.cos(a),
+                    -.092 - .050 * v ** 1.6 + q * kopf * math.sin(a), z - .118 - v * lae)
+        mo.cloth(b, arm, 24, 26, m)
+
+        def bund(u, v, s=s):                                  # Ärmelaufschlag
+            p = arm(u, .90 + .10 * v)
+            mx, my = x + schwung * .95 + s * (.195 + .0114), -.092 - .050 * .92
+            return mx + (p[0] - mx) * 1.10, my + (p[1] - my) * 1.10, p[2] - .002
+        mo.cloth(b, bund, 24, 2, m)
+
+        def revers(u, v, s=s):                                # Revers: vom Nacken bis unter die Brust
+            q = .03 + v * .33
+            br = (.070 * math.sin(math.pi * min(1.0, .22 + v * .78)) + .004) * u
+            dx = s * (.004 + .034 * (1 - v) ** 1.5 + br)
+            return x + schwung * q + dx, vorn(dx, q, .006 + .010 * math.sin(math.pi * u) * (1 - v)), zv(q) - .10 * abs(dx) * (1 - v)
+        mo.cloth(b, revers, 8, 14, m)
+        for tz in (.60,):                                     # Tasche mit Patte
+            def patte(u, v, s=s, tz=tz):
+                dx = s * (.050 + .095 * u)
+                return x + schwung * tz + dx, vorn(dx, tz + v * .055 / lang, .006 + .003 * v), zv(tz) - v * .052 - .012 * u
+            mo.cloth(b, patte, 6, 3, m)
+
+    def kragen(u, v):                                         # stehender Kragen, nach außen umgelegt
+        a = math.pi * (-.12 + 1.24 * u)
+        k = 1 + .30 * math.sin(math.pi * v * .9)
+        return x + .058 * k * math.cos(a), -.085 + .040 * k * math.sin(a), z + .012 * math.sin(math.pi * min(1, v * 1.4)) - .046 * v ** 1.6 - .004
+    mo.cloth(b, kragen, 26, 6, m)
+    for i in range(4):                                        # Knöpfe
+        v = .37 + i * .13
+        if v < .86:
+            k = MeshBuilder()
+            k.lathe([(.0095, 0), (.0105, .002), (.009, .0042), (.004, .0036)], 0, 0, "eiche_dunkel" if seed % 2 < 1 else "lack_schwarz", 12)
+            b.add(k, Matrix.Translation((x + schwung * v + .012, vorn(.012, v, .004), zv(v))) @ Matrix.Rotation(HALF, 4, "X"))
+    b.tube([(x - .020, -.060, z - .012), (x, -.076, z + .016), (x + .020, -.060, z - .012)], .0022, m, 6)
+    ziel.add(b, Matrix.Translation((xx, 0, 0)) @ Matrix.Diagonal((schmal, 1, 1, 1)))
 
 
 def bett(o, w=1.6, holz="eiche", decke="stoff_leinen", kopf=1.05, seed=3, kissen=2, tisch="ClassicNightstand_01", lampe=True, beide=True, th=.70):
