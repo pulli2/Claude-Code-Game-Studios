@@ -753,6 +753,25 @@ def layout(S):
     return P
 
 
+def rear_windows(S, P):
+    """Hoffenster [(x Mitte, z, Breite, Höhe)]: Treppe auf halber Höhe, Schlafzimmer, Bad, Lager; auch für stockwerke.py."""
+    F, out = S["F"], []
+    if P.get("kino"):                                         # über dem Saal: Büro und Wohnung mit Fenstern zum Hof
+        return [(x, F[k] + .85, 1.2, 1.7) for k in range(1, len(F)) for x in (2.2, S["W"] / 2, S["W"] - 2.2)]
+    for k in range(len(F) - 1):
+        out.append(((P["hall"][0] + P["hall"][2]) / 2, (F[k] + F[k + 1]) / 2 + 1.0, 1.1, 1.35))
+    for k in range(1, len(F)):
+        out.append(((P["bed"][0] + P["bed"][2]) / 2, F[k] + .85, 1.2, 1.7))
+        if P["wide"]:
+            out.append(((P["bath"][0] + P["bath"][2]) / 2, F[k] + 1.3, .8, 1.2))
+    out.append(((P["store"][0] + P["store"][2]) / 2, 1.8, 1.1, 1.2))
+    return out
+
+
+# Wendeltreppe des Kinos: Mitte und Radius im Foyer, führt durch alle Decken bis ins oberste Geschoss
+WENDEL = (1.52, 1.66, 1.02)
+
+
 def leaf(H, x, y, z, rot, deg, live=True, m=None):
     """Innentür mit Zarge; Zargenursprung Mitte, Türblatt am linken Band."""
     H.w(piece("zarge_09x21", lambda: h.door_frame(.9, 2.1, t), .003), x, y, z, rot)
@@ -773,11 +792,14 @@ def interior(H):
     b = MeshBuilder()
     nf = len(F)
     ceil = [F[k + 1] - SLAB if k + 1 < nf else top - .25 for k in range(nf)]
-    rear = []
     R = lambda q, *r: [q[0], q[1], *r, q[2], q[3]]
     if P.get("kino"):
-        b.prism(rect(0, 0, W, top), [], -(D - T), -D, front(), "wand_innen", S.get("seite", "ziegel"))
+        rear = H.rear = rear_windows(S, P)
+        b.prism(rect(0, 0, W, top), [rect(x - w / 2, z, x + w / 2, z + hh) for x, z, w, hh in rear], -(D - T), -D, front(), "wand_innen", S.get("seite", "ziegel"), "stuck")
         zc = ceil[0]
+        wx, wy, wr = WENDEL
+        auge = [(wx + wr * math.cos(math.tau * i / 40), wy + wr * math.sin(math.tau * i / 40)) for i in range(40)]
+        slab = lambda z0, z1, m: b.prism(rect(X0, T, X1, 3.7 if z0 == zc else Y1), [auge], z0, z1, plan(), m, m, "lack_weiss")
         b.box(X0, T, -.2, X1, 3.6, 0, "boden_laden")
         b.box(X0, 3.6, -.2, X1, Y1, 0, "teppich_kino")
         b.prism(notched(X0, 0, X1, zc, [(1.0, 2.3, 2.3), (W - 2.3, W - 1.0, 2.3)]), [], -3.6, -3.75, front(), "wand_kino", "wand_kinosaal")
@@ -785,26 +807,21 @@ def interior(H):
             b.box(q[0], q[1], 0, q[2], q[3], zc, "wand_kinosaal")
         for q in ((X0, T, X0 + .01, 3.6), (X1 - .01, T, X1, 3.6)):
             b.box(q[0], q[1], 0, q[2], q[3], zc, "wand_kino")
-        b.box(X0, T, zc, X1, 3.7, F[1], "decke")
+        slab(zc, F[1], "decke")
         b.box(X0, 3.7, zc, X1, Y1, F[1], "wand_kinosaal")
-        for k in range(1, nf):
-            b.box(X0, 4.5, F[k], X1, 4.62, ceil[k], "wand_innen")
-            b.box(X0, T, ceil[k], X1, 4.62, ceil[k] + SLAB - .06, "decke")
+        for k in range(1, nf - 1):
+            slab(ceil[k], F[k + 1], "decke")
+        b.box(X0, T, ceil[-1], X1, Y1, ceil[-1] + .2, "decke")
         H.w(to_mesh(b, "kern"))
+        for x, zz, w, hh_ in rear:
+            H.z(piece(f"hoffenster_{w}x{hh_}", lambda: window(w, hh_), 0), x, D, zz, math.pi)
+            H.z(piece(f"hofsohlbank_{w}", lambda: _plain_sill(w), 0), x, D, zz, math.pi)
         return
     hx0, hx1 = P["hall"][0], P["hall"][2]
     sx0, sx1 = P["shop"][0], P["shop"][2]
     pw = P["party"]
     # Rückwand mit Fenstern: Treppe auf halber Höhe, Schlafzimmer, Bad, Lager
-    mid = (hx0 + hx1) / 2
-    for k in range(nf - 1):
-        rear.append((mid, (F[k] + F[k + 1]) / 2 + 1.0, 1.1, 1.35))
-    for k in range(1, nf):
-        rear.append(((P["bed"][0] + P["bed"][2]) / 2, F[k] + .85, 1.2, 1.7))
-        if P["wide"]:
-            rear.append(((P["bath"][0] + P["bath"][2]) / 2, F[k] + 1.3, .8, 1.2))
-    rear.append(((P["store"][0] + P["store"][2]) / 2, 1.8, 1.1, 1.2))
-    H.rear = rear
+    rear = H.rear = rear_windows(S, P)
     b.prism(rect(0, 0, W, top), [rect(x - w / 2, z, x + w / 2, z + hh) for x, z, w, hh in rear], -(D - T), -D, front(), "wand_innen", S.get("hinten", "putz_d"), "stuck")
     # Erdgeschoss
     b.box(pw, T, 0, pw + t, Y1, ceil[0], "wand_treppe")
@@ -836,17 +853,14 @@ def interior(H):
         b.box(hx0, 5.93, z - .06, hx1, YL, z, "eiche_dunkel")
         b.box(sx0 - t, T, ceil[k - 1], sx1 + t, Y1, z - .06, "decke")
         b.box(hx0, T, ceil[k - 1], hx1, YL, z - .06, "decke")
+        if k > 1:                                             # Wände, Türen und Einrichtung ab dem 2. OG: stockwerke.py
+            continue
         dr = (6.15, 7.05, z + 2.1)
         d2 = (3.05, 3.95, z + 2.1)
         w1, w2 = (c["wohn"], c["flur"]) if P["right"] else (c["flur"], c["wohn"])
-        b.prism(notched(T, z, Y1, zt, ([d2] if k == 1 else []) + [dr]), [], pw, pw + t, side(), w1, w2, "lack_weiss")
+        b.prism(notched(T, z, Y1, zt, [d2, dr]), [], pw, pw + t, side(), w1, w2, "lack_weiss")
         b.box(hx0, 5.86, z, hx1, 6.0, zt, c["flur"])
-        leaf(H, pw + t if P["right"] else pw + t, 6.6, z, math.pi / 2, 88 if P["right"] else -88, k == 1)
-        if k > 1:                                             # nicht eingerichtete Wohnungen: helle Rückwand hinter den Vorhängen
-            b.box(sx0, 3.6, z, sx1, 3.7, zt, ("wand_kueche", "wand_salon", "wand_innen", "wand_schlaf")[k % 4])
-            b.box(hx0, 3.6, z, hx1, 3.7, zt, "wand_innen")
-            b.box(sx0, 9.4, z, sx1, 9.5, zt, "wand_innen")
-            continue
+        leaf(H, pw + t if P["right"] else pw + t, 6.6, z, math.pi / 2, 88 if P["right"] else -88)
         leaf(H, pw + t, 3.5, z, math.pi / 2, -88 if P["right"] else 88)
         db = [(P["door_bed"] - .45, P["door_bed"] + .45, z + 2.1)]
         if P["wide"]:
@@ -922,6 +936,8 @@ def curtains(H):
     cols = S.get("vorhaenge", ("vorhang", "vorhang_b", "vorhang_c", "gardine"))
     for k, i, x, zz, o in upper_openings(S):
         w = o["w"]
+        if k > 1 and not H.fern:                              # begehbare Stockwerke bringen ihre Vorhänge selbst mit
+            continue
         if o.get("t") == "steel" or w > 1.9:
             continue
         hh_ = zz - F[k] + o["h"] + .10
