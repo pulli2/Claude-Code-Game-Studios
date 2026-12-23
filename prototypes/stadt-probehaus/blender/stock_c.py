@@ -2039,7 +2039,7 @@ def kino1(E):
     K.wand(R.an("N", 7.4), z=1.75, energie=.45)
     o = R.an("F", 5.97)
     o.fix(piece("probeleinwand", lambda: _leinwand(2.30, 1.294), .003), 0, 0, .95, solid=False)
-    o.geraet("tv", None, 0, -.062, .95 + .647 + .06, w=2.30, h=1.294)
+    o.geraet("tv", None, 0, -.062, .95 + .647 + .06, w=2.30, h=1.294, leinwand=1)
     for s in (-1, 1):
         o.fix(piece(f"probevorhang_{s}", lambda: curtain(.40, 2.75, 4 + s, 5, "samt_rot", .045), 0), s * 1.38 - .20, -.12, 2.86, solid=False)
 
@@ -2233,7 +2233,7 @@ def kino2(E):
     # Heimkino an der Flurseite (großes u)
     o = R.an("F", 3.10)
     o.fix(piece("heimleinwand", lambda: _leinwand(2.10, 1.181), .003), 0, 0, 1.00, solid=False)
-    o.geraet("tv", None, 0, -.062, 1.00 + .59 + .06, w=2.10, h=1.181)
+    o.geraet("tv", None, 0, -.062, 1.00 + .59 + .06, w=2.10, h=1.181, leinwand=1)
     for s in (-1, 1):
         o.fix(piece(f"heimvorhang_{s}", lambda: curtain(.36, 2.42, 8 + s, 5, "samt_rot", .04), 0), s * 1.27 - .18, -.11, 2.52, solid=False)
     o.fix(piece("heimstange", _heimstange, 0), 0, 0, 2.52, solid=False)
