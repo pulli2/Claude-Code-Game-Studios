@@ -5,7 +5,7 @@ extends Node3D
 const FLOOR := [0.0, 4.2, 7.6, 11.0]
 const CHALK_Z := 0.215
 const CHALK_TILT := -0.26
-const NO_COLLISION := ["gardine", "gesimse", "leisten", "rosette", "schrift", "fasche", "kragkonsole", "handtuch", "treppe",
+const NO_COLLISION := ["_zier", "gardine", "gesimse", "leisten", "rosette", "schrift", "fasche", "kragkonsole", "handtuch", "treppe",
 	"fensterbekleidung", "markise", "sohlbank", "quader", "rinne"]
 
 ## Rahmen: Name, Bildbreite, Bildhöhe, Mitte y, Foto hoch (0) oder quer (1), Tiefe.
@@ -22,6 +22,9 @@ var yard: StadtHof
 ## Gruppen, die je nach Standort ganz ausgeblendet werden: Straßenraum, Hof mit hinterem Block.
 var street_side := Node3D.new()
 var yard_side := Node3D.new()
+## Lage des Hauses, das gerade eingerichtet wird (Lampen, Kollision und Spiegelungen rechnen in Hauskoordinaten).
+var house_frame := Transform3D.IDENTITY
+var row: StadtHaeuser
 var into: Node3D ## Ziel für put() und box()
 var _photo := 0
 
@@ -42,9 +45,9 @@ func _ready() -> void:
 	_storage()
 	_stairwell()
 	_flat()
+	StadtWohnungen.new(self)
 	into = street_side
 	_outside()
-	_shops()
 	into = yard_side
 	yard = StadtHof.new(self)
 	into = self
@@ -60,6 +63,7 @@ func _ready() -> void:
 
 func _process(_dt: float) -> void:
 	cull_lamps()
+	row.tick(get_viewport().get_camera_3d())
 	yard.tick(Time.get_ticks_msec() / 1000.0)
 
 
@@ -69,12 +73,12 @@ func cull_lamps() -> void:
 	if cam == null:
 		return
 	var c := cam.global_position
-	var outside := c.z > 0.0
+	var outside := c.z > 0.0 and c.z < 19.0
 	street_side.visible = c.z > -11.95 # aus dem Hof verdeckt der Häuserblock die Straße und umgekehrt
 	yard_side.visible = c.z < 0.0
 	for l in lamps:
 		var d := l.position - c
-		l.visible = d.length() < (30.0 if outside else 14.0) and (outside or absf(d.y - 1.0) < 2.3)
+		l.visible = d.length() < (26.0 if outside else 14.0) and (absf(d.y - 1.0) < (3.4 if outside else 2.3))
 		var shade: bool = l.get_meta("shadow") and d.length() < 7.5
 		if l.shadow_enabled != shade: # jedes Setzen erzwingt neue Schattenbilder, auch ohne Änderung
 			l.shadow_enabled = shade
@@ -142,6 +146,7 @@ func _light() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.66, 0.73, 0.80)
 	e.fog_density = 0.0016
+	e.fog_aerial_perspective = 0.55 # Dunst nimmt die Farbe des Himmels an, kein harter Horizont
 	e.fog_sky_affect = 0.0
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.06
@@ -175,7 +180,7 @@ func _exposure() -> CameraAttributesPractical:
 ## Warme Lampe mit Schatten; energy in Godot-Einheiten.
 func lamp(x: float, y: float, z: float, energy: float, reach: float, shadow := true) -> void:
 	var l := OmniLight3D.new()
-	l.position = v(x, y, z)
+	l.position = house_frame * v(x, y, z)
 	l.light_color = Color(1.0, 0.88, 0.72)
 	l.light_energy = energy
 	l.omni_range = reach
@@ -194,7 +199,7 @@ func lamp(x: float, y: float, z: float, energy: float, reach: float, shadow := t
 
 func probe(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, interior := true) -> void:
 	var p := ReflectionProbe.new()
-	p.position = (v(x0, y0, z0) + v(x1, y1, z1)) / 2.0
+	p.position = house_frame * ((v(x0, y0, z0) + v(x1, y1, z1)) / 2.0)
 	p.size = (v(x1, y1, z1) - v(x0, y0, z0)).abs() + Vector3.ONE * 0.1
 	p.box_projection = true
 	p.interior = interior
@@ -210,48 +215,7 @@ func _houses() -> void:
 	h.name = "Probehaus"
 	add_child(h)
 	_dress(h, true)
-	var n := (load("res://assets/haus/nachbarn.glb") as PackedScene).instantiate() as Node3D
-	_dress(n, false)
-	for dx in [0.0, -69.0, 69.0]:
-		var c := n if dx == 0.0 else n.duplicate() as Node3D
-		c.position.x = dx
-		add_child(c)
-		for q in c.get_children(): # gegenüberliegende Straßenseite gehört zum Straßenraum
-			if q.name.begins_with("gegen_"):
-				q.reparent(street_side)
-		if dx == 0.0: # Rückseite des nächsten Häuserblocks hinter dem Hof
-			for q in n.get_children():
-				if q.name.begins_with("nachbar_"):
-					for over in ([0.0, 27.6] if q.name.begins_with("nachbar_ll") else [0.0]):
-						var f := q.duplicate() as Node3D
-						f.transform = Transform3D(Basis(Vector3.UP, PI), v(13.8 - over, 48.0, 0)) * q.transform
-						yard_side.add_child(f)
-			for side in [1.0, -1.0]: # Seitenflügel schließen den Block
-				for q in n.get_children():
-					if q.name.begins_with("nachbar_ll") or q.name.begins_with("nachbar_l"):
-						var f := q.duplicate() as Node3D
-						var o := 12.6 if q.name.begins_with("nachbar_ll") else 27.3
-						f.transform = Transform3D(Basis(Vector3.UP, side * PI / 2.0), v(53.6, o, 0) if side > 0 else v(-39.6, o + (14.6 if o < 20 else 13.0), 0))
-						yard_side.add_child(f)
-		if dx != 0.0: # Lücke des Probehauses in der Verlängerung mit einem Nachbarhaus schließen
-			for q in c.get_children():
-				if q.name.begins_with("nachbar_ll"):
-					var f := q.duplicate() as Node3D
-					f.position.x = dx
-					add_child(f)
-	var i := 0
-	for q in n.get_children(): # Querbebauung an beiden Straßenenden
-		if q.name.begins_with("nachbar_ll") or q.name.begins_with("nachbar_rr"):
-			for side in [1.0, -1.0]:
-				var f := q.duplicate() as Node3D
-				var along := -5.1 + 14.6 * i
-				f.transform = Transform3D(Basis(Vector3.UP, -side * PI / 2.0), Vector3(107.0 if side > 0 else -93.0, 0, along if side > 0 else 24.1 - 14.6 * i))
-				add_child(f)
-			i += 1
-	for b in [[-28, -0.4, 0, 0, 6], [14.75, -0.4, 0, 42, 6], [-28, -25, 0, 42, -18.6]]:
-		var s := BoxShape3D.new()
-		s.size = Vector3(b[3] - b[0], 12, b[4] - b[1])
-		_static(s, v((b[0] + b[3]) / 2.0, (b[1] + b[4]) / 2.0, 6))
+	row = StadtHaeuser.new(self)
 
 
 func _dress(root: Node3D, playable: bool) -> void:
@@ -360,6 +324,8 @@ func _awnings() -> void:
 
 
 func _static(shape: Shape3D, pos: Vector3, rot := Basis.IDENTITY) -> void:
+	pos = house_frame * pos
+	rot = house_frame.basis * rot
 	var b := StaticBody3D.new()
 	var s := CollisionShape3D.new()
 	s.shape = shape
@@ -370,32 +336,33 @@ func _static(shape: Shape3D, pos: Vector3, rot := Basis.IDENTITY) -> void:
 
 ## Schräge Ebenen statt Einzelstufen, dazu unsichtbare Wände an den Geländern.
 func _stairs() -> void:
-	var x0 := 11.55
-	var x1 := 14.27
-	var xm := (x0 + x1) / 2.0
 	for k in 3:
-		var z0: float = FLOOR[k]
-		var z1: float = FLOOR[k + 1]
-		var n := roundi((z1 - z0) / 2.0 / 0.172)
-		var td := 0.275
-		var zm := (z0 + z1) / 2.0
-		var ye := 7.05 + (n - 1) * td
-		var run := n * td
-		var ang := atan2(zm - z0, run)
-		for f in 2:
-			var s := BoxShape3D.new()
-			s.size = Vector3(x1 - xm - 0.06, 0.12, Vector2(run, zm - z0).length())
-			var cx := (xm + 0.06 + x1) / 2.0 if f == 0 else (x0 + xm - 0.06) / 2.0
-			var y_mid := 7.05 + run / 2.0 - (td if f == 0 else 0.0)
-			var z_mid := (z0 + zm) / 2.0 if f == 0 else (zm + z1) / 2.0
-			var basis_ := Basis(Vector3.RIGHT, ang if f == 0 else -ang)
-			_static(s, v(cx, y_mid, z_mid) - basis_.y * 0.06, basis_)
-			var r := BoxShape3D.new()
-			r.size = Vector3(0.05, 1.0, s.size.z - 0.75)
-			_static(r, v(xm + (0.06 if f == 0 else -0.06), y_mid, z_mid + 0.55), basis_)
-		var land := BoxShape3D.new()
-		land.size = Vector3(x1 - x0, 0.2, 11.58 - ye)
-		_static(land, v(xm, (ye + 11.58) / 2.0, zm - 0.1))
+		flight(11.55, 14.27, FLOOR[k], FLOOR[k + 1])
+
+
+## Kollision einer Treppe mit Zwischenpodest (gleiche Maße wie stairs() in blender/house.py).
+func flight(x0: float, x1: float, z0: float, z1: float, y0 := 7.05, back := 11.58) -> void:
+	var xm := (x0 + x1) / 2.0
+	var n := roundi((z1 - z0) / 2.0 / 0.172)
+	var td := 0.275
+	var zm := (z0 + z1) / 2.0
+	var ye := y0 + (n - 1) * td
+	var run := n * td
+	var ang := atan2(zm - z0, run)
+	for f in 2:
+		var s := BoxShape3D.new()
+		s.size = Vector3(x1 - xm - 0.06, 0.12, Vector2(run, zm - z0).length())
+		var cx := (xm + 0.06 + x1) / 2.0 if f == 0 else (x0 + xm - 0.06) / 2.0
+		var y_mid := y0 + run / 2.0 - (td if f == 0 else 0.0)
+		var z_mid := (z0 + zm) / 2.0 if f == 0 else (zm + z1) / 2.0
+		var basis_ := Basis(Vector3.RIGHT, ang if f == 0 else -ang)
+		_static(s, v(cx, y_mid, z_mid) - basis_.y * 0.06, basis_)
+		var r := BoxShape3D.new()
+		r.size = Vector3(0.05, 1.0, s.size.z - 0.75)
+		_static(r, v(xm + (0.06 if f == 0 else -0.06), y_mid, z_mid + 0.55), basis_)
+	var land := BoxShape3D.new()
+	land.size = Vector3(x1 - x0, 0.2, back - ye)
+	_static(land, v(xm, (ye + back) / 2.0, zm - 0.1))
 
 
 func box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, mat: String, collide := true) -> void:
@@ -443,6 +410,8 @@ func _ground() -> void:
 
 # --- Modelle setzen ------------------------------------------------------------------------------------
 func _model(n: String, only: Array) -> Node3D:
+	if n == "book_encyclopedia_set_01":
+		return _book_set()
 	var path := "res://assets/models/%s/%s.gltf" % [n, n]
 	if not ResourceLoader.exists(path):
 		path = "res://assets/models/%s.glb" % n
@@ -470,6 +439,31 @@ func _model(n: String, only: Array) -> Node3D:
 	return s
 
 
+static var _books_mesh: Mesh
+
+## Buchreihe: 20 Bücher als ein leichtes Netz (blender/buecher.py) mit den Materialien des Originalmodells.
+func _book_set() -> Node3D:
+	if _books_mesh == null:
+		var src := (load("res://assets/models/book_encyclopedia_set_01/book_encyclopedia_set_01.gltf") as PackedScene).instantiate()
+		var mats := {}
+		for m: MeshInstance3D in src.find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				mats[m.mesh.surface_get_material(i).resource_name] = m.mesh.surface_get_material(i)
+		src.free()
+		var light := (load("res://assets/haus/buecher.glb") as PackedScene).instantiate()
+		_books_mesh = (light.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		for i in _books_mesh.get_surface_count():
+			_books_mesh.surface_set_material(i, mats[_books_mesh.surface_get_material(i).resource_name])
+		light.free()
+	var root := Node3D.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _books_mesh
+	mi.lod_bias = 0.25
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return root
+
+
 static func bounds(s: Node3D) -> AABB:
 	var out := AABB()
 	var first := true
@@ -487,6 +481,18 @@ static func bounds(s: Node3D) -> AABB:
 		out = a if first else out.merge(a)
 		first = false
 	return out
+
+
+static var _weight := {}
+
+static func _heavy(m: Mesh) -> bool:
+	if not _weight.has(m):
+		var n := 0
+		if m is ArrayMesh:
+			for i in m.get_surface_count():
+				n += (m as ArrayMesh).surface_get_array_index_len(i) / 3
+		_weight[m] = n > 9000
+	return _weight[m]
 
 
 ## Stellt ein Modell auf. mode: floor (Unterkante auf z), ceil (Oberkante auf z), wall (Rückseite auf Punkt, z = Mitte).
@@ -558,6 +564,8 @@ func put(n: String, x: float, y: float, z: float, deg := 0.0, o := {}) -> Node3D
 		var size := (a.size * 1.0).length()
 		for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 			m.visibility_range_end = clampf(size * 40.0, 12.0, 60.0)
+			if m.mesh and _heavy(m.mesh):
+				m.lod_bias = 0.35
 			if size < 0.3 or mode == "ceil":
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	h.position = v(x, y, z)
@@ -796,8 +804,8 @@ func _outside() -> void:
 	put("metal_trash_can", -4.1, -3.0, -0.02, 0, {"only": ["trash_can", "handle_left", "handle_right", "_lid"]})
 	for x in [4.68, 7.62]:
 		put("planter_box_01", x, -0.42, -0.02)
-		put("shrub_01", x - 0.15, -0.42, 0.33, x * 50, {"solid": false})
-		put("shrub_01", x + 0.18, -0.42, 0.33, x * 90, {"solid": false})
+		put("periwinkle_plant", x - 0.15, -0.42, 0.33, x * 50, {"solid": false, "only": ["_02_LOD0"], "scale": 1.2})
+		put("periwinkle_plant", x + 0.15, -0.42, 0.33, x * 90, {"solid": false, "only": ["_01_LOD0"], "scale": 1.2})
 	put("street_lamp_01", -1.5, -3.05, -0.02, 0, {"scale": 1.25, "far": true})
 	put("street_lamp_01", 17.5, -3.05, -0.02, 0, {"scale": 1.25, "far": true})
 	put("street_lamp_01", 7.0, -15.95, -0.02, 0, {"scale": 1.25, "far": true})
@@ -805,12 +813,21 @@ func _outside() -> void:
 	put("street_lamp_01", 36.0, -3.05, -0.02, 0, {"scale": 1.25, "far": true})
 	put("water_manhole_cover", 5.5, -8.2, -0.17, 20, {"solid": false})
 	for t in [[-9.5, -2.95, 0], [22.0, -2.95, 60], [-3.0, -16.1, 130], [16.0, -16.1, 200], [33.0, -16.1, 20], [-22, -16.1, 80]]:
-		put("linden_green", t[0], t[1], -0.3, t[2], {"scale": 0.5, "solid": false, "far": true})
+		tree(t[0], t[1], t[2])
 		box(t[0] - 0.7, t[1] - 0.35, -0.3, t[0] + 0.7, t[1] + 0.35, -0.008, "bitumen", false)
 	for q in [["bmw_e30", -7.0, -4.7, 90], ["skoda_octavia", 15.8, -4.75, 90], ["mercedes_sprinter", 23.5, -4.95, 90], ["skoda_octavia", -14.0, -4.75, -90],
 			["bmw_e30", 9.0, -14.4, -90], ["mercedes_sprinter", -8.0, -14.2, -90], ["skoda_octavia", 2.6, -14.3, -90], ["bmw_e30", 27.0, -14.4, 90],
 			["skoda_octavia", 42.0, -4.75, 90], ["bmw_e30", -30.0, -4.7, 90], ["skoda_octavia", 50.0, -14.3, -90], ["bmw_e30", -40.0, -14.4, -90]]:
 		put(q[0], q[1], q[2], -0.15, q[3], {"far": true})
+
+
+## Straßenbaum mit aufgeasteter Krone: Laub beginnt über Kopfhöhe, der Stamm wird bis zum Boden verlängert.
+func tree(x: float, y: float, deg: float, ground := -0.02, size := 0.5) -> void:
+	put("linden_hoch", x, y, ground - 0.05, deg, {"scale": size, "solid": false, "far": true})
+	var s := CylinderShape3D.new()
+	s.height = 3.0
+	s.radius = 0.55 * size
+	_static(s, v(x, y, ground + 1.4))
 
 
 ## Regenschlieren unter Sohlbänken und Gesimsen.
@@ -844,29 +861,9 @@ func _leak(x: float, z: float, w: float, h: float, r: RandomNumberGenerator) -> 
 
 
 ## Auslagen und Licht in den Läden der direkten Nachbarn.
-func _shops() -> void:
-	var stock := [["wine_bottles_01", {"only": ["bordeaux"]}], ["ceramic_vase_01", {}], ["brass_vase_01", {"scale": 0.7}], ["book_encyclopedia_set_01", {}],
-		["ceramic_vase_02", {}], ["potted_plant_04", {}], ["brass_pot_01", {}], ["vintage_oil_lamp", {}], ["wine_bottles_01", {"only": ["alsace"]}]]
-	var i := 0
-	for x in [-2.17, -10.83, 17.65, -15.4, 29.2]:
-		for q in 9:
-			var a: Array = stock[(q * 2 + i * 3) % stock.size()]
-			put(a[0], x - 1.15 + q * 0.29, 0.40, 0.65, q * 40, a[1])
-		put("wooden_bookshelf_worn", x - 0.9, 4.9, 0, 0)
-		put("wooden_bookshelf_worn", x + 0.9, 4.9, 0, 0)
-		_books(x - 0.9, 4.9, 0, 0, i)
-		_books(x + 0.9, 4.9, 0, 0, i + 20)
-		put("ClassicConsole_01" if i % 2 else "round_wooden_table_02", x + 0.3, 2.4, 0, 0)
-		put("potted_plant_02", x + 1.3, 1.5, 0, i * 50)
-		put("hanging_industrial_lamp", x, 2.2, 3.9, 0, {"mode": "ceil"})
-		lamp(x, 2.2, 2.4, 2.0, 7.0, false)
-		i += 1
-
-
 ## Verdeckungskörper: Häuserblöcke und Geschossdecken, damit Unsichtbares nicht gezeichnet wird.
 func _occluders() -> void:
-	for b in [[-27.4, 5.3, 0.2, -0.2, 11.5, 14.0], [14.8, 5.3, 0.2, 41.0, 11.5, 14.0], [-27.4, -30.5, 0.2, 41.0, -24.4, 14.0],
-			[0.4, 0.5, 3.95, 11.4, 11.5, 4.1], [0.4, 0.5, 7.35, 11.4, 11.5, 7.5], [0.4, 0.5, 10.75, 14.2, 5.8, 10.9],
+	for b in [[0.4, 0.5, 3.95, 11.4, 11.5, 4.1], [0.4, 0.5, 7.35, 11.4, 11.5, 7.5], [0.4, 0.5, 10.75, 14.2, 5.8, 10.9],
 			[0.1, 0.5, 0.2, 0.2, 11.5, 14.0], [14.4, 0.5, 0.2, 14.5, 11.5, 14.0], [11.42, 0.5, 0.2, 11.5, 11.5, 3.9]]:
 		var o := OccluderInstance3D.new()
 		var s := BoxOccluder3D.new()

@@ -6,6 +6,7 @@ uniform sampler2D t_arm : filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float tile = 2.0;
 uniform float flatten = 0.0; // 1 = nur Helligkeitsstruktur der Textur, Farbe kommt aus tint
+uniform float age = 1.0; // Alterung, innen fast 0
 varying vec3 wp;
 varying vec3 wn;
 
@@ -30,6 +31,7 @@ void fragment() {
 	vec3 col = mix(d * tint, rel * tint * 0.62, flatten);
 	vec2 h = vec2(wp.x + wp.z * 1.3, wp.y);
 	float big = fbm(h * 0.35);
+	vec3 clean = col;
 	col *= mix(0.86, 1.10, big);
 	float streak = fbm(vec2(h.x * 3.2, h.y * 0.22)) * fbm(h * 0.8 + 11.0);
 	col *= 1.0 - 0.42 * smoothstep(0.24, 0.50, streak) * step(abs(wn.y), 0.6);
@@ -37,6 +39,7 @@ void fragment() {
 	col = mix(col, col * vec3(0.50, 0.46, 0.40), splash * 0.7);
 	float ledge = smoothstep(0.5, 0.95, wn.y);
 	col = mix(col, vec3(0.13, 0.125, 0.11), ledge * (0.35 + 0.4 * fbm(h * 5.0)));
+	col = mix(clean, col, age);
 	vec3 arm = texture(t_arm, uv).rgb;
 	ALBEDO = col;
 	NORMAL_MAP = texture(t_nor, uv).rgb;

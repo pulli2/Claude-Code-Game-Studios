@@ -27,3 +27,20 @@
 | 23 | Pflanzkübel an der Hauswand war leer (im Rundgang-Video noch zu sehen) | Erde und Farne eingesetzt, Prüfbild gut, Rundgangtest danach 0 Fehler |
 
 Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
+
+## Straße, Wohnviertel und Zentrum (23.12.2026)
+
+| Nr. | Befund | Lösung |
+|---|---|---|
+| 24 | Ladenschilder von Erker verdeckt oder hinter Rahmen | Schilder versetzt, Weinladen mit eigener Tafel |
+| 25 | Lücke am linken Ende der fernen Südseite | Fernhäuser werden vom Rand des spielbaren Teils nach außen gesetzt |
+| 26 | Rotlicht der Dunkelkammer schien durch die Wand ins Schlafzimmer | beide Lampen mit Schatten |
+| 27 | Straßenbäume: Wurzelanlauf hing wie ein Lampenschirm über einem dünnen Stamm | eigener Hochstamm aus `blender/linde.py` |
+| 28 | Zentrum stand auf einer leeren grauen Ebene | Straßenraster mit rund 1.700 Baufeldern, Parks und weiteren Türmen |
+| 29 | Weißer Lichtball mit schwarzem Kern auf fernen Fensterscheiben | Glas etwas rauer, Sonnenglanz läuft nicht mehr über |
+| 30 | Hecken mit 315 Mio. Dreiecken | leichteres Strauchmodell, weniger Büschel, je 20-m-Feld ein Stapel: rund 10 Mio. vor Detailstufen |
+| 31 | Buchladen mit 16,6 Mio. Dreiecken in voller Feinheit | Bücher je 2-m-Feld gestapelt, Detailstufen wirken je Regal |
+| 32 | Schrank versperrte im Uhrenladen den Weg zum Lager | schmalerer Schrank, versetzt |
+| 33 | Hocker fiel vom Balkon des Wohnturms, Pflanze kippte | neu aufgestellt |
+
+`tools/pruefung.gd`: `main`, `vorort` und `zentrum` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen.

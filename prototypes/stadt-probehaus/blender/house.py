@@ -223,9 +223,9 @@ def void_box(w, h, d):
 
 
 # ---- Erdgeschoss ------------------------------------------------------------------------------
-def shop_window(w, h):
+def shop_window(w, h, m="lack_laden"):
     """Hölzerne Ladenfront: Brüstung mit Füllungen, Pilaster, große Scheibe, Oberlicht."""
-    b, x, m, y = MeshBuilder(), w / 2, "lack_laden", .10
+    b, x, y = MeshBuilder(), w / 2, .10
     for s in (-1, 1):
         a = s * (x - .09)
         b.box(a - .09, y - .04, 0, a + .09, y + .12, h, m)
@@ -252,9 +252,9 @@ def shop_window(w, h):
     return b
 
 
-def shop_door(w, h):
+def shop_door(w, h, m="lack_laden"):
     """Zurückgesetzter Ladeneingang: Rahmen, Seitenteile, Oberlicht (Türblatt separat)."""
-    b, x, m, y = MeshBuilder(), w / 2, "lack_laden", .10
+    b, x, y = MeshBuilder(), w / 2, .10
     k = h - .72
     dw = .56
     for s in (-1, 1):
@@ -275,17 +275,17 @@ def shop_door(w, h):
     return b
 
 
-def awning(w, d=1.15, drop=.55):
+def awning(w, d=1.15, drop=.55, stripe="markise_b", box="lack_laden"):
     """Markise mit Volant und Gelenkarmen, Ursprung: Mitte oben an der Wand."""
     b = MeshBuilder()
     x, n = w / 2, int(w / .16)
     for i in range(n):
         a, c = -x + i * w / n, -x + (i + 1) * w / n
-        m = "markise_a" if i % 2 else "markise_b"
+        m = "markise_a" if i % 2 else stripe
         P = [(0, 0), (-d * .5, -drop * .53), (-d, -drop), (-d - .005, -drop - .20)]
         for (y0, z0), (y1, z1) in zip(P, P[1:]):
             b.face([(a, y0, z0), (a, y1, z1), (c, y1, z1), (c, y0, z0)], m, sheet=True)
-    b.box(-x - .02, -.14, -.02, x + .02, .0, .12, "lack_laden")
+    b.box(-x - .02, -.14, -.02, x + .02, .0, .12, box)
     b.tube([(-x, -d, -drop), (x, -d, -drop)], .018, "zink", 10)
     for s in (-1, 1):
         X = s * (x - .08)
@@ -293,13 +293,13 @@ def awning(w, d=1.15, drop=.55):
     return b
 
 
-def text_mesh(txt, size, mat, depth=.018):
+def text_mesh(txt, size, mat, depth=.018, font=None, align="CENTER"):
     cu = bpy.data.curves.new("t_" + txt, "FONT")
     cu.body, cu.size, cu.extrude, cu.bevel_depth = txt, size, depth, .003
     cu.resolution_u = 4
-    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.align_x, cu.align_y = align, "CENTER"
     cu.space_character = 1.12
-    font = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
+    font = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften", font + ".ttf") if font else "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
     if os.path.exists(font):
         cu.font = bpy.data.fonts.load(font, check_existing=True)
     o = bpy.data.objects.new("t", cu)
@@ -351,7 +351,7 @@ def door_frame(w, h, t, casing=True):
     return b
 
 
-def stairs(x0, x1, y0, z0, z1, D1):
+def stairs(x0, x1, y0, z0, z1, D1, simple=False):
     """Zweiläufige Treppe mit Podest: Stufen, Wangen, Baluster, Handlauf, Pfosten."""
     b = MeshBuilder()
     n = round((z1 - z0) / 2 / .172)
@@ -386,7 +386,10 @@ def stairs(x0, x1, y0, z0, z1, D1):
                 y = ys + sg * (i + q) * td
                 zt = zz + (i + 1) * r
                 hh = .86 + (q - .5) * r
-                b.lathe([(a, zt + hh / .86 * e) for a, e in BALUSTER], c, y, "lack_weiss", 8)
+                if simple:
+                    b.box(c - .011, y - .011, zt, c + .011, y + .011, zt + hh, "schmiedeeisen")
+                else:
+                    b.lathe([(a, zt + hh / .86 * e) for a, e in BALUSTER], c, y, "lack_weiss", 8)
         a, e = (ys, zz + r + .86 - r * .5), (ys + sg * L, zz + r + .86 - r * .5 + L * k)
         path = [(a[0], a[1]), (e[0], e[1])]
         prof = [(.0, -.024), (.0, .024), (.018, .034), (.04, .03), (.055, .012), (.055, -.012), (.04, -.03), (.018, -.034)]
@@ -402,7 +405,7 @@ def stairs(x0, x1, y0, z0, z1, D1):
     return b, ye, zm
 
 
-def room_trim(b, x0, y0, x1, y1, z, h, doors=(), crown=.16, base=True, wain=None):
+def room_trim(b, x0, y0, x1, y1, z, h, doors=(), crown=.16, base=True, wain=None, wm="lack_laden"):
     """Sockelleisten und Deckenstuck; doors: (seite, von, bis) mit seite in 'S N W O'."""
     b.sweep(rect(x0, y0, x1, y1), [(q, p) for p, q in p_crown(crown, crown)], plan(z + h), "stuck_innen", closed=True)
     if not base:
@@ -419,8 +422,8 @@ def room_trim(b, x0, y0, x1, y1, z, h, doors=(), crown=.16, base=True, wain=None
                 P = [(p[0] + d[0] * t, p[1] + d[1] * t), (p[0] + d[0] * a, p[1] + d[1] * a)]
                 b.sweep(P, [(o, k) for k, o in P_BASE], plan(z), "lack_weiss")
                 if wain:
-                    b.sweep(P, [(.0, -.03), (.02, -.03), (.035, 0), (.035, .015), (0, .03)], plan(z + wain), "lack_laden")
-                    b.sweep(P, [(.0, .13), (.012, .13), (.012, wain - .02), (0, wain - .02)], plan(z), "lack_laden")
+                    b.sweep(P, [(.0, -.03), (.02, -.03), (.035, 0), (.035, .015), (0, .03)], plan(z + wain), wm)
+                    b.sweep(P, [(.0, .13), (.012, .13), (.012, wain - .02), (0, wain - .02)], plan(z), wm)
                     n = max(1, round((a - t) / .62))
                     for i in range(n):
                         u0, u1 = t + (a - t) * i / n + .06, t + (a - t) * (i + 1) / n - .06
@@ -428,7 +431,7 @@ def room_trim(b, x0, y0, x1, y1, z, h, doors=(), crown=.16, base=True, wain=None
                             continue
                         nx, ny = -d[1], d[0]
                         b.sweep(rect(u0, .24, u1, wain - .12), [(0, .01), (0, .024), (.02, .028), (.035, .014), (.035, .01)],
-                                lambda u, v, e: (p[0] + d[0] * u + nx * e, p[1] + d[1] * u + ny * e, z + v), "lack_laden", closed=True)
+                                lambda u, v, e: (p[0] + d[0] * u + nx * e, p[1] + d[1] * u + ny * e, z + v), wm, closed=True)
             t = c
 
 
@@ -437,11 +440,21 @@ W, D = 14.6, 12.0
 AXES = [1.55, 3.85, 6.15, 8.45, 10.75, 13.05]
 XS = 11.40                                 # Wand zum Treppenhaus
 
+# Wohnungen: Wandfarben (vorn links/Mitte/rechts, Flur, hinten links/rechts) und Böden je Geschoss.
+# 1. OG: Lehrerpaar, klassisch. 2. OG: Familie mit Kind, Wohnküche. 3. OG: Malerin, offenes Atelier.
+WAND = {1: dict(vl="wand_salon", vm="wand_kueche", vr="wand_schlaf", fl="wand_flur", hl="wand_bad", hr="wand_arbeit"),
+        2: dict(vl="wand_familie", vm="wand_familie", vr="wand_kind", fl="wand_innen", hl="wand_bad_gelb", hr="wand_eltern"),
+        3: dict(vl="ziegel_weiss", vm="ziegel_weiss", vr="wand_musik", fl="ziegel_weiss", hl="wand_innen", hr="wand_atelier")}
+BODEN = {1: dict(vl="parkett", vm="boden_kueche", vr="parkett", fl="parkett", hl="boden_bad", hr="parkett"),
+         2: dict(vl="parkett_schraeg", vm="boden_terra", vr="dielen_hell", fl="parkett_schraeg", hl="boden_terrazzo", hr="parkett_schraeg"),
+         3: dict(vl="dielen", vm="dielen", vr="dielen", fl="dielen", hl="boden_terrazzo", hr="dielen")}
+FENSTER_HINTEN = (2.2, 5.2, 8.6)
+
 
 def sample_house():
     H = House("probehaus")
     eg = [(1.2, 4.2, 0, 3.3), (5.15, 7.15, 0, 3.3), (8.1, 11.1, 0, 3.3), (12.3, 13.8, 0, 3.15)]
-    facade(H, W, AXES, (1, 4), eg, moving=(1,))
+    facade(H, W, AXES, (1, 4), eg, moving=(1, 2, 3))
     roof(H, W, D, (2.7, 7.3, 11.9))
 
     b = MeshBuilder()                      # Rück- und Seitenwände
@@ -459,19 +472,25 @@ def sample_house():
     for k in (1, 2, 3):
         z = F[k]
         zt = z + 3.4 - SLAB if k < 3 else TOP
-        c1, c2, c3 = {1: ("wand_salon", "wand_kueche", "wand_schlaf"), 2: ("wand_kueche", "wand_salon", "wand_salon"),
-                      3: ("wand_innen", "wand_kueche", "wand_innen")}[k]
-        b.prism(notched(X0, z, XS, zt, [(3.3, 4.9, z + 2.35), (8.9, 9.8, z + 2.1)]), [], -5.7, -5.7 - t, front(), c1, "wand_flur", "lack_weiss")
-        b.prism(notched(T, z, 5.7, zt, [(3.6, 4.5, z + 2.1)]), [], 7.3, 7.3 + t, side(), c1, c2, "lack_weiss")
-        b.prism(notched(T, z, 5.93, zt, [(3.6, 4.5, z + 2.1)]), [], XS, XS + t, side(), c2, c3, "lack_weiss")
-        b.prism(notched(5.93, z, Y1, zt, [(6.3, 7.2, z + 2.1)]), [], XS, XS + t, side(), "wand_flur", "wand_treppe", "lack_weiss")
-        b.prism(notched(X0, z, XS, zt, [(1.5, 2.4, z + 2.1), (6.5, 7.4, z + 2.1)]), [], -7.5, -7.5 - t, front(), "wand_flur", "wand_innen", "lack_weiss")
+        c = WAND[k]
+        if k == 3:                         # Atelier: Wand zum Flur bis auf Stützen offen
+            b.prism(notched(X0, z, XS, zt, [(.95, 3.55, z + 2.62), (3.72, 6.5, z + 2.62), (8.9, 9.8, z + 2.1)]), [], -5.7, -5.7 - t, front(), c["vl"], c["fl"])
+        else:
+            b.prism(notched(X0, z, XS, zt, [(3.3, 4.9, z + 2.35), (8.9, 9.8, z + 2.1)]), [], -5.7, -5.7 - t, front(), c["vl"], c["fl"], "lack_weiss")
+        gap = [(1.35, 4.85, z + 2.5)] if k == 2 else [(3.6, 4.5, z + 2.1)]
+        b.prism(notched(T, z, 5.7, zt, gap), [], 7.3, 7.3 + t, side(), c["vl"], c["vm"], "lack_weiss")
+        b.prism(notched(T, z, 5.93, zt, [(3.6, 4.5, z + 2.1)]), [], XS, XS + t, side(), c["vm"], c["vr"], "lack_weiss")
+        b.prism(notched(5.93, z, Y1, zt, [(6.3, 7.2, z + 2.1)]), [], XS, XS + t, side(), c["fl"], "wand_treppe", "lack_weiss")
+        rear = [(1.5, 2.4, z + 2.1), (6.5, 7.4, z + 2.1)] + ([(9.2, 10.1, z + 2.1)] if k == 3 else [])
+        b.prism(notched(X0, z, XS, zt, rear), [], -7.5, -7.5 - t, front(), c["fl"], c["hr"], "lack_weiss")
         b.box(XS + t, 5.86, z, X1, 6.0, zt, "wand_treppe")
-        b.box(3.9, 7.5 + t, z, 3.9 + t, Y1, zt, "wand_bad" if k == 1 else "wand_innen")
-        if k == 1:                         # Bad: Fliesensockel, Arbeitszimmer: Tapete
-            for q in ((X0, 7.64, 1.5, 7.65), (2.4, 7.64, 3.9, 7.65), (X0, 7.65, X0 + .01, Y1), (3.89, 7.65, 3.9, Y1), (X0, Y1 - .01, 1.6, Y1), (2.8, Y1 - .01, 3.9, Y1)):
-                b.box(q[0], q[1], z, q[2], q[3], z + 1.45, "fliesen")
-            b.box(1.6, Y1 - .01, z, 2.8, Y1, z + .84, "fliesen")
+        b.box(3.9, 7.5 + t, z, 3.9 + t, Y1, zt, c["hl"])
+        if k == 3:                         # Dunkelkammer neben dem Schlafzimmer
+            b.box(7.6, 7.5 + t, z, 7.6 + t, Y1, zt, c["hr"])
+        tile = {1: ("fliesen", 1.45), 2: ("fliesen_bad", 1.45), 3: ("fliesen_gruen", 2.1)}[k]
+        for q in ((X0, 7.64, 1.5, 7.65), (2.4, 7.64, 3.9, 7.65), (X0, 7.65, X0 + .01, Y1), (3.89, 7.65, 3.9, Y1), (X0, Y1 - .01, 1.6, Y1), (2.8, Y1 - .01, 3.9, Y1)):
+            b.box(q[0], q[1], z, q[2], q[3], z + tile[1], tile[0])
+        b.box(1.6, Y1 - .01, z, 2.8, Y1, z + .84, tile[0])
     b.box(XS + t, 5.86, 3.2, X1, 6.0, F[1] - .02, "wand_treppe")
     H.put(to_mesh(b, "waende_innen"))
     linings(H, eg, bw)
@@ -484,9 +503,9 @@ def sample_house():
     YL = 7.05                              # Vorderkante des oberen Podests
     for k in (1, 2, 3):
         z = F[k]
-        for x0, y0, x1, y1, m in ((X0, T, 7.44, 5.7, "parkett"), (7.44, T, XS, 5.7, "boden_kueche"), (XS, T, X1, 5.86, "parkett"),
-                                  (X0, 5.7, XS, 7.5, "parkett"),
-                                  (X0, 7.5, 3.9, Y1, "boden_bad" if k == 1 else "parkett"), (3.9, 7.5, XS, Y1, "parkett"), (XS, 5.86, X1, YL, "eiche_dunkel")):
+        f = BODEN[k]
+        for x0, y0, x1, y1, m in ((X0, T, 7.44, 5.7, f["vl"]), (7.44, T, XS, 5.7, f["vm"]), (XS, T, X1, 5.86, f["vr"]), (X0, 5.7, XS, 7.5, f["fl"]),
+                                  (X0, 7.5, 3.9, Y1, f["hl"]), (3.9, 7.5, XS, Y1, f["hr"]), (XS, 5.86, X1, YL, "eiche_dunkel")):
             b.box(x0, y0, z - .06, x1, y1, z, m)
             b.box(x0, y0, z - SLAB, x1, y1, z - .06, "decke")
         for x in (3.85, 10.75):            # Schwelle der Balkontüren
@@ -511,7 +530,7 @@ def sample_house():
     put_window(H, 1.2, 1.5, False, 13.05, D, 10.2, False, math.pi)
     for k in (1, 2, 3):
         for x in (2.2, 5.2, 8.6):
-            put_window(H, 1.2, 1.75, False, x, D, F[k] + .85, k == 1, math.pi)
+            put_window(H, 1.2, 1.75, False, x, D, F[k] + .85, True, math.pi)
 
     # Laden
     for x in (2.7, 9.6):
@@ -547,34 +566,43 @@ def sample_house():
     for k in (1, 2, 3):
         z, h = F[k], (3.4 - SLAB if k < 3 else TOP - .25 - F[3])
         b = MeshBuilder()
+        cr = 1.0 if k < 3 else .45         # Atelier: nur schmale Leisten
         bal = [("S", 3.2, 4.5)] if k < 3 else []
-        room_trim(b, X0, T, 7.3, 5.7, z, h, bal + [("N", 3.2, 5.0), ("O", 3.5, 4.6)], .2)
+        room_trim(b, X0, T, 7.3, 5.7, z, h, bal + ([("N", .95, 6.5)] if k == 3 else [("N", 3.2, 5.0)])
+                  + ([("O", 1.25, 4.95)] if k == 2 else [("O", 3.5, 4.6)]), .2 * cr)
         bal = [("S", 10.1, 11.4)] if k < 3 else []
-        room_trim(b, 7.44, T, XS, 5.7, z, h, bal + [("N", 8.8, 9.9), ("W", 3.5, 4.6), ("O", 3.5, 4.6)], .12)
-        room_trim(b, XS + t, T, X1, 5.86, z, h, [("W", 3.5, 4.6)], .16)
-        room_trim(b, X0, 5.84, XS, 7.5, z, h, [("S", 3.2, 5.0), ("S", 8.8, 9.9), ("N", 1.4, 2.5), ("N", 6.4, 7.5), ("O", 6.2, 7.3)], .14)
+        room_trim(b, 7.44, T, XS, 5.7, z, h, bal + [("N", 8.8, 9.9), ("O", 3.5, 4.6)] + ([("W", 1.25, 4.95)] if k == 2 else [("W", 3.5, 4.6)]), .12 * cr)
+        room_trim(b, XS + t, T, X1, 5.86, z, h, [("W", 3.5, 4.6)], .16 * cr)
+        room_trim(b, X0, 5.84, XS, 7.5, z, h, ([("S", .95, 6.5)] if k == 3 else [("S", 3.2, 5.0)]) + [("S", 8.8, 9.9), ("N", 1.4, 2.5), ("N", 6.4, 7.5), ("O", 6.2, 7.3)]
+                  + ([("N", 9.1, 10.2)] if k == 3 else []), .14 * cr)
         H.put(to_mesh(b, f"leisten_{k}", .002))
-        H.put(piece("zarge_16x235", lambda: door_frame(1.6, 2.35, t)), 4.1, 5.7, z)
-        dl = piece("fluegeltuer", lambda: panel_door(.765, 2.30, "lack_weiss", (.2, .45), glazed=1))
-        mv = lambda a: ("dreh", a) if k == 1 else None
-        H.put(dl, 3.33, 5.77, z + .01, move=mv(88))
-        H.put(piece("fluegeltuer_r", lambda: mirror(panel_door(.765, 2.30, "lack_weiss", (.2, .45), glazed=1))), 4.87, 5.77, z + .01, move=mv(-88))
-        for x, y in ((9.35, 5.7), (1.95, 7.5), (6.95, 7.5)):
+        mv = lambda a: ("dreh", a)
+        if k < 3:
+            H.put(piece("zarge_16x235", lambda: door_frame(1.6, 2.35, t)), 4.1, 5.7, z)
+            dl = piece("fluegeltuer", lambda: panel_door(.765, 2.30, "lack_weiss", (.2, .45), glazed=1))
+            H.put(dl, 3.33, 5.77, z + .01, move=mv(88))
+            H.put(piece("fluegeltuer_r", lambda: mirror(panel_door(.765, 2.30, "lack_weiss", (.2, .45), glazed=1))), 4.87, 5.77, z + .01, move=mv(-88))
+        else:
+            H.put(to_mesh(steel_frame(X0, XS, h), "stahl_atelier", .004), 0, 5.77, z)
+        for x, y in ((9.35, 5.7), (1.95, 7.5), (6.95, 7.5)) + (((9.65, 7.5),) if k == 3 else ()):
             H.put(piece("zarge_09x21", None), x, y, z)
             H.put(piece("innentuer", None), x - .41, y + .07, z + .01, move=mv(88))
-        for x, y, op in ((7.3, 4.05, 88), (XS, 4.05, -88), (XS, 6.75, 88)):
+        if k == 2:
+            H.put(piece("zarge_35x25", lambda: door_frame(3.5, 2.5, t)), 7.3 + t, 3.1, z, math.pi / 2)
+        for x, y, op in (((7.3, 4.05, 88),) if k != 2 else ()) + ((XS, 4.05, -88), (XS, 6.75, 88)):
             H.put(piece("zarge_09x21", None), x + t, y, z, math.pi / 2)
             H.put(piece("innentuer", None), x + .07, y - .41, z + .01, math.pi / 2, move=mv(op))
-        for x, y in ((3.85, 3.0), (9.6, 2.8)):
+        for x, y in ((3.85, 3.0), (9.6, 2.8)) if k < 3 else ():
             H.put(ro, x, y, z + h)
         for i, x in enumerate(AXES):       # Vorhänge und Heizkörper
             door = i in (1, 4) and k < 3
             hh = (2.72 if door else (.78 + (1.95 if k < 3 else 1.75))) + .12
-            in_kitchen = i in (3, 4) and k == 1
+            in_kitchen = i in (3, 4) and k == 1 or i == 4 and k == 2
             mat = {1: ("vorhang", "vorhang_b", "vorhang_c"), 2: ("vorhang_c", "vorhang", "vorhang_b"), 3: ("vorhang_b", "vorhang_c", "vorhang")}[k][0 if i < 3 else 1 if i < 5 else 2]
             L = hh - .03 if not in_kitchen else 1.35
             cs = piece(f"gardine_{mat}_{L:.2f}_{i % 3}_{door}", lambda: curtain_set(1.2, L, mat, i, not door))
-            H.put(cs, x, T + .13, z + hh, math.pi)
+            if k < 3 or i == 5:            # Atelier ohne Vorhänge: volles Tageslicht
+                H.put(cs, x, T + .13, z + hh, math.pi)
             if not door:
                 H.put(piece("heizkoerper", lambda: radiator(1.0)), x, T + .175, z, math.pi)
                 H.put(piece("fensterbank", inner_sill), x, T, z + .78)
@@ -586,19 +614,55 @@ def sample_house():
             b.sweep([(x + w2, zb), (x + w2, zt), (x - w2, zt), (x - w2, zb)], [(-o, d) for o, d in P_CASING],
                     lambda u, v, d: (u, T + d, v), "lack_weiss")
         H.put(to_mesh(b, f"fensterbekleidung_{k}", .002))
-    kitchen(H)
-    wardrobe(H)
+    kitchen(H, 1)
+    kitchen(H, 2, "lack_blau", "eiche", "fliesen", True)
+    kitchen(H, 3, "lack_schwarz", "eiche", "ziegel_weiss")
+    wardrobe(H, F[1], 12.35, 5.86, 0)
     bath(H)
+    import wohnen
+    wohnen.family(H, F[2])
+    wohnen.studio(H, F[3])
     b = MeshBuilder()
-    room_trim(b, 4.04, 7.64, XS, Y1, F[1], 3.4 - SLAB, [("S", 6.4, 7.5)], .14)
-    room_trim(b, X0, 7.65, 3.89, Y1, F[1], 3.4 - SLAB, crown=.10, base=False)
+    for k in (1, 2, 3):
+        h = (3.4 - SLAB if k < 3 else TOP - .25 - F[3])
+        room_trim(b, 4.04, 7.64, XS if k < 3 else 7.6, Y1, F[k], h, [("S", 6.4, 7.5)], .14 if k < 3 else .06)
+        if k == 3:
+            room_trim(b, 7.74, 7.64, XS, Y1, F[k], h, [("S", 9.1, 10.2)], .06)
+        room_trim(b, X0, 7.65, 3.89, Y1, F[k], h, crown=.10, base=False)
     H.put(to_mesh(b, "leisten_hinten", .002))
-    for i, x in enumerate((5.2, 8.6)):
-        H.put(piece("gardine_hof", lambda: curtain_set(1.2, 2.75, "vorhang_c", 4)), x, Y1 - .13, F[1] + 2.8)
-        H.put(piece("heizkoerper", None), x, Y1 - .02, F[1])
-        H.put(piece("fensterbank", None), x, Y1, F[1] + .85, math.pi)
-    H.put(piece("heizkoerper", None), 2.2, Y1 - .03, F[1])
+    for k in (1, 2, 3):
+        for x in FENSTER_HINTEN[1:]:
+            if k == 3 and x > 8:           # Dunkelkammer: dichter Vorhang
+                H.put(piece("gardine_dunkel", lambda: blackout(1.5, 2.6)), x, Y1 - .11, F[k] + 2.72)
+            else:
+                m = {1: "vorhang_c", 2: "vorhang_d", 3: "vorhang_b"}[k]
+                H.put(piece("gardine_hof_" + m, lambda: curtain_set(1.2, 2.75, m, 4)), x, Y1 - .13, F[k] + 2.8)
+            H.put(piece("heizkoerper", None), x, Y1 - .02, F[k])
+            H.put(piece("fensterbank", None), x, Y1, F[k] + .85, math.pi)
+        H.put(piece("heizkoerper", None), 2.2, Y1 - .03, F[k])
     return H
+
+
+def steel_frame(x0, x1, h):
+    """Stahlträger und Stützen an der offenen Atelierwand (Ursprung Wandmitte)."""
+    b, m = MeshBuilder(), "schmiedeeisen"
+    for z0, z1, d in ((2.44, 2.46, .10), (2.46, 2.60, .012), (2.60, 2.62, .10)):
+        b.box(.95, -d, z0, 6.5, d, z1, m)
+    for x in (1.03, 3.635, 6.42):
+        for y0, y1, w in ((-.09, -.075, .08), (-.075, .075, .008), (.075, .09, .08)):
+            b.box(x - w, y0, 0, x + w, y1, 2.44, m)
+        b.box(x - .12, -.13, 0, x + .12, .13, .014, m)
+        for i in (-1, 1):
+            for j in (-1, 1):
+                b.lathe([(.014, .014), (.014, .026), (.004, .028)], x + i * .1, j * .11, m, 6, False)
+    return b
+
+
+def blackout(w, h):
+    b = MeshBuilder()
+    b.add(curtain(w + .3, h, 5, 12, "vorhang_dunkel", .03), Matrix.Translation((-w / 2 - .15, 0, 0)))
+    b.tube([(-w / 2 - .25, 0, .02), (w / 2 + .25, 0, .02)], .012, "schmiedeeisen", 10)
+    return b
 
 
 def linings(H, eg, back):
@@ -621,26 +685,28 @@ def linings(H, eg, back):
     b.box(XS + t, 6.0, F[1], XS + t + e, 6.29, TOP - .26, "wand_treppe")
     b.prism(rect(XS + t, 0, X1, TOP - .26), [rect(12.45, z, 13.65, z + 1.5) for z in (3.1, 6.75, 10.2)],
             -Y1, -Y1 + e, front(), "wand_treppe")
-    for k, (m1, m2, m3) in {1: ("wand_salon", "wand_kueche", "wand_schlaf"), 2: ("wand_kueche", "wand_salon", "wand_salon"),
-                            3: ("wand_innen", "wand_kueche", "wand_innen")}.items():
+    for k, c in WAND.items():
         z, zt = F[k], (F[k] + 3.4 - SLAB if k < 3 else TOP - .26)
-        south(X0, 7.3, z, zt, m1)
-        south(7.44, XS, z, zt, m2)
-        south(XS + t, X1, z, zt, m3)
-        b.box(X0, T, z, X0 + e, 5.7, zt, m1)
-        b.box(X1 - e, T, z, X1, 5.86, zt, m3)
-        b.box(X0, 5.84, z, X0 + e, 7.5, zt, "wand_flur")
-        b.prism(notched(5.84, z, 7.5, zt, [(6.3, 7.2, z + 2.1)]), [], XS - e, XS, side(), "wand_flur")
-        if k == 1:                         # Arbeitszimmer und Bad
-            m = "wand_arbeit"
-            north(4.04, XS, z, zt, m)
-            b.prism(notched(4.04, z, XS, zt, [(6.5, 7.4, z + 2.1)]), [], -7.64, -7.64 - e, front(), m)
-            b.box(4.04, 7.64, z, 4.04 + e, Y1, zt, m)
-            b.box(XS - e, 7.64, z, XS, Y1, zt, m)
-            m = "wand_bad"
-            north(X0, 3.9, z, zt, m)
-            b.box(X0, 7.64, z, X0 + e, Y1, zt, m)
-            b.prism(notched(X0, z, 3.9, zt, [(1.5, 2.4, z + 2.1)]), [], -7.64, -7.64 - e, front(), m)
+        south(X0, 7.3, z, zt, c["vl"])
+        south(7.44, XS, z, zt, c["vm"])
+        south(XS + t, X1, z, zt, c["vr"])
+        b.box(X0, T, z, X0 + e, 5.7, zt, c["vl"])
+        b.box(X1 - e, T, z, X1, 5.86, zt, c["vr"])
+        b.box(XS + t, 5.86 - e, z, X1, 5.86, zt, c["vr"])
+        b.box(X0, 5.84, z, X0 + e, 7.5, zt, c["fl"])
+        doors = [(1.5, 2.4, z + 2.1), (6.5, 7.4, z + 2.1)] + ([(9.2, 10.1, z + 2.1)] if k == 3 else [])
+        b.prism(notched(5.84, z, 7.5, zt, [(6.3, 7.2, z + 2.1)]), [], XS - e, XS, side(), c["fl"])
+        # hinten rechts (Arbeitszimmer / Eltern / Schlafzimmer und Dunkelkammer), hinten links Bad
+        m = c["hr"]
+        for x0, x1 in ((4.04, XS),) if k < 3 else ((4.04, 7.6), (7.74, XS)):
+            north(x0, x1, z, zt, m)
+            b.prism(notched(x0, z, x1, zt, [d for d in doors if x0 < d[0] < x1]), [], -7.64, -7.64 - e, front(), m)
+        b.box(4.04, 7.64, z, 4.04 + e, Y1, zt, m)
+        b.box(XS - e, 7.64, z, XS, Y1, zt, m)
+        m = c["hl"]
+        north(X0, 3.9, z, zt, m)
+        b.box(X0, 7.64, z, X0 + e, Y1, zt, m)
+        b.prism(notched(X0, z, 3.9, zt, doors[:1]), [], -7.64, -7.64 - e, front(), m)
     H.put(to_mesh(b, "leisten_wandfarbe"))
 
 
@@ -751,53 +817,54 @@ def base_unit(H, x, y, z, rot, w, h, d, mat, kind, plinth=.10):
        ("dreh", -100 if kind == "l" else 100))
 
 
-def kitchen(H):
-    """Küchenzeile der Wohnung im 1. OG an der Wand zum Salon. Lokal: x entlang der Wand, Front nach -y."""
-    z, L, d, m = F[1], 2.75, .58, "lack_kueche"
-    y0, rot = .67, math.pi / 2
-    P = lambda x, y=0.0: (7.44 - y, y0 + x)
+def kitchen(H, k, m="lack_kueche", top="marmor", tiles="fliesen", east=False):
+    """Küchenzeile: 1./3. OG an der Westwand, sonst (east) an der Ostwand. Lokal: x entlang der Wand, Front nach -y."""
+    z, L, d = F[k], 2.75, .58
+    y0, rot = (3.38, -math.pi / 2) if east else (.67, math.pi / 2)
+    P = (lambda x, y=0.0: (XS + y, y0 - x)) if east else (lambda x, y=0.0: (7.44 - y, y0 + x))
     units = [(0, .45, "l"), (.45, .45, "r"), (.90, .38, "lade"), (1.82, .45, "l"), (2.27, .45, "r")]
     for x, w, kind in units:
         base_unit(H, *P(x), z, rot, w, .86, d, m, kind)
-        key = f"haenge_{w:.2f}"
+        key = f"haenge_{m}_{w:.2f}"
         if kind != "lade":
             H.put(piece(key, lambda: carcass(w, .80, .32, m, shelves=(.36, .68)), .001), *P(x), z + 1.5, rot)
             px = x if kind == "l" else x + w
-            H.put(piece(f"haengefront_{w:.2f}_{kind}", lambda: front_panel(w, .80, m, kind), .0015), *P(px, -.32), z + 1.5, rot,
+            H.put(piece(f"haengefront_{m}_{w:.2f}_{kind}", lambda: front_panel(w, .80, m, kind), .0015), *P(px, -.32), z + 1.5, rot,
                   move=("dreh", -100 if kind == "l" else 100))
     b = MeshBuilder()
     for a, c in ((-.02, 1.285), (1.815, L)):
-        b.box(a, -d - .035, .86, c, 0, .90, "marmor")
-    b.box(-.02, -.012, .90, L, 0, 1.5, "fliesen")
-    b.box(.9, -.012, 1.5, 1.82, 0, 2.3, "fliesen")
+        b.box(a, -d - .035, .86, c, 0, .90, top)
+    b.box(-.02, -.012, .90, L, 0, 1.5, tiles)
+    b.box(.9, -.012, 1.5, 1.82, 0, 2.3, tiles)
     for a, c in ((0, .9), (1.82, 2.72)):
         b.sweep([(c + .02, 2.3), (a - .02, 2.3)], [(0, -.32), (0, .03), (-.03, .05), (-.06, .05), (-.06, -.32)], front(-.32), m)
     b.prism([(1.29, 1.55), (1.81, 1.55), (1.81, 1.62), (1.69, 1.9), (1.41, 1.9), (1.29, 1.62)], [], 0, .46, front(), "edelstahl")
-    b.box(1.42, -.28, 1.9, 1.68, 0, 3.09, "edelstahl")
+    b.box(1.42, -.28, 1.9, 1.68, 0, 3.09, "edelstahl" if m != "lack_schwarz" else "schmiedeeisen")
     sx = .45                               # Spüle
     b.box(sx - .27, -.50, .895, sx + .27, -.10, .906, "porzellan")
     b.box(sx - .23, -.46, .905, sx + .23, -.14, .908, "schmiedeeisen")
     b.tube([(sx, -.07, .9), (sx, -.07, 1.14)] + [(sx, -.07 - .09 + .09 * math.cos(a), 1.14 + .09 * math.sin(a)) for a in (.5, 1, 1.57, 2.1, 2.6, 3.14)]
            + [(sx, -.25, 1.08)], .011, "messing", 10)
-    H.put(to_mesh(b, "kueche_platten", .002), *P(0), z, rot)
+    H.put(to_mesh(b, f"kueche_platten_{k}", .002), *P(0), z, rot)
 
 
-def wardrobe(H):
-    """Kleiderschrank im Schlafzimmer (Rückwand zum Treppenhaus), Türen und Schubladen beweglich."""
-    z, y, m, w = F[1], 5.86, "eiche_dunkel", 1.5
-    x = 12.35
-    H.put(piece("kleiderschrank", lambda: _wardrobe_body(w), .003), x, y, z)
+def wardrobe(H, z, x, y, rot=0.0, m="eiche_dunkel"):
+    """Kleiderschrank (Rückwand bei y, Ursprung links hinten), Türen und Schubladen beweglich."""
+    w = 1.5
+    M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rot, 4, "Z")
+    at = lambda px, py: tuple((M @ Matrix.Translation((px, py, 0))).translation)[:2]
+    H.put(piece("kleiderschrank_" + m, lambda: _wardrobe_body(w, m), .003), x, y, z, rot)
     for i, k in enumerate("lr"):
-        H.put(piece("schranktuer_" + k, lambda: front_panel(.72, 1.62, m, k), .002), x + (.03 if k == "l" else w - .03), y - .58, z + .40,
+        H.put(piece(f"schranktuer_{m}_{k}", lambda: front_panel(.72, 1.62, m, k), .002), *at(.03 if k == "l" else w - .03, -.58), z + .40, rot,
               move=("dreh", -105 if k == "l" else 105))
-        H.put(piece("schranklade", lambda: drawer(.72, .28, .55, m), .002), x + .03 + i * .72, y - .58, z + .11, move=("zug", 36))
+        H.put(piece("schranklade_" + m, lambda: drawer(.72, .28, .55, m), .002), *at(.03 + i * .72, -.58), z + .11, rot, move=("zug", 36))
 
 
-def _wardrobe_body(w):
-    b = carcass(w, 2.05, .58, "eiche_dunkel", shelves=(.19, .85), plinth=.1)
+def _wardrobe_body(w, m="eiche_dunkel"):
+    b = carcass(w, 2.05, .58, m, shelves=(.19, .85), plinth=.1)
     b.sweep([(w + .0, .0), (w + .0, -.60), (0, -.60), (0, 0)], [(0, 2.05), (.02, 2.05), (.05, 2.10), (.05, 2.13), (-.05, 2.13), (-.05, 2.05)],
-            plan(), "eiche_dunkel")
-    b.box(0, -.6, 2.05, w, 0, 2.10, "eiche_dunkel")
+            plan(), m)
+    b.box(0, -.6, 2.05, w, 0, 2.10, m)
     b.tube([(.02, -.3, 1.66), (w - .02, -.3, 1.66)], .012, "messing", 10)
     for i in range(6):                     # Kleiderbügel mit Hemden
         x = .2 + i * .17 + (i % 2) * .03
@@ -809,7 +876,7 @@ def _wardrobe_body(w):
 
 
 def bath(H):
-    z, t = F[1], .14
+    z = F[1]
     H.put(piece("wanne", bathtub), 2.9, 11.0, z)
     H.put(piece("waschbecken", washbasin), .335, 9.3, z, math.pi / 2)
     H.put(piece("toilette", toilet), 3.885, 9.0, z, -math.pi / 2)
@@ -938,7 +1005,7 @@ def main(out):
     os.makedirs(kit, exist_ok=True)
     for name in ("fenster_1.15x1.95", "fenster_1.25x2.72t", "fasche_giebel_1.15x1.95", "fasche_gesims_1.15x1.95", "sohlbank_1.15", "balkon",
                  "kragkonsole", "ladenfenster", "ladeneingang", "markise", "hauseingang", "haustuer", "innentuer", "fluegeltuer",
-                 "zarge_09x21", "kleiderschrank", "wanne", "waschbecken", "toilette", "heizkoerper", "rosette", "gaubenfenster", "treppe_1"):
+                 "zarge_09x21", "kleiderschrank_eiche_dunkel", "wanne", "waschbecken", "toilette", "heizkoerper", "rosette", "gaubenfenster", "treppe_1"):
         me = CACHE.get(name) or bpy.data.meshes.get(name)
         o = bpy.data.objects.new(name.replace(".", "_"), me)
         bpy.context.scene.collection.objects.link(o)

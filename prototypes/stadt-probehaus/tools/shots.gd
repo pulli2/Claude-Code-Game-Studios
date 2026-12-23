@@ -26,7 +26,52 @@ const CAMS := {
 	"schuppen": [[2.05, 23.2, 1.65], [2.1, 26.6, 1.1], 72, 1.0],
 	"beete": [[9.9, 23.4, 1.65], [13.3, 25.2, 0.6], 66, 0.85],
 	"muell": [[11.4, 15.0, 1.65], [12.7, 12.6, 0.8], 62, 0.85],
+	"og2_wohnen": [[6.9, 0.8, 9.25], [1.6, 3.9, 8.4], 76, 1.35],
+	"og2_kueche": [[5.2, 3.9, 9.2], [10.8, 1.7, 8.5], 72, 1.4],
+	"og2_kind": [[11.95, 0.6, 9.25], [13.3, 5.0, 8.3], 80, 1.5],
+	"og2_eltern": [[6.5, 8.0, 9.2], [10.4, 10.9, 8.2], 80, 1.4],
+	"og2_bad": [[3.4, 7.95, 9.2], [1.0, 11.0, 8.3], 78, 1.5],
+	"og3_atelier": [[6.1, 6.3, 12.7], [1.6, 1.4, 11.9], 76, 1.1],
+	"og3_atelier2": [[0.8, 0.9, 12.7], [6.0, 5.8, 11.9], 78, 1.1],
+	"og3_kueche": [[10.9, 4.6, 12.6], [8.0, 1.2, 11.9], 76, 1.15],
+	"og3_musik": [[13.9, 5.5, 12.6], [12.2, 0.8, 11.8], 80, 1.25],
+	"og3_schlafen": [[7.3, 8.0, 12.6], [4.6, 10.4, 11.7], 78, 1.2],
+	"og3_dunkelkammer": [[8.0, 7.95, 12.6], [11.0, 10.8, 12.1], 80, 1.6],
+	"og3_bad": [[3.4, 7.95, 12.6], [0.9, 11.2, 11.9], 78, 1.3],
+	"zeile_west": [[13.0, -12.6, 1.7], [-14.0, -1.0, 6.2], 72, 0.8],
+	"zeile_ost": [[7.0, -13.2, 1.7], [30.0, -1.5, 6.0], 72, 0.8],
+	"zeile_sued": [[-6.0, -3.0, 1.7], [18.0, -19.0, 6.2], 74, 0.85],
+	"zeile_sued2": [[16.0, -3.0, 1.7], [-12.0, -19.0, 6.6], 74, 0.85],
+	"oben": [[44.0, -10.0, 13.0], [-10.0, -9.0, 5.0], 66, 0.8],
 	"arbeitszimmer": [[4.5, 7.95, 5.8], [9.5, 11.0, 5.0], 74, 1.2],
+}
+## Kamerapunkte in Wohnviertel (v_) und Zentrum (z_).
+const ORTE := {
+	"v_strasse": [[-24.0, -8.4, 1.5], [6.0, -1.0, 2.2], 70, 0.8],
+	"v_klinker": [[-14.6, -7.2, 1.5], [-9.6, 2.0, 2.6], 74, 0.8],
+	"v_flach": [[17.5, -8.6, 1.5], [11.0, 2.0, 2.4], 74, 0.8],
+	"v_kgarten": [[-3.0, 20.4, 1.4], [-11.5, 9.0, 1.8], 74, 0.8],
+	"v_pool": [[20.6, 21.4, 1.5], [10.5, 9.0, 1.4], 74, 0.8],
+	"v_kwohnen": [[-15.2, 0.8, 1.6], [-12.6, 6.5, 0.9], 82, 1.3],
+	"v_kkueche": [[-10.4, 6.5, 1.6], [-6.6, 8.2, 0.9], 82, 1.3],
+	"v_kkind": [[-8.5, 0.9, 4.45], [-6.9, 5.0, 3.5], 82, 1.4],
+	"v_keltern": [[-11.5, 0.9, 4.45], [-14.6, 5.4, 3.5], 82, 1.4],
+	"v_fwohnen": [[19.2, 9.2, 1.6], [9.0, 7.2, 0.9], 78, 1.1],
+	"v_fsitz": [[13.2, 9.2, 1.6], [7.6, 7.2, 0.9], 78, 1.1],
+	"v_fschlafen": [[13.8, 0.9, 4.75], [15.6, 6.0, 3.8], 82, 1.2],
+	"v_garage": [[9.5, -1.4, 1.5], [7.6, 5.0, 1.0], 80, 1.3],
+	"z_platz": [[-3.0, -40.0, 1.7], [4.0, 10.0, 52.0], 88, 0.8],
+	"z_platz2": [[2.0, -4.0, 1.7], [0.0, -60.0, 28.0], 84, 0.9],
+	"z_allee": [[-95.0, -23.0, 1.7], [10.0, -21.0, 34.0], 72, 0.8],
+	"z_luft": [[-190.0, -170.0, 150.0], [10.0, -5.0, 70.0], 58, 0.8],
+	"z_deco": [[-30.0, 3.4, 1.7], [-29.0, 18.0, 3.6], 84, 1.2],
+	"z_deco_oben": [[-41.5, 7.6, 122.0], [-26.0, 7.4, 120.6], 78, 0.85],
+	"z_glas": [[22.0, 8.0, 1.7], [31.0, 15.0, 3.4], 84, 1.0],
+	"z_glas_oben": [[25.0, 13.6, 237.9], [34.0, -4.0, 235.0], 82, 0.95],
+	"z_kontor": [[-26.0, -47.2, 1.7], [-26.0, -58.0, 3.2], 84, 1.3],
+	"z_buero": [[-13.2, -54.6, 47.1], [-22.0, -48.0, 46.2], 82, 1.2],
+	"z_wohn": [[28.0, -47.0, 1.7], [28.0, -54.0, 1.5], 84, 1.3],
+	"z_wohnung": [[22.4, -46.8, 31.8], [30.0, -52.0, 31.0], 82, 1.25],
 }
 func _init() -> void:
 	_go.call_deferred()
@@ -34,7 +79,7 @@ func _go() -> void:
 	var a := OS.get_cmdline_user_args()
 	var w := int(a[2]) if a.size() > 2 else 1280
 	root.size = Vector2i(w, w * 9 / 16)
-	var s := (load("res://src/main.tscn") as PackedScene).instantiate()
+	var s := (load("res://src/%s.tscn" % (OS.get_environment("ORT") if OS.get_environment("ORT") else "main")) as PackedScene).instantiate()
 	root.add_child(s)
 	print("aufgebaut ", Time.get_ticks_msec(), " ms")
 	var off := OS.get_environment("OFF").split(",")
@@ -69,7 +114,7 @@ func _go() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	for n: String in names:
-		var c: Array = CAMS[n]
+		var c := _cam(n, s)
 		cam.fov = c[2]
 		e.tonemap_exposure = c[3] * (float(OS.get_environment("EV")) if OS.get_environment("EV") else 1.0)
 		cam.look_at_from_position(s.v(c[0][0], c[0][1], c[0][2]), s.v(c[1][0], c[1][1], c[1][2]))
@@ -101,4 +146,54 @@ func _go() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s%s%s.png" % [a[0], n, OS.get_environment("TAG"), "_abend" if OS.get_environment("ABEND") else ""])
 		print(n, " ", Time.get_ticks_msec() - t, " ms, Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	quit()
+	OS.kill(OS.get_process_id()) # quit() bleibt mit dem Software-Treiber manchmal hängen
+
+
+## Kamera zu einem Namen: feste Punkte aus CAMS oder front_/laden_/laden2_/wohn_/wohn2_/bett_/flur_ + Hausname.
+func _cam(n: String, s: Node3D) -> Array:
+	if ORTE.has(n):
+		return ORTE[n]
+	if CAMS.has(n):
+		return CAMS[n]
+	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strasse.json")):
+		if d.name != n.get_slice("_", 1):
+			continue
+		var r: Dictionary = d.raeume
+		var q: Array = r.shop
+		var z: float = d.F[1]
+		var a: Array
+		var b: Array
+		var e := 1.25
+		match n.get_slice("_", 0):
+			"front":
+				a = [d.W / 2.0 + 1.5, -14.5, 1.7]
+				b = [d.W / 2.0, 0.0, d.top * 0.5]
+				e = 0.8
+			"laden":
+				a = [q[0] + 0.6, q[1] + 0.95, 1.65]
+				b = [q[2] - 0.6, q[3] - 0.8, 1.1]
+			"laden2":
+				a = [q[2] - 0.45, q[3] - 0.6, 1.65]
+				b = [q[0] + 0.8, q[1] + 0.8, 1.1]
+			"wohn":
+				q = r.living
+				a = [q[2] - 0.4, q[1] + 0.35, z + 1.6]
+				b = [q[0] + 0.6, q[3] - 1.0, z + 0.9]
+			"wohn2":
+				q = r.living
+				a = [q[0] + 0.4, q[3] - 0.4, z + 1.6]
+				b = [q[2] - 0.6, q[1] + 0.6, z + 0.9]
+			"bett":
+				q = r.bed
+				a = [q[0] + 0.35, q[1] + 0.35, z + 1.6]
+				b = [q[2] - 0.6, q[3] - 0.8, z + 0.8]
+			"flur":
+				q = r.hall
+				a = [(q[0] + q[2]) / 2.0, 0.8, 1.65]
+				b = [(q[0] + q[2]) / 2.0, 9.0, 1.8]
+		var c: float = cos(d.rot)
+		for p: Array in [a, b]:
+			p[0] = d.x + c * p[0]
+			p[1] = d.y + c * p[1]
+		return [a, b, 70 if e < 1 else 80, e]
+	return []
