@@ -46,9 +46,17 @@ func tick(cam: Camera3D) -> void:
 		var c: Vector3 = f.frame.affine_inverse() * cam.global_position # x entlang der Fassade, z zur Straße
 		var dx: float = maxf(0.0, maxf(-c.x, c.x - f.w))
 		var inside: bool = dx == 0.0 and c.z < 0.2 and c.z > -12.0
-		var front: bool = c.z > 0.0 and dx < 30.0
+		var front: bool = c.z > 0.0 and dx < (30.0 if c.z < 18.8 else 9.0) # aus einem Haus gegenüber sieht man nur einen Ausschnitt
 		(f.shop as Node3D).visible = (inside and c.y < 5.2) or front
 		(f.flat as Node3D).visible = (inside and c.y > 1.2) or (front and dx < 14.0 and c.y > 0.5)
+		# Fassadenschmuck: aus den Räumen derselben Straßenseite unsichtbar, Schatten nur in der Nähe
+		var hidden: bool = c.z < 0.2 and c.z > -12.0 and dx > 0.0
+		var shade := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if front and dx < 16.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for m: MeshInstance3D in f.trim:
+			if m.visible == hidden:
+				m.visible = not hidden
+			if m.cast_shadow != shade:
+				m.cast_shadow = shade
 	if film:
 		var near := film.get_meta("ort") as Vector3
 		var on := near.distance_to(cam.global_position) < 22.0
@@ -59,6 +67,23 @@ func tick(cam: Camera3D) -> void:
 				film.stop()
 
 
+## Brandwände und Geschossdecken verdecken, was dahinter liegt.
+func _occluders(node: Node3D, d: Dictionary) -> void:
+	var parts := [[0.08, 0.5, 0.1, 0.14, 11.5, d.top - 0.5], [d.W - 0.14, 0.5, 0.1, d.W - 0.08, 11.5, d.top - 0.5]]
+	for k in range(1, d.F.size()):
+		var hall: Array = d.raeume.get("hall", [0, 0, 0, 0]) # über dem Treppenhaus bleibt die Decke offen
+		var a: float = hall[2] if hall[0] < 1.0 else 0.4
+		var b: float = d.W - 0.4 if hall[0] < 1.0 else hall[0]
+		parts.append([a, 0.5, d.F[k] - 0.16, b, 11.5, d.F[k] - 0.10])
+	for q: Array in parts:
+		var o := OccluderInstance3D.new()
+		var box := BoxOccluder3D.new()
+		box.size = Vector3(q[3] - q[0], q[5] - q[2], q[4] - q[1])
+		o.occluder = box
+		o.position = Vector3((q[0] + q[3]) / 2.0, (q[2] + q[5]) / 2.0, -(q[1] + q[4]) / 2.0)
+		node.add_child(o)
+
+
 # --- Einrichtung ------------------------------------------------------------------------------------
 func _furnish(d: Dictionary, node: Node3D) -> void:
 	var frame := Transform3D(Basis(Vector3.UP, d.rot), Vector3(d.x, 0, -d.y))
@@ -67,8 +92,9 @@ func _furnish(d: Dictionary, node: Node3D) -> void:
 	var flat := Node3D.new()
 	node.add_child(shop)
 	node.add_child(flat)
-	flats.append({"node": node, "frame": frame, "w": d.W, "name": d.name, "shop": shop, "flat": flat})
+	flats.append({"node": node, "frame": frame, "w": d.W, "name": d.name, "shop": shop, "flat": flat, "trim": node.find_children("*_zier*", "MeshInstance3D", true, false)})
 	var up: float = d.F[1]
+	_occluders(node, d)
 	for p: Array in d.dinge:
 		s.into = flat if p[3] > up - 0.5 else shop
 		_item(p[0], p[1], p[2], p[3], p[4], p[5])
@@ -100,7 +126,10 @@ func _item(n: String, x: float, y: float, z: float, deg: float, o: Dictionary) -
 		_w.canvas(n.substr(5), x, y, z, o.w, o.h, deg)
 	elif n.begins_with("blume:"): # Pflanze im Tontopf
 		_many("planter_pot_clay", x, y, z, deg, {"scale": 0.42})
-		_many(n.substr(6), x, y, z + 0.11, deg, {"scale": 1.0, "fit": 0.34})
+		var kind := n.substr(6)
+		var sort: Array = TOPF.get(kind, ["", 0.34])
+		for i in 2: # zwei versetzte Stauden füllen den Topf
+			_many(kind, x, y, z + 0.11 - i * 0.02, deg + i * 97.0, {"only": [sort[0]], "fit": sort[1] * (1.0 - i * 0.15)})
 	elif n == "klotz":
 		_blocks(x, y, z, deg)
 	elif n == "buecher":
@@ -228,6 +257,10 @@ func _parts(n: String, o: Dictionary) -> Array:
 	return out
 
 
+## Topfpflanzen: Variante des Modells und Breite im Topf
+const TOPF := {"flower_gazania": ["_c_LOD0", 0.32], "flower_ursinia": ["_a_LOD0", 0.36], "flower_empodium": ["_a_LOD0", 0.28], "periwinkle_plant": ["_02_LOD0", 0.30], "fern_02": ["_b", 0.44],
+	"calathea_orbifolia_01": ["_b", 0.40], "anthurium_botany_01": ["_c", 0.46], "celandine_01": ["_a_LOD0", 0.34]}
+
 ## Einbandfarben der Buchreihen, multipliziert mit der Textur
 const EINBAND := [Color(1, 1, 1), Color(0.55, 0.75, 0.95), Color(0.95, 0.45, 0.35), Color(0.45, 0.85, 0.55), Color(0.60, 0.55, 0.50), Color(1, 0.85, 0.65)]
 
@@ -261,6 +294,7 @@ func _flush() -> void:
 func _far() -> void:
 	var src := (load(HOUSE_DIR + "fern.glb") as PackedScene).instantiate() as Node3D
 	s._dress(src, false)
+	_light_trim(src)
 	var width := {}
 	for f in flats:
 		width[f.name] = f.w
@@ -287,6 +321,13 @@ func _far() -> void:
 	_skyline()
 
 
+## Schmuck ferner Fassaden: kein Schatten, gröbere Detailstufen.
+func _light_trim(root: Node3D) -> void:
+	for m: MeshInstance3D in root.find_children("*_zier*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.lod_bias = 0.5
+
+
 ## Wolkenkratzer des Zentrums am Ende der Straße (nur die Außenhaut).
 func _skyline() -> void:
 	var src := (load(HOUSE_DIR + "hochhaus.glb") as PackedScene).instantiate() as Node3D
@@ -302,6 +343,7 @@ func _skyline() -> void:
 func _block() -> void:
 	var n := (load(HOUSE_DIR + "nachbarn.glb") as PackedScene).instantiate() as Node3D
 	s._dress(n, false)
+	_light_trim(n)
 	for q: Node3D in n.get_children():
 		if not q.name.begins_with("nachbar_"):
 			continue

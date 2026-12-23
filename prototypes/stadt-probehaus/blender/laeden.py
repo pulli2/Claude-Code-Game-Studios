@@ -359,11 +359,16 @@ def flowers(H, r, W, c):
         return b
     for s, a in (("W", 1.2), ("O", 1.0)):
         W[s].fix(piece("blumentreppe", tiers, .003), a)
+        bo = Ort(H, *W[s].at(a + .3, 0, 1.55), W[s].rot)       # Wandbord mit Grünpflanzen über der Treppe
+        bo.fix(piece("blumenbord", lambda: wall_shelf(2.8, .62, .24, "lack_salbei", 1, 0, False), .002))
+        for j in range(7):
+            bo.p(("blume:fern_02", "blume:calathea_orbifolia_01", "blume:anthurium_botany_01", "ceramic_vase_02")[(j + (s == "O") * 2) % 4], .25 + j * .385, -.13, .004, j * 67, solid=False)
         for i in range(3):
             for j in range(9):
-                n, k = rnd.choice([("potted_plant_04", {}), ("potted_plant_04", dict(scale=1.15)), ("blume:flower_gazania", {}), ("blume:flower_ursinia", {}), ("blume:periwinkle_plant", {}), ("blume:fern_02", {}), ("blume:flower_empodium", {})])
+                n, k = rnd.choice([("potted_plant_04", dict(scale=1.2)), ("blume:calathea_orbifolia_01", {}), ("blume:anthurium_botany_01", {}), ("blume:flower_gazania", {}), ("blume:flower_ursinia", {}), ("blume:periwinkle_plant", {}),
+                                   ("blume:fern_02", {}), ("blume:flower_empodium", {}), ("blume:celandine_01", {})])
                 W[s].p(n, a + .22 + j * .37, -.20 - i * .30, .82 - i * .30, rnd.uniform(0, 360), solid=False, **k)
-    H.props += [["potted_plant_01", (x0 + x1) / 2 + .2, 5.0, 0, 30, {}], ["watering_can_metal_01", (x0 + x1) / 2 - .5, 4.4, 0, 60, dict(mass=1.0)]]
+    H.props += [["potted_plant_02", x1 - .55, 5.4, 0, 80, {}], ["potted_plant_01", (x0 + x1) / 2 + .2, 5.0, 0, 30, {}], ["watering_can_metal_01", (x0 + x1) / 2 - .5, 4.4, 0, 60, dict(mass=1.0)]]
     L = min(1.6, x1 - x0 - 1.5)
     o = Ort(H, x0 + .1 if H.P["right"] else x1 - .1 - L, 6.7)
     o.fix(piece(f"blumentheke_{L:.2f}", lambda: desk(L, .6, .92, "lack_salbei", "eiche", False), .002))

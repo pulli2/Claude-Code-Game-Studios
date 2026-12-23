@@ -44,3 +44,7 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 33 | Hocker fiel vom Balkon des Wohnturms, Pflanze kippte | neu aufgestellt |
 
 `tools/pruefung.gd`: `main`, `vorort` und `zentrum` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen.
+| 34 | Schmuck aller Fassaden warf auch weit weg und aus Innenräumen Schatten | nur noch im Umkreis von 16 m; Räume gegenüber werden nur im sichtbaren Ausschnitt gezeichnet: Buchladen 27 auf 17 Mio. gezeichnete Dreiecke (alle Durchläufe) |
+| 35 | Blumenladen mit winzigen Pflanzen und leeren Töpfen | eigene Größe je Pflanzenart, Wandborde |
+
+Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
