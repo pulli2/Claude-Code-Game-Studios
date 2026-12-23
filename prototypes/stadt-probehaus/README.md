@@ -1,8 +1,10 @@
-# Stadt: Straße, Wohnviertel und Zentrum
+# Stadt: Straße, Wohnviertel, Zentrum und Schulviertel
 
 Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öffnen, Import abwarten, F5.
 
 **Steuerung:** WASD gehen, Umschalt laufen, Leertaste springen, Maus umsehen, **E** bedienen (Tür, Fenster, Schublade, Deckel, Pumpe, Schalter, Schirm, Markise, Schaukel, Feuer), linke Maustaste Gegenstand halten und werfen, Esc Maus frei.
+
+**Klettern:** gegen Leiter, Netz, Kletterwand, Tau oder Sprossenwand laufen. W hinauf, S hinab, A/D seitlich, Leertaste loslassen. **Rutschen:** oben auf die Rutsche zugehen. **Schaukel, Karussell, Wippe, Federtier:** mit E aufsitzen, mit W Schwung geben, mit E absteigen.
 
 | Pfad | Inhalt |
 |---|---|
@@ -13,10 +15,17 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `blender/laeden.py` | Läden, Lager und Wohnungen dieser Häuser mit Möbellisten (`strasse.json`) |
 | `blender/wohnhaus.py` | zwei Einfamilienhäuser: Klinkerhaus mit Schaukel, Flachdachhaus mit Pool und Dachterrasse |
 | `blender/hochhaus.py` | Wohnturm (51 m), Kontorhaus (75 m), Wolkenkratzer im Stil des Art déco (231 m) und aus Glas (274 m) |
+| `blender/schule.py` | Schule mit Turnhalle und Schulhof, Kindergarten, Spielplatz; Kletterflächen und Rutschbahnen in `schule.json` |
+| `src/schule.gd` | Schulviertel (`src/schule.tscn`): Aufbau, Lichtschalter, Wasserhähne, Tafeln, Schulglocke, Korbzähler |
+| `src/spielgeraet.gd` | Schaukeln, Federtiere, Wippe, Karussell: Bewegung und Mitfahren |
+| `tools/spieltest.gd` | klettert, rutscht und fährt auf jedem Gerät, schaltet jeden Lichtschalter |
+| `tools/spielfilm.gd` | Klettern, Rutschen, Schaukeln und Korbwurf aus Sicht der Figur als Einzelbilder |
+| `tools/himmel_kappen.py` | begrenzt die Sonnenscheibe im Himmelsbild |
+| `tools/bilder_schule.py`, `tools/klang.py` | Landkarte, Globus, Tafelbilder, Kinderbilder; Klang der Schulglocke |
 | `src/haeuser.gd` | stellt Häuser auf, richtet sie ein, entfernte Straßenstücke und Skyline |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
-| `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort` oder `-- zentrum` |
+| `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
 | `tools/fassaden.gd` | malt die Vorderseiten der fernen Baukörper |
 | `src/hof.gd` | Hof einrichten: Möbel, Pflanzen, Rasen, Efeu, Licht, Wasser, Feuer |
 | `src/materials.gd` | PBR-Material zu jedem Materialnamen |
@@ -24,7 +33,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/tour.gd`, `tools/walk_test.gd` | Rundgang mit echter Spielerkollision als Test |
 | `tools/shots.gd`, `tools/film.gd` | Prüfbilder und Film |
 
-Begehbar: das Probehaus mit Café, vier Wohngeschossen, Hof und Garten; 13 Häuser der Straße mit Laden oder Werkstatt, Lager und einer Wohnung; zwei Einfamilienhäuser; in den vier Türmen Halle, Aufzug und einzelne Geschosse.
-Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum).
+Begehbar: Grundschule mit zwei Geschossen und Turnhalle, Kindergarten, Spielplatz; das Probehaus mit Café, vier Wohngeschossen, Hof und Garten; 13 Häuser der Straße mit Laden oder Werkstatt, Lager und einer Wohnung; zwei Einfamilienhäuser; in den vier Türmen Halle, Aufzug und einzelne Geschosse.
+Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum), `src/schule.tscn` (Schulviertel).
 
-Bewegliche Teile erkennt Godot am Objektnamen aus Blender: `dreh_p88_…` (Hochachse, Grad), `kipp_m105_…` (Querachse), `zug_p34_…` (cm nach vorn), `pendel_…` (Schaukel), `schirm_…` (Stoff falten).
+Bewegliche Teile erkennt Godot am Objektnamen aus Blender: `dreh_p88_…` (Hochachse, Grad), `kipp_m105_…` (Querachse), `zug_p34_…` (cm nach vorn), `pendel_…` (Schaukel), `schirm_…` (Stoff falten), `feder_…`, `wippe_…`, `kreisel_…` (Spielgeräte; mit `_sitz` im Namen zum Aufsitzen).

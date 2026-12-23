@@ -201,7 +201,7 @@ func _kids() -> void:
 	put("dutch_ship_medium", 11.74, 1.4, 0.772, 0, {"scale": 0.022, "solid": false})
 	put("bronze_whale_statue", 11.75, 1.02, 0.42, 90, {"scale": 0.2, "mass": 0.6})
 	put("book_encyclopedia_set_01", 11.72, 1.78, 0.42, 90, {"solid": false})
-	put("football", 13.7, 4.35, 0, 0, {"mass": 0.43, "first": true})
+	put("football", 13.7, 4.35, 0, 0, {"mass": 0.43, "only": ["inflated"]})
 	# Bauklötze: Burg auf dem Teppich, einige verstreut
 	var col := ["lack_rot", "lack_blau", "kiefer", "emaille_mint", "stoff_ocker"]
 	for i in 4:

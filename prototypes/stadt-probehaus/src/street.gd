@@ -233,7 +233,7 @@ func _dress(root: Node3D, playable: bool) -> void:
 			if n.contains("fensterfern") or n.contains("_fern"):
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
-		if n.get_slice("_", 0) in ["dreh", "zug", "kipp", "pendel", "schirm"]:
+		if n.get_slice("_", 0) in ["dreh", "zug", "kipp", "pendel", "schirm", "feder", "wippe", "kreisel"]:
 			_movable(m)
 			continue
 		var skip := false
@@ -247,7 +247,8 @@ func _dress(root: Node3D, playable: bool) -> void:
 func _movable(m: MeshInstance3D) -> void:
 	var p := String(m.name).split("_")
 	var amount := float(p[1].substr(1)) * (-1.0 if p[1].begins_with("m") else 1.0)
-	var b: Movable = Swing.new() if p[0] == "pendel" else Movable.new()
+	var gear: bool = p[0] in ["feder", "wippe", "kreisel"] or String(m.name).contains("_sitz") or String(m.name).contains("klettertau")
+	var b: Movable = Spielgeraet.new() if gear else (Swing.new() if p[0] == "pendel" else Movable.new())
 	var s := CollisionShape3D.new()
 	var a := m.mesh.get_aabb()
 	if p[0] == "dreh":
@@ -270,7 +271,7 @@ func _movable(m: MeshInstance3D) -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3.ONE * 0.10
 		s.shape = box
-	elif p[0] == "kipp":
+	elif p[0] in ["kipp", "feder", "wippe"]:
 		var box := BoxShape3D.new()
 		box.size = a.size
 		s.shape = box
@@ -280,9 +281,11 @@ func _movable(m: MeshInstance3D) -> void:
 	b.add_child(s)
 	m.add_child(b)
 	b.name = "Beweglich"
-	b.setup(m, amount if p[0] in ["dreh", "kipp", "pendel"] else 0.0, Vector3(0, 0, amount / 100.0) if p[0] == "zug" else Vector3.ZERO)
-	if p[0] in ["kipp", "pendel"]:
+	b.setup(m, amount if p[0] in ["dreh", "kipp", "pendel", "feder", "wippe", "kreisel"] else 0.0, Vector3(0, 0, amount / 100.0) if p[0] == "zug" else Vector3.ZERO)
+	if p[0] in ["kipp", "pendel", "feder", "wippe"]:
 		b.axis = Vector3.RIGHT
+	if gear:
+		(b as Spielgeraet).prepare(p[0], a)
 	elif p[0] == "schirm":
 		b.folded = Vector3(0.13, 2.7, 0.13)
 	movables.append(b)
@@ -586,7 +589,9 @@ func put(n: String, x: float, y: float, z: float, deg := 0.0, o := {}) -> Node3D
 
 
 func pendant(n: String, x: float, y: float, ceiling: float, energy: float, reach: float, down: float) -> void:
-	put(n, x, y, ceiling, 0, {"mode": "ceil"})
+	# Leuchten aus der Lichtberechnung nehmen: direkt am Lichtpunkt würde ihre Fläche unendlich hell, das ergibt weiße Flecke auf Glas
+	for m: MeshInstance3D in put(n, x, y, ceiling, 0, {"mode": "ceil"}).find_children("*", "MeshInstance3D", true, false):
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	lamp(x, y, ceiling - down, energy, reach)
 
 
@@ -773,7 +778,7 @@ func _flat() -> void:
 	put("wooden_bookshelf_worn", 8.15, 7.96, z, 180)
 	put("Rockingchair_01", 7.0, 10.6, z + 0.012, 30)
 	put("Ukulele_01", 5.35, 8.3, z, 0, {"mass": 0.6})
-	put("football", 7.9, 10.4, z + 0.012, 0, {"mass": 0.43, "first": true})
+	put("football", 7.9, 10.4, z + 0.012, 0, {"mass": 0.43, "only": ["inflated"]})
 	put("chess_set", 10.85, 10.45, z + 0.965, -90, {"scale": 0.8})
 	put("classic_laptop", 10.85, 9.75, z + 0.965, -90)
 	put("vintage_oil_lamp", 11.0, 9.1, z + 0.965, 0, {"mass": 1.0})

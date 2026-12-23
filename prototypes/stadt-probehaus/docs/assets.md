@@ -1,5 +1,7 @@
 # Herkunft und Lizenzen
 
+`hdri/sky.hdr` ist die Poly-Haven-Datei mit begrenzter Sonnenscheibe (`tools/himmel_kappen.py`).
+
 Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbeit).
 
 | Asset | Quelle | Lizenz |
@@ -32,6 +34,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | models/bar_chair_round_01 (2K) | https://polyhaven.com/a/bar_chair_round_01 | CC0 |
 | models/baseball_bat (2K) | https://polyhaven.com/a/baseball_bat | CC0 |
 | models/bench_vice_01 (2K) | https://polyhaven.com/a/bench_vice_01 | CC0 |
+| models/binder_notebook (2K) | https://polyhaven.com/a/binder_notebook | CC0 |
 | models/book_encyclopedia_set_01 (2K) | https://polyhaven.com/a/book_encyclopedia_set_01 | CC0 |
 | models/boombox (2K) | https://polyhaven.com/a/boombox | CC0 |
 | models/brass_candleholders (2K) | https://polyhaven.com/a/brass_candleholders | CC0 |
@@ -56,6 +59,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | models/chess_set (2K) | https://polyhaven.com/a/chess_set | CC0 |
 | models/chinese_cabinet (2K) | https://polyhaven.com/a/chinese_cabinet | CC0 |
 | models/classic_laptop (2K) | https://polyhaven.com/a/classic_laptop | CC0 |
+| models/clipboard (2K) | https://polyhaven.com/a/clipboard | CC0 |
 | models/coffee_table_round_01 (2K) | https://polyhaven.com/a/coffee_table_round_01 | CC0 |
 | models/compost_bags (2K) | https://polyhaven.com/a/compost_bags | CC0 |
 | models/concrete_cat_statue (2K) | https://polyhaven.com/a/concrete_cat_statue | CC0 |
@@ -105,9 +109,11 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | models/industrial_coffee_table (2K) | https://polyhaven.com/a/industrial_coffee_table | CC0 |
 | models/industrial_pipe_lamp (2K) | https://polyhaven.com/a/industrial_pipe_lamp | CC0 |
 | models/industrial_wall_lamp (2K) | https://polyhaven.com/a/industrial_wall_lamp | CC0 |
+| models/korean_fire_extinguisher_01 (2K) | https://polyhaven.com/a/korean_fire_extinguisher_01 | CC0 |
 | models/korean_public_payphone_01 (2K) | https://polyhaven.com/a/korean_public_payphone_01 | CC0 |
 | models/lemon (2K) | https://polyhaven.com/a/lemon | CC0 |
 | models/long_life_food (2K) | https://polyhaven.com/a/long_life_food | CC0 |
+| models/magnifying_glass_01 (2K) | https://polyhaven.com/a/magnifying_glass_01 | CC0 |
 | models/mantel_clock_01 (2K) | https://polyhaven.com/a/mantel_clock_01 | CC0 |
 | models/marble_bust_01 (2K) | https://polyhaven.com/a/marble_bust_01 | CC0 |
 | models/medical_box (2K) | https://polyhaven.com/a/medical_box | CC0 |
@@ -147,6 +153,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | models/potted_plant_01 (2K) | https://polyhaven.com/a/potted_plant_01 | CC0 |
 | models/potted_plant_02 (2K) | https://polyhaven.com/a/potted_plant_02 | CC0 |
 | models/potted_plant_04 (2K) | https://polyhaven.com/a/potted_plant_04 | CC0 |
+| models/projector_screen (2K) | https://polyhaven.com/a/projector_screen | CC0 |
 | models/round_wooden_table_02 (2K) | https://polyhaven.com/a/round_wooden_table_02 | CC0 |
 | models/rubber_boots (2K) | https://polyhaven.com/a/rubber_boots | CC0 |
 | models/rubber_duck_toy (2K) | https://polyhaven.com/a/rubber_duck_toy | CC0 |
@@ -221,10 +228,12 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/brown_planks_03 (2K) | https://polyhaven.com/a/brown_planks_03 | CC0 |
 | textures/checkered_pavement_tiles (2K) | https://polyhaven.com/a/checkered_pavement_tiles | CC0 |
 | textures/clay_roof_tiles_02 (2K) | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
+| textures/coast_sand_01 (2K) | https://polyhaven.com/a/coast_sand_01 | CC0 |
 | textures/cobblestone_floor_04 (2K) | https://polyhaven.com/a/cobblestone_floor_04 | CC0 |
 | textures/concrete_floor_worn_001 (2K) | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 |
 | textures/concrete_wall_008 (2K) | https://polyhaven.com/a/concrete_wall_008 | CC0 |
 | textures/diagonal_parquet (2K) | https://polyhaven.com/a/diagonal_parquet | CC0 |
+| textures/fabric_leather_01 (2K) | https://polyhaven.com/a/fabric_leather_01 | CC0 |
 | textures/farm_soil (2K) | https://polyhaven.com/a/farm_soil | CC0 |
 | textures/fine_grained_wood (2K) | https://polyhaven.com/a/fine_grained_wood | CC0 |
 | textures/floor_tiles_06 (2K) | https://polyhaven.com/a/floor_tiles_06 | CC0 |
@@ -235,7 +244,9 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/grey_roof_tiles_02 (2K) | https://polyhaven.com/a/grey_roof_tiles_02 | CC0 |
 | textures/herringbone_parquet (2K) | https://polyhaven.com/a/herringbone_parquet | CC0 |
 | textures/interior_tiles (2K) | https://polyhaven.com/a/interior_tiles | CC0 |
+| textures/laminate_floor_03 (2K) | https://polyhaven.com/a/laminate_floor_03 | CC0 |
 | textures/leafy_grass (2K) | https://polyhaven.com/a/leafy_grass | CC0 |
+| textures/linoleum_brown (2K) | https://polyhaven.com/a/linoleum_brown | CC0 |
 | textures/long_white_tiles (2K) | https://polyhaven.com/a/long_white_tiles | CC0 |
 | textures/marble_01 (2K) | https://polyhaven.com/a/marble_01 | CC0 |
 | textures/mixed_brick_wall (2K) | https://polyhaven.com/a/mixed_brick_wall | CC0 |
@@ -251,6 +262,8 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/roof_slates_03 (2K) | https://polyhaven.com/a/roof_slates_03 | CC0 |
 | textures/rough_linen (2K) | https://polyhaven.com/a/rough_linen | CC0 |
 | textures/rough_plaster_brick (2K) | https://polyhaven.com/a/rough_plaster_brick | CC0 |
+| textures/rubber_tiles (2K) | https://polyhaven.com/a/rubber_tiles | CC0 |
+| textures/rubberized_track (2K) | https://polyhaven.com/a/rubberized_track | CC0 |
 | textures/sandstone_blocks_08 (2K) | https://polyhaven.com/a/sandstone_blocks_08 | CC0 |
 | textures/square_cobblestone (2K) | https://polyhaven.com/a/square_cobblestone | CC0 |
 | textures/square_concrete_pavers (2K) | https://polyhaven.com/a/square_concrete_pavers | CC0 |
@@ -258,6 +271,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/terrazzo_tiles (2K) | https://polyhaven.com/a/terrazzo_tiles | CC0 |
 | textures/velour_velvet (2K) | https://polyhaven.com/a/velour_velvet | CC0 |
 | textures/white_stucco (2K) | https://polyhaven.com/a/white_stucco | CC0 |
+| textures/wood_chips (2K) | https://polyhaven.com/a/wood_chips | CC0 |
 | textures/wood_floor_worn (2K) | https://polyhaven.com/a/wood_floor_worn | CC0 |
 | textures/wood_planks_grey (2K) | https://polyhaven.com/a/wood_planks_grey | CC0 |
 | textures/wool_boucle (2K) | https://polyhaven.com/a/wool_boucle | CC0 |
@@ -279,3 +293,6 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | blender/schriften/Limelight.ttf | https://fonts.google.com/specimen/Limelight | SIL OFL 1.1 |
 | blender/schriften/PoiretOne.ttf | https://fonts.google.com/specimen/Poiret+One | SIL OFL 1.1 |
 | bilder/gemaelde_*, kind_*, abzuege, fern_*, film.ogv | eigene Arbeit (erzeugt aus eigenen Ansichten und Skripten) | eigene Arbeit |
+| bilder/karte, globus | Umrisse aus Natural Earth 110m, https://www.naturalearthdata.com, Zeichnung eigene Arbeit | Public Domain |
+| bilder/tafel_*, alphabet, einmaleins, klang/schulglocke.wav | eigene Arbeit (Skripte in tools/) | eigene Arbeit |
+| schrift/BebasNeue.ttf | https://fonts.google.com/specimen/Bebas+Neue | SIL OFL 1.1 |

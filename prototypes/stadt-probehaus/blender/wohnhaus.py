@@ -329,7 +329,7 @@ def klinker():
     H.p("pachira_aquatica_01", .85, 8.2, .30, 0, only=["_bark_d", "_leaves_d"], scale=.9, solid=False)
     H.p("planter_pot_clay", .85, 8.2, 0, 0, scale=1.15)
     H.p("potted_plant_02", .75, .85, 0, 0)
-    H.p("football", 3.2, 7.4, .12, 0, first=True, mass=.4)
+    H.p("football", 3.2, 7.4, .12, 0, only=["inflated"], mass=.4)
     for i, n in enumerate(("hanging_picture_frame_01", "hanging_picture_frame_02", "hanging_picture_frame_03")):
         H.p(n, .36, 3.8 + i * .7, 1.7, 90, mode="wall")
     H.rugs.append([1.3, 3.2, 4.0, 5.8, "teppich", 0])

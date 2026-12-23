@@ -44,7 +44,19 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 33 | Hocker fiel vom Balkon des Wohnturms, Pflanze kippte | neu aufgestellt |
 | 34 | Schmuck aller Fassaden warf auch weit weg und aus Innenräumen Schatten | nur noch im Umkreis von 16 m; Räume gegenüber werden nur im sichtbaren Ausschnitt gezeichnet: Buchladen 27 auf 17 Mio. gezeichnete Dreiecke (alle Durchläufe) |
 | 35 | Blumenladen mit winzigen Pflanzen und leeren Töpfen | eigene Größe je Pflanzenart, Wandborde |
+| 36 | Weiße Blendflecke mit schwarzem Kern in der Schulhalle und auf Fensterscheiben (gleiches Bild wie 14) | eingegrenzt auf die Spiegelsonden der Räume: ohne sie ist der Fleck weg. Im Schulviertel entfernt, Spiegelungen kommen aus GI und SSR. Zusätzlich begrenzt: Sonnenscheibe im Himmelsbild (`tools/himmel_kappen.py`), Leuchten aus der globalen Beleuchtung genommen, Lichtpunkt unter dem Lampenschirm |
+| 37 | Fliesensockel lief in Schule und Kinderbad quer durch Türöffnungen | Öffnungen ausgespart |
+| 38 | Turnhallenboden und Gruppenraum zu dunkel, Linoleum braun, Klassenlampen wie in einer Fabrik | heller Sportboden, Linoleum in Grau und Blau, Opalglaskugeln am Messingrohr |
+| 39 | Kindergarten wirkte leer | Wimpelketten, Regenbogen, Sonne und Fische als bemalte Holzfiguren an den Wänden |
+| 40 | Leiter im Rutschenturm stand auf der falschen Seite der Luke, Figur blieb an der Kante hängen | Leiter versetzt; beim Klettern wird die Kante vor der Figur gesucht |
+| 41 | Röhren- und Wellenrutsche starteten nicht, weil die Brüstungsstange im Weg war | Hinsetzen beginnt schon vor der Stange |
+| 42 | Federtiere schaukelten sich bis 86 Grad auf | Schwung begrenzt: Federtier 16, Schaukel 48 Grad |
+| 43 | Rutschenturm: nur 1,2 m Kopfhöhe zwischen den Plattformen, Figur kam von der Kletterwand nicht hinein | obere Plattform von 2,90 auf 3,62 m gehoben; ganzer Weg Wand, Plattform, Leiter, Röhrenrutsche im Test durchlaufen |
+| 44 | Anzeigetafel und Kletterwand vor Hallenfenstern, Turnbank steckte in der Außenwand | Tafel über den Korb gesetzt, Fenster entfernt, Bank versetzt |
+| 45 | Hallenlampen hingen ohne Verbindung unter der Dachschräge | Stangen bis zur Decke |
+| 46 | Fußbälle lagen platt am Boden (Modell enthält auch einen luftleeren Ball) | überall der aufgepumpte Ball |
+| 47 | Baum stand mitten auf dem Weg des Spielplatzes, Spaten stand frei im Sand | Weg gekürzt, Spaten entfernt |
 
-`tools/pruefung.gd`: `main`, `vorort` und `zentrum` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen.
+`tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.

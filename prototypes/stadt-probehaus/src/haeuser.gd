@@ -134,6 +134,8 @@ func _item(n: String, x: float, y: float, z: float, deg: float, o: Dictionary) -
 		_blocks(x, y, z, deg)
 	elif n == "buecher":
 		_books(x, y, z, deg, int(o.get("seed", 1)))
+	elif n in ["globus", "basketball"]:
+		s.special(n, x, y, z, deg, o)
 	elif n == "film":
 		_screen(x, y, z, o.w, o.h)
 	elif not o.get("solid", true) and not o.has("mass"):

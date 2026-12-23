@@ -1,5 +1,5 @@
 extends SceneTree
-## Lädt einen Ort ohne Bild und meldet Fehler: -- <main|vorort|zentrum>
+## Lädt einen Ort ohne Bild und meldet Fehler: -- <main|vorort|zentrum|schule>
 func _init(): _go.call_deferred()
 func _go():
 	var t:=Time.get_ticks_msec()

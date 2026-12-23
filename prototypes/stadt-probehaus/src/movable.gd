@@ -13,6 +13,7 @@ var slide := Vector3.ZERO ## Verschiebung im lokalen Raum (Meter)
 var folded := Vector3.ONE ## Maßstab im offenen Zustand (Schirm, Markise)
 var amount := 0.0
 var _tween: Tween
+var _goal := 0.0
 
 
 func _init() -> void:
@@ -35,6 +36,9 @@ func set_amount(a: float) -> void:
 
 func toggle(seconds := 0.9) -> void:
 	var goal := 0.0 if amount > 0.5 else 1.0
+	if _tween and _tween.is_running(): # noch unterwegs: umkehren
+		goal = 1.0 - _goal
+	_goal = goal
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

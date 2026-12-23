@@ -3,7 +3,7 @@ extends SceneTree
 func _init() -> void: _go.call_deferred()
 func _go() -> void:
 	root.size = Vector2i(320, 180)
-	var s := (load("res://src/main.tscn") as PackedScene).instantiate()
+	var s := (load("res://src/%s.tscn" % (OS.get_environment("ORT") if OS.get_environment("ORT") else "main")) as PackedScene).instantiate()
 	root.add_child(s)
 	var e: Environment = s.env.environment
 	e.sdfgi_enabled = false; e.ssr_enabled = false; e.ssil_enabled = false; e.ssao_enabled = false

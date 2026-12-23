@@ -9,6 +9,10 @@ var rng := RandomNumberGenerator.new()
 
 
 ## Lädt eine Hausdatei; liefert die Wurzel mit einem Knoten je Haus.
+## Spiegelsonde je Raum. Im Schulviertel aus: dort liefen einzelne Sonden über (weiße Flecke), GI und SSR reichen.
+var room_probes := true
+
+
 func load_houses(file: String) -> Node3D:
 	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/%s.json" % file)):
 		data[d.name] = d
@@ -34,7 +38,7 @@ func furnish(d: Dictionary, node: Node3D, frame: Transform3D) -> void:
 		box(r[0], r[1], r[5], r[2], r[3], r[5] + 0.012, r[4], false)
 	for t: Dictionary in d.get("treppen", []):
 		flight(t.x0, t.x1, t.z0, t.z1, t.y0, t.D1)
-	for k: String in d.get("raeume", {}):
+	for k: String in d.get("raeume", {}) if room_probes else {}:
 		var q: Array = d.raeume[k]
 		probe(q[0], q[1], q[4], q[2], q[3], q[5])
 	for a: Dictionary in d.get("aufzuege", []):
@@ -83,7 +87,7 @@ func cull_lamps() -> void:
 		return
 	for l in lamps:
 		var d := l.position - cam.global_position
-		l.visible = d.length() < 22.0 and absf(d.y - 1.0) < 9.0
+		l.visible = d.length() < 22.0 and absf(d.y - 1.0) < 9.0 and not l.has_meta("aus")
 		var shade: bool = l.get_meta("shadow") and d.length() < 7.5
 		if l.shadow_enabled != shade:
 			l.shadow_enabled = shade

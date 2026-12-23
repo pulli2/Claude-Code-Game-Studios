@@ -1,5 +1,5 @@
 extends SceneTree
-## Begehbarkeit und Physik ohne Bild: godot --headless -s tools/pruefung.gd -- <main|vorort|zentrum>
+## Begehbarkeit und Physik ohne Bild: godot --headless -s tools/pruefung.gd -- <main|vorort|zentrum|schule>
 ## Flutet vom Start aus alle Flächen, die die Spielfigur erreicht (Türen gelten als offen, lose Dinge als verschiebbar),
 ## und meldet je Raum den begehbaren Anteil. Danach: umgekippte und durchgefallene lose Gegenstände.
 const CELL := 0.1
@@ -123,6 +123,14 @@ func _rooms(place: String, s: Node3D) -> Array:
 			for k: String in s.data[n[0]].raeume:
 				var r: Array = s.data[n[0]].raeume[k]
 				out.append([n[0] + " " + k, Transform3D(Basis.IDENTITY, Vector3(n[1], 0, 0)), r, r[4]])
+	elif place == "schule":
+		for n: String in ["schule", "kindergarten"]:
+			for k: String in s.data[n].raeume:
+				var r: Array = s.data[n].raeume[k]
+				out.append([n + " " + k, s.frames[n], r, r[4]])
+		for q: Array in [["schule", "Schulhof", [2, 14, 30, 36], s.G], ["schule", "Spielfeld", [33, 27, 46, 37], s.G], ["kindergarten", "Garten", [1, 19, 22, 25], s.G], ["kindergarten", "Terrasse", [11, 11.5, 23, 13.3], -0.05],
+				["spielplatz", "Turmanlage", [2, 3, 14, 11], 0.02], ["spielplatz", "Schaukeln", [18, 3, 25, 8], 0.02], ["spielplatz", "Karussell", [18, 12, 25, 17], 0.02], ["spielplatz", "Plattform", [5.2, 6.2, 6.8, 7.8], 1.52]]:
+			out.append([q[0] + " " + q[1], s.frames[q[0]], q[2], q[3]])
 	else:
 		for q: Array in [["deco", "Halle", [-6, 4, 6, 14], 0.0], ["deco", "Terrasse", [-12, 6.6, 12, 8.6], -1.0], ["glas", "Halle", [-5, 6, 5, 14], 0.0], ["glas", "Aussicht", [-5, 10.5, 5, 14.5], -1.0],
 				["kontor", "Halle", [-6, 1, 6, 11], 0.0], ["kontor", "Redaktion", [-13, 1, 7, 9.5], -1.0], ["kontor", "Chefzimmer", [8.4, 1, 13.6, 9.5], -1.0],

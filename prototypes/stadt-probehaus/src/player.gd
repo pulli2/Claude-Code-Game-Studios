@@ -1,7 +1,9 @@
 class_name StadtPlayer
 extends CharacterBody3D
 ## Einfache Ego-Figur (1,8 m): WASD, Maus, Umschalt = laufen, Leertaste = springen,
-## E = bedienen, linke Maustaste = Gegenstand halten/werfen.
+## E = bedienen oder aufsitzen, linke Maustaste = Gegenstand halten/werfen.
+## Klettern: gegen Leiter, Netz oder Sprossenwand laufen (W hinauf, S hinab, A/D seitlich, Leertaste loslassen).
+## Rutschen: oben auf die Rutsche treten. Schaukel und Karussell: mit W Schwung geben, E steigt ab.
 
 const SPEED := 2.6
 const RUN := 4.6
@@ -12,6 +14,19 @@ var eye: Camera3D
 var held: RigidBody3D
 ## Laufrichtung von außen (Test, Film); leer = Tastatur.
 var auto_dir := Vector3.INF
+## Rutschen als Punktzüge in Weltkoordinaten (oben zuerst).
+var slides: Array[PackedVector3Array] = []
+## Gerät, auf dem die Figur sitzt.
+var ride: Spielgeraet
+var climbing := false
+
+const CLIMB_LAYER := 16
+const EYE := 1.68
+var _slide: PackedVector3Array
+var _slid := 0.0 ## zurückgelegter Weg auf der Rutsche
+var _pace := 0.0
+var _rest := 0.0 ## Sperre nach dem Loslassen oder Rutschen
+var _from: Vector3
 
 
 func _init() -> void:
@@ -56,8 +71,13 @@ func _ray() -> Dictionary:
 
 ## Bedient Tür, Fenster oder Schublade im Blick. Gibt das Teil zurück (oder null).
 func use() -> Movable:
+	if ride:
+		leave()
+		return null
 	var m := _ray().get("collider") as Movable
-	if m:
+	if m is Spielgeraet and (m as Spielgeraet).rideable():
+		mount(m)
+	elif m:
 		m.toggle()
 	return m
 
@@ -75,7 +95,150 @@ func grab() -> RigidBody3D:
 	return held
 
 
+## Setzt die Figur auf den nächsten freien Platz eines Spielgeräts.
+func mount(g: Spielgeraet) -> void:
+	_from = global_position
+	ride = g
+	g.board(global_position)
+	velocity = Vector3.ZERO
+	var look := g.facing()
+	rotation.y = atan2(-look.x, -look.z)
+
+
+func leave() -> void:
+	ride.rider = -1
+	ride = null
+	global_position = _from + Vector3.UP * 0.02
+	velocity = Vector3.ZERO
+	eye.position.y = EYE
+
+
+func _key(k: Key) -> int:
+	return int(Input.is_physical_key_pressed(k))
+
+
+## Eingabe nach vorn (1), zurück (-1); im Test aus auto_dir.
+func _ahead() -> float:
+	if auto_dir == Vector3.INF:
+		return _key(KEY_W) - _key(KEY_S)
+	return 1.0 if auto_dir.length() > 0.1 and auto_dir.dot(-global_basis.z) > 0.5 else 0.0
+
+
+func _ride(dt: float) -> void:
+	rotation.y += ride.turned
+	ride.push(_ahead(), dt)
+	eye.position.y = 0.78
+	global_position = ride.seat()
+
+
+# --- Klettern ---------------------------------------------------------------------------------------
+func _wall(height: float, reach := 0.85) -> Dictionary:
+	var a := global_position + Vector3.UP * height
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a - global_basis.z * reach, CLIMB_LAYER))
+
+
+## Gibt es vor der Figur, zwischen Fuß und Kopf, eine Fläche zum Daraufsteigen?
+func _ledge(ahead: Vector3) -> bool:
+	var a := global_position + ahead * 0.75
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.7, a + Vector3.UP * 0.05, 1, [get_rid()])
+	q.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit.normal.y > 0.7
+
+
+func _climb() -> bool:
+	var go := _ahead()
+	var chest := _wall(1.0, 1.4 if climbing else 0.85) # Netze und Kuppeln weichen nach oben zurück
+	var foot := _wall(0.15)
+	var hit := chest if chest and (chest.normal.y <= 0.72 or not foot) else foot
+	if not hit or hit.normal.y > 0.72 or _rest > 0.0 or (not climbing and go <= 0.0) or (climbing and go < 0.0 and is_on_floor()):
+		climbing = false
+		return false
+	climbing = true
+	var n: Vector3 = hit.normal
+	var flat := Vector3(n.x, 0, n.z).normalized()
+	if auto_dir == Vector3.INF and Input.is_physical_key_pressed(KEY_SPACE):
+		velocity = flat * 2.4 + Vector3.UP * 1.5
+		climbing = false
+		_rest = 0.5
+		return false
+	var up := (Vector3.UP - n * n.y).normalized()
+	if chest or n.y > 0.12: # Wand oder schräges Netz
+		velocity = up * 1.35 * go
+		if auto_dir == Vector3.INF:
+			velocity += global_basis.x * (_key(KEY_D) - _key(KEY_A)) * 0.9
+		var gap := (Vector3(hit.position.x, 0, hit.position.z) - Vector3(global_position.x, 0, global_position.z)).length()
+		velocity -= flat * clampf((gap - 0.42) * 6.0, -1.0, 1.0)
+	elif test_move(global_transform.translated(Vector3.UP * 0.1), -flat * 0.3): # Kante noch vor der Brust oder gar kein Absatz
+		velocity = up * (go if go < 0.0 or _ledge(-flat) else 0.0) * 1.35
+	else:
+		velocity = Vector3.UP * 1.3 * go - flat * 1.1 * maxf(go, 0.0)
+	move_and_slide()
+	return true
+
+
+# --- Rutschen ---------------------------------------------------------------------------------------
+## Wer oben auf eine Rutsche zugeht, setzt sich und rutscht.
+func _find_slide() -> void:
+	if _rest > 0.0 or _ahead() <= 0.0:
+		return
+	for s in slides:
+		var way := ((s[1] - s[0]) * Vector3(1, 0, 1)).normalized()
+		var d := global_position - s[0]
+		var along := d.dot(way)
+		if absf(d.y) < 0.4 and along > -0.6 and along < 0.4 and absf(d.dot(way.cross(Vector3.UP))) < 0.28 and way.dot(-global_basis.z) > 0.6:
+			_slide = s
+			_slid = along
+			_pace = 1.0
+			return
+
+
+func _glide(dt: float) -> void:
+	if _slid < 0.0: # Anlauf: hinsetzen und an die Kante rutschen
+		var way := ((_slide[1] - _slide[0]) * Vector3(1, 0, 1)).normalized()
+		_slid += _pace * dt
+		global_position = global_position.lerp(_slide[0] + way * _slid, minf(1.0, dt * 12.0))
+		eye.position.y = lerpf(eye.position.y, 0.62, minf(1.0, dt * 7.0))
+		return
+	var rest := _slid
+	for i in _slide.size() - 1:
+		var seg := _slide[i + 1] - _slide[i]
+		var l := seg.length()
+		if rest <= l:
+			var dir := seg / l
+			_pace = clampf(_pace + (-dir.y * 9.81 * 0.62 - 0.9 - _pace * 0.12) * dt, 0.5, 6.0)
+			_slid += _pace * dt
+			global_position = _slide[i] + dir * rest
+			eye.position.y = lerpf(eye.position.y, 0.62, minf(1.0, dt * 7.0))
+			var to := atan2(-dir.x, -dir.z)
+			if Vector2(dir.x, dir.z).length() > 0.05:
+				rotation.y = lerp_angle(rotation.y, to, minf(1.0, dt * 5.0))
+			return
+		rest -= l
+	var last := (_slide[-1] - _slide[-2]).normalized()
+	global_position = _slide[-1] + Vector3(last.x, 0, last.z) * 0.35 + Vector3.UP * 0.05
+	velocity = Vector3(last.x, 0, last.z) * _pace * 0.6
+	_slide = PackedVector3Array()
+	_rest = 0.6
+
+
+func sliding() -> bool:
+	return not _slide.is_empty()
+
+
 func _physics_process(dt: float) -> void:
+	_rest = maxf(0.0, _rest - dt)
+	if ride:
+		_ride(dt)
+		return
+	if sliding():
+		_glide(dt)
+		return
+	if eye.position.y != EYE:
+		eye.position.y = move_toward(eye.position.y, EYE, dt * 2.5)
+	if _climb():
+		return
+	_find_slide()
 	var d := auto_dir
 	var run := false
 	if d == Vector3.INF:

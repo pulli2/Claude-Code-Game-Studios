@@ -632,7 +632,7 @@ def pharmacy(H, r, W, c):
 def toys(H, r, W, c):
     x0, y0, x1, y1 = r
     rnd = random.Random(12)
-    st = [("rubber_duck_toy", dict(scale=.8), .24), ("football", dict(first=True), .27), ("dutch_ship_medium", dict(scale=.018), .50), ("chess_set", dict(scale=.7), .42), ("carved_wooden_elephant", {}, .30),
+    st = [("rubber_duck_toy", dict(scale=.8), .24), ("football", dict(only=["inflated"]), .27), ("dutch_ship_medium", dict(scale=.018), .50), ("chess_set", dict(scale=.7), .42), ("carved_wooden_elephant", {}, .30),
           ("gaming_console", dict(scale=.8), .32), ("bronze_whale_statue", dict(scale=.22), .30), ("dirty_football", {}, .27), ("boombox", dict(scale=.5), .42), ("klotz", {}, .30), ("klotz", {}, .30), ("horse_statue_01", {}, .22)]
     for s, a, L in (("W", 1.2, 5.4), ("O", .3, 5.4)):
         col = "lack_rot" if s == "W" else "lack_blau"
@@ -647,7 +647,7 @@ def toys(H, r, W, c):
     o.p("CashRegister_01", .5, -.3, .94, 180)
     o.p("rubber_duck_toy", 1.3, -.3, .94, 200, mass=.1)
     lamps(H, r, "modern_ceiling_lamp_01", 1.7, down=.8)
-    window_goods(H, [("rubber_duck_toy", .24, dict(scale=.8)), ("dutch_ship_medium", .55, dict(scale=.022)), ("football", .26, dict(first=True)), ("carved_wooden_elephant", .3), ("klotz", .3)])
+    window_goods(H, [("rubber_duck_toy", .24, dict(scale=.8)), ("dutch_ship_medium", .55, dict(scale=.022)), ("football", .26, dict(only=["inflated"])), ("carved_wooden_elephant", .3), ("klotz", .3)])
     H.rugs.append([cx - 1.2, 2.5, cx + 1.2, 4.3, "teppich_rot"])
 
 
