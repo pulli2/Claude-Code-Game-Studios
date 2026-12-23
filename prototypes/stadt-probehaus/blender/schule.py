@@ -20,7 +20,9 @@ import wohnhaus as wh  # noqa: E402
 from kit import *  # noqa: E402,F403
 from laeden import BOOKS, kitchen_run, mirror_glass, shelf_props, wall_shelf, walls  # noqa: E402
 from strasse import modern_window  # noqa: E402
-from wohnhaus import GELAENDE, Haus, bath, fit, op, plate, tiles, wall  # noqa: E402
+from wohnhaus import GELAENDE, Haus, bath, fit, op, plate, tiles  # noqa: E402
+import kita as ki  # noqa: E402
+from kita import KF, KS, ausbau, vorhaenge, wall  # noqa: E402
 
 piece = h.piece
 HALF = math.pi / 2
@@ -32,6 +34,7 @@ class Ort_(Haus):
 
     def __init__(self, name, frame="lack_weiss"):
         super().__init__(name, frame)
+        self.oeffnungen, self.extra = [], {}
         self.kletter, self.rutschen, self.anzeige = [], [], None  # ["box", x0..z1, fest?] | ["huelle", Punkte, fest?]; Rutschen als Punktzüge
 
 
@@ -107,7 +110,7 @@ def clock_face(r=.75):
     return b
 
 
-def hooks(n, pitch=.28, seed=0, z=1.35, bags=True, mats=("stoff_rot", "stoff_blau", "stoff_gelb", "stoff_gruen", "stoff_ocker")):
+def hooks(n, pitch=.28, seed=0, z=1.35, bags=True, mats=("stoff_ziegel", "stoff_taube", "stoff_senf", "stoff_salbei", "stoff_leinen")):
     """Hakenleiste mit Turnbeuteln. Ursprung links, Rückseite y = 0."""
     b, r = MeshBuilder(), random.Random(seed)
     b.box(0, -.022, z, n * pitch, 0, z + .11, "eiche")
@@ -532,6 +535,13 @@ def classroom(H, r, z, board, bild, seed, desk_="SchoolDesk_01"):
     shelf_props(q, 3.2 + .5, 1.05, 3, .34, [BOOKS, BOOKS, ("wicker_basket_02", dict(scale=.5), .36), ("ceramic_vase_02", dict(scale=.7), .2), ("wooden_bowl_01", dict(scale=.8), .3)], rnd, .08, x0=.6)
     q.p("potted_plant_04", .9, -.17, 1.055, 0, solid=False)
     q.p("globus", 1.9, -.17, 1.055, 30)
+    ki.set_regal(H, q, 4.35, 3, 2, ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1)), seed)
+    q.p("teil:abakus", 4.75, -.20, .612, 6, solid=False)
+    q.p("potted_plant_04", 5.35, -.20, .612, 0, solid=False)
+    ki.set_buecher(H, q, 6.05, 4, 3, seed)
+    for i in range(5):
+        q.p(f"bild:kind_{(i * 3 + seed) % 7 + 1}", 4.55 + i * .74, -.0, (1.62, 1.55)[i % 2] + .25, 0, w=.56, h=.40, holz=1)
+    H.w(piece("stiftebecher", lambda: ki.farbglaeser(seed), 0), x0 + s * 1.30, r[1] + 2.2, z + .79, .5)
     return W
 
 
@@ -576,18 +586,18 @@ def school():
     R = dict(klasse_a=[A, A, 9.80, y1], halle=[9.96, A, 16.40, y1], lehrer=[16.56, A, 22.0, y1], klasse_b=[22.16, A, xe, y1], flur=[5.96, y2, xe, D - A], wc=[A, y2, 5.80, D - A])
     ys = 4.2                                                   # Antritt der Treppe
     sx0, sx1 = 9.97, 12.61
-    fl = dict(klasse_a="linoleum", klasse_b="linoleum", lehrer="parkett_schraeg", halle="boden_schach", flur="boden_schach", wc="boden_bad")
+    fl = dict(klasse_a="parkett_eiche", klasse_b="parkett", lehrer="parkett_schraeg", halle="boden_schach", flur="boden_schach", wc="boden_bad")
     for k, r in R.items():
         plate(b, r, 0, fl[k])
     b.box(12.7, y1 - .01, -.012, 16.2, y2 + .01, 0, "boden_schach")
-    fl.update(klasse_a="parkett_schraeg", halle="linoleum", flur="linoleum", lehrer="linoleum")
+    fl.update(klasse_a="parkett_schraeg", halle="parkett_eiche", flur="parkett_eiche", lehrer="parkett_eiche")
     for k, r in R.items():
         if k == "halle":
             plate(b, [r[0], r[1], r[2], ys], Z1, fl[k])
             plate(b, [sx1, ys, r[2], r[3]], Z1, fl[k])
         else:
             plate(b, r, Z1, fl[k])
-    b.box(12.9, y1 - .01, Z1 - .012, 16.2, y2 + .01, Z1, "linoleum")
+    b.box(12.9, y1 - .01, Z1 - .012, 16.2, y2 + .01, Z1, "parkett_eiche")
     for k, x, w, z in [(0, 8.75, 1.02, z) for z in (0, Z1)] + [(0, 17.6, 1.02, z) for z in (0, Z1)] + [(0, 23.2, 1.02, z) for z in (0, Z1)]:
         b.box(x - w / 2, y1 - .01, z - .012, x + w / 2, y2 + .01, z, "eiche")
     for z in (0, Z1):
@@ -595,6 +605,15 @@ def school():
     for r in ([A, A, 9.96, D - A], [9.96, A, 16.48, ys - .0], [sx1, ys, 16.48, y1 + .1], [9.96, y1, xe, D - A], [16.48, A, xe, y1]):
         b.box(r[0], r[1], C1, r[2], r[3], Z1 - .015, "decke")
     b.box(A, A, C2, xe, D - A, C2 + .25, "decke")
+    ausbau(H, b, R["klasse_a"], 0, C1, .80, "k_salbei")
+    ausbau(H, b, R["klasse_b"], 0, C1, .80, "k_taube")
+    ausbau(H, b, R["klasse_b"], Z1, C2, .80, "k_senf")
+    ausbau(H, b, R["lehrer"], 0, C1, .80, "eiche_dunkel", "eiche_dunkel", "eiche_dunkel")
+    ausbau(H, b, R["klasse_a"], Z1, C2, .80, "eiche_dunkel", "eiche_dunkel", "eiche_dunkel", beams=[("y", y) for y in (2.3, 4.2, 6.1, 8.0)], beam="eiche_dunkel")
+    ausbau(H, b, R["lehrer"], Z1, C2, .80, "k_creme", "eiche", beams=[("y", y) for y in (1.7, 4.3, 5.4, 7.9)], beam="eiche")
+    weg = [("W", ys - A - .1, 9), ("N", 0, 2.75)]
+    ausbau(H, b, R["halle"], 0, C1, .95, "k_salbei_dunkel", "eiche_dunkel", "eiche_dunkel", crown=0, skip=weg)
+    ausbau(H, b, R["halle"], Z1, C2, .95, "k_salbei_dunkel", "eiche_dunkel", "eiche_dunkel", skip=weg, beams=[("y", y) for y in (1.4, 3.4, 5.4, 8.2)], beam="eiche_dunkel")
     H.w(to_mesh(b, "mauern"))
     s, ye, zm = h.stairs(sx0, sx1, ys, 0, Z1, y1, True)
     H.z(to_mesh(s, "treppe"))
@@ -750,11 +769,11 @@ def school():
     classroom(H, R["klasse_b"], 0, "W", "tafel_2", 12)
     classroom(H, R["klasse_b"], Z1, "W", "tafel_1", 13)
     w = walls(H, R["klasse_a"])
-    w["N"].p("bild:alphabet", 2.6, 0, 1.9, 0, w=1.9, h=1.32)
-    w["N"].p("bild:kind_2", 4.7, 0, 2.05, 0, w=.56, h=.40)
-    w["N"].p("bild:kind_4", 4.7, 0, 1.55, 0, w=.56, h=.40)
-    w["N"].p("bild:kind_7", 5.5, 0, 2.05, 0, w=.56, h=.40)
-    w["N"].p("bild:kind_1", 5.5, 0, 1.55, 0, w=.56, h=.40)
+    w["N"].p("bild:alphabet", 2.6, 0, 1.9, 0, w=1.9, h=1.32, holz=1)
+    w["N"].p("bild:kind_2", 4.7, 0, 2.05, 0, w=.56, h=.40, holz=1)
+    w["N"].p("bild:kind_4", 4.7, 0, 1.55, 0, w=.56, h=.40, holz=1)
+    w["N"].p("bild:kind_7", 5.5, 0, 2.05, 0, w=.56, h=.40, holz=1)
+    w["N"].p("bild:kind_1", 5.5, 0, 1.55, 0, w=.56, h=.40, holz=1)
     w["N"].p("wall_clock", 7.0, 0, 2.6, 0, mode="wall")
     w = walls(H, R["klasse_b"])
     w["N"].p("bild:karte", 5.4, 0, 1.95, 0, w=2.6, h=1.57)
@@ -765,9 +784,10 @@ def school():
     w["N"].p("bild:alphabet", 4.0, 0, 1.95, 0, w=1.9, h=1.32)
     w["N"].p("wall_clock", 8.2, 0, 2.6, 0, mode="wall")
     for r, z, zc in ((R["klasse_a"], 0, C1), (R["klasse_b"], 0, C1), (R["klasse_b"], Z1, C2)):
+        vorhaenge(H, r, z, zc, "leinen_natur")
         for x in (.28, .74):
             for y in (.28, .74):
-                H.lamp("hanging_industrial_lamp", r[0] + (r[2] - r[0]) * x, r[1] + (r[3] - r[1]) * y, zc, 1.15, 7.0, 1.2)
+                H.lamp("hanging_industrial_lamp", r[0] + (r[2] - r[0]) * x, r[1] + (r[3] - r[1]) * y, zc, .75, 7.0, 1.2)
     # Heizkörper unter den Fenstern
     for z in (0, Z1):
         for x in (3.35, 6.95, 20.5, 25.3, 28.9):
@@ -811,7 +831,13 @@ def school():
         H.lamp("modern_ceiling_lamp_01", 4.4, 11.0, zc, 1.0, 5.0)
         H.p("metal_trash_can", 5.4, 12.2, z, 0, only=["trash_can", "handle_left", "handle_right"], scale=.7)
     # Lehrerzimmer
+    vorhaenge(H, R["lehrer"], 0, C1, "leinen_natur")
+    vorhaenge(H, R["lehrer"], Z1, C2, "leinen_natur")
+    vorhaenge(H, R["klasse_a"], Z1, C2, "leinen_senf")
+    vorhaenge(H, R["halle"], Z1, C2, "leinen_senf")
     q = walls(H, R["lehrer"])
+    for y, n, w_, hh in ((4.55, "gemaelde_1", .62, .46), (5.40, "gemaelde_3", .80, .60), (6.30, "gemaelde_4", .62, .46), (7.7, "karte", 1.5, .91)):
+        H.p("bild:" + n, 16.56, y, 1.85, 90, w=w_, h=hh, holz=1)
     H.w(piece("lehrertisch", lambda: mo.table(3.0, 1.2, .76, "eiche", "eiche_dunkel"), .003), 19.3, 4.6, 0, HALF)
     for y in (3.6, 4.6, 5.6):
         H.p("dining_chair_02", 18.35, y, 0, 90, mass=5.0)
@@ -822,14 +848,17 @@ def school():
     H.p("classic_laptop", 19.05, 5.75, .762, 90, scale=.9)
     q["O"].fix(piece("lehrerregal", lambda: wall_shelf(3.0, 2.2, .34, "eiche_dunkel", 5, .1), .002), 1.0, 0)
     shelf_props(q["O"], 4.0, 2.2, 5, .34, [BOOKS, BOOKS, BOOKS, ("ceramic_vase_01", dict(scale=.6), .22), ("cardboard_box_01", dict(scale=.42), .34)], random.Random(5), .1, x0=1.08)
+    H.p("vintage_cabinet_01", 16.95, 7.75, 0, 90)
+    H.p("pachira_aquatica_01", 21.4, .95, .30, 0, only=["_bark_d", "_leaves_d"], scale=.8, solid=False)
+    H.p("planter_pot_clay", 21.4, .95, 0, 0, scale=1.1)
     H.p("CoffeeCart_01", 21.2, 2.2, 0, -90, scale=.8)
     H.p("sofa_02", 17.2, 5.3, 0, 90)
     H.p("potted_plant_01", 17.1, 1.0, 0, 0)
     H.w(piece("pinnwand_klein", lambda: frame_board(1.6, 1.0, "eiche", False, "kork"), .003), 16.56, 2.6, 1.3, HALF)
     H.p("bild:einmaleins", 16.585, 2.4, 1.8, 90, w=.55, h=.61)
     H.p("wall_clock", 19.9, y1, 2.5, 0, mode="wall")
-    H.lamp("hanging_industrial_lamp", 19.3, 3.6, C1, 1.3, 7.0, 1.2)
-    H.lamp("hanging_industrial_lamp", 19.3, 6.4, C1, 1.3, 7.0, 1.2)
+    H.lamp("hanging_industrial_lamp", 19.3, 3.6, C1, .85, 7.0, 1.2)
+    H.lamp("hanging_industrial_lamp", 19.3, 6.4, C1, .85, 7.0, 1.2)
     H.rugs.append([18.0, 2.7, 20.6, 6.5, "teppich_blau", 0])
     # Bibliothek
     r = R["klasse_a"]
@@ -849,12 +878,13 @@ def school():
     H.p("mid_century_lounge_chair", 1.4, 6.6, Z1, 60)
     H.p("modern_arm_chair_01", 1.4, 8.2, Z1, 120)
     H.p("side_table_01", 2.4, 7.5, Z1, 0, scale=.8)
-    H.rugs += [[1.0, 6.0, 3.9, 8.7, "teppich", Z1], [4.6, 5.6, 7.6, 8.0, "teppich_rot", Z1]]
-    for x, y, m in ((5.2, 6.3, "stoff_blau"), (6.2, 7.3, "stoff_gelb"), (6.9, 6.2, "stoff_gruen")):
-        H.w(piece("sitzsack_" + m, lambda: bean_bag(m), 0), x, y, Z1 + .01, x)
+    H.rugs += [[1.0, 6.0, 3.9, 8.7, "teppich", Z1]]
+    H.z(piece("rundteppich_bib", lambda: ki.rundteppich(1.45, ("wolle_ziegel", "wolle_creme", "wolle_ziegel", "wolle_creme", "wolle_senf", "wolle_ziegel")), 0), 6.1, 6.75, Z1 + .001)
+    for x, y, m in ((5.2, 6.3, "stoff_taube"), (6.2, 7.5, "stoff_senf"), (6.9, 6.2, "stoff_salbei")):
+        H.w(piece("sitzsack_" + m, lambda: ki.sitzsack(m), 0), x, y, Z1 + .01, x)
     H.p("bild:gemaelde_2", A, 6.3, Z1 + 1.9, 90, w=.9, h=.66)
     for x, y in ((3.0, 3.4), (6.0, 3.4), (2.4, 7.4), (7.0, 7.2)):
-        H.lamp("hanging_industrial_lamp", x, y, C2, 1.1, 6.5, 1.2)
+        H.lamp("hanging_industrial_lamp", x, y, C2, .7, 6.5, 1.2)
     # Naturkunde
     r = R["lehrer"]
     q = walls(H, r, Z1)
@@ -866,7 +896,7 @@ def school():
     H.p("vintage_microscope", 19.9, 5.6, Z1 + .862, 170, solid=False)
     H.p("chemistry_set", 19.4, 3.0, Z1 + .862, 0, solid=False)
     H.p("magnifying_glass_01", 18.6, 5.5, Z1 + .862, 40, solid=False)
-    q["O"].fix(piece("sammlung", lambda: wall_shelf(3.6, 2.2, .40, "kiefer", 5, .1), .002), 2.6, 0)
+    q["O"].fix(piece("sammlung", lambda: wall_shelf(3.6, 2.2, .40, "eiche", 5, .1), .002), 2.6, 0)
     items = [("bronze_whale_statue", dict(scale=.55), .44), ("horse_statue_01", dict(scale=.7), .30), ("carved_wooden_elephant", {}, .30), ("vintage_binocular", {}, .3), ("marble_bust_01", dict(scale=.55), .24), ("ceramic_vase_03", dict(scale=.6), .22), BOOKS]
     items = [i for i in items if i[0] != "vintage_binocular"]
     shelf_props(q["O"], 6.2, 2.2, 5, .40, items, random.Random(9), .1, x0=2.7, skip=.05)
@@ -875,15 +905,24 @@ def school():
     H.w(piece("tafelgrund", lambda: _panel(1.8, .9, "tafel"), 0), 16.562, A + 4.2, Z1 + 1.0, HALF)
     H.p("filmstrip_projector_8mm", 17.5, 7.9, Z1 + .80, 180, solid=False)
     H.w(piece("filmtisch", lambda: mo.table(.7, .5, .80, "eiche", "eiche"), .003), 17.5, 7.9, Z1, HALF)
+    H.p("vintage_cabinet_01", 16.95, 3.1, Z1, 90)
+    H.p("bild:gemaelde_3", 16.56, 7.7, Z1 + 1.8, 90, w=.9, h=.68, holz=1)
     H.p("projector_screen", 17.5, 1.3, Z1, 180, solid=False)
     H.p("pachira_aquatica_01", 21.4, 1.0, Z1 + .30, 0, only=["_bark_d", "_leaves_d"], scale=.9, solid=False)
     H.p("planter_pot_clay", 21.4, 1.0, Z1, 0, scale=1.15)
-    H.lamp("hanging_industrial_lamp", 19.2, 3.0, C2, 1.3, 7.0, 1.2)
-    H.lamp("hanging_industrial_lamp", 19.2, 6.4, C2, 1.3, 7.0, 1.2)
+    H.lamp("hanging_industrial_lamp", 19.2, 3.0, C2, .85, 7.0, 1.2)
+    H.lamp("hanging_industrial_lamp", 19.2, 6.4, C2, .85, 7.0, 1.2)
     # Obere Halle
+    for y, n in ((5.6, "gemaelde_2"), (7.5, "gemaelde_5")):     # über dem Treppenlauf
+        H.p("bild:" + n, 9.96, y, Z1 + 1.85, 90, w=1.35, h=1.0, holz=1)
     H.p("Sofa_01", 15.2, 1.1, Z1, 180)
     H.p("potted_plant_02", 10.6, 1.0, Z1, 0)
-    H.p("wooden_display_shelves_01", 10.25, 2.7, Z1, 90)
+    q = walls(H, R["halle"], Z1)
+    q["W"].fix(piece("hallenvitrine", lambda: wall_shelf(2.4, 2.2, .34, "eiche_dunkel", 5, .1), .002), 1.2, 0)
+    shelf_props(q["W"], 3.6, 2.2, 5, .34, [BOOKS, BOOKS, ("ceramic_vase_03", dict(scale=.6), .22), ("horse_statue_01", dict(scale=.7), .30), ("carved_wooden_elephant", {}, .30)], random.Random(31), .1, x0=1.28)
+    H.rugs += [[12.2, 1.5, 16.0, 3.5, "teppich", Z1], [13.2, 4.6, 15.2, 8.7, "teppich", Z1]]
+    H.p("coffee_table_round_01", 14.5, 2.5, Z1, 0)
+    H.p("modern_arm_chair_01", 12.7, 2.6, Z1, 90)
     H.p("painted_wooden_bench", 16.05, 7.7, Z1, -90)
     for i, n in enumerate(("kind_5", "kind_6", "kind_7")):
         H.p("bild:" + n, 16.40, 7.0 + i * .72, Z1 + 1.75, -90, w=.56, h=.40)
@@ -926,17 +965,6 @@ def bell_cord():
 def _panel(w, hh, m):
     b = MeshBuilder()
     b.box(-w / 2, -.012, 0, w / 2, 0, hh, m)
-    return b
-
-
-def bean_bag(m):
-    b = MeshBuilder()
-    r = random.Random(m)
-    rings = []
-    for k, z in ((.70, 0), (.98, .06), (1.0, .18), (.86, .34), (.55, .48), (.22, .56), (.06, .58)):
-        rg = ellipse_ring(.06 * z, .10 * z, .42 * k, .42 * k, z, 2.0, 28)
-        rings.append([(x + .012 * math.sin(i * 1.3 + z * 9), y + .012 * math.cos(i * 1.7), zz + (.02 * math.sin(i * .9) if .1 < z < .5 else 0)) for i, (x, y, zz) in enumerate(rg)])
-    loft(b, rings, m)
     return b
 
 
@@ -1115,11 +1143,6 @@ def school_gate(w, hh):
 
 
 # ---- Kindergarten ----------------------------------------------------------------------------------------------------
-def kids_table(l, w, top):
-    b = mo.table(l, w, .50, top, "kiefer")
-    return b
-
-
 def cubbies(n, seed):
     """Garderobe: Bank mit Fächern, Haken, Taschen und Symbolschildern."""
     b, p = MeshBuilder(), .30
@@ -1138,12 +1161,12 @@ def cubbies(n, seed):
     b.add(hooks(n, p, seed, .98), Matrix.Translation((0, -.012, 0)))
     r = random.Random(seed)
     for i in range(n):                                         # Symbole an jedem Platz
-        x, m = (i + .5) * p, FARBEN[(i + seed) % 4]
+        x, m = (i + .5) * p, KF[(i + seed) % 4]
         q = r.choice((4, 3, 24, 5, 6))
         a0 = r.random()
         b.prism([(x + .04 * math.cos(a0 + math.tau * k / q), 1.17 + .04 * math.sin(a0 + math.tau * k / q)) for k in range(q)], [], .012, .022, front(), m)
         if r.random() < .6:
-            m = r.choice(("stoff_rot", "stoff_blau", "stoff_gelb", "stoff_gruen"))
+            m = r.choice(("stoff_ziegel", "stoff_taube", "stoff_senf", "stoff_salbei"))
             b.box(x - .10, -.20, 1.251, x + .10, -.04, 1.30 + r.random() * .06, m)
     return b
 
@@ -1164,34 +1187,19 @@ def play_kitchen(H, o, x):
         b.tube([(.82, -.05, .545), (.82, -.05, .66), (.82, -.10, .69), (.82, -.15, .65)], .009, "messing", 8)
         for i in range(4):
             k = MeshBuilder()
-            k.lathe([(.016, 0), (.014, .018), (.002, .02)], 0, 0, FARBEN[i], 10)
+            k.lathe([(.016, 0), (.014, .018), (.002, .02)], 0, 0, KF[i], 10)
             b.add(k, Matrix.Translation((.09 + i * .12, -.012, .70)) @ Matrix.Rotation(HALF, 4, "X"))
         return b
     o.fix(piece("kinderkueche", body, .002), x, 0)
     def oven():
-        b = front_panel(.50, .40, "lack_rot", None, False)
+        b = front_panel(.50, .40, "k_ziegel", None, False)
         b.box(.08, -.026, .10, .42, -.019, .32, "lack_schwarz")
         return b
     o.move(piece("kinderofen", oven, .003), x + .025, -.34, .06, ("kipp", 85))
-    o.move(piece("kinderschrank", lambda: front_panel(.50, .40, "lack_gelb", "r"), .003), x + 1.075, -.34, .06, ("dreh", 100))
+    o.move(piece("kinderschrank", lambda: front_panel(.50, .40, "k_senf", "r"), .003), x + 1.075, -.34, .06, ("dreh", 100))
     o.p("brass_pot_01", x + .16, -.19, .556, 0, scale=.5, solid=False)
     o.p("food_apple_01", x + .82, -.2, .552, 0, scale=.8, mass=.12)
     o.p("lemon", x + .74, -.17, .552, 50, scale=.8, mass=.1)
-
-
-def doll_house():
-    b = MeshBuilder()
-    w, d, m = .80, .34, "lack_creme"
-    for z in (.0, .30, .60):
-        b.box(0, -d, z, w, 0, z + .012, "kiefer")
-    for x in (0, .39, w - .012):
-        b.box(x, -d, .012, x + .012, 0, .60, m)
-    b.box(0, -.01, 0, w, 0, .60, "wand_rosa")
-    b.prism([(-.05, .60), (w + .05, .60), (w / 2, .92)], [[(.10, .625), (w / 2, .87), (w - .10, .625)]], 0, d, lambda u, v, e: (u, -e, v), "lack_rot")
-    b.box(.08, -.012, .10, .22, -.010, .24, "lack_blau")
-    for x0, z0, x1, y0, y1, z1, c in ((.06, .312, .26, -.26, -.08, .37, "stoff_blau"), (.06, .312, .10, -.26, -.08, .42, "kiefer"), (.52, .012, .70, -.22, -.12, .10, "kiefer"), (.50, .312, .74, -.16, -.03, .40, "stoff_rot"), (.10, .012, .20, -.10, -.02, .16, "lack_weiss")):
-        b.box(x0, y0, z0, x1, y1, z1, c)
-    return b
 
 
 def tipi():
@@ -1202,7 +1210,7 @@ def tipi():
     P = [(R * math.cos(math.tau * (i + .5) / n - HALF), R * math.sin(math.tau * (i + .5) / n - HALF)) for i in range(n)]
     for x, y in P:
         b.tube([(x * 1.03, y * 1.03, 0), (-x * .16, -y * .16, H_ * 1.16)], .012, "kiefer", 8)
-    mats = ("stoff_gelb", "stoff_weiss")
+    mats = ("stoff_senf", "stoff_weiss")
     for i in range(n):
         a, c = P[i], P[(i + 1) % n]
         front_ = i == n - 1
@@ -1220,29 +1228,6 @@ def tipi():
     return b
 
 
-def rocking_horse():
-    """Schaukelpferd, Kopf nach -y."""
-    b = MeshBuilder()
-    for s in (-1, 1):
-        x = s * .13
-        pts = [(.52 * math.sin(math.radians(a)) * 1.05, .62 - .60 * math.cos(math.radians(a))) for a in range(-52, 53, 8)]
-        up = [(p[0], p[1] + .045) for p in reversed(pts)]
-        b.prism(pts + up, [], x - .014, x + .014, side(), "lack_rot")
-        for y0, y1 in ((-.24, -.17), (.25, .18)):
-            b.prism([(y0 - .025, .10), (y0 + .025, .10), (y1 + .03, .40), (y1 - .03, .40)], [], x - .014, x + .014, side(), "kiefer")
-    b.box(-.13, -.04, .055, .13, .02, .075, "kiefer")
-    body = [ellipse_ring(0, 0, r, r * 1.15, z, 2.2, 20) for r, z in ((.05, -.32), (.105, -.27), (.12, -.05), (.115, .15), (.10, .26), (.05, .31))]
-    q = MeshBuilder()
-    loft(q, body, "kiefer")
-    b.add(q, Matrix.Translation((0, 0, .47)) @ Matrix.Rotation(-HALF, 4, "X"))
-    b.prism([(-.20, .50), (-.34, .74), (-.52, .66), (-.55, .73), (-.40, .90), (-.30, .92), (-.16, .70), (-.10, .56)], [], -.04, .04, side(), "kiefer")
-    b.prism([(-.29, .93), (-.10, .62), (-.05, .60), (-.20, .96)], [], -.02, .02, side(), "stoff_ocker")
-    b.box(-.12, -.10, .575, .12, .14, .605, "leder")
-    b.tube([(-.17, -.34, .77), (.17, -.34, .77)], .014, "lack_rot", 8)
-    b.tube([(0, .28, .52), (0, .38, .44), (0, .40, .28)], .024, "stoff_ocker", 8)
-    return b
-
-
 def loft_platform():
     """Spielpodest 2,4 x 1,7 m, Höhe 1,14 m: Treppe links, Rutsche rechts, Höhle darunter. Ursprung linke hintere Ecke, Front -y."""
     b, w, d, z = MeshBuilder(), 2.4, 1.7, 1.14
@@ -1256,20 +1241,20 @@ def loft_platform():
         n = 18
         for i in range(n):
             x = x0 + (i + .5) * (x1 - x0) / n
-            b.box(x - .012, y0 + .008, z + .20, x + .012, y1 - .008, z + .81, FARBEN[i % 4])
+            b.tube([(x, (y0 + y1) / 2, z + .20), (x, (y0 + y1) / 2, z + .81)], .011, "kiefer", 10)
     for x in (.02, w - .06):                                   # Seiten offen für Treppe und Rutsche
         for q in (.16, .80):
             b.box(x, -.55 if x < 1 else -.50, z + q, x + .04, -.08, z + q + .05, "eiche")
         for i in range(3):
             y = -.45 + i * .13
-            b.box(x + .008, y - .012, z + .20, x + .032, y + .012, z + .81, FARBEN[i])
+            b.tube([(x + .02, y, z + .20), (x + .02, y, z + .81)], .011, "kiefer", 10)
     for i in range(5):                                         # Stufen außen links, 19 cm
         b.box(-1.25 + i * .25, -1.62, 0, -1.0 + i * .25, -.62, (i + 1) * .19, "kiefer")
         b.box(-1.25 + i * .25 - .01, -1.62, (i + 1) * .19 - .025, -1.0 + i * .25, -.62, (i + 1) * .19 + .0, "eiche")
     return b
 
 
-SLIDE_K = [(2.38, 1.16), (2.62, 1.10), (3.60, .34), (3.95, .22), (4.35, .20)]
+SLIDE_K = [(round(p[0], 3), round(p[2], 3)) for p in ki.smooth([(2.38, 0, 1.16), (2.62, 0, 1.10), (3.00, 0, .84), (3.45, 0, .46), (3.80, 0, .26), (4.10, 0, .205), (4.35, 0, .20)], 5)]
 
 
 def slide(profile, w, mat, rim=.16, rimmat=None, base=None):
@@ -1300,7 +1285,7 @@ def bunting(ends, sag=.30, n=None):
     for i in range(n):
         p, q = at((i + .12) / n), at((i + .88) / n)
         m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + .012 * (-1) ** i, (p[2] + q[2]) / 2 - .24)
-        mat = ("stoff_rot", "stoff_gelb", "stoff_blau", "stoff_gruen")[i % 4]
+        mat = ("stoff_ziegel", "stoff_senf", "stoff_taube", "stoff_salbei")[i % 4]
         b.face([p, m, q], mat)
         b.face([(q[0], q[1] - .002, q[2]), (m[0], m[1] - .002, m[2]), (p[0], p[1] - .002, p[2])], mat)
     return b
@@ -1315,7 +1300,7 @@ def rainbow():
     """Regenbogen aus bemaltem Sperrholz mit zwei Wolken."""
     b = MeshBuilder()
     arc = lambda r, a0, a1, n=18: [(r * math.cos(a0 + (a1 - a0) * i / n), r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
-    for i, m in enumerate(("lack_rot", "lack_orange", "lack_gelb", "lack_gruen", "lack_blau")):
+    for i, m in enumerate(("k_ziegel", "k_ziegel_hell", "k_senf", "k_salbei", "k_taube")):
         r = .52 - i * .07
         b.prism(arc(r, 0, math.pi) + arc(r - .068, math.pi, 0), [], .002, .016, upright(), m)
     for s in (-1, 1):
@@ -1327,15 +1312,15 @@ def rainbow():
 def wall_sun():
     b = MeshBuilder()
     c = [(.24 * math.cos(math.tau * i / 32), .24 * math.sin(math.tau * i / 32)) for i in range(32)]
-    b.prism(c, [], .002, .022, upright(), "lack_gelb")
+    b.prism(c, [], .002, .022, upright(), "k_senf")
     for i in range(12):
         a = math.tau * i / 12
         r = .46 if i % 2 else .39
         q = [(.27 * math.cos(a - .15), .27 * math.sin(a - .15)), (r * math.cos(a), r * math.sin(a)), (.27 * math.cos(a + .15), .27 * math.sin(a + .15))]
-        b.prism(q, [], .002, .014, upright(), "lack_orange" if i % 2 else "lack_gelb")
+        b.prism(q, [], .002, .014, upright(), "k_ziegel_hell" if i % 2 else "k_senf")
     for s in (-1, 1):
         b.prism([(s * .085 + .022 * math.cos(math.tau * i / 14), .06 + .030 * math.sin(math.tau * i / 14)) for i in range(14)], [], .022, .025, upright(), "schmiedeeisen")
-    b.tube([(.12 * math.cos(a), -.024, -.02 + .12 * math.sin(a)) for a in [math.pi + .5 + (math.pi - 1.0) * i / 12 for i in range(13)]], .007, "lack_rot", 6)
+    b.tube([(.12 * math.cos(a), -.024, -.02 + .12 * math.sin(a)) for a in [math.pi + .5 + (math.pi - 1.0) * i / 12 for i in range(13)]], .007, "k_ziegel", 6)
     return b
 
 
@@ -1351,42 +1336,56 @@ def wall_fish(m, fin):
     return b
 
 
+def _slide_foot():
+    b = MeshBuilder()
+    for y in (-.26, .22):
+        b.box(-.035, y, 0, .035, y + .04, .168, "kiefer")
+    b.box(-.035, -.22, .03, .035, .22, .07, "kiefer")
+    return b
+
+
 def kindergarten():
-    H = Ort_("kindergarten", "lack_blau")
+    H = Ort_("kindergarten", "k_taube")
     W, D, A, I, C, ZE = 24.0, 11.0, .36, .12, 2.85, 3.20
     out = "putz_neu_ocker"
     b, G = MeshBuilder(), GELAENDE - .3
     b.box(-.03, -.03, G, W + .03, D + .03, -.02, "stein_grau")
-    FE = lambda u, w=1.6, z=.47, hh=1.95, m="lack_blau": op(u, w, z, hh, m=m)
+    FE = lambda u, w=1.6, z=.47, hh=1.95, m="k_taube": op(u, w, z, hh, m=m)
     XC = 12.0
     top = [(W, ZE), (14.6, ZE), (14.6, ZE + .25), (XC, ZE + 2.45), (9.4, ZE + .25), (9.4, ZE), (0, ZE)]
-    wall(H, b, (0, 0), (W, 0), -.02, ZE, [FE(1.9, m="lack_rot"), FE(4.7, m="lack_gelb"), FE(7.5, m="lack_gruen"), op(XC, 2.0, .02, 2.55, "frei"),
-         FE(16.0, 1.2, 1.05, 1.35, "lack_rot"), FE(18.0, 1.2, 1.05, 1.35, "lack_gelb"), FE(21.4, 1.2, 1.35, 1.05, "lack_gruen")], out, "wand_familie", A, "lack_weiss", top=top)
-    double_door(H, (XC, 0, 0), 0, 2.0, 2.55, "lack_blau", A, .38, 2)
+    wall(H, b, (0, 0), (W, 0), -.02, ZE, [FE(1.9, m="k_ziegel"), FE(4.7, m="k_senf"), FE(7.5, m="k_salbei"), op(XC, 2.0, .02, 2.55, "frei"),
+         FE(16.0, 1.2, 1.05, 1.35, "k_ziegel"), FE(18.0, 1.2, 1.05, 1.35, "k_senf"), FE(21.4, 1.2, 1.35, 1.05, "k_salbei")], out, "wand_sonne", A, "lack_weiss", top=top)
+    double_door(H, (XC, 0, 0), 0, 2.0, 2.55, "k_taube", A, .38, 2)
     t35 = math.tan(PI35)
     gb = lambda: [(D, ZE), (D / 2, ZE + D / 2 * t35), (0, ZE)]
-    wall(H, b, (W, 0), (W, D), -.02, ZE, [FE(5.4, m="lack_rot"), FE(8.4, m="lack_blau")], out, "wand_kind", A, "lack_weiss", top=gb())
-    wall(H, b, (W, D), (0, D), -.02, ZE, [op(W - 19.3, 4.8, .02, 2.35, "schiebe", lauf=1, m="lack_weiss"), op(W - XC, 1.9, .02, 2.45, "frei"), FE(W - 3.0, 1.5, m="lack_gelb"), FE(W - 6.6, 1.5, m="lack_rot")], out, "wand_kind", A, "lack_weiss")
-    double_door(H, (XC, D, 0), math.pi, 1.9, 2.45, "lack_blau", A, .30, 2)
-    wall(H, b, (0, D), (0, 0), -.02, ZE, [FE(D - 3.7, 1.6, m="lack_gruen"), FE(D - 8.8, 1.2, 1.0, 1.4, "lack_blau")], out, "wand_bad_gelb", A, "lack_weiss", top=gb())
+    wall(H, b, (W, 0), (W, D), -.02, ZE, [FE(5.4, m="k_ziegel"), FE(8.4, m="k_taube")], out, "wand_fische", A, "lack_weiss", top=gb())
+    wall(H, b, (W, D), (0, D), -.02, ZE, [op(W - 19.3, 4.8, .02, 2.35, "schiebe", lauf=1, m="lack_weiss"), op(W - XC, 1.9, .02, 2.45, "frei"), FE(W - 3.0, 1.5, m="k_senf"), FE(W - 6.6, 1.5, m="k_ziegel")], out, "wand_fische", A, "lack_weiss")
+    double_door(H, (XC, D, 0), math.pi, 1.9, 2.45, "k_taube", A, .30, 2)
+    wall(H, b, (0, D), (0, 0), -.02, ZE, [FE(D - 3.7, 1.6, m="k_salbei"), FE(D - 8.8, 1.2, 1.0, 1.4, "k_taube")], out, "wand_sonne", A, "lack_weiss", top=gb())
     zi, xe, ye = C + .02, W - A, D - A
     dr = lambda u, deg=88, w=.98, hh=2.1: op(u, w, 0, hh, "innen", deg=deg)
-    FL = "wand_familie"
-    wall(H, b, (9.2, A), (9.2, 7.06), 0, zi, [dr(5.4 - A)], FL, "wand_bad_gelb", I)
-    wall(H, b, (9.2, 7.06), (9.2, ye), 0, zi, [dr(8.6 - 7.06)], FL, "wand_blau", I)
+    FL = "wand_sonne"
+    wall(H, b, (9.2, A), (9.2, 7.06), 0, zi, [dr(5.4 - A)], FL, "wand_sonne", I)
+    wall(H, b, (9.2, 7.06), (9.2, ye), 0, zi, [dr(8.6 - 7.06)], FL, "wand_ruhe", I)
     wall(H, b, (14.92, A), (14.92, 3.84), 0, zi, [dr(2.6 - A, -88)], "wand_weiss", FL, I)
-    wall(H, b, (14.92, 3.84), (14.92, ye), 0, zi, [dr(6.0 - 3.84, -88)], "wand_kind", FL, I)
-    wall(H, b, (A, 7.0), (9.08, 7.0), 0, zi, [], "wand_bad_gelb", "wand_blau", I)
-    wall(H, b, (14.92, 3.78), (19.26, 3.78), 0, zi, [], "wand_weiss", "wand_kind", I)
-    wall(H, b, (19.26, 3.78), (xe, 3.78), 0, zi, [dr(22.6 - 19.26)], "wand_weiss", "wand_kind", I)
+    wall(H, b, (14.92, 3.84), (14.92, ye), 0, zi, [dr(6.0 - 3.84, -88)], "wand_fische", FL, I)
+    wall(H, b, (A, 7.0), (9.08, 7.0), 0, zi, [], "wand_sonne", "wand_ruhe", I)
+    wall(H, b, (14.92, 3.78), (19.26, 3.78), 0, zi, [], "wand_weiss", "wand_fische", I)
+    wall(H, b, (19.26, 3.78), (xe, 3.78), 0, zi, [dr(22.6 - 19.26)], "wand_weiss", "wand_fische", I)
     wall(H, b, (19.32, A), (19.32, 3.78), 0, zi, [], "wand_weiss", "wand_weiss", I)
     R = dict(gruppe_sonne=[A, A, 9.08, 7.0], ruheraum=[A, 7.12, 9.08, ye], halle=[9.2, A, 14.8, ye], kueche=[14.92, A, 19.2, 3.78], kinderbad=[19.32, A, xe, 3.78], gruppe_fische=[14.92, 3.90, xe, ye])
-    for k, m in dict(gruppe_sonne="linoleum_blau", ruheraum="teppich_blau", halle="boden_terra", kueche="boden_kueche", kinderbad="boden_bad", gruppe_fische="sportboden").items():
+    for k, m in dict(gruppe_sonne="parkett_eiche", ruheraum="teppich_blau", halle="boden_terra", kueche="boden_kueche", kinderbad="boden_bad", gruppe_fische="parkett_eiche").items():
         plate(b, R[k], 0, m)
     for x, y in ((9.14, 5.4), (9.14, 8.6), (14.86, 2.6), (14.86, 6.0)):
         b.box(x - .07, y - .49, -.012, x + .07, y + .49, 0, "eiche")
     b.box(22.11, 3.77, -.012, 23.09, 3.91, 0, "eiche")
     b.box(A, A, C, xe, ye, C + .2, "decke")
+    ausbau(H, b, R["gruppe_sonne"], 0, C, .92, "k_salbei", beams=[("x", x) for x in (1.0, 2.2, 3.4, 4.6, 5.8, 7.0, 8.2)])
+    ausbau(H, b, R["gruppe_fische"], 0, C, .92, "k_taube", beams=[("x", x) for x in (15.8, 17.0, 18.2, 19.4, 20.6, 21.8, 23.0)])
+    ausbau(H, b, R["ruheraum"], 0, C, .92, "k_nacht", beams=[("x", x) for x in (1.6, 3.4, 5.2, 7.0)])
+    ausbau(H, b, R["halle"], 0, C, 1.0, "k_creme", beams=[("y", y) for y in (1.7, 3.6, 4.8, 6.7, 7.8, 9.7)])
+    ausbau(H, b, R["kueche"], 0, C, None)
+    ausbau(H, b, R["kinderbad"], 0, C, None, sides="")
     H.w(to_mesh(b, "mauern"))
     # Klinkersockel, Faschen, bunte Punkte
     b = MeshBuilder()
@@ -1394,7 +1393,7 @@ def kindergarten():
         b.box(x0, y0, GELAENDE - .1, x1, y1, .36, "ziegel_rot")
         b.box(x0 - .01 if x1 - x0 > .1 else x0 - .012, y0 - .01 if y1 - y0 < .1 else y0, .36, x1 + .01 if x1 - x0 > .1 else x1 + .012, y1 + .01 if y1 - y0 < .1 else y1, .41, "stein_hell")
     r_ = random.Random(3)
-    for x, w, z, hh, m in ((1.9, 1.6, .47, 1.95, "lack_rot"), (4.7, 1.6, .47, 1.95, "lack_gelb"), (7.5, 1.6, .47, 1.95, "lack_gruen"), (16.0, 1.2, 1.05, 1.35, "lack_rot"), (18.0, 1.2, 1.05, 1.35, "lack_gelb"), (21.4, 1.2, 1.35, 1.05, "lack_gruen")):
+    for x, w, z, hh, m in ((1.9, 1.6, .47, 1.95, "k_ziegel"), (4.7, 1.6, .47, 1.95, "k_senf"), (7.5, 1.6, .47, 1.95, "k_salbei"), (16.0, 1.2, 1.05, 1.35, "k_ziegel"), (18.0, 1.2, 1.05, 1.35, "k_senf"), (21.4, 1.2, 1.35, 1.05, "k_salbei")):
         z -= .02
         o_, w2 = .13, w / 2
         [b.box(*q, "lack_weiss") for q in ((x - w2 - o_, -.025, z, x - w2, 0, z + hh + o_), (x + w2, -.025, z, x + w2 + o_, 0, z + hh + o_), (x - w2, -.025, z + hh, x + w2, 0, z + hh + o_))]
@@ -1409,14 +1408,14 @@ def kindergarten():
             q.tube([(cx + .03 * math.cos(a), -.021, cz + .03 * math.sin(a)), (cx + .075 * math.cos(a), -.021, cz + .075 * math.sin(a))], .009, "lack_weiss", 6)
             b.add(q)
     H.z(to_mesh(b, "schmuck", .002))
-    lettering(H, "École maternelle", .36, XC, -.03, ZE + .62, mat="lack_blau", font="Pacifico", depth=.03)
+    lettering(H, "École maternelle", .36, XC, -.03, ZE + .62, mat="k_taube", font="Pacifico", depth=.03)
     b = MeshBuilder()                                          # Sonne im Giebel
     sx, sz = XC, ZE + 1.42
-    b.prism([(sx + .26 * math.cos(math.tau * i / 28), sz + .26 * math.sin(math.tau * i / 28)) for i in range(28)], [], .0, .05, front(), "lack_gelb")
+    b.prism([(sx + .26 * math.cos(math.tau * i / 28), sz + .26 * math.sin(math.tau * i / 28)) for i in range(28)], [], .0, .05, front(), "k_senf")
     for i in range(12):
         a = math.tau * i / 12
         p = lambda q, e, a=a: (sx + q * math.cos(a) - e * math.sin(a), sz + q * math.sin(a) + e * math.cos(a))
-        b.prism([p(.31, -.035), p(.44 if i % 2 else .50, 0), p(.31, .035)], [], .0, .04, front(), "lack_orange")
+        b.prism([p(.31, -.035), p(.44 if i % 2 else .50, 0), p(.31, .035)], [], .0, .04, front(), "k_ziegel_hell")
     H.z(to_mesh(b, "sonne", .003))
     # Dach mit Quergiebel
     b = MeshBuilder()
@@ -1458,70 +1457,121 @@ def kindergarten():
     # Gruppe Sonne: Spielpodest, Bauecke, Puppenhaus, Maltische ----------------------------------------------------
     r = R["gruppe_sonne"]
     w = walls(H, r)
+    vorhaenge(H, r, 0, C, "leinen_senf")
     # Podest an der Rückwand (Norden), Treppe links, Rutsche rechts
-    px, py = 1.9, 7.0
+    px, py = 1.9, 6.97
     H.w(piece("spielpodest", loft_platform, .003), px, py, 0)
-    H.w(piece("kinderrutsche", lambda: slide(SLIDE_K, .52, "lack_gelb", .14, "lack_rot"), 0), px, py - 1.1, 0)
+    H.w(piece("kinderrutsche", lambda: slide(SLIDE_K, .52, "k_creme", .14, "k_ziegel"), 0), px, py - 1.1, 0)
     H.rutschen.append([[px + x, py - 1.1, z] for x, z in SLIDE_K])
-    H.w(piece("hoehlenkissen", lambda: mat_(1.9, 1.3, .12, "stoff_blau", False), 0), px + 1.2, py - .85, 0)
+    H.w(piece("rutschenfuss", lambda: _slide_foot(), .004), px + 4.18, py - 1.1, 0)
+    H.w(piece("hoehlenkissen", lambda: mat_(1.9, 1.3, .12, "stoff_taube", False), 0), px + 1.2, py - .85, 0)
     H.p("throw_pillows_01", px + .8, py - .5, .125, 20, only=["pillow01"], scale=.8, solid=False)
     H.p("throw_pillows_01", px + 1.5, py - .4, .125, -30, only=["pillow02"], scale=.8, solid=False)
-    H.rugs.append([5.0, 3.3, 8.2, 5.9, "teppich_rot", 0])
-    for i, (x, y) in enumerate(((5.7, 3.9), (6.0, 4.4), (6.6, 4.0), (7.3, 5.2), (5.6, 5.1), (7.7, 4.1), (6.9, 4.7))):
-        H.p("klotz", x, y, .013, i * 47)
-    mo.set_toy_chest(H, 8.95, 3.35 + .0, 0, -HALF)
-    w["S"].fix(piece("puppenhaus", doll_house, .002), 1.0, -.30, 0)
-    mo.set_play_shelf(H, .38, 1.0, 0, HALF)
-    H.p("carved_wooden_elephant", .56, 1.4, .775, 90, solid=False)
-    H.p("rubber_duck_toy", .56, 2.0, .775, 60, mass=.1)
-    H.w(piece("kindertisch_rot", lambda: kids_table(1.3, .75, "lack_rot"), .004), 3.4, 2.4, 0)
-    H.w(piece("kindertisch_gelb", lambda: kids_table(1.3, .75, "lack_gelb"), .004), 5.9, 1.75, 0, .15)
-    for x, y, d in ((3.0, 3.0, 0), (3.8, 3.0, 0), (3.0, 1.8, 180), (3.8, 1.8, 180), (5.5, 2.3, 8), (6.3, 2.4, 10), (5.6, 1.1, 190), (6.4, 1.2, 186)):
-        H.p("painted_wooden_chair_01", x, y, 0, d + 4, mass=2.5, scale=.62)
-    H.p("stationery_supplies", 3.4, 2.4, .503, 40, solid=False)
-    H.p("stationery_supplies", 6.0, 1.8, .503, 10, solid=False)
-    H.put(piece("schaukelpferd_sitz", rocking_horse, .003), 7.6, 6.15 - .0, 0, .5, move=("feder", 16))
-    for i, n in enumerate(("kind_6", "kind_4", "kind_5", "kind_7", "kind_1", "kind_2")):
-        H.p("bild:" + n, 9.08, 1.0 + (i % 3) * .62, 1.35 + (i // 3) * .45, -90, w=.52, h=.37)
-    H.p("bild:alphabet", .36, 5.6, 1.5, 90, w=1.3, h=.90)
-    H.lamp("hanging_industrial_lamp", 2.8, 2.2, C, 1.3, 6.5, .7)
-    H.lamp("hanging_industrial_lamp", 6.4, 2.2, C, 1.3, 6.5, .7)
-    H.lamp("hanging_industrial_lamp", 6.4, 5.0, C, 1.3, 6.5, .7)
+    H.p("teil:teddy_stoff_taube", px + 1.15, py - .55, .135, 12, mass=.3)
+    # Baustelle: Straßenteppich mit Autos und Klötzen
+    H.z(piece("spielteppich", ki.spielteppich, 0), 5.55, 2.95, .001)
+    for x, y, d, m in ((5.80, 3.62, 0, 0), (6.85, 3.35, 182, 1), (7.30, 4.65, 92, 2), (6.10, 4.64, -88, 3)):
+        H.p("teil:holzauto_" + KF[m], x, y, .013, d, mass=.25)
+    for i, (x, y) in enumerate(((5.20, 3.10), (5.30, 3.45), (8.36, 5.02), (6.55, 2.72), (5.15, 4.60))):
+        H.p("klotz", x, y, .003, i * 47)
+    # Eisenbahntisch
+    H.w(piece("bahntisch", ki.bahntisch, .002), 5.05, 1.45, 0)
+    H.extra["bahn"] = [5.05, 1.45, .439, *ki.BAHN]
+    # Leseecke
+    H.z(piece("rundteppich", ki.rundteppich, 0), 7.75, 1.55, .001)
+    for x, y, m in ((7.25, 1.15, 0), (8.15, 1.05, 1), (7.20, 2.05, 2), (8.20, 2.10, 3)):
+        H.p("teil:kissen_" + KS[m], x, y, .016, x * 90, mass=.6)
+    H.p("teil:teddy_stoff_senf", 7.72, .98, .018, 185, mass=.3)
+    ki.set_buecher(H, w["O"], 4.80, 4, 3, 1)                   # y = 7,0 - u: zwischen 1,06 und 2,2
+    ki.set_regal(H, w["O"], 3.18, 3, 3, ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1)), 0)
+    sx = lambda i, k: ki.fach(i, k)
+    fo = lambda n, i, k, **o: w["O"].p(n, 3.18 + sx(i, k)[0] + .18, -.22, sx(i, k)[1] + .002, o.pop("deg", 0), **o)
+    fo("teil:ringpyramide", 1, 1, solid=False)
+    fo("teil:holzauto_k_senf", 0, 2, deg=78, solid=False)
+    fo("wicker_basket_02", 1, 2, scale=.36, solid=False)
+    fo("rubber_duck_toy", 2, 2, deg=30, solid=False)
+    w["O"].p("teil:teddy_stoff_ziegel", 3.42, -.22, .878, 8, mass=.3)
+    w["O"].p("teil:abakus", 3.85, -.20, .878, -6, solid=False)
+    w["O"].p("potted_plant_04", 4.20, -.20, .878, 0, solid=False)
+    # Fensterwand: Heizkörper, Puppenhaus, Pflanzen auf den Bänken
+    H.w(piece("heizkoerper_kita", lambda: radiator(.80, .60), 0), 3.30, A + .055, 0, math.pi)
+    w["S"].fix(piece("puppenhaus", ki.puppenhaus, .002), 2.56, -.05, 0)
+    for x, n in ((1.45, "potted_plant_04"), (4.30, "ceramic_vase_02"), (8.05, "potted_plant_04")):
+        H.p(n, x, .30, .505, x * 50, scale=.8, solid=False)
+    # Maltische
+    ki.set_regal(H, w["W"], 1.05 - A, 3, 2, ((0, 0), (2, 0), (1, 1)), 2)
+    w["W"].p("teil:xylophon", .95, -.21, .612, 4, solid=False)
+    w["W"].p("carved_wooden_elephant", 1.45, -.2, .612, 0, solid=False)
+    H.p("teil:holzauto_k_ziegel", .60, 1.32, .345, 80, solid=False)
+    for x, y, a, m in ((2.55, 1.85, .0, 0), (2.65, 4.05, .10, 1)):
+        H.w(piece("maltisch", ki.tisch, .002), x, y, 0, a)
+        H.w(piece(f"farbglaeser_{m}", lambda: ki.farbglaeser(m), 0), x + .05, y + .02, .501, a + .4)
+        for q, (dx, dy, d) in enumerate(((-.30, -.52, 180), (.30, -.54, 180), (-.28, .54, 0), (.32, .52, 0))):
+            H.p("teil:kinderstuhl_" + KF[(q + m * 2) % 4], x + dx, y + dy, 0, d + 12 * math.sin(q * 5 + m), mass=1.8)
+            if q != 1:
+                H.p(f"bild:kind_{(q * 2 + m * 3) % 7 + 1}", x + dx * .92, y + (dy > 0 and .19 or -.19), .5005, d + 6 * math.sin(q * 3), w=.27, h=.19, flach=1)
+                H.z(piece(f"stifte_{q}_{m}", lambda: ki.malblatt(q + m * 4), 0), x + dx * .92, y + (dy > 0 and .19 or -.19), .501, math.radians(d))
+    H.put(piece("schaukelpferd_sitz", ki.schaukelpferd, .003), 7.75, 6.05, 0, 1.2, move=("feder", 16))
+    # Wände: Waldrelief, Messlatte, Kinderbilder an der Leine
+    H.z(piece("waldrelief_a", lambda: ki.waldrelief(2.20, 5), .001), 6.65, 6.978, .962)
+    w["O"].fix(piece("messlatte", ki.messlatte, .001), .62, -.0, .962, solid=False)
+    H.w(piece("wandsonne", wall_sun, .002), 9.078, 6.55, 2.30, -HALF)
+    for i, n in enumerate((6, 4, 1, 5, 7, 2)):
+        w["O"].p(f"bild:kind_{n}", 3.35 + (i % 3) * .56, 0, 1.50 + (i // 3) * .46, 0, w=.48, h=.35, holz=1)
+    H.p("bild:alphabet", .36, 5.75, 1.62, 90, w=1.3, h=.90, holz=1)
+    H.p("wall_clock", 5.6, 7.0, 2.30, 0, mode="wall")
+    for x, y, m, R_, dr_ in ((4.05, 3.35, "papier_creme", .21, .42), (4.75, 3.85, "papier_senf", .16, .62), (4.20, 4.30, "papier_salbei", .14, .36), (7.60, 1.45, "papier_ziegel", .15, .50), (8.40, 1.95, "papier_creme", .19, .38), (1.45, 3.05, "papier_creme", .17, .40)):
+        ki.set_lampion(H, x, y, C, m, R_, dr_)
+    H.lamp("hanging_industrial_lamp", 2.8, 2.6, C, .55, 6.5, .7)
+    H.lamp("hanging_industrial_lamp", 6.4, 2.2, C, .55, 6.5, .7)
+    H.lamp("hanging_industrial_lamp", 6.4, 4.7, C, .55, 6.5, .7)
     # Ruheraum: sechs Kinderbetten
     for i in range(4):
-        H.w(piece(f"kinderbett_{i % 2}", lambda: mo.bed(.72, 1.40, "kiefer", ("stoff_sterne", "stoff_gelb")[i % 2], "stoff_weiss", .55, 30 + i, 1), .003), 1.2 + i * 1.75, 10.64, 0)
+        H.w(piece(f"kinderbett_{i % 2}", lambda: mo.bed(.72, 1.40, "kiefer", ("stoff_taube", "stoff_senf")[i % 2], "stoff_weiss", .55, 30 + i, 1), .003), 1.2 + i * 1.75, 10.64, 0)
         if i < 3:
             H.p("side_table_01", 1.95 + i * 1.75, 10.35, 0, 0, scale=.5)
     H.w(piece("spielzelt", tipi, 0), 1.35, 8.1, 0, HALF)
+    vorhaenge(H, R["ruheraum"], 0, C, "leinen_nacht")
+    for i in range(4):
+        H.p("teil:teddy_" + KS[i], 1.02 + i * 1.75, 10.12, .585, 8 - i * 9, solid=False)
+    H.z(piece("rundteppich_ruhe", lambda: ki.rundteppich(.95, ("wolle_creme", "wolle_taube", "wolle_creme", "wolle_senf", "wolle_taube")), 0), 5.9, 8.35, .001)
+    for i, (x, y, m, q, dr_) in enumerate(((2.6, 8.8, "papier_creme", .20, .45), (6.2, 8.6, "papier_senf", .15, .55), (7.9, 9.0, "papier_creme", .17, .40))):
+        ki.set_lampion(H, x, y, C, m, q, dr_)
     H.p("Rockingchair_01", 7.0, 7.9, 0, 200, scale=.9)
-    H.p("wooden_bookshelf_worn", 4.6, 7.42, 0, 180, scale=.75)
-    H.p("bild:kind_3", 6.2, 7.12, 1.5, 180, w=.62, h=.44)
-    H.lamp("hanging_industrial_lamp", 4.6, 9.0, C, .9, 6.5, .7)
+    ki.set_buecher(H, walls(H, R["ruheraum"])["S"], 4.05, 4, 3, 4)
+    H.p("bild:kind_3", 6.2, 7.12, 1.55, 180, w=.62, h=.44, holz=1)
+    H.z(piece("waldrelief_b", lambda: ki.waldrelief(2.4, 8), .001), 3.75, 7.142, .962, math.pi)
+    H.lamp("hanging_industrial_lamp", 4.6, 9.0, C, .4, 6.5, .7)
     # Halle mit Garderobe
     q = walls(H, R["halle"])
     q["W"].fix(piece("garderobe_a", lambda: cubbies(12, 2), .002), .9, 0)
     q["O"].fix(piece("garderobe_b", lambda: cubbies(11, 7), .002), .3, 0)
-    H.z(to_mesh(bunting([(9.24, 3.2, 2.72), (14.76, 3.2, 2.72)]), "wimpel_halle_a"))
-    H.z(to_mesh(bunting([(9.24, 7.6, 2.72), (14.76, 7.6, 2.72)]), "wimpel_halle_b"))
-    H.w(piece("regenbogen", rainbow, .002), 9.92, 10.638, 1.5, 0)
-    H.z(to_mesh(bunting([(.40, 4.9, 2.72), (9.04, 4.9, 2.72)]), "wimpel_sonne"))
-    H.w(piece("wandsonne", wall_sun, .002), 9.078, 6.15, 1.95, -HALF)
-    H.z(to_mesh(bunting([(14.96, 6.2, 2.72), (23.60, 6.2, 2.72)]), "wimpel_fische"))
+    H.z(to_mesh(bunting([(9.24, 3.2, 2.64), (14.76, 3.2, 2.64)]), "wimpel_halle_a"))
+    H.z(to_mesh(bunting([(9.24, 7.6, 2.64), (14.76, 7.6, 2.64)]), "wimpel_halle_b"))
+    H.w(piece("regenbogen", rainbow, .002), 9.92, 10.638, 1.62, 0)
+    H.z(to_mesh(bunting([(14.96, 6.2, 2.64), (23.60, 6.2, 2.64)]), "wimpel_fische"))
     for i, (y, zz) in enumerate(((4.45, 1.75), (6.7, 1.95), (7.25, 1.55), (9.75, 1.8), (10.2, 1.45))):
-        H.w(piece(f"wandfisch_{i % 4}", lambda i=i: wall_fish(FARBEN[(i + 1) % 4], FARBEN[(i + 2) % 4]), .002), 23.638, y, zz, -HALF)
+        H.w(piece(f"wandfisch_{i % 4}", lambda i=i: wall_fish(KF[(i + 1) % 4], KF[(i + 2) % 4]), .002), 23.638, y, zz, -HALF)
     for x, y in ((9.42, 1.6), (9.42, 2.5), (14.58, 8.6), (14.58, 9.6)):
         H.p("rubber_boots", x, y, .125, 90 if x < 12 else -90, scale=.62, solid=False)
-    H.rugs.append([10.6, 4.0, 13.4, 7.4, "teppich_blau", 0])
+    H.z(piece("rundteppich_halle", lambda: ki.rundteppich(1.55, ("wolle_creme", "wolle_ziegel", "wolle_creme", "wolle_senf", "wolle_creme", "wolle_salbei", "wolle_creme", "wolle_taube")), 0), 12.0, 5.7, .001)
+    q["O"].fix(piece("hallenbank", lambda: bench(1.5, .32, .30), .003), 5.50, -.03)
+    for i, n in enumerate((2, 6, 3)):
+        q["O"].p(f"bild:kind_{n}", 5.65 + i * .60, 0, 1.62, 0, w=.50, h=.36, holz=1)
+    for i, n in enumerate((5, 1, 7)):
+        q["W"].p(f"bild:kind_{n}", 6.05 + i * .58, 0, 1.62, 0, w=.48, h=.35, holz=1)
     H.w(piece("kindertisch_rund", lambda: round_kids_table(), .003), 12.0, 5.7, 0)
+    for x, y, m, q, dr_ in ((11.2, 4.2, "papier_creme", .19, .40), (12.9, 7.2, "papier_salbei", .16, .52)):
+        ki.set_lampion(H, x, y, C, m, q, dr_)
     for k in range(4):
         a_ = k * HALF + .5
-        H.p("painted_wooden_stool", 12.0 + .78 * math.cos(a_), 5.7 + .78 * math.sin(a_), 0, k * 40, mass=2.0, scale=.62)
+        H.p("teil:kinderstuhl_" + KF[k], 12.0 + .72 * math.cos(a_), 5.7 + .72 * math.sin(a_), 0, math.degrees(a_) - 90, mass=1.8)
     H.p("wooden_bowl_01", 12.0, 5.7, .503, 0, solid=False)
     H.p("bananas", 12.0, 5.7, .55, 30, solid=False)
     H.p("korean_fire_extinguisher_01", 14.6, 1.2, 0, -90)
     H.p("potted_plant_02", 9.6, 10.2, 0, 0)
     for y in (2.6, 5.7, 8.8):
-        H.lamp("hanging_industrial_lamp", 12.0, y, C, 1.2, 6.5, .7)
+        H.lamp("hanging_industrial_lamp", 12.0, y, C, .95, 6.5, .7)
     # Küche
     k = walls(H, R["kueche"])["O"]
     kitchen_run(H, k_shift(k, .5), "lack_salbei", "eiche", "fliesen")
@@ -1534,49 +1584,89 @@ def kindergarten():
     H.p("wooden_cutting_board", 16.4, 1.4, .752, 80, solid=False)
     H.p("food_apple_01", 16.45, 1.6, .775, 0, mass=.15, scale=.85)
     H.p("food_pears_asian_01", 16.3, 1.75, .752, 0, solid=False)
-    H.lamp("hanging_industrial_lamp", 17.0, 2.0, C, 1.2, 5.5, .7)
+    H.lamp("hanging_industrial_lamp", 17.0, 2.0, C, .75, 5.5, .7)
+    vorhaenge(H, R["kueche"], 0, C, "leinen_senf")
+    kw = walls(H, R["kueche"])
+    kw["W"].fix(piece("geschirrregal", lambda: wall_shelf(1.40, 1.90, .32, "kiefer", 5, .08), .002), .15, -.022)
+    shelf_props(kw["W"], 1.55, 1.90, 5, .32, [("wooden_bowl_01", dict(scale=.8), .30), ("wooden_bowl_02", dict(scale=.8), .30), ("brass_pot_01", dict(scale=.75), .30), ("pot_enamel_01", dict(scale=.7), .30), ("ceramic_vase_02", dict(scale=.7), .20), ("wicker_basket_02", dict(scale=.42), .34), ("tea_set_01", dict(scale=.55), .34)], random.Random(8), .08, x0=.25, skip=.04)
+    kw["N"].p("wall_clock", .60, 0, 2.15, 0, mode="wall")
+    kw["N"].p("bild:kind_5", 1.55, 0, 1.70, 0, w=.62, h=.44, holz=1)
+    kw["N"].fix(piece("schuerzenleiste", lambda: ki.handtuchleiste(4, .22, False), 0), 1.10, -.0, 1.12, solid=False)
+    for x, y, a_ in ((15.75, 1.25, 80), (15.80, 1.80, 95)):
+        H.p("wooden_stool_01", x, y, 0, a_, mass=3.0, scale=.9)
     # Kinderbad
     q = walls(H, R["kinderbad"])
     small = lambda: scaled(toilet(), .72)
     b = MeshBuilder()
     for i in range(3):
         x = 19.33 + .0
-        b.box(x, .62 + i * .85 + .0, .10, x + 1.0, .65 + i * .85, 1.25, FARBEN[i])
+        b.box(x, .62 + i * .85 + .0, .10, x + 1.0, .65 + i * .85, 1.25, KF[i])
         b.box(x + .97, .60 + i * .85, 0, x + 1.03, .67 + i * .85, 1.32, "edelstahl")
     H.w(to_mesh(b, "wctrennwand", .002))
     for i in range(2):
         H.w(piece("kindertoilette", small, 0), 19.34, 1.06 + i * .85, 0, HALF)
     q["O"].fix(piece("kinderwaschrinne", lambda: basin_row(4, .58), .004), .75, 0)
     taps(q["O"], .75, .58, 4)
-    q["O"].fix(piece("badspiegel", lambda: mirror_glass(2.3, .6, "lack_blau"), .002), .75 + 1.24, -.002, .92)
+    q["O"].fix(piece("badspiegel", lambda: mirror_glass(2.3, .6, "k_taube"), .002), .75 + 1.24, -.002, .92)
     b = MeshBuilder()
     tiles(b, R["kinderbad"], 0, 1.45, "fliesen_bad", "SWO", [("S", 20.8, 22.0, 1.33)])
     tiles(b, R["kinderbad"], 0, 1.45, "fliesen_bad", "N", [("N", 22.0, 23.2, 0)])
     H.z(to_mesh(b, "badfliesen"))
-    H.p("metal_trash_can", 21.2, 3.4, 0, 0, only=["trash_can", "handle_left", "handle_right"], scale=.6)
+    for i in range(2):                                         # niedrige Türen vor den Kindertoiletten
+        H.put(piece(f"kabinentuer_kita_{i}", lambda: ki.kabinentuer(KF[(i + 1) % 4]), .003), 20.335, .672 + i * .85, 0, HALF, move=("dreh", -75))
+    q["N"].fix(piece("handtuchleiste", ki.handtuchleiste, 0), .55, -.012, .92, solid=False)
+    H.p("potted_plant_02", 23.30, 3.40, 0, 0, scale=.7)
+    for x, y, a in ((22.75, 1.35, 1.65), (22.80, 2.35, 1.50)):
+        H.w(piece("tritthocker", ki.tritthocker, .003), x, y, 0, a)
+    H.z(piece("badematte", ki.badematte, 0), 22.1, 1.85, .001, HALF)
+    H.z(piece("badematte_b", lambda: ki.badematte("wolle_senf"), 0), 20.75, 1.55, .001, HALF)
+    q["S"].fix(piece("wandfisch_1", lambda: wall_fish(KF[2], KF[3]), .002), .80, -.0, 1.95, solid=False)
+    q["N"].p("bild:kind_2", 1.35, 0, 1.95, 0, w=.62, h=.44, holz=1)
     H.p("rubber_duck_toy", 23.45, 1.0, .585, 200, solid=False)
-    H.lamp("hanging_industrial_lamp", 21.4, 2.0, C, 1.2, 5.5, .7)
+    H.lamp("hanging_industrial_lamp", 21.4, 2.0, C, .75, 5.5, .7)
     # Gruppe Fische: Kinderküche, Lesecke, Staffelei
     q = walls(H, R["gruppe_fische"])
     play_kitchen(H, q["S"], 5.0)
-    H.w(piece("kindertisch_blau", lambda: kids_table(1.3, .75, "lack_blau"), .004), 18.0, 5.7, 0)
-    H.w(piece("kindertisch_gruen", lambda: kids_table(1.3, .75, "lack_gruen"), .004), 17.6, 8.3, 0, .1)
-    for x, y, d in ((17.6, 6.3, 0), (18.4, 6.3, 0), (17.6, 5.1, 180), (18.4, 5.1, 180), (17.2, 8.9, 5), (18.0, 8.9, 5), (17.2, 7.7, 184), (18.0, 7.75, 186)):
-        H.p("painted_wooden_chair_01", x, y, 0, d + 4, mass=2.5, scale=.62)
-    H.p("tea_set_01", 18.0, 5.7, .503, 0, scale=.8, solid=False)
-    H.rugs.append([20.6, 6.6, 23.3, 9.6, "teppich_blau", 0])
-    for x, y, m in ((21.2, 8.9, "stoff_rot"), (22.4, 9.1, "stoff_gelb"), (22.7, 7.4, "stoff_gruen")):
-        H.w(piece("sitzsack_" + m, lambda: scaled(bean_bag(m), .8), 0), x, y, .012, x)
+    vorhaenge(H, R["gruppe_fische"], 0, C, "leinen_taube")
+    for x, y, a, m in ((18.0, 5.9, 0, 0), (17.5, 8.4, .1, 1)):
+        H.w(piece("maltisch", ki.tisch, .002), x, y, 0, a)
+        for q, (dx, dy, d) in enumerate(((-.30, -.52, 180), (.30, -.54, 180), (-.28, .54, 0), (.32, .52, 0))):
+            H.p("teil:kinderstuhl_" + KF[(q + m * 2 + 1) % 4], x + dx, y + dy, 0, d + 11 * math.sin(q * 4 + m), mass=1.8)
+    H.w(piece("farbglaeser_1", lambda: ki.farbglaeser(1), 0), 17.55, 8.42, .501, .3)
+    for q, (x, y, d) in enumerate(((17.2, 8.2, 185), (17.8, 8.6, 4))):
+        H.p(f"bild:kind_{q * 3 + 2}", x, y, .5005, d, w=.27, h=.19, flach=1)
+        H.z(piece(f"stifte_{q}_1", lambda: ki.malblatt(q + 4), 0), x, y, .501, math.radians(d))
+    for x, y, m, R_, dr_ in ((19.2, 7.4, "papier_creme", .21, .44), (20.0, 8.0, "papier_taube", .16, .60), (22.6, 8.6, "papier_creme", .18, .40), (16.4, 6.6, "papier_senf", .15, .48)):
+        ki.set_lampion(H, x, y, C, m, R_, dr_)
+    # Südwand: Aquarium, Spielregal, Bilderbücher, Fischschwarm
+    q = walls(H, R["gruppe_fische"])
+    q["S"].fix(piece("aquarium", ki.aquarium, 0), 2.35, -.024)
+    H.extra["aquarium"] = [*q["S"].at(2.35, -.024, 0), *ki.TANK, ki.SCHRANK]
+    ki.set_buecher(H, q["S"], 7.05, 4, 3, 6)
+    ki.set_regal(H, q["W"], 3.35, 3, 3, ((0, 0), (1, 0), (2, 0), (1, 1)), 1)
+    for n_, i_, k_ in (("ringpyramide", 0, 1), ("holzauto_k_taube", 2, 1), ("holzauto_k_salbei", 0, 2)):
+        f_ = ki.fach(i_, k_)
+        q["W"].p("teil:" + n_, 3.35 + f_[0] + .18, -.21, f_[1] + .002, 74, solid=False)
+    q["W"].p("teil:xylophon", 4.05, -.22, .878, 5, solid=False)
+    q["W"].p("teil:teddy_stoff_salbei", 3.60, -.22, .878, -6, mass=.3)
+    for i, (x, z, m) in enumerate(((2.05, 1.95, 0), (2.70, 2.25, 1), (3.35, 1.80, 2), (3.95, 2.15, 3), (4.55, 1.85, 0))):
+        q["S"].fix(piece(f"wandfisch_{(m + 0) % 4}", lambda: wall_fish(KF[(m + 1) % 4], KF[(m + 2) % 4]), .002), x, -.002, z, solid=False)
+    for i in range(3):
+        q["S"].p(f"bild:kind_{i * 2 + 1}", 7.22 + i * .56, 0, 1.62, 0, w=.48, h=.35, holz=1)
+    ki.set_kaufladen(H, 20.55, 6.05, math.pi)
+    H.p("tea_set_01", 18.0, 5.9, .503, 0, scale=.8, solid=False)
+    H.z(piece("rundteppich_fische", lambda: ki.rundteppich(1.35, ("wolle_creme", "wolle_taube", "wolle_creme", "wolle_salbei", "wolle_creme", "wolle_taube")), 0), 21.95, 8.15, .001)
+    for x, y, m in ((21.2, 8.9, "stoff_ziegel"), (22.4, 9.0, "stoff_senf"), (22.5, 7.5, "stoff_salbei")):
+        H.w(piece("sitzsack_" + m, lambda: ki.sitzsack(m), 0), x, y, .012, x)
+    q = walls(H, R["gruppe_fische"])
     q["O"].fix(piece("buecherregal_kind", lambda: wall_shelf(1.4, .95, .30, "kiefer", 3, .08, False), .002), 2.1 + .3, 0)
     shelf_props(q["O"], 3.8, .95, 3, .30, [BOOKS, BOOKS, ("wooden_bowl_01", dict(scale=.7), .3)], random.Random(31), .08, x0=2.46)
     H.w(piece("kinderstaffelei", lambda: scaled(mo.easel(), .72), .003), 15.7, 9.7, 0, 2.4)
-    H.p("bild:kind_5", 14.92, 8.6, 1.6, 90, w=.70, h=.50)
-    H.p("bild:kind_7", 14.92, 7.6, 1.6, 90, w=.70, h=.50)
-    H.p("bild:kind_4", 16.4, 3.90, 1.55, 180, w=.70, h=.50)
-    H.p("bild:kind_6", 15.6, 3.90, 1.55, 180, w=.70, h=.50)
+    H.p("bild:kind_5", 14.92, 8.6, 1.6, 90, w=.62, h=.44, holz=1)
+    H.p("bild:kind_7", 14.92, 7.6, 1.6, 90, w=.62, h=.44, holz=1)
     H.p("globus", 23.40, 6.95, .955, 0)
-    H.lamp("hanging_industrial_lamp", 17.6, 7.0, C, 1.3, 7.0, .7)
-    H.lamp("hanging_industrial_lamp", 21.6, 7.2, C, 1.3, 7.0, .7)
+    H.lamp("hanging_industrial_lamp", 17.6, 7.0, C, .55, 7.0, .7)
+    H.lamp("hanging_industrial_lamp", 21.2, 7.2, C, .55, 7.0, .7)
     for k_, x, y, r_ in (("gruppe_sonne", 9.08, 4.6, -HALF), ("ruheraum", 9.08, 7.8, -HALF), ("halle", 10.6, A, math.pi), ("kueche", 14.92, 3.35, HALF), ("kinderbad", 21.8, 3.78, 0), ("gruppe_fische", 14.92, 5.25, HALF)):
         light_switch(H, x, y, 1.12, r_, k_)
     # Garten: Sandkasten mit Sonnensegel, Matschtisch, Hochbeet
@@ -1619,7 +1709,8 @@ def scaled(b, k):
 
 def round_kids_table():
     b = MeshBuilder()
-    b.lathe([(.50, .465), (.52, .475), (.52, .49), (.50, .50)], 0, 0, "lack_gelb", 36, False)
+    b.lathe([(.50, .474), (.525, .474), (.525, .497), (.50, .497)], 0, 0, "kiefer", 48, True)
+    b.lathe([(.519, .497), (.519, .500), (.002, .500)], 0, 0, "k_creme", 48, False)
     for k in range(4):
         a = k * HALF + .4
         b.tube([(.40 * math.cos(a), .40 * math.sin(a), 0), (.34 * math.cos(a), .34 * math.sin(a), .47)], .024, "kiefer", 10)
@@ -2088,9 +2179,14 @@ def main(out):
         H = fn()
         roots.append(H.root)
         print(H.name, sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in H.root.children), "Dreiecke", len(H.root.children), "Objekte")
-        data.append(dict(name=H.name, **H.size, raeume=H.rooms, treppen=H.stairs, dinge=H.props, lampen=H.lamps, teppiche=H.rugs, kletter=H.kletter, rutschen=H.rutschen, anzeige=H.anzeige))
+        data.append(dict(name=H.name, **H.size, raeume=H.rooms, treppen=H.stairs, dinge=H.props, lampen=H.lamps, teppiche=H.rugs, kletter=H.kletter, rutschen=H.rutschen, anzeige=H.anzeige,
+                         fenster=[[round(v, 3) for v in ((o['p'][0] + o['q'][0]) / 2, (o['p'][1] + o['q'][1]) / 2, o['z'], o['w'], o['h'], -o['d'][1], o['d'][0], o['th'])] for o in H.oeffnungen if o['aussen'] and o['art'] in ('fenster', 'fest', 'schiebe')], **H.extra))
     h.export(roots, os.path.join(out, "schule.glb"))
     P = Ort_("teile")                                          # lose Einzelteile für Godot
+    lose = [("kinderstuhl_" + m, ki.stuhl(m), .0015) for m in KF] + [("teddy_" + m, ki.teddy(m), 0) for m in KS] + [("holzauto_" + m, ki.holzauto(m), .0015) for m in KF]
+    lose += [("ringpyramide", ki.ringpyramide(), 0), ("xylophon", ki.xylophon(), .001), ("abakus", ki.abakus(), .001)] + [("kissen_" + m, ki.sitzkissen(m), 0) for m in KS] + [("fisch_a", ki.fisch("fisch_orange", "fisch_weiss"), 0), ("fisch_b", ki.fisch("fisch_blau", "fisch_gelb"), 0)] + [("bahn_" + k, ki.bahnteil(k), .0006) for k in ("lok", "wagen_a", "wagen_b")]
+    for n, b, f in lose:
+        P.put(to_mesh(b, n, f), name=n)
     for n, me in (("basketball", to_mesh(basketball(), "basketball")), ("globusfuss", to_mesh(globe_stand(), "globusfuss")), ("opallampe", to_mesh(opal_lamp(), "opallampe"))):
         P.put(me, name=n)
     h.export([P.root], os.path.join(out, "schulteile.glb"))

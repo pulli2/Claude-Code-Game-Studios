@@ -57,6 +57,13 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 46 | Fußbälle lagen platt am Boden (Modell enthält auch einen luftleeren Ball) | überall der aufgepumpte Ball |
 | 47 | Baum stand mitten auf dem Weg des Spielplatzes, Spaten stand frei im Sand | Weg gekürzt, Spaten entfernt |
 | 48 | Schulgelände stand am Rand wie ein Podest über dem Nachbarhof | Höfe auf Gehweghöhe gebracht |
+| 49 | Kindergarten wirkte billig (Hinweis Chris): leer, blauer Einheitsboden, kahle Wände, flaches Licht | Eichenparkett, Holzpaneele, Balkendecke, bewegliche Vorhänge, Lampions, Spielbereiche; Tageslicht als Flächenleuchte je Fenster, Lampen gedimmt |
+| 50 | Grelle Grundfarben passten nicht zum Bistro-Viertel | gedämpfte Farbreihe (Salbei, Senf, Ziegel, Taubenblau) |
+| 51 | Einzelprüfung der Modelle: Kopf des Schaukelpferds flach, Rutsche geknickt, Sitzsack kantig, Puppenhaus klobig, Stuhllehne durchstoßen, Holzauto eckig | neu modelliert und erneut geprüft |
+| 52 | Teppiche zeigten Karomuster der Textur, Gruppe Fische mit dunklem Boden und leerer Mitte | einfarbige Wolle, Parkett, Aquarium und Kaufladen |
+| 53 | Bad, Küche, Halle, Klassenzimmer, Lehrerzimmer und Bibliothek ebenfalls kahl | Paneele, Vorhänge, Bilder, Regale, Handtuchleiste, WC-Türen |
+| 54 | Bauklötze kippten vor dem Regal um, Teddys fielen von den Betten | versetzt beziehungsweise fest |
+| 55 | Oberer Schulflur leer, Linoleum dort und in Naturkunde grell türkis | Parkett, Balkendecke, Vorhänge, Sitzecke, Regalwand, Teppiche; Spieltest und Raumprüfung danach fehlerfrei |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

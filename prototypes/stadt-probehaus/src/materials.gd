@@ -111,7 +111,7 @@ const T := {
 	"wand_musik": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.36, 0.17, 0.15)},
 	"wand_atelier": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.80, 0.78, 0.74)},
 	"ziegel_weiss": {"tex": "painted_brick", "tile": 2.0, "tint": Color(1.38, 1.34, 1.26), "wall": true, "flat": 1.0, "age": 0.12},
-	"parkett_schraeg": {"tex": "diagonal_parquet", "tile": 2.0, "tint": Color(0.80, 0.92, 1.12), "rough_mul": 0.85},
+	"parkett_schraeg": {"tex": "diagonal_parquet", "tile": 2.0, "tint": Color(0.80, 0.92, 1.12), "rough_mul": 1.05},
 	"dielen": {"tex": "wood_floor_worn", "tile": 2.2},
 	"dielen_hell": {"tex": "plank_flooring_04", "tile": 2.0, "rough_mul": 0.9},
 	"boden_terra": {"tex": "terracotta_floor_tiles", "tile": 1.8, "rough_mul": 0.8},
@@ -190,6 +190,49 @@ const T := {
 	"stoff_gelb": {"tex": "rough_linen", "tile": 0.35, "gray": Color(0.86, 0.58, 0.14), "cloth": true},
 	"stoff_gruen": {"tex": "rough_linen", "tile": 0.35, "gray": Color(0.20, 0.42, 0.22), "cloth": true},
 	"stoff_blau": {"tex": "rough_linen", "tile": 0.35, "gray": Color(0.12, 0.28, 0.52), "cloth": true},
+	# Innenausbau Kindergarten und Schule: gedämpfte Farben passend zum Bistro-Viertel
+	"k_salbei": {"color": Color(0.360, 0.440, 0.320), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_salbei_dunkel": {"color": Color(0.130, 0.200, 0.130), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_nebel": {"color": Color(0.500, 0.570, 0.520), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_taube": {"color": Color(0.200, 0.320, 0.400), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_nacht": {"color": Color(0.120, 0.190, 0.290), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_senf": {"color": Color(0.660, 0.410, 0.110), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_ziegel": {"color": Color(0.470, 0.150, 0.085), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_ziegel_hell": {"color": Color(0.660, 0.280, 0.140), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_creme": {"color": Color(0.800, 0.740, 0.620), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"k_grau": {"color": Color(0.160, 0.160, 0.160), "rough": 0.44, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.22},
+	"stoff_salbei": {"tex": "rough_linen", "tile": 0.3, "gray": Color(0.30, 0.40, 0.28), "cloth": true},
+	"stoff_senf": {"tex": "rough_linen", "tile": 0.3, "gray": Color(0.70, 0.44, 0.13), "cloth": true},
+	"stoff_ziegel": {"tex": "rough_linen", "tile": 0.3, "gray": Color(0.52, 0.18, 0.11), "cloth": true},
+	"stoff_taube": {"tex": "rough_linen", "tile": 0.3, "gray": Color(0.20, 0.34, 0.44), "cloth": true},
+	"leinen_senf": {"tex": "rough_linen", "tile": 0.45, "gray": Color(0.80, 0.64, 0.38), "cloth": true},
+	"leinen_taube": {"tex": "rough_linen", "tile": 0.45, "gray": Color(0.50, 0.62, 0.66), "cloth": true},
+	"leinen_nacht": {"tex": "rough_linen", "tile": 0.45, "gray": Color(0.16, 0.24, 0.36), "cloth": true},
+	"leinen_natur": {"tex": "rough_linen", "tile": 0.45, "gray": Color(0.78, 0.72, 0.60), "cloth": true},
+	"wolle_creme": {"tex": "poly_wool_herringbone", "tile": 0.35, "tint": Color(1.55, 1.45, 1.25)},
+	"wolle_salbei": {"tex": "poly_wool_herringbone", "tile": 0.35, "tint": Color(0.55, 0.70, 0.47)},
+	"wolle_senf": {"tex": "poly_wool_herringbone", "tile": 0.35, "tint": Color(1.25, 0.80, 0.28)},
+	"wolle_ziegel": {"tex": "poly_wool_herringbone", "tile": 0.35, "tint": Color(0.95, 0.36, 0.22)},
+	"wolle_taube": {"tex": "poly_wool_herringbone", "tile": 0.35, "tint": Color(0.36, 0.56, 0.70)},
+	"papier_creme": {"color": Color(0.93, 0.88, 0.76), "rough": 0.95, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.25, "durch": 0.55},
+	"papier_senf": {"color": Color(0.88, 0.62, 0.24), "rough": 0.95, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.25, "durch": 0.55},
+	"papier_salbei": {"color": Color(0.55, 0.66, 0.48), "rough": 0.95, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.25, "durch": 0.55},
+	"papier_ziegel": {"color": Color(0.78, 0.36, 0.22), "rough": 0.95, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.25, "durch": 0.55},
+	"papier_taube": {"color": Color(0.42, 0.58, 0.66), "rough": 0.95, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.25, "durch": 0.55},
+	"wasserpflanze": {"color": Color(0.08, 0.26, 0.06), "rough": 0.5, "durch": 0.6},
+	"wasserpflanze_hell": {"color": Color(0.24, 0.42, 0.08), "rough": 0.5, "durch": 0.6},
+	"fisch_orange": {"color": Color(0.86, 0.24, 0.03), "rough": 0.25},
+	"fisch_weiss": {"color": Color(0.90, 0.88, 0.82), "rough": 0.25},
+	"fisch_blau": {"color": Color(0.05, 0.22, 0.62), "metal": 0.3, "rough": 0.25},
+	"fisch_gelb": {"color": Color(0.92, 0.66, 0.08), "rough": 0.25},
+	"aquariumglas": {"glass": true, "tint": Color(0.50, 0.74, 0.76, 0.10)},
+	"pluesch": {"tex": "curly_teddy_natural", "tile": 0.16, "tint": Color(0.72, 0.48, 0.28)},
+	"pluesch_hell": {"tex": "curly_teddy_natural", "tile": 0.16, "tint": Color(1.15, 0.98, 0.76)},
+	"strassenteppich": {"tex": "strassenteppich", "tile": 2.6, "off": Vector3(0, 1.0 - 1.0 / 2.6, 0)},
+	"parkett_eiche": {"tex": "rectangular_parquet", "tile": 2.0, "tint": Color(1.12, 1.08, 1.02), "rough_mul": 1.2},
+	"wand_sonne": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.96, 0.89, 0.74)},
+	"wand_fische": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.95, 0.91, 0.81)},
+	"wand_ruhe": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.60, 0.68, 0.74)},
 	"wasser": {"water": true},
 	"glas": {"glass": true},
 }
@@ -227,13 +270,18 @@ static func _make(n: String, c: Dictionary) -> Material:
 		return m
 	if c.has("glass"):
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color = Color(0.55, 0.62, 0.60, 0.10)
+		m.albedo_color = c.get("tint", Color(0.55, 0.62, 0.60, 0.10))
 		m.roughness = 0.12
 		m.metallic_specular = 0.75
 		m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 		return m
 	var s := 1.0 / float(c.get("tile", 1.0))
 	m.uv1_scale = Vector3(s, s, 1)
+	m.uv1_offset = c.get("off", Vector3.ZERO)
+	if c.has("durch"): # Papier lässt Licht durch
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.backlight_enabled = true
+		m.backlight = Color(c.color) * float(c.durch)
 	if c.has("tex"):
 		m.albedo_texture = tex(c.tex, "diff")
 		m.albedo_color = c.get("tint", Color.WHITE)

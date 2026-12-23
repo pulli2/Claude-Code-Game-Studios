@@ -78,6 +78,30 @@ func _go() -> void:
 			var n := s.lamps.filter(func(l: OmniLight3D) -> bool: return l.has_meta("aus")).size()
 			_say(n > 0, "%s schaltet %d Lampen" % [m.target.name, n])
 			m.toggle()
+	# Kindergarten und Schule: Vorhänge, Spielkästen, Holzeisenbahn
+	var shawls := 0
+	var trays := 0
+	for m: Movable in s.movables:
+		var n := String(m.target.name)
+		if n.contains("schal_"):
+			var a := (m.target as MeshInstance3D).get_aabb().size.x
+			m.set_amount(1.0)
+			if a * m.target.transform.basis.get_scale().x > 0.7: shawls += 1
+			else: _say(false, "%s zieht nicht auf" % n)
+			m.set_amount(0.0)
+		elif n.contains("kitalade"):
+			var at := m.target.position
+			m.set_amount(1.0)
+			if absf(m.target.position.distance_to(at) - 0.27) < 0.01: trays += 1
+			else: _say(false, "%s klemmt" % n)
+			m.set_amount(0.0)
+	_say(shawls > 20 and trays > 10, "%d Vorhangschals, %d Spielkästen beweglich" % [shawls, trays])
+	var engine := s.cars[0]
+	var was_at := engine.position
+	for m: Movable in s.movables:
+		if m.get_parent().get_parent().name == "Holzeisenbahn": m.toggle()
+	for i in 240: await physics_frame
+	_say(s.train_on and engine.position.distance_to(was_at) > 0.2 and absf(engine.position.y) < 0.001, "Holzeisenbahn fährt, Lok jetzt bei %.2v" % engine.position)
 	# Korbwurf: Ball fällt durch den Ring
 	var ball: RigidBody3D
 	for b: RigidBody3D in s.loose:

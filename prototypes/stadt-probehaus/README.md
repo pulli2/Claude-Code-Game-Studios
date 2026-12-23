@@ -16,11 +16,14 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `blender/wohnhaus.py` | zwei Einfamilienhäuser: Klinkerhaus mit Schaukel, Flachdachhaus mit Pool und Dachterrasse |
 | `blender/hochhaus.py` | Wohnturm (51 m), Kontorhaus (75 m), Wolkenkratzer im Stil des Art déco (231 m) und aus Glas (274 m) |
 | `blender/schule.py` | Schule mit Turnhalle und Schulhof, Kindergarten, Spielplatz; Kletterflächen und Rutschbahnen in `schule.json` |
+| `blender/kita.py` | Innenausbau (Paneele, Leisten, Balken, Vorhänge), Kindermöbel, Spielzeug, Aquarium, Eisenbahntisch |
+| `blender/muster.py`, `tools/musterung.gd` | Prüfwerkzeug: einzelne Modelle in Nahaufnahme rendern |
 | `src/schule.gd` | Schulviertel (`src/schule.tscn`): Aufbau, Lichtschalter, Wasserhähne, Tafeln, Schulglocke, Korbzähler |
 | `src/spielgeraet.gd` | Schaukeln, Federtiere, Wippe, Karussell: Bewegung und Mitfahren |
 | `tools/spieltest.gd` | klettert, rutscht und fährt auf jedem Gerät, schaltet jeden Lichtschalter |
 | `tools/spielfilm.gd` | Klettern, Rutschen, Schaukeln und Korbwurf aus Sicht der Figur als Einzelbilder |
 | `tools/himmel_kappen.py` | begrenzt die Sonnenscheibe im Himmelsbild |
+| `tools/bilder_kita.py` | Straßenteppich und Bilderbücher |
 | `tools/bilder_schule.py`, `tools/klang.py` | Landkarte, Globus, Tafelbilder, Kinderbilder; Klang der Schulglocke |
 | `src/haeuser.gd` | stellt Häuser auf, richtet sie ein, entfernte Straßenstücke und Skyline |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |

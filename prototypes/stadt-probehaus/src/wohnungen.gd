@@ -63,23 +63,36 @@ func picture(tex: String, x: float, y: float, h: float, w: float, hh: float, deg
 
 
 ## Bild auf Keilrahmen an der Wand (Rückseite auf dem Punkt).
-func canvas(tex: String, x: float, y: float, h: float, w: float, hh: float, deg: float, tilt := 0.0) -> void:
+func canvas(tex: String, x: float, y: float, h: float, w: float, hh: float, deg: float, tilt := 0.0, thick := 0.028, frame := false) -> void:
 	var g := Node3D.new()
 	g.position = s.v(x, y, z + h)
 	g.rotation = Vector3(deg_to_rad(tilt), deg_to_rad(deg), 0)
 	s.into.add_child(g)
 	var b := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(w, hh, 0.028)
+	bm.size = Vector3(w, hh, thick)
 	bm.material = StadtMaterials.get_mat("leinwand")
 	b.mesh = bm
-	b.position.z = 0.015
+	b.position.z = thick / 2.0 + 0.001
 	b.visibility_range_end = 25.0
 	g.add_child(b)
 	var p := picture(tex, 0, 0, 0, w - 0.004, hh - 0.004)
 	p.get_parent().remove_child(p)
-	p.position = Vector3(0, 0, 0.0305)
+	p.position = Vector3(0, 0, thick + 0.0025)
 	g.add_child(p)
+	if not frame:
+		return
+	for i in 4: # schmale Holzleisten
+		var r := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		var flat := i < 2
+		rm.size = Vector3(w + 0.044, 0.022, thick + 0.012) if flat else Vector3(0.022, hh, thick + 0.012)
+		rm.material = StadtMaterials.get_mat("kiefer")
+		r.mesh = rm
+		var q := (1.0 if i % 2 else -1.0)
+		r.position = Vector3(0, q * (hh / 2.0 + 0.011), rm.size.z / 2.0) if flat else Vector3(q * (w / 2.0 + 0.011), 0, rm.size.z / 2.0)
+		r.visibility_range_end = 25.0
+		g.add_child(r)
 
 
 func rug(x0: float, y0: float, x1: float, y1: float, mat := "teppich") -> void:

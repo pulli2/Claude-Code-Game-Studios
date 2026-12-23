@@ -245,6 +245,10 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/herringbone_parquet (2K) | https://polyhaven.com/a/herringbone_parquet | CC0 |
 | textures/interior_tiles (2K) | https://polyhaven.com/a/interior_tiles | CC0 |
 | textures/laminate_floor_03 (2K) | https://polyhaven.com/a/laminate_floor_03 | CC0 |
+| textures/rectangular_parquet (2K) | https://polyhaven.com/a/rectangular_parquet | CC0 |
+| textures/curly_teddy_natural (2K) | https://polyhaven.com/a/curly_teddy_natural | CC0 |
+| textures/strassenteppich | eigenes Bild (`tools/bilder_kita.py`), Webstruktur aus poly_wool_herringbone (Poly Haven, CC0) | eigen / CC0 |
+| bilder/buch_1 bis buch_8 | eigene Einbände (`tools/bilder_kita.py`) | eigen |
 | textures/leafy_grass (2K) | https://polyhaven.com/a/leafy_grass | CC0 |
 | textures/linoleum_brown (2K) | https://polyhaven.com/a/linoleum_brown | CC0 |
 | textures/long_white_tiles (2K) | https://polyhaven.com/a/long_white_tiles | CC0 |

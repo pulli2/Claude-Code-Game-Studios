@@ -233,7 +233,7 @@ func _dress(root: Node3D, playable: bool) -> void:
 			if n.contains("fensterfern") or n.contains("_fern"):
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
-		if n.get_slice("_", 0) in ["dreh", "zug", "kipp", "pendel", "schirm", "feder", "wippe", "kreisel"]:
+		if n.get_slice("_", 0) in ["dreh", "zug", "kipp", "pendel", "schirm", "feder", "wippe", "kreisel", "vorhang"]:
 			_movable(m)
 			continue
 		var skip := false
@@ -271,7 +271,7 @@ func _movable(m: MeshInstance3D) -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3.ONE * 0.10
 		s.shape = box
-	elif p[0] in ["kipp", "feder", "wippe"]:
+	elif p[0] in ["kipp", "feder", "wippe", "vorhang"]:
 		var box := BoxShape3D.new()
 		box.size = a.size
 		s.shape = box
@@ -288,6 +288,8 @@ func _movable(m: MeshInstance3D) -> void:
 		(b as Spielgeraet).prepare(p[0], a)
 	elif p[0] == "schirm":
 		b.folded = Vector3(0.13, 2.7, 0.13)
+	elif p[0] == "vorhang": # Schal zieht sich zur Fenstermitte auf
+		b.folded = Vector3(amount / 100.0, 1, 1)
 	movables.append(b)
 
 

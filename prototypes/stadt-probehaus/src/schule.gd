@@ -39,6 +39,10 @@ func _ready() -> void:
 	_boards()
 	_scoreboard()
 	_bell()
+	for n: String in ["schule", "kindergarten"]:
+		_daylight(data[n], frames[n])
+	_train()
+	_fish_tank()
 
 
 # --- Bedienung --------------------------------------------------------------------------------------
@@ -113,6 +117,187 @@ func _switches() -> void:
 					for i in g.mesh.get_surface_count():
 						if g.mesh.surface_get_material(i) == StadtMaterials.get_mat("opalglas"):
 							g.set_surface_override_material(i, StadtMaterials.get_mat("opalglas_aus") if off else null))
+
+
+## Himmelslicht: Flächenleuchte in jedem Fenster, damit Tageslicht gerichtet einfällt und weiche Schatten wirft.
+func _daylight(d: Dictionary, f: Transform3D) -> void:
+	for q: Array in d.fenster:
+		var l := AreaLight3D.new()
+		var into_room := v(q[5], q[6], 0)
+		var at := v(q[0], q[1], q[2] + q[4] / 2.0) + into_room * 0.09
+		l.transform = f * Transform3D(Basis.looking_at(into_room), at)
+		l.area_size = Vector2(q[3] - 0.15, q[4] - 0.15)
+		l.light_color = Color(0.86, 0.93, 1.0)
+		l.light_energy = DAYLIGHT * q[3] * q[4]
+		l.light_specular = 0.3
+		l.area_range = 9.0
+		l.shadow_bias = 0.04
+		l.visible = false
+		add_child(l)
+		panes.append(l)
+
+
+const DAYLIGHT := 1.0
+var panes: Array[AreaLight3D] = []
+
+
+func cull_lamps() -> void:
+	super()
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or panes.is_empty():
+		return
+	var c := cam.global_position
+	panes.sort_custom(func(a: AreaLight3D, b: AreaLight3D) -> bool: return a.position.distance_squared_to(c) < b.position.distance_squared_to(c))
+	for i in panes.size():
+		var l := panes[i]
+		var near := i < 8 and l.position.distance_to(c) < 13.0 and absf(l.position.y - c.y) < 2.4
+		l.visible = near
+		var shade := near and i < 6
+		if l.shadow_enabled != shade:
+			l.shadow_enabled = shade
+
+
+## Holzeisenbahn im Kindergarten: Bedienen des Tisches startet und stoppt den Zug.
+func _train() -> void:
+	var q: Array = data.kindergarten.bahn
+	var g := Node3D.new()
+	g.name = "Holzeisenbahn"
+	add_child(g)
+	g.transform = frames.kindergarten * Transform3D(Basis.IDENTITY, v(q[0], q[1], q[2]))
+	rail = [q[3], q[4]]
+	for n: String in ["lok", "wagen_a", "wagen_b"]:
+		var m := MeshInstance3D.new()
+		m.mesh = _part("bahn_" + n)
+		m.visibility_range_end = 14.0
+		g.add_child(m)
+		cars.append(m)
+	var b := Movable.new()
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(1.4, 0.10, 0.85)
+	c.shape = s
+	c.position.y = 0.05
+	b.add_child(c)
+	var hold := Node3D.new()
+	g.add_child(hold)
+	hold.add_child(b)
+	b.setup(hold, 0.0, Vector3.ZERO)
+	b.used.connect(func(on: bool) -> void: train_on = on)
+	movables.append(b)
+	_roll(0.0)
+
+
+## Aquarium der Gruppe Fische: Bedienen füttert, dann kommen die Fische an die Oberfläche.
+func _fish_tank() -> void:
+	var q: Array = data.kindergarten.aquarium
+	var g := Node3D.new()
+	g.name = "Aquarium"
+	add_child(g)
+	g.transform = frames.kindergarten * Transform3D(Basis(Vector3.UP, PI), v(q[0], q[1], q[6]))
+	tank = Vector3(q[3], q[5], q[4])
+	for i in 9:
+		var m := MeshInstance3D.new()
+		m.mesh = _part("fisch_" + ("a" if i % 3 else "b"))
+		m.scale = Vector3.ONE * (0.85 + 0.12 * (i % 4))
+		m.visibility_range_end = 12.0
+		g.add_child(m)
+		fish.append(m)
+	var l := OmniLight3D.new()
+	l.position = Vector3(tank.x / 2.0, tank.y - 0.05, tank.z / 2.0)
+	l.light_color = Color(0.85, 0.96, 1.0)
+	l.light_energy = 0.5
+	l.omni_range = 1.4
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 10.0
+	g.add_child(l)
+	var b := Movable.new()
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = tank + Vector3.ONE * 0.03
+	c.shape = s
+	c.position = tank / 2.0
+	b.add_child(c)
+	var hold := Node3D.new()
+	g.add_child(hold)
+	hold.add_child(b)
+	b.setup(hold, 0.0, Vector3.ZERO)
+	b.used.connect(func(on: bool) -> void:
+		if on:
+			_fed = 9.0
+			create_tween().tween_callback(b.toggle.bind(0.1)).set_delay(9.0))
+	movables.append(b)
+	_swim(0.0)
+
+
+var tank := Vector3.ONE
+var fish: Array[MeshInstance3D] = []
+var _fed := 0.0
+var _hungry := 0.0
+var _swum := 0.0
+
+
+func _swim(dt: float) -> void:
+	_fed = maxf(0.0, _fed - dt)
+	_hungry = move_toward(_hungry, 1.0 if _fed > 0.0 else 0.0, dt * 0.5)
+	_swum += dt * (1.0 + _hungry * 0.8)
+	for i in fish.size():
+		var here := _fish_at(i, _swum)
+		var way := _fish_at(i, _swum + 0.12) - here
+		fish[i].position = here
+		if way.length_squared() > 1e-8:
+			var size := fish[i].scale
+			fish[i].basis = Basis.looking_at(-way.normalized()).rotated(Vector3.UP, 0.10 * sin(_swum * 9.0 + i)).scaled_local(size)
+
+
+## Schwimmbahn: langgezogene Schleifen in eigener Höhe; beim Füttern steigen alle nach oben.
+func _fish_at(i: int, t: float) -> Vector3:
+	var w := 0.23 + 0.035 * (i % 4)
+	var a := t * w * (1.0 if i % 2 else -1.0) + i * 2.4
+	var y := 0.15 + 0.030 * i + 0.022 * sin(t * 0.5 + i * 1.7)
+	y = lerpf(y, tank.y - 0.085 - 0.012 * (i % 3), _hungry)
+	return Vector3(tank.x * (0.5 + (0.40 - 0.02 * (i % 3)) * sin(a)), y, tank.z * 0.60 + tank.z * (0.13 + 0.03 * (i % 3)) * cos(a * (1.0 + (i % 2))))
+
+
+var rail: Array = []
+var cars: Array[MeshInstance3D] = []
+var train_on := false
+var _way := 0.9
+var _speed := 0.0
+
+
+func _process(dt: float) -> void:
+	super(dt)
+	if not fish.is_empty() and player.global_position.distance_to(fish[0].global_position) < 12.0:
+		_swim(dt)
+	_speed = move_toward(_speed, 0.32 if train_on else 0.0, dt * 0.25)
+	if _speed > 0.0:
+		_roll(_speed * dt)
+
+
+func _roll(step: float) -> void:
+	_way += step
+	for i in cars.size():
+		var a := _rail_at(_way - i * 0.083 - 0.026)
+		var b := _rail_at(_way - i * 0.083 + 0.026)
+		cars[i].position = (a + b) / 2.0
+		cars[i].basis = Basis.looking_at(a - b) # Vorderseite der Teile zeigt nach +z
+
+
+## Punkt auf dem Schienenoval nach s Metern.
+func _rail_at(s: float) -> Vector3:
+	var a: float = rail[0]
+	var r: float = rail[1]
+	s = fposmod(s, 4.0 * a + TAU * r)
+	if s < 2.0 * a:
+		return v(-a + s, -r, 0)
+	s -= 2.0 * a
+	if s < PI * r:
+		return v(a + r * sin(s / r), -r * cos(s / r), 0)
+	s -= PI * r
+	if s < 2.0 * a:
+		return v(a - s, r, 0)
+	s -= 2.0 * a
+	return v(-a - r * sin(s / r), r * cos(s / r), 0)
 
 
 ## Wasserstrahl unter jedem Hahn, solange der Hebel offen steht.
@@ -228,7 +413,9 @@ func _bell() -> void:
 
 ## Gegenstände, die es nur hier gibt: Globus (drehbar) und Basketball.
 func special(n: String, x: float, y: float, z: float, deg: float, o: Dictionary) -> void:
-	if n == "globus":
+	if n.begins_with("teil:"):
+		_loose(n.substr(5), x, y, z, deg, o)
+	elif n == "globus":
 		_globe(x, y, z, deg)
 	else:
 		_basketball(x, y, z, deg, o)
@@ -253,6 +440,39 @@ func pendant(n: String, x: float, y: float, ceiling: float, energy: float, reach
 	lamp(x, y, ceiling - 1.12, energy * 1.35, reach + 1.0)
 	lamps[-1].light_color = Color(1.0, 0.93, 0.84)
 	lamps[-1].set_meta("kugel", m)
+
+
+var _parts := {}
+
+
+## Eigene Kleinteile (Stühle, Spielzeug): mit Masse greifbar, sonst fest.
+func _loose(n: String, x: float, y: float, z: float, deg: float, o: Dictionary) -> void:
+	if _parts.is_empty():
+		var src := (load("res://assets/haus/schulteile.glb") as PackedScene).instantiate() as Node3D
+		_dress(src, false)
+		for c: MeshInstance3D in src.find_children("*", "MeshInstance3D", true, false):
+			_parts[String(c.name)] = [c.mesh, c.mesh.create_convex_shape(true, true)]
+		src.free()
+	var m := MeshInstance3D.new()
+	m.mesh = _parts[n][0]
+	var size := m.mesh.get_aabb().size.length()
+	m.visibility_range_end = clampf(size * 45.0, 14.0, 40.0)
+	var h: Node3D = m
+	if o.has("mass"):
+		var b := RigidBody3D.new()
+		b.mass = o.mass
+		b.collision_layer = 4
+		b.collision_mask = 1 | 2 | 4
+		b.sleeping = true
+		var c := CollisionShape3D.new()
+		c.shape = _parts[n][1]
+		b.add_child(c)
+		b.add_child(m)
+		loose.append(b)
+		h = b
+	h.position = v(x, y, z)
+	h.rotation.y = deg_to_rad(deg)
+	into.add_child(h)
 
 
 var _opal: Mesh
