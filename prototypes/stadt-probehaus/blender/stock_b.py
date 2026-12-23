@@ -343,7 +343,7 @@ def wein2(E):
     o.p("brass_goblets", -.55, -.50, .905, 10, only=["01"], solid=False)
     o.p("brass_goblets", -.40, -.46, .905, 60, only=["03"], solid=False)
     fest(o, "karaffe", lambda b: karaffe(b), .52, -.48, .905, fase=0, solid=False)
-    R.bild("N", .98, 1.72, "gemaelde_4", .82, .62)
+    R.bild("N", .98, 1.72, "gemaelde_20", 0.82, 0.57)
     R.an("N", .78).p("wine_barrel_01", 0, -.42, scale=.92)
     R.an("N", .78).p("wine_bottles_01", .10, -.38, .802, 0, only=["burgundy"], mass=1.3)
     ding(R.an("N", .78), "weinglas_0", weinglas(), -.12, -.46, .802, masse=.15)
@@ -370,7 +370,7 @@ def wein2(E):
     garderobe(R.an("N", 1.75), 1.0, 3, 1)
     schuhe(R.an("N", 1.75), "leder", -.15, -.2)
     schuhe(R.an("N", 1.75), "tonne_schwarz", .18, -.2)
-    R.bild("N", 4.52, 1.68, "gemaelde_1", .70, .52)
+    R.bild("N", 4.52, 1.68, "gemaelde_14", 0.70, 0.51)
     # Schlafzimmer
     R = E.raum("schlafen", 0, 7.44, B - .02, Y1, "tapete_ranken", "parkett", stuck=.14, stoff="leinen_natur", gardine=True)
     R.lampe("Chandelier_01", tief=.75, energie=1.3)
@@ -387,7 +387,7 @@ def wein2(E):
     o.p("brass_vase_03", -.48, -.26, .856, mass=.4)
     ding(o, "schmuckdose", lambda b: (b.lathe([(.055, 0), (.058, .004), (.058, .035), (.061, .037), (.061, .043), (.04, .056), (.008, .062), (.010, .072), (.001, .078)], 0, 0, "messing", 28)), .40, -.28, .856, masse=.4)
     R.an("S", 1.25).p("GreenChair_01", 0, -.92, 0, 180, mass=8.0)
-    R.bild("B", 9.75, 2.05, "gemaelde_5", .90, .68)
+    R.bild("B", 9.75, 2.05, "gemaelde_19", 0.90, 0.66)
     # Bad
     R = E.raum("bad", B + .12, 7.44, U, Y1, "wand_innen", "marmor_dunkel", kachel=("fliesen_gruen", 1.45), stuck=.08, vorhang="rollo", stoff="leinen_natur", heizung=False)
     R.lampe(energie=1.0, reichweite=4.5)
@@ -414,7 +414,7 @@ def wein2(E):
     R.an("N", K0 + .68).p("brass_pan_01", -.25, -.30, 1.182, 20, mass=.6)
     R.an("N", K0 + .68).p("ceramic_vase_04", .32, -.30, 1.182, 0, mass=.8, scale=.8)
     R.an("B", 2.75).p("wall_clock", 0, 0, 1.95, mode="wall")
-    R.bild("B", 1.55, 1.65, "gemaelde_3", .55, .42)
+    R.bild("B", 1.55, 1.65, "gemaelde_11", 0.55, 0.40)
     for i in range(3):
         R.an("S", 8.33).p("potted_plant_04", -.36 + i * .36, .07, .797, i * 70, solid=False, scale=.72)
 
@@ -747,7 +747,7 @@ def wein3(E):
     for i in range(4):
         buch(o, (-.02, .01, 0, .02)[i], -.24, .342 + i * .0335, (.2, -.1, .3, 0)[i], 3 + i * 4)
     R.bild("B", 2.1, 1.65, "foto_1", .62, .44)
-    R.bild("F", 2.35, 1.68, "gemaelde_1", .80, .60)
+    R.bild("F", 2.35, 1.68, "gemaelde_18", 0.80, 0.58)
     garderobe(R.an("F", 5.35), .7, 2, 4)
     ding(R.an("F", 5.35), "schirmstaender", schirmstaender, .28, -.18, 0, masse=4.0)
     R.an("F", 1.35).p("potted_plant_01", 0, -.36, 0, 200, scale=.92)
@@ -781,7 +781,7 @@ def wein3(E):
     waage(o, 0, .30, .782)
     for s in (-1, 1):
         R.frei(2.25 + s * .52, 3.42, "S", .012).p("modern_arm_chair_01", 0, 0, 0, s * 8, scale=.92)
-    R.bild("S", 2.25, 1.85, "gemaelde_4", .80, .62)
+    R.bild("S", 2.25, 1.85, "gemaelde_7", 0.80, 0.58)
     # Besprechung
     R.teppich(1.15, 4.65, 3.35, 6.65, "teppich_blau")
     o = R.frei(2.25, 5.65, "S", .012)
@@ -797,7 +797,7 @@ def wein3(E):
     o = R.an("F", 1.85)
     tresor(o)
     o.p("lion_head", 0, -.28, 1.122, 0, mass=5.0, scale=.72)
-    R.bild("F", 1.85, 1.98, "gemaelde_2", .72, .50)
+    R.bild("F", 1.85, 1.98, "gemaelde_15", 0.72, 0.52)
     o = R.an("F", 5.75)
     o.p("GothicCommode_01", 0, -.32)
     globus(o, -.34, -.30, 1.212)
@@ -1300,7 +1300,7 @@ def wein4(E):
     tischlampe(R.an("B", 9.85), "wein4nacht1", 1.18, -.24, .552, "stoff")
     R.an("B", 9.85).p("alarm_clock_01", -1.10, -.26, .552, 14, mass=.3)
     buchstapel(R.an("B", 9.85), 3, -1.26, -.24, .552, 3)
-    R.bild("B", 9.85, 1.72, "gemaelde_6", .62, .78)
+    R.bild("B", 9.85, 1.72, "gemaelde_9", 0.62, 0.78)
     rt = R.frei(2.75, 9.4)
     rt.fix(piece("rundteppich_neu", lambda: ki.rundteppich(1.0, ("wolle_creme", "wolle_taube", "wolle_creme", "wolle_senf")), 0), 0, 0, 0, 0, False)
     R.an("F", 10.45).p("mid_century_lounge_chair", -.0, -.68, 0, -24, scale=.88)
@@ -1780,7 +1780,7 @@ def friseur2(E):
     for i, (m, r_, h_, z) in enumerate((("papier_taube", .17, .17, 0), ("papier_ziegel", .145, .15, .188))):
         fest(o, f"hutschachtel_{m}", hutschachtel(m, r_, h_), -.30, -.28, .690 + z, i * .8, 0, False)
     o.p("brass_vase_02", .32, -.24, .732, 0, mass=1.0, scale=.8)
-    R.bild("F", 3.55, 1.80, "gemaelde_6", .56, .70)
+    R.bild("F", 3.55, 1.80, "gemaelde_17", 0.56, 0.70)
     # Diele mit Empfang
     R = E.raum("diele", 0, N + .14, U, 7.30, "tapete_streifen_creme", "parkett", stuck=.12, paneel=.90, paneelfarbe="lack_salbei")
     R.lampe("modern_ceiling_lamp_01", U - 1.6, None, 1.1, 5.5, .8)
@@ -1788,7 +1788,7 @@ def friseur2(E):
     o = R.an("B", 6.05)
     o.p("painted_wooden_sofa", 0, -.41, scale=.88)
     o.p("throw_pillows_01", -.62, -.34, .46, 8, first=True, solid=False, scale=.85)
-    R.bild("B", 6.05, 1.75, "gemaelde_1", 1.0, .72)
+    R.bild("B", 6.05, 1.75, "gemaelde_8", 1.00, 0.73)
     R.teppich(.95, 5.05, 3.15, 7.05, "teppich")
     o = R.frei(1.75, 6.05, "F", .012)
     o.p("coffee_table_round_01", 0, 0, 0, 0, scale=.72)
@@ -1812,7 +1812,7 @@ def friseur2(E):
     o = R.an("F", 10.35)
     o.p("Sofa_01", 0, -.46, scale=1.12)
     o.p("throw_pillows_01", .45, -.34, .45, -12, first=True, solid=False, scale=.85)
-    R.bild("F", 10.35, 1.70, "gemaelde_5", .80, .60)
+    R.bild("F", 10.35, 1.70, "gemaelde_16", 0.80, 0.57)
     o = R.frei(2.75, 10.35, "F", .012)
     o.p("chinese_tea_table", 0, 0, 0, 0, scale=.68)
     o.p("wooden_bowl_01", 0, 0, .342, 0, mass=.5, scale=.9)
@@ -2109,7 +2109,7 @@ def friseur3(E):
     R.lampe("modern_ceiling_lamp_01", 4.6, 2.35, 1.2, 6.5, .60)
     o = R.an("F", 2.25)
     polstersofa(o, 1.95, "leinen_taube", ("stoff_senf", "stoff_ziegel", "stoff_salbei"))
-    R.bild("F", 2.25, 1.55, "gemaelde_2", 1.05, .74)
+    R.bild("F", 2.25, 1.55, "gemaelde_12", 1.05, 0.77)
     stehlampe(R.an("F", 3.56), "friseur3wohn", 0, -.28, 1.55)
     R.teppich(3.75, 1.15, 5.75, 3.35, "wolle_creme")
     o = R.frei(4.72, 2.30, "F", .012)
@@ -2168,7 +2168,7 @@ def friseur3(E):
     bett(R.an("B", 9.75), 1.6, "eiche", "leinen_nacht", tisch="ClassicNightstand_01", lampe=False)
     for s_ in (-1, 1):
         tischlampe(R.an("B", 9.75), f"friseur3nacht{s_ + 1}", s_ * 1.18, -.24, .552, "stoff", energie=.45)
-    R.bild("B", 9.75, 1.65, "gemaelde_5", .90, .66)
+    R.bild("B", 9.75, 1.65, "gemaelde_10", 0.90, 0.63)
     R.teppich(.9, 8.75, 3.0, 10.75, "wolle_taube")
     schrank(R.an("F", 9.95), "lack_weiss")
     R.an("F", 11.05).p("wicker_basket_01", 0, -.30, 0, 0, scale=.8)

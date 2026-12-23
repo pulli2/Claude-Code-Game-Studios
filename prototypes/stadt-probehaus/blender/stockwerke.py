@@ -88,7 +88,7 @@ class Raum:
         self.E.H.rugs.append([a, y0, c, y1, stoff, round(self.E.z + self.E.fb, 4)])
 
     def bild(self, seite, pos, z, n, w, hh, holz=True):
-        """Bild aus assets/bilder (z. B. gemaelde_1 … 6, foto_0 … 3), z = Bildmitte über dem Boden."""
+        """Bild aus assets/bilder (z. B. gemaelde_1 … 20, foto_0 … 3), z = Bildmitte über dem Boden."""
         self.an(seite, pos).p("bild:" + n, 0, 0, z, w=w, h=hh, **(dict(holz=1) if holz else {}))
 
 

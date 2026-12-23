@@ -33,7 +33,7 @@ func _go() -> void:
 	print("Start ", p.position)
 	await _to(2.15, 0.95, 0.0)
 	_say("Antritt", 0.0)
-	for r: float in [0.55, 0.42, 0.64]: # Mitte, innen, außen am Geländer
+	for r: float in [0.57, 0.50, 0.64]: # Mitte, innen, außen am Geländer
 		await _spiral(0, 800, r)
 		await _spiral(800, 815, 0.75)
 		await _to(1.45, 3.2, 5.4)

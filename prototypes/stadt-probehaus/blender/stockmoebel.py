@@ -144,7 +144,6 @@ def handtuch(o, m="stoff_weiss", w=.60, z=1.05):
         b.tube([(-w / 2, -.07, z), (w / 2, -.07, z)], .009, "messing", 10)
         for s in (-1, 1):
             b.tube([(s * w / 2, 0, z), (s * w / 2, -.07, z)], .009, "messing", 8)
-            b.lathe([(.001, -.001), (.001, 0)], 0, 0, "messing", 3) if False else None
         def tuch(u, v):
             x = (u - .5) * w * .72
             t = v * 1.10 - .55
@@ -410,7 +409,6 @@ def schreibmaschine(o, x=0, y=0, z=0, m="lack_petrol"):
                 z_ = .058 + i * .0145
                 b.lathe([(.0025, z_ - .025), (.0025, z_), (.0095, z_ + .001), (.0095, z_ + .005), (.007, z_ + .006)], x_, y_, "papier" if (i * 7 + j) % 9 else "lack_rot", 12)
         b.box(-.07, -.312, .05, .07, -.300, .056, "lack_schwarz")
-        b.lathe([(.05, 0), (.052, .004), (.03, .012), (.002, .013)], 0, 0, m, 24) if False else None
         w = MeshBuilder()
         w.lathe([(.022, -.185), (.022, .185)], 0, 0, "gummi", 20)
         for s in (-1, 1):

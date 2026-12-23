@@ -1278,7 +1278,7 @@ def wendeltreppe(E):
     k = MeshBuilder()
     k.box(.05, -.015, F2 - .02, 1.06, .015, F2 + 1.05, "lack_grau")
     b.add(k, M)
-    b.lathe([(.20, 0), (.20, F2 + 1.1)], 0, 0, "lack_grau", 20)
+    b.lathe([(.27, 0), (.27, F2 + 1.1)], 0, 0, "lack_grau", 20)
     H.put(to_mesh(b, "wendel"), cx, cy, 0, name="rampe_wendel")
 
 
@@ -1531,32 +1531,32 @@ def hotel2(E):
     """2. OG: Zimmer 21 bis 24, Art déco in Petrol und Messing."""
     _hoteletage(E, dict(
         tuer="lack_petrol", flur="tapete_deco_petrol", paneel="lack_petrol", laeufer="teppich_blau", flurding=_wagen_im_flur,
-        flurbilder=((5.55, "gemaelde_4", .56, .60), (2.05, "gemaelde_3", .56, .60)), vorbild=("gemaelde_6", .55, .67),
+        flurbilder=((5.55, "gemaelde_13", 0.48, 0.60), (2.05, "gemaelde_6", 0.49, 0.60)), vorbild=("gemaelde_9", 0.53, 0.67),
         z1=dict(wand="tapete_deco_petrol", boden="parkett", vorhang="leinen_natur", bett="samt_rot", laeufer="stoff_rot", holz="eiche_dunkel", platte="leder", stuhl="GreenChair_01", teppich="teppich_blau",
-                bild=("gemaelde_4", .62, .66), koffer="leder", badboden="boden_schach", fliesen="fliesen_gruen", tuch="stoff_weiss", matte="wolle_salbei"),
+                bild=("gemaelde_17", 0.53, 0.66), koffer="leder", badboden="boden_schach", fliesen="fliesen_gruen", tuch="stoff_weiss", matte="wolle_salbei"),
         z2=dict(wand="tapete_deco_schwarz", boden="parkett", vorhang="leinen_senf", bett="stoff_senf", laeufer="stoff_ocker", holz="eiche_dunkel", platte="lack_schwarz", stuhl="dining_chair_02", teppich="teppich_blau",
-                bild=("gemaelde_1", .86, .62), koffer="tonne_braun", badboden="boden_schach", fliesen="fliesen", tuch="stoff_senf", matte="wolle_senf"),
+                bild=("gemaelde_20", 0.86, 0.60), koffer="tonne_braun", badboden="boden_schach", fliesen="fliesen", tuch="stoff_senf", matte="wolle_senf"),
         z3=dict(wand="tapete_deco_petrol", boden="parkett", vorhang="leinen_taube", bett="leder", laeufer="stoff_ocker", holz="eiche_dunkel", platte="leder", stuhl="GreenChair_01", teppich="teppich",
                 sofa=("sofa_02", 1.0, -.46), tisch=("coffee_table_round_01", .62, .304, 0), sessel="mid_century_lounge_chair",
-                bild=("gemaelde_1", 1.0, .72), bild2=("foto_1", .8, .52), bild3=("gemaelde_6", .74, .90), badboden="boden_schach", fliesen="fliesen_bad", tuch="stoff_weiss", matte="wolle_taube"),
+                bild=("gemaelde_14", 1.00, 0.72), bild2=("foto_1", .8, .52), bild3=("gemaelde_13", 0.72, 0.90), badboden="boden_schach", fliesen="fliesen_bad", tuch="stoff_weiss", matte="wolle_taube"),
         z4=dict(wand="tapete_streifen_salbei", boden="parkett", vorhang="leinen_natur", bett="stoff_salbei", laeufer="stoff_salbei", holz="eiche_dunkel", platte="leder", stuhl="painted_wooden_chair_01", teppich="teppich_blau",
-                bild=("gemaelde_2", .8, .6), badboden="boden_schach", fliesen="fliesen_gruen", tuch="stoff_weiss", matte="wolle_salbei")))
+                bild=("gemaelde_19", 0.80, 0.59), badboden="boden_schach", fliesen="fliesen_gruen", tuch="stoff_weiss", matte="wolle_salbei")))
 
 
 def hotel3(E):
     """3. OG: Zimmer 31 bis 34, Damast und Rankentapeten in warmen Tönen."""
     _hoteletage(E, dict(
         tuer="lack_creme", flur="tapete_damast_rot", paneel="lack_creme", laeufer="teppich_kino", flurding=_bank_im_flur,
-        flurbilder=((5.55, "gemaelde_1", .72, .52), (.45, "foto_0", .32, .46)), vorbild=("gemaelde_5", .66, .50),
+        flurbilder=((5.55, "gemaelde_11", 0.72, 0.53), (.45, "foto_0", .32, .46)), vorbild=("gemaelde_18", 0.66, 0.48),
         z1=dict(wand="tapete_ranken", boden="parkett_eiche", vorhang="leinen_natur", bett="stoff_salbei", laeufer="stoff_senf", holz="eiche", platte="leder", stuhl="painted_wooden_chair_01", teppich="teppich_rot",
-                bild=("gemaelde_2", .86, .64), koffer="tonne_braun", badboden="boden_terrazzo", fliesen="fliesen_gruen", tuch="stoff_salbei", matte="wolle_salbei"),
+                bild=("gemaelde_7", 0.86, 0.62), koffer="tonne_braun", badboden="boden_terrazzo", fliesen="fliesen_gruen", tuch="stoff_salbei", matte="wolle_salbei"),
         z2=dict(wand="tapete_damast_gold", boden="parkett_eiche", vorhang="samt_rot", bett="samt_rot", laeufer="stoff_rot", holz="eiche_dunkel", platte="leder", stuhl="ArmChair_01", teppich="teppich",
-                bild=("gemaelde_3", .62, .65), koffer="leder", badboden="boden_terrazzo", fliesen="fliesen", tuch="stoff_rot", matte="wolle_ziegel"),
+                bild=("gemaelde_6", 0.53, 0.65), koffer="leder", badboden="boden_terrazzo", fliesen="fliesen", tuch="stoff_rot", matte="wolle_ziegel"),
         z3=dict(wand="tapete_damast_blau", boden="parkett_eiche", vorhang="leinen_nacht", bett="leinen_nacht", laeufer="stoff_taube", holz="lack_weiss", platte="leder", stuhl="GreenChair_01", teppich="teppich_blau", zwei=True, sofau=3.35,
                 sofa=("Sofa_01", 1.2, -.42), tisch=("chinese_tea_table", .85, .425, 45), sessel="ArmChair_01",
-                bild=("gemaelde_5", .9, .68), bild2=("foto_3", .8, .52), bild3=("gemaelde_1", .95, .68), badboden="boden_terrazzo", fliesen="fliesen_bad", tuch="stoff_weiss", matte="wolle_taube"),
+                bild=("gemaelde_15", 0.90, 0.65), bild2=("foto_3", .8, .52), bild3=("gemaelde_8", 0.95, 0.70), badboden="boden_terrazzo", fliesen="fliesen_bad", tuch="stoff_weiss", matte="wolle_taube"),
         z4=dict(wand="tapete_ranken_rosa", boden="parkett_eiche", vorhang="leinen_natur", bett="stoff_ziegel", laeufer="stoff_ziegel", holz="eiche", platte="leder", stuhl="dining_chair_02", teppich="teppich_rot",
-                bild=("gemaelde_5", .8, .6), badboden="boden_terrazzo", fliesen="fliesen", tuch="stoff_ziegel", matte="wolle_ziegel")))
+                bild=("gemaelde_16", 0.80, 0.57), badboden="boden_terrazzo", fliesen="fliesen", tuch="stoff_ziegel", matte="wolle_ziegel")))
 
 
 def hotel4(E):
@@ -1590,7 +1590,7 @@ def hotel4(E):
     o = R.an("N", 4.55)
     mo.set_piano(o.H, *o.at(0, -.0, 0), o.rot)
     o.p("metal_stool_02", 0, -.95, 0, 20, scale=1.0, mass=4.0)
-    R.bild("N", 4.55, 1.78, "gemaelde_1", 1.0, .72)
+    R.bild("N", 4.55, 1.78, "gemaelde_12", 1.00, 0.73)
     o = R.an("S", 4.555)
     o.p("side_table_tall_01", 0, -.26, 0, 0)
     o.p("marble_bust_01", 0, -.26, .762, 0, mass=6.0, scale=.9)
@@ -1652,7 +1652,7 @@ def hotel4(E):
     o.p("brass_vase_01", -.36, -.26, .762, 0, mass=1.5, scale=.62)
     o.p("ornate_mirror_01", 0, 0, 1.62, mode="wall", scale=1.3)
     telefon(o, .32, -.26, .762)
-    R.bild("B", 6.25, 1.62, "gemaelde_4", .70, .74)
+    R.bild("B", 6.25, 1.62, "gemaelde_9", 0.59, 0.74)
     R.an("B", 6.25).p("Ottoman_01", 0, -.33, scale=.9)
     R.teppich(4.3, 5.85, 7.5, 6.75, "teppich_rot")
     K = Kreis(R, "diele", "N", 5.62)
@@ -1708,7 +1708,7 @@ def hotel4(E):
     o.fix(piece("handtuecher_weiss_4", lambda: handtuecher("stoff_weiss", 4), 0), 0, -.25, .468, 0, False)
     R.frei(10.0, 2.05, "S", .001).fix(piece("badematte_wolle_creme", lambda: ki.badematte("wolle_salbei"), 0), solid=False)
     R.an("S", 9.02).p("brass_vase_01", 0, -.18, 0, 0, mass=1.5)
-    R.bild("B", 1.95, 1.72, "gemaelde_3", .55, .58)
+    R.bild("B", 1.95, 1.72, "gemaelde_17", 0.46, 0.58)
 
 
 def hotel5(E):
@@ -1998,7 +1998,7 @@ def kino1(E):
     tresor(R.an("F", 3.72))
     o = R.an("F", 3.72)
     o.p("filmstrip_projector_8mm", 0, -.31, 1.022, 0, scale=.85)
-    R.bild("F", 1.05, 1.70, "gemaelde_1", 1.0, .72)
+    R.bild("F", 1.05, 1.70, "gemaelde_10", 1.00, 0.70)
     garderobe(R.an("B", 1.35), .7, 1, 4)
     R.an("B", 2.35).p("vintage_grandfather_clock_01", 0, -.29, 0, 0, scale=.95, an="klang:gong")
     # Filmarchiv
@@ -2273,7 +2273,7 @@ def kino2(E):
     R.an("F", 1.10).p("potted_plant_01", 0, -.42, 0, 70)
     R.an("S", 7.95).p("side_table_tall_01", 0, -.25, 0, 0)
     R.an("S", 7.95).p("horse_head", 0, -.25, .762, 180 * 0, mass=5.0, scale=.85)
-    R.bild("S", 7.95, 1.72, "gemaelde_6", .60, .73)
+    R.bild("S", 7.95, 1.72, "gemaelde_13", 0.58, 0.73)
     # Küche
     R = E.raum("kueche", 3.34, 5.74, 7.00, Y1, "wand_kueche", "boden_schach", stuck=.12, vorhang="gardine", stoff="leinen_senf")
     R.lampe(u=5.2, y=7.3)
