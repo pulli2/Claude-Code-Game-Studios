@@ -117,6 +117,14 @@ void fragment() {
 		}
 		rauh = mix(rauh, 0.96, clamp(sm + ab1, 0.0, 1.0));
 	}
+	if (!mit_maske || p.y < z0) { // Erdgeschoss und Nebenflächen: Spritzwasser am Sockel, leichte Läufer
+		float a = noise(q * 7.0), b = noise(q * 31.0);
+		float nass = smoothstep(1.2, 0.1, p.y + gross * 0.9 - 0.3 + (a - 0.5) * 0.25);
+		float lauf = noise(vec2(q.x * 7.0 + a * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;
+		float sm = max(nass * (0.45 + 0.45 * a), 0.35 * smoothstep(0.58, 0.88, lauf + (gross - 0.5) * 0.3));
+		col = mix(col, col * vec3(0.46, 0.43, 0.38), sm * (0.8 + 0.3 * b));
+		rauh = mix(rauh, 0.95, sm);
+	}
 	n = clamp(n, vec2(-0.95), vec2(0.95));
 	ALBEDO = col;
 	NORMAL_MAP = vec3(n * 0.5 + 0.5, 1.0);

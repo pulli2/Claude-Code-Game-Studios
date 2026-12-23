@@ -1,0 +1,148 @@
+shader_type spatial;
+// Altes Sicht- und Quadermauerwerk. form/stein (tools/mauerkarten.py) kennen jeden Stein der Fototextur: Töne, abgeplatzte Köpfe,
+// Ausblühungen und ausgewaschene Fugen sitzen deshalb genau auf den Steinen. UV in Metern: x an der Fassade, 1 - UV.y = Höhe z.
+uniform sampler2D t_diff : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D t_nor : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D t_arm : filter_linear_mipmap_anisotropic;
+uniform sampler2D t_form : hint_default_white, filter_linear_mipmap_anisotropic; // R Höhe, G Abstand Steinkante, B Fuge
+uniform sampler2D t_stein : hint_default_black, filter_nearest; // RG Zufall je Stein, B Naht zur Nachbarkachel
+uniform sampler2D t_maske : hint_default_black, repeat_disable, filter_linear_mipmap_anisotropic; // wie fassade.gdshader, A = neu verfugt
+uniform bool mit_maske = false;
+uniform float breite = 10.0;
+uniform float hoehe = 10.0;
+uniform float z0 = 0.0;
+uniform vec2 versatz = vec2(0.0);
+uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 kern : source_color = vec3(0.62, 0.30, 0.18); // frischer Bruch
+uniform vec3 moertel : source_color = vec3(0.62, 0.58, 0.51); // neue Fuge
+uniform float tile = 2.0;
+uniform float spiel = 0.22; // Tonunterschied von Stein zu Stein
+uniform float quader = 0.0; // 1 = große Werksteine: Kanten brechen, statt dass ganze Köpfe abfallen
+uniform float menge = 1.0; // Schäden außerhalb der Schadstellen
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float grau(vec3 c) { return dot(c, vec3(0.30, 0.55, 0.15)); }
+
+void fragment() {
+	vec2 p = vec2(UV.x, 1.0 - UV.y);
+	vec2 q = p + versatz;
+	float fw = max(length(fwidth(p)) * 0.7, 1e-5);
+	float nah = 1.0 - smoothstep(0.0015, 0.007, fw);
+	vec4 m = vec4(0.0, 0.5, 1.0, 0.0);
+	if (mit_maske) {
+		m = texture(t_maske, vec2(p.x / breite, 1.0 - (p.y - z0) / hoehe));
+		float drin = smoothstep(-0.02, 0.05, p.y - z0);
+		m = mix(vec4(0.0, 0.5, 1.0, 0.0), m, drin);
+	}
+	float gross = noise(q * 0.62) * 0.65 + noise(q * 1.7 + 5.0) * 0.35;
+	float n1 = noise(q * 7.0), n2 = noise(q * 31.0), n3 = noise(q * 118.0);
+	float rand_ab = m.b * 0.08; // Abstand zur Schadstelle
+	float zone = 1.0 - smoothstep(0.0, 0.075, rand_ab);
+	float boden = smoothstep(1.15, 0.1, p.y + gross * 0.9 - 0.3);
+	float wasch = clamp(smoothstep(0.52, 0.74, gross + (n1 - 0.5) * 0.12) + zone + boden * 0.5, 0.0, 1.0); // ausgewaschene Fugen
+	float neu = smoothstep(0.18, 0.42, m.a);
+	wasch *= 1.0 - neu;
+	float fugentief = mix(0.003, 0.015, wasch) * (1.0 - 0.8 * neu);
+
+	// Tiefe der Fugen durch Verschieben entlang des Blicks
+	vec2 uv = UV / tile, gx = dFdx(uv), gy = dFdy(uv);
+	if (nah > 0.0) {
+		vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX), a = cross(dy, NORMAL), b = cross(NORMAL, dx);
+		float det = dot(dx, a);
+		if (abs(det) > 1e-12) {
+			vec3 gu = (gx.x * a + gy.x * b) / det, gv = (gx.y * a + gy.y * b) / det; // Kachelanteil je Meter
+			float nv = max(dot(NORMAL, VIEW), 0.18);
+			vec2 weg = -vec2(dot(VIEW, gu), dot(VIEW, gv)) / nv * 0.016 * nah;
+			float t = 0.0, alt_t = 0.0, alt_d = 0.0;
+			for (int i = 0; i < 9; i++) {
+				float d = textureGrad(t_form, uv + weg * t, gx, gy).b * fugentief / 0.016;
+				if (d <= t) {
+					float u = (alt_d - alt_t) / max(alt_d - alt_t + t - d, 1e-5);
+					t = mix(alt_t, t, clamp(u, 0.0, 1.0));
+					break;
+				}
+				alt_t = t;
+				alt_d = d;
+				t += 0.125;
+			}
+			uv += weg * t;
+			q += vec2(weg.x, -weg.y) * t * tile;
+		}
+	}
+	vec3 f = textureGrad(t_form, uv, gx, gy).rgb;
+	float kante = (f.g - 0.5) * 48.0 / 2048.0 * tile; // Meter bis zur Steinkante, innen positiv
+	float fuge = f.b;
+	vec3 st = texelFetch(t_stein, ivec2(fract(uv) * 2047.99), 0).rgb;
+	float code = floor(st.b * 255.0 + 0.5);
+	vec2 kachel = floor(uv) - vec2(step(127.0, code), step(63.0, mod(code, 128.0)));
+	vec2 id = floor(st.rg * 255.0 + 0.5) + kachel * vec2(37.0, 71.0) + versatz;
+	float z1 = hash(id), z2 = hash(id.yx + 19.7), z3 = hash(id * 1.7 + 5.3);
+
+	vec3 d = textureGrad(t_diff, uv, gx, gy).rgb, arm = textureGrad(t_arm, uv, gx, gy).rgb;
+	vec2 n = (textureGrad(t_nor, uv, gx, gy).rg * 2.0 - 1.0);
+	float mittel = max(grau(textureLod(t_diff, uv, 10.0).rgb), 0.02);
+	float rel = grau(d) / mittel;
+	vec3 col = d * tint * mix(0.94, 1.05, gross);
+	float stein = 1.0 - fuge;
+	float ton = (z1 - 0.5) * 2.0;
+	col *= mix(1.0, 1.0 + ton * spiel, stein);
+	col = mix(col, col * mix(vec3(1.10, 0.97, 0.88), vec3(0.88, 0.95, 1.06), z2), stein * spiel * 1.8);
+	float rauh = clamp(arm.g + 0.05, 0.0, 1.0), ao = arm.r;
+
+	// Fugen: tief ausgewaschen dunkel und sandig, neu verfugt hell und glatt
+	col = mix(col, col * mix(vec3(1.0), vec3(0.50, 0.47, 0.43), wasch) * (0.9 + 0.25 * n3 * nah), fuge * 0.85);
+	ao *= 1.0 - 0.45 * fuge * wasch;
+	col = mix(col, moertel * (0.72 + 0.12 * n2 + 0.10 * n3), smoothstep(0.012, -0.002, kante + (n2 - 0.5) * 0.010) * neu * 0.9);
+
+	// Abplatzung: bei Ziegeln bricht der Kopf ab, bei Quadern Kanten und Schalen
+	float chance = menge * (0.010 + 0.05 * wasch) + 0.80 * smoothstep(0.03, 0.0, rand_ab) + 0.16 * zone;
+	float form = noise(q * vec2(9.0, 13.0) + z3 * 61.0) * 0.6 + noise(q * vec2(27.0, 33.0) + z3 * 17.0) * 0.28 + n3 * 0.12;
+	float weg_ziegel = (z2 < chance ? form - 0.34 : -1.0);
+	float ecke = 0.014 - kante + (noise(q * 14.0 + 7.0) - 0.62) * 0.050 + (n2 - 0.5) * 0.012;
+	float weg_quader = max(ecke * 12.0 * smoothstep(0.50, 0.62, noise(q * 1.9 + 3.0) + zone * 0.25), (z2 < chance * 1.6 ? noise(q * 2.3 + z3 * 29.0 + vec2(n1, noise(q * 6.0 + 9.0)) * 0.9) * 0.72 + n1 * 0.13 + n2 * 0.10 + n3 * 0.05 - 0.57 : -1.0));
+	float s = mix(weg_ziegel, weg_quader, quader) * mix(0.10, 0.055, quader); // in Metern, > 0 fehlt
+	s = min(s, (kante + 0.004) * 1.5);
+	float ab = smoothstep(-fw, fw, s);
+	float mulde = clamp(s / 0.022, 0.0, 1.0);
+	vec3 korn = textureGrad(t_diff, uv.yx * 1.7 + 0.31, gx.yx * 1.7, gy.yx * 1.7).rgb;
+	vec3 bruch = kern * (0.62 + 0.30 * grau(korn) / mittel * 0.5 + 0.22 * n2 + 0.16 * n3 * nah) * mix(1.0, 0.72, mulde * n1);
+	bruch = mix(bruch, vec3(grau(bruch)) * vec3(0.98, 0.95, 0.90), 0.25 + 0.35 * z3); // Brüche sind verschieden alt
+	col = mix(col, bruch, ab * 0.92);
+	col *= 1.0 - 0.45 * smoothstep(-0.0005, 0.004, s) * (1.0 - smoothstep(0.004, 0.011, s)) * nah; // Schatten der Bruchkante
+	ao *= 1.0 - 0.25 * ab;
+
+	// Verwitterung, Salzausblühung
+	float hell = m.g - 0.5;
+	col = mix(col, vec3(grau(col)) * vec3(1.05, 1.03, 0.98), clamp(hell * 0.9, 0.0, 0.4));
+	col *= 1.0 + hell * 0.65;
+	float salz = smoothstep(0.60, 0.80, noise(q * vec2(0.55, 0.9) + 41.0) + (n1 - 0.5) * 0.25) * smoothstep(0.35, 0.8, n2 * 0.5 + n1 * 0.5 + fuge * 0.25);
+	col = mix(col, vec3(0.62, 0.60, 0.56), salz * 0.24 * (1.0 - ab) * (1.0 - quader * 0.7));
+
+	// Ruß, Wasserläufer, nasser Sockel
+	float lauf = noise(vec2(q.x * 7.0 + n1 * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;
+	float sm = max(m.r * (0.85 + 0.4 * n1), (mit_maske && p.y > z0 ? 0.0 : 0.45) * smoothstep(0.55, 0.85, lauf + (gross - 0.5) * 0.3));
+	col = mix(col, col * vec3(0.42, 0.40, 0.37) + vec3(0.010, 0.009, 0.008), clamp(sm, 0.0, 1.0) * 0.85);
+	col = mix(col, col * vec3(0.50, 0.48, 0.41), boden * (0.55 + 0.4 * n1) * 0.75);
+
+	if (nah > 0.0) {
+		float k = -mulde * 0.007 - ab * 0.003 + ab * (n2 * 0.0030 + n3 * 0.0010) - fuge * fugentief * 0.35;
+		mat2 J = mat2(dFdx(p), dFdy(p));
+		if (abs(determinant(J)) > 1e-12) {
+			vec2 g = vec2(dFdx(k), dFdy(k)) * inverse(J);
+			n = n * (1.0 - 0.6 * ab) - clamp(g, vec2(-0.75), vec2(0.75)) * nah;
+		}
+	}
+	n = clamp(n, vec2(-0.95), vec2(0.95));
+	ALBEDO = clamp(col, 0.0, 0.95);
+	NORMAL_MAP = vec3(n * 0.5 + 0.5, 1.0);
+	NORMAL_MAP_DEPTH = 1.0;
+	ROUGHNESS = mix(rauh, 0.96, clamp(sm + ab, 0.0, 1.0));
+	AO = ao;
+	AO_LIGHT_AFFECT = 0.3;
+	SPECULAR = 0.3;
+}

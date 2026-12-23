@@ -68,6 +68,11 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 57 | Fenster im obersten Erkergeschoss fehlte, Wandausschnitt ragte in die Haube; Platten im Erker flackerten | Erkerhöhe und Ausschnitt aufeinander abgestimmt, Platten eingerückt |
 | 58 | Sockel flackerte am Türgewände, kein Regenfallrohr am Haus | Sockel gekürzt, Rohr mit Rinnenkasten |
 | 59 | Über dem Gurtgesims blieb ein 2 cm hoher Fliesenstreifen sichtbar | Zinkabdeckung mit Gefälle |
+| 60 | Übrige 12 Häuser: glatte Wände, gleichförmige Ziegel, Schlusssteine als Klötze | Putzhaut mit Ausbrüchen auf allen Putzbauten (Fachwerk je Geschoss), Ziegel und Quader mit Alterung je Stein, Stuck, Zinkabdeckungen, Fallrohre |
+| 61 | Stuckatlas war mit 2048 Bildpunkten für alle Häuser zu klein | 4096 |
+| 62 | Teile der Balkonplatte am Weinhaus ohne Material | neue Fasenflächen übernehmen das Material des Nachbarn |
+| 63 | Schadstelle am Kino lag hinter dem Leuchtschild, Quader am Weinhaus blasig verwittert, weiße Häuser zu grau | gesperrt, Bruchform und Ton angepasst |
+| 64 | Tafeln der Ladenschilder von Buchladen, Weinhaus und Brasserie von vorn unsichtbar (umgedrehte Normalen) | Rahmen von der Tafel getrennt |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

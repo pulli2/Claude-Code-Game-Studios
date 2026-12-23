@@ -68,9 +68,33 @@ const T := {
 	"putz_neu_weiss": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(1.16, 1.14, 1.08), "wall": true, "flat": 0.9, "age": 0.3},
 	"putz_neu_ocker": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.9, "age": 0.35},
 	"putz_neu_grau": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 0.9, "age": 0.35},
-	"putz_gruen": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "fassade": "", "flat": 1.0},
+	"putz_gruen": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.56, 0.68, 0.52), "wall": true, "flat": 0.85},
 	# Straßenputz mit Alterungsmaske; "fassade" und "feld" (Breite, z0, Höhe) gibt blender/strasse.py je Haus aus
+	"putz_weiss_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "fassade": ""},
+	"putz_rosa_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "fassade": ""},
+	"putz_gruen_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "fassade": ""},
+	"putz_ocker_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.92, 0.69, 0.38), "flat": 1.0, "fassade": ""},
+	"putz_blau_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.50, 0.62, 0.72), "flat": 1.0, "fassade": ""},
+	"putz_grau_a": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "fassade": ""},
+	"fassade_kino": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "kino", "feld": Vector3(11.4, 5.4, 10.0)},
+	"fassade_baeckerei": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "baeckerei", "feld": Vector3(7.5, 3.5, 5.5)},
+	"fassade_blumen": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "alt": Color(0.86, 0.78, 0.62), "fassade": "blumen", "feld": Vector3(6.5, 3.4, 2.8)},
 	"fassade_friseur": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "alt": Color(0.84, 0.76, 0.58), "fassade": "friseur", "feld": Vector3(9.9, 4.0, 12.0)},
+	"fassade_hotel": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "hotel", "feld": Vector3(12, 4.6, 15.6)},
+	"fassade_brasserie": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.92, 0.69, 0.38), "flat": 1.0, "alt": Color(0.86, 0.80, 0.68), "fassade": "brasserie", "feld": Vector3(12, 4.3, 9.8)},
+	"fassade_uhren": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.50, 0.62, 0.72), "flat": 1.0, "alt": Color(0.82, 0.76, 0.62), "fassade": "uhren", "feld": Vector3(7, 3.7, 8.6)},
+	"fassade_apotheke": {"tex": "painted_plaster_wall", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "alt": Color(0.72, 0.71, 0.68), "fassade": "apotheke", "feld": Vector3(10.5, 3.9, 12.4)},
+	# Sicht- und Quadermauerwerk, jeder Stein altert für sich (src/shaders/mauer.gdshader)
+	"ziegel_rot_a": {"tex": "red_brick", "tile": 1.9, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "mauer": ""},
+	"ziegel_gelb_a": {"tex": "yellow_brick", "tile": 2.2, "tint": Color(0.98, 0.94, 0.88), "kern": Color(0.80, 0.58, 0.32), "mauer": ""},
+	"ziegel_dunkel_a": {"tex": "red_brick_03", "tile": 1.7, "tint": Color(0.92, 0.88, 0.86), "kern": Color(0.50, 0.22, 0.15), "mauer": ""},
+	"ziegel_bunt_a": {"tex": "mixed_brick_wall", "tile": 2.2, "tint": Color(0.92, 0.90, 0.88), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": ""},
+	"sandstein_a": {"tex": "sandstone_blocks_08", "tile": 2.6, "tint": Color(1.10, 1.08, 1.04), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": ""},
+	"fassade_buch": {"tex": "red_brick", "tile": 1.9, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "mauer": "buch", "feld": Vector3(8.7, 4.2, 12.4)},
+	"fassade_gemuese": {"tex": "yellow_brick", "tile": 2.2, "tint": Color(0.98, 0.94, 0.88), "kern": Color(0.80, 0.58, 0.32), "mauer": "gemuese", "feld": Vector3(8.6, 3.9, 8.8)},
+	"fassade_schreiner": {"tex": "red_brick_03", "tile": 1.7, "tint": Color(0.92, 0.88, 0.86), "kern": Color(0.50, 0.22, 0.15), "mauer": "schreiner", "feld": Vector3(9.5, 4.6, 11.8)},
+	"fassade_spielzeug": {"tex": "mixed_brick_wall", "tile": 2.2, "tint": Color(0.92, 0.90, 0.88), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": "spielzeug", "feld": Vector3(9, 4, 6.3)},
+	"fassade_wein": {"tex": "sandstone_blocks_08", "tile": 2.6, "tint": Color(1.10, 1.08, 1.04), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": "wein", "feld": Vector3(10, 4.5, 13.0)},
 	"unterputz": {"tex": "plastered_wall", "tile": 1.3, "tint": Color(0.98, 0.93, 0.84), "satt": 0.7, "reste": 0.0, "grob": 1.0},
 	"ziegel_alt": {"tex": "brick_4", "tile": 1.05, "tint": Color(0.96, 0.88, 0.84), "satt": 0.72, "reste": 0.42},
 	"putz_ocker": {"tex": "plastered_wall", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.85},
@@ -281,6 +305,8 @@ static func _make(n: String, c: Dictionary) -> Material:
 		return water(0.0)
 	if c.has("fassade"):
 		return _fassade(c)
+	if c.has("mauer"):
+		return _mauer(c)
 	if c.has("satt"):
 		return _kern(c)
 	if c.has("alt"):
@@ -390,16 +416,33 @@ static func _fassade(c: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("flatten", float(c.get("flat", 0.85)))
 	if c.fassade == "":
 		return m
-	var f: Vector3 = c.feld
-	m.set_shader_parameter("mit_maske", true)
-	m.set_shader_parameter("t_maske", load("res://assets/haus/masken/%s.png" % c.fassade))
+	_maske(m, c.fassade, c.feld)
 	m.set_shader_parameter("t_risse", load("res://assets/haus/masken/%s_risse.png" % c.fassade))
-	m.set_shader_parameter("breite", f.x)
-	m.set_shader_parameter("z0", f.y)
-	m.set_shader_parameter("hoehe", f.z)
-	m.set_shader_parameter("versatz", Vector2(hash(c.fassade) % 97, hash(c.fassade) % 89))
 	if c.has("alt"):
 		m.set_shader_parameter("alt_farbe", c.alt)
+	return m
+
+
+## Alterungsmaske eines Hauses; feld = Breite, Unterkante und Höhe in Metern.
+static func _maske(m: ShaderMaterial, haus: String, feld: Vector3) -> void:
+	m.set_shader_parameter("mit_maske", true)
+	m.set_shader_parameter("t_maske", load("res://assets/haus/masken/%s.png" % haus))
+	m.set_shader_parameter("breite", feld.x)
+	m.set_shader_parameter("z0", feld.y)
+	m.set_shader_parameter("hoehe", feld.z)
+	m.set_shader_parameter("versatz", Vector2(hash(haus) % 97, hash(haus) % 89))
+
+
+## Ziegel und Quader; "mauer" ist der Name der Maske oder leer.
+static func _mauer(c: Dictionary) -> ShaderMaterial:
+	var m := _pbr("mauer", c)
+	m.set_shader_parameter("t_form", load("res://assets/textures/%s/form.png" % c.tex))
+	m.set_shader_parameter("t_stein", load("res://assets/textures/%s/stein.png" % c.tex))
+	for k: String in ["kern", "spiel", "quader", "menge"]:
+		if c.has(k):
+			m.set_shader_parameter(k, c[k])
+	if c.mauer != "":
+		_maske(m, c.mauer, c.feld)
 	return m
 
 

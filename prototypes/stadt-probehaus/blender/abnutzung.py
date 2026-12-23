@@ -469,6 +469,9 @@ def altern(ob, seed, mats=MATS, bvh=None, dichte=.5, geometrie=True, budget=2800
                 return False                                       # steht auf einem anderen Bauteil, etwa Fasche auf Sohlbank
             return all(bvh.ray_cast(o, Vector(d), l)[3] is None for d, l in (((0, -1, 0), .3), ((0, 0, -1), .03), (n, .06)))
         kand = _fasen(a, _inseln(a))
+        for f in a.faces:                                          # neue Flächen der Fase ohne gültiges Material: Nachbar gilt
+            if f.material_index not in stein:
+                f.material_index = next((g.material_index for e in f.edges for g in e.link_faces if g.material_index in stein), min(stein))
         grob, bruch = 1.0, _schaeden(kand, r, dichte, frei)
         a2 = _raster(a)
         while dreiecke(a2) - basis > budget * .7 and grob < 4:

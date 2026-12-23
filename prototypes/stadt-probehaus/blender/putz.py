@@ -271,7 +271,7 @@ def plan(S, ups, oben=None):
     for x in (0, W):                                          # Hauskante
         for _ in range(3):
             kand.append(("kante", x, r.uniform(F[1] + .6, top - .8), r.uniform(.34, .62), r.uniform(.45, 1.0)))
-    if S["dach"] == "trauf":                                  # neben dem Fallrohr
+    if S["dach"] in ("trauf", "mansarde"):                                  # neben dem Fallrohr
         for _ in range(3):
             kand.append(("rohr", W - .36, r.uniform(F[1] + .6, top - 1.0), r.uniform(.22, .36), r.uniform(.4, .9)))
     ob = min([top] + [q[1] for q in P.sperr if q[0] < 0 and q[1] > top - 1.2])
@@ -613,7 +613,7 @@ def maske(P, ordner):
                 russ = np.maximum(russ, .75 * np.exp(-np.maximum(h, 0) / .22) * (h > -.02) * (.5 + .9 * n2))
                 for _ in range(int(W * 5)):
                     quelle(r.uniform(.02, W - .02), q[1], .04, 1, r.choice((.2, .4, .8)), .5)
-    if P.S["dach"] == "trauf":                                # Fallrohr: Schatten und undichte Muffen
+    if P.S["dach"] in ("trauf", "mansarde"):                                # Fallrohr: Schatten und undichte Muffen
         russ = np.maximum(russ, .45 * np.exp(-np.abs(X - W + .14) / .07) * (.4 + n2))
         for q in range(2, int(P.top / 2.2) + 1):
             quelle(W - .14, q * 2.2, .06, 10, 1.3, .6)

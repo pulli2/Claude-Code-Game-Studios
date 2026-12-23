@@ -327,7 +327,7 @@ def _tiefen(F, dx):
 
 
 # ---- Atlas ----
-ATLAS = 2048
+ATLAS = 4096
 _atlas = {"bild": None, "x": 0, "z": 0, "h": 0}
 
 

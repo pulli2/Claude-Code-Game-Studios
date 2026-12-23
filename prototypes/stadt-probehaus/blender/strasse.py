@@ -4,6 +4,7 @@ Aufruf: python strasse.py <zielordner>
 Schreibt strasse.glb (ein Objektbaum je Haus) und strasse.json (Grundriss, Treppen, Räume für src/haeuser.gd).
 Hauskoordinaten wie beim Probehaus: x an der Fassade, y ins Haus, z hoch. Tiefe überall 12 m.
 """
+import copy
 import json
 import math
 import os
@@ -168,7 +169,8 @@ def hanging_sign(draw, mat="lack_schwarz"):
 def shopsign(w, hh, mat, rim="messing"):
     b = MeshBuilder()
     b.box(-w / 2, -.10, 0, w / 2, -.0, hh, mat)
-    b.sweep(rect(-w / 2, 0, w / 2, hh), [(0, 0), (0, .02), (.025, .028), (.045, .008), (.045, 0)], front(-.10), rim, closed=True)
+    e = .002                                                  # nicht an die Tafelkante schweißen, sonst kippen deren Normalen
+    b.sweep(rect(-w / 2 - e, -e, w / 2 + e, hh + e), [(0, -.004), (0, .02), (.025, .028), (.045, .008), (.045, -.004)], front(-.10), rim, closed=True)
     return b
 
 
@@ -384,7 +386,8 @@ def shell(H):
             H.z(ornament(H, art, **a), x, 0, z)
             if S.get("alt") is not None:
                 S["alt"].setdefault("sperr", []).append(sperr)
-        for z, hh, d in S.get("gesimse", ())[:1]:             # Eierstab unter dem Gurtgesims
+        g = S.get("schild", {})
+        for z, hh, d in S.get("gesimse", ())[:1] if g.get("z", 0) + g.get("h", .46) < S["gesimse"][0][0] - .06 else ():   # Eierstab unter dem Gurtgesims
             H.z(ornament(H, "eierstab", round(W, 2), .07, trim), W / 2, 0, z - .07)
     holes, notches = [], []
     for q in eg:
@@ -402,20 +405,30 @@ def shell(H):
     out += [(W, 0), (W, F[1]), (0, F[1])]
     b.prism(out, holes, 0, -T, front(), S["wand_eg"], "wand_innen", S["wand_eg"])
     H.putz = None
-    if S.get("alt") is not None and not dy:                   # Putzhaut mit Bruchstellen, ein Stück über alle Obergeschosse
+    if S.get("alt") is not None:                              # Schadensplan; malt auch die Maske
+        if dy:                                                # Fachwerk: jedes Geschoss für sich, nichts über die Schwellen
+            S["alt"].setdefault("sperr", []).extend((-.1, z - .28, W + .1, z + .24) for z in F[2:])
         H.putz = putz.plan(S, ups, wand_oben(S))
+    if H.putz and S["wand"].startswith("putz") and not dy:    # Putzhaut mit Bruchstellen, ein Stück über alle Obergeschosse
         hs, e = [hole(q, x, z) for _, _, x, z, q in ups], S.get("erker")
         if e:
             hs += [rect(e["x"] - 1.0, F[k] + .02, e["x"] + 1.0, F[k] + erker_h(S, k)) for k in e["k"]]
         putz.haut(b, H.putz, hs, wand_material(S), T, trim)
-    for k in range(1, len(F)) if not H.putz else ():
+    for k in range(1, len(F)) if not H.putz or dy or not S["wand"].startswith("putz") else ():
         z0, z1 = F[k], F[k + 1] if k + 1 < len(F) else top
         yo = -dy * k
         hs = [hole(q, x, z) for kk, _, x, z, q in ups if kk == k]
         e = S.get("erker")
         if e and k in e["k"]:
             hs.append(rect(e["x"] - 1.0, z0 + .02, e["x"] + 1.0, z0 + erker_h(S, k)))
-        b.prism(rect(0, z0, W, z1), hs, -yo, -T, front(), S["wand"], "wand_innen", S["wand"] if S["wand"].startswith("zieg") else trim)
+        if H.putz and dy:                                     # Gefache mit Putzhaut wie oben, um den Überstand versetzt
+            t = copy.copy(H.putz)
+            t.z0, t.top, t.stellen = z0, z1, [q for q in t.stellen if z0 < q["box"][1] and q["box"][3] < z1]
+            g = MeshBuilder()
+            putz.haut(g, t, hs, wand_material(S), T - yo, trim)
+            b.add(g, Matrix.Translation((0, yo, 0)))
+        else:
+            b.prism(rect(0, z0, W, z1), hs, -yo, -T, front(), wand_material(S), "wand_innen", S["wand"] if S["wand"].startswith("zieg") else trim)
         if dy:
             b.box(0, yo, z0 - .02, W, .05 - dy * (k - 1), z0 + .002, "fachwerk")
     side_m = S.get("seite", "ziegel")
@@ -651,20 +664,32 @@ def ornament(H, form, *a, mass=1.0, **k):
     return h.CACHE[key + "_fern"]
 
 
+def _darunter(S, k, x):
+    """Höchste belegte Kante der Wand unter dem Fenster bei x im Geschoss k: Einfassung darunter oder Gesims."""
+    f, F = S["og"][k - 2] if k > 1 else {}, S["F"]
+    z = F[1]
+    if k > 1:
+        tuer = any(abs(S["ax"][i] - x) < .1 for i in f.get("tuer", ()))
+        z = F[k - 1] + (.02 + f.get("ht", 2.55) if tuer else f.get("s", .8) + f["h"]) + {"bogen": .49, "sturz": .38, "giebel": .98, "gesims": .50, "schlicht": .30, "rahmen": .12}.get(f.get("st"), .02)
+    return max([z] + [g[0] + g[1] + .05 for g in S.get("gesimse", ()) if g[0] < F[k] + .5])
+
+
 def schmuck_plan(S):
     """[(art, Argumente, x, z, Sperrfläche)] für die Wand: unten reich, nach oben schlichter."""
     trim, out = S.get("stein", "stuck"), []
     for k, i, x, z, q in upper_openings(S):
+        frei = z - .10 - _darunter(S, k, x)                   # Platz unter der Sohlbank
+        if k in (2, 3) and not q.get("door") and frei > .60 and not S.get("baender") and not q.get("laden"):
+            w = q["w"]
+            out.append(("gehaenge", dict(w=round(w + .1, 2), h=.44, mat=trim, art=1 if q.get("st") == "bogen" else 0, tris=3200 if q.get("st") == "bogen" else 2000), x, z - .66, (x - w / 2 - .12, z - .70, x + w / 2 + .12, z)))
         if q.get("st") != "bogen":
             continue
         w, hh, rise = q["w"], q["h"], q.get("rise", q["w"] / 2)
         out.append(("schlussstein", dict(mat=trim, art={1: 0, 2: 2}.get(k, 3), tris=4500 if k == 1 else 2400), x, z + hh - .03, (x - .24, z + hh, x + .24, z + hh + .55)))
-        if k == 1:
+        if k == 1 and S["schmuck"] == "reich":
             for s in (-1, 1):
                 out.append(("bogenranke", dict(w=w, rise=rise, mat=trim, seite=s, art=(i + (s > 0)) % 2, tris=3000), x, z + hh - rise,
                             (min(x, x + s * (w / 2 + .72)), z + hh - rise - .22, max(x, x + s * (w / 2 + .72)), z + hh + .55)))
-        if k == 2:
-            out.append(("gehaenge", dict(w=round(w + .1, 2), h=.44, mat=trim, art=1, tris=3200), x, z - .66, (x - w / 2 - .12, z - .70, x + w / 2 + .12, z)))
     if S.get("attika_form") == "schwung":
         c, zz = S.get("mitte", S["W"] / 2), S["top"] + 1.35
         out.append(("okuluskranz", dict(rx=.34, rz=.46, mat=trim, tris=2800), c, zz, (c - .55, zz - .85, c + .55, zz + .7)))
@@ -1118,10 +1143,10 @@ def ground(H):
             H.put(piece("ladentuer_" + col, lambda: panel_door(1.12, 2.5, col, (.30,), glazed=1), .003), x - .56, .15, .01, move=("dreh", 86))
         elif art == "haus":
             dm = S.get("haustuer", "eiche_dunkel")
-            zier = bool(S.get("schmuck"))
+            zier = S.get("alt") is not None
             H.w(piece(f"hauseingang_{w}x{hh}_{dm}_{zier}", lambda: dye(h.entrance_frame(w, hh, not zier), {"eiche_dunkel": dm}), .003), x)
-            if zier:                                          # Frauenkopf über der Haustür
-                H.z(ornament(H, "schlussstein", "stuck", 1, 3500, mass=.70), x, 0, hh - .06)
+            if zier:                                          # Kopf oder Muschel über der Haustür
+                H.z(ornament(H, "schlussstein", "stuck", S.get("tuerkopf", 1), 3500, mass=.70), x, 0, hh - .06)
             hd = lambda: panel_door(w / 2 - .085, 2.40, dm, (.22, .52), t=.06, glazed=1)
             H.put(piece(f"haustuer_{w}_{dm}", hd, .003), x - w / 2 + .08, .22, .01, move=("dreh", 86))
             H.put(piece(f"haustuer_r_{w}_{dm}", lambda: h.mirror(hd()), .003), x + w / 2 - .08, .22, .01, move=("dreh", -86))
@@ -1179,6 +1204,9 @@ def backdrop(H):
 
 
 def build(S, fern=False):
+    if S.get("alt") is not None:                              # Straßenseite mit gealterten Fassungen der Wandmaterialien
+        neu = lambda m: m + "_a" if m.startswith(("putz_", "ziegel_", "sandstein")) else m
+        S = dict(S, alt=copy.deepcopy(S["alt"]), wand=neu(S["wand"]), wand_eg=neu(S["wand_eg"]))
     H = Bau(S)
     H.fern, H.alt = fern, True
     H.P, H.stairs, H.rear = layout(S), [], []
@@ -1309,59 +1337,59 @@ def ft(x, w=1.7, hh=3.2, a="tuer", **k):
 
 
 NORD = [
-    dict(name="kino", W=11.4, F=[0, 5.4, 9.0], top=12.4, kino=True, laden="kino", wand="putz_weiss", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_wein", fenster="lack_schwarz", dach="flach", attika_form="treppen",
+    dict(name="kino", alt=dict(stellen=6, flicken=3, sperr=[(4.7, 5.4, 6.7, 14)]), rohr=.24, tuerkopf=3, W=11.4, F=[0, 5.4, 9.0], top=12.4, kino=True, laden="kino", wand="putz_weiss", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_wein", fenster="lack_schwarz", dach="flach", attika_form="treppen",
          eg=[ft(1.8, 2.0, 3.0, "modern"), ft(4.35, 2.3, 3.0, "moderntuer"), ft(7.05, 2.3, 3.0, "moderntuer"), ft(9.6, 2.0, 3.0, "modern")], ax=[1.45, 9.95],
          og=[dict(t="steel", w=1.5, h=2.4, s=.7, nx=3, nz=6, st="rahmen"), dict(t="steel", w=1.5, h=2.1, s=.7, nx=3, nz=5, st="rahmen")], gesimse=[(5.2, .16, .10)], extra=[marquee], seite="ziegel_gelb"),
-    dict(name="baeckerei", W=7.5, F=[0, 3.5, 6.3], top=9.0, laden="baeckerei", wand="putz_weiss", wand_eg="putz_weiss", stein="stuck", farbe="lack_ocker", fachwerk=True, kragt=.20, dach="giebel", neigung=1.25, ziegel="dachziegel", flur="r",
+    dict(name="baeckerei", alt=dict(stellen=6, flicken=0, anteil=.03), tuerkopf=3, W=7.5, F=[0, 3.5, 6.3], top=9.0, laden="baeckerei", wand="putz_weiss", wand_eg="putz_weiss", stein="stuck", farbe="lack_ocker", fachwerk=True, kragt=.20, dach="giebel", neigung=1.25, ziegel="dachziegel", flur="r",
          eg=[fw(1.62, 1.9, 2.95), ft(3.72, 1.7, 2.95), ft(7.5 - L_, 1.3, 2.95, "haus")], ax=[1.15, 2.85, 4.65, 6.35], og=[dict(w=.95, h=1.35, s=.85), dict(w=.95, h=1.25, s=.85)],
          schild=dict(t="Boulangerie Moreau", x=2.65, z=2.98, w=3.9, h=.36, f="Lobster", gr=.27, tm="schriftgold"), nase=dict(form="rund", t="Pain", x=4.95, z=3.05, f="Lobster", gr=.17), haustuer="eiche_dunkel", stil=1, vorhaenge=("gardine", "vorhang_b"),
          innen=dict(laden="wand_kueche", boden="boden_terra", wohn="wand_familie", bett="wand_eltern", bad="wand_bad_gelb", boden_og="dielen", boden_bad="boden_terrazzo")),
-    dict(name="buch", W=8.7, F=[0, 4.2, 7.6, 10.8, 13.8], top=16.6, laden="buch", wand="ziegel_rot", wand_eg="stein_grau", stein="stein_hell", baender=.92, farbe="lack_petrol", dach="trauf", ziegel="schiefer_grau", neigung=1.1, gauben=[1.7, 4.35, 7.0], flur="l",
+    dict(name="buch", alt=dict(stellen=7, flicken=3), schmuck="schlicht", tuerkopf=0, W=8.7, F=[0, 4.2, 7.6, 10.8, 13.8], top=16.6, laden="buch", wand="ziegel_rot", wand_eg="stein_grau", stein="stein_hell", baender=.92, farbe="lack_petrol", dach="trauf", ziegel="schiefer_grau", neigung=1.1, gauben=[1.7, 4.35, 7.0], flur="l",
          eg=[ft(R_, 1.45, 3.15, "haus"), ft(4.25, 1.7, 3.3), fw(6.85, 2.9, 3.3)], ax=[1.5, 3.4, 5.3, 7.2], og=[dict(w=1.1, h=1.95, st="sturz"), dict(w=1.1, h=1.8, st="sturz"), dict(w=1.1, h=1.7, st="sturz"), dict(w=1.1, h=1.5, st="sturz")],
          gesimse=[(3.86, .30, .20), (16.0, .12, .10)], kranz="zahn", schild=dict(t="Librairie des Quais", x=5.8, z=3.36, w=4.9, h=.44, f="Playfair", gr=.28), nase=dict(form="eckig", t="Livres", x=8.3, z=3.4, f="Playfair", gr=.16), stil=2,
          innen=dict(laden="wand_gruen", boden="dielen", wohn="wand_blau", bett="wand_schlaf", bad="wand_bad", boden_og="parkett")),
     None,                                                     # hier steht das Probehaus (14,6 m)
-    dict(name="wein", W=10.0, F=[0, 4.5, 8.1, 11.5, 14.7], top=17.5, laden="wein", wand="sandstein", wand_eg="sandstein", stein="stein_hell", rustika=True, farbe="lack_wein", dach="mansarde", gauben=[2.0, 5.0, 8.0], flur="r",
+    dict(name="wein", alt=dict(stellen=6, flicken=2), schmuck="schlicht", tuerkopf=2, W=10.0, F=[0, 4.5, 8.1, 11.5, 14.7], top=17.5, laden="wein", wand="sandstein", wand_eg="sandstein", stein="stein_hell", rustika=True, farbe="lack_wein", dach="mansarde", gauben=[2.0, 5.0, 8.0], flur="r",
          eg=[ft(1.85, 2.1, 3.6, "bogen", rise=1.05), ft(4.95, 2.1, 3.6, "bogentuer", rise=1.05), ft(10 - R_, 1.45, 3.15, "haus")], ax=[1.35, 3.8, 6.2, 8.65],
          og=[dict(w=1.2, h=2.0, st="gesims", tuer=(0, 1, 2, 3), ht=2.75, gitter=False), dict(w=1.2, h=2.0, st="schlicht", tuer=(1, 2), ht=2.6), dict(w=1.2, h=1.85, st="schlicht"), dict(w=1.2, h=1.7, tuer=(0, 1, 2, 3), ht=2.4, gitter=False)],
          gesimse=[(4.18, .32, .24), (7.9, .14, .10), (11.3, .14, .10), (14.4, .18, .14)], kranz="konsolen", extra=[balconies(1, 4), door_lamps], schild=dict(t="Caves Saint-Martin", x=3.4, z=3.70, w=5.6, h=.40, f="Cinzel", m="lack_wein", gr=.28),
          nase=dict(form="oval", t="Vins", x=6.35, z=3.5, m="lack_wein", f="Lobster", gr=.2), stil=1, vorhaenge=("vorhang_b", "gardine"), innen=dict(laden="wand_rot", boden="boden_flur", wohn="wand_familie", bett="wand_rot", bad="wand_bad", boden_og="parkett")),
-    dict(name="blumen", W=6.5, F=[0, 3.4], top=6.2, laden="blumen", wand="putz_rosa", wand_eg="putz_rosa", stein="stuck", farbe="lack_salbei", dach="trauf", ziegel="ziegel_ton", neigung=.85, gauben=[3.25], flur="r",
+    dict(name="blumen", alt=dict(stellen=5, flicken=1), tuerkopf=3, W=6.5, F=[0, 3.4], top=6.2, laden="blumen", wand="putz_rosa", wand_eg="putz_rosa", stein="stuck", farbe="lack_salbei", dach="trauf", ziegel="ziegel_ton", neigung=.85, gauben=[3.25], flur="r",
          eg=[ft(1.95, 2.7, 2.85), ft(6.5 - L_, 1.25, 2.85, "haus")], ax=[1.4, 3.3, 5.1], og=[dict(w=1.0, h=1.45, s=.8, st="rahmen", laden="lack_salbei", kasten=True)], gesimse=[(3.15, .14, .10)], kranz="einfach", haustuer="lack_salbei",
          schild=dict(t="Fleurs de Lucie", x=1.95, z=2.90, w=2.7, h=.34, f="Pacifico", gr=.22), markisen=(), stil=3, vorhaenge=("gardine", "vorhang_b"), innen=dict(laden="wand_weiss", boden="boden_terra", wohn="wand_rosa", bett="wand_schlaf", bad="wand_weiss", boden_og="dielen_hell"), hinten="putz_rosa"),
-    dict(name="friseur", W=9.9, F=[0, 4.0, 7.4, 10.6], top=13.4, laden="friseur", wand="putz_gruen", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_petrol", dach="flach", attika_form="schwung", mitte=4.95, alt=dict(stellen=8, flicken=3, seed=9), schmuck=True, rohr=.24, flur="l", fenster="lack_creme",
+    dict(name="friseur", W=9.9, F=[0, 4.0, 7.4, 10.6], top=13.4, laden="friseur", wand="putz_gruen", wand_eg="fliesen_fassade", stein="stein_hell", farbe="lack_petrol", dach="flach", attika_form="schwung", mitte=4.95, alt=dict(stellen=8, flicken=3, seed=9), schmuck="reich", rohr=.24, flur="l", fenster="lack_creme",
          eg=[ft(R_, 1.45, 3.1, "haus"), ft(4.3, 1.7, 3.1), fw(7.25, 3.6, 3.1)], ax=[1.55, 4.95, 8.35], og=[dict(t="arch", w=1.35, h=2.15, rise=.67, st="bogen", s=.7), dict(t="arch", w=1.35, h=2.1, rise=.67, st="bogen", s=.7), dict(t="arch", w=1.35, h=1.8, rise=.67, st="bogen", s=.7)],
          erker=dict(x=4.95, k=(1, 2, 3)), gesimse=[(3.72, .26, .16)], schild=dict(t="Salon Colette", x=7.75, z=3.16, w=3.5, h=.42, f="PoiretOne", gr=.34), nase=dict(form="oval", t="Coiffeur", x=9.55, z=3.3, f="PoiretOne", gr=.15), haustuer="lack_petrol", stil=0,
          vorhaenge=("vorhang_d", "vorhang_b"), innen=dict(laden="wand_rosa", boden="boden_schach", wohn="wand_gruen", bett="wand_eltern", bad="wand_bad", boden_og="parkett_schraeg")),
 ]
 SUED = [
-    dict(name="hotel", W=12.0, F=[0, 4.6, 8.0, 11.2, 14.4, 17.4], top=20.2, laden="hotel", wand="putz_weiss", wand_eg="stein_hell", stein="stuck", rustika=True, quader=True, farbe="lack_petrol", dach="mansarde", gauben=[1.8, 4.6, 7.4, 10.2], flur="l",
+    dict(name="hotel", alt=dict(stellen=7, flicken=3, anteil=.02), schmuck="schlicht", W=12.0, F=[0, 4.6, 8.0, 11.2, 14.4, 17.4], top=20.2, laden="hotel", wand="putz_weiss", wand_eg="stein_hell", stein="stuck", rustika=True, quader=True, farbe="lack_petrol", dach="mansarde", gauben=[1.8, 4.6, 7.4, 10.2], flur="l",
          eg=[ft(R_, 1.45, 3.2, "haus"), fw(4.75, 2.6, 3.4), ft(7.45, 1.9, 3.4), fw(10.15, 2.6, 3.4)], ax=[1.5, 3.75, 6.0, 8.25, 10.5],
          og=[dict(w=1.15, h=1.95, st="giebel", tuer=(2,), ht=2.7), dict(w=1.15, h=1.9, st="gesims", tuer=(1, 3)), dict(w=1.15, h=1.8, st="gesims"), dict(w=1.15, h=1.7, st="schlicht"), dict(w=1.15, h=1.6)],
          gesimse=[(4.3, .30, .22), (14.1, .16, .12)], kranz="konsolen", extra=[hotel_sign, door_lamps], markisen=[(4.75, 2.7, 3.45), (7.45, 2.0, 3.45), (10.15, 2.7, 3.45)], streifen="markise_rot", schild=dict(t="Hôtel du Pont Neuf", x=7.45, z=3.98, brett=False, h=.4, gr=.40, f="Cinzel", tm="schriftgold"),
          stil=1, vorhaenge=("vorhang", "vorhang_b"), innen=dict(laden="wand_salon", boden="boden_schach", wohn="wand_salon", bett="wand_rot", bad="wand_bad", boden_og="parkett"), paneel=1.05),
-    dict(name="gemuese", W=8.6, F=[0, 3.9, 7.0, 10.0], top=12.7, laden="gemuese", wand="ziegel_gelb", wand_eg="ziegel_gelb", stein="stein_hell", farbe="lack_taube", dach="trauf", ziegel="ziegel_ton", neigung=.8, flur="r",
+    dict(name="gemuese", alt=dict(stellen=7, flicken=2), tuerkopf=3, W=8.6, F=[0, 3.9, 7.0, 10.0], top=12.7, laden="gemuese", wand="ziegel_gelb", wand_eg="ziegel_gelb", stein="stein_hell", farbe="lack_taube", dach="trauf", ziegel="ziegel_ton", neigung=.8, flur="r",
          eg=[fw(1.75, 2.4, 3.0), ft(4.25, 1.8, 3.0), ft(8.6 - R_, 1.35, 3.0, "haus")], ax=[1.5, 4.3, 7.1], og=[dict(w=1.1, h=1.75, st="sturz", laden="lack_taube", kasten=True), dict(w=1.1, h=1.65, st="sturz", laden="lack_taube"), dict(w=1.1, h=1.4, st="sturz", laden="lack_taube")],
          gesimse=[(3.62, .16, .12)], kranz="ziegel", markisen=[(3.0, 5.0, 3.05)], streifen="markise_blau", schild=dict(t="Primeur Dubois", x=3.0, z=3.16, w=4.6, h=.40, f="AbrilFatface", gr=.28), haustuer="lack_taube", stil=3,
          innen=dict(laden="wand_weiss", boden="boden_flur", wohn="wand_kueche", bett="wand_kind", bad="wand_bad", boden_og="dielen")),
-    dict(name="schreiner", W=9.5, F=[0, 4.6, 8.4, 12.0], top=15.4, laden="schreiner", wand="ziegel_dunkel", wand_eg="ziegel_dunkel", stein="stein_grau", farbe="lack_anthrazit", fenster="lack_schwarz", dach="flach", flur="l", attika=1.0,
+    dict(name="schreiner", alt=dict(stellen=8, flicken=4), rohr=.22, tuerkopf=0, W=9.5, F=[0, 4.6, 8.4, 12.0], top=15.4, laden="schreiner", wand="ziegel_dunkel", wand_eg="ziegel_dunkel", stein="stein_grau", farbe="lack_anthrazit", fenster="lack_schwarz", dach="flach", flur="l", attika=1.0,
          eg=[ft(R_, 1.45, 3.1, "haus"), ft(4.4, 1.9, 3.5, "moderntuer"), ft(7.35, 3.3, 3.5, "modern")], ax=[1.7, 4.75, 7.8], og=[dict(t="steel", w=2.3, h=2.5, s=.55, nx=5, nz=5, st="rahmen"), dict(t="steel", w=2.3, h=2.4, s=.55, nx=5, nz=5, st="rahmen"), dict(t="steel", w=2.3, h=2.2, s=.55, nx=5, nz=5, st="rahmen")],
          gesimse=[(4.3, .16, .10)], kranz="ziegel", schild=dict(t="ATELIER DU BOIS", x=6.4, z=3.66, brett=False, h=.5, gr=.55, f="BebasNeue", tm="lack_schwarz"), haustuer="lack_anthrazit", stil=2, vorhaenge=("vorhang_b", "vorhang_c"),
          innen=dict(laden="ziegel_weiss", boden="boden_beton", wohn="ziegel_weiss", bett="wand_innen", bad="wand_innen", klein="ziegel_weiss", boden_og="dielen", fliese="fliesen_gruen")),
-    dict(name="brasserie", W=12.0, F=[0, 4.3, 8.0, 11.3], top=14.1, laden="brasserie", wand="putz_ocker", wand_eg="putz_ocker", stein="stuck", quader=True, farbe="lack_wein", dach="mansarde", gauben=[2.2, 6.0, 9.8], flur="r",
+    dict(name="brasserie", alt=dict(stellen=7, flicken=2, anteil=.026), schmuck="schlicht", tuerkopf=2, W=12.0, F=[0, 4.3, 8.0, 11.3], top=14.1, laden="brasserie", wand="putz_ocker", wand_eg="putz_ocker", stein="stuck", quader=True, farbe="lack_wein", dach="mansarde", gauben=[2.2, 6.0, 9.8], flur="r",
          eg=[fw(1.95, 2.9, 3.3), ft(4.55, 1.8, 3.3), fw(7.15, 2.9, 3.3), ft(12 - R_, 1.45, 3.15, "haus")], ax=[1.6, 4.55, 7.45, 10.4],
          og=[dict(t="arch", w=1.5, h=2.55, s=.45, rise=.75, st="bogen"), dict(w=1.25, h=1.9, st="gesims", tuer=(1, 2)), dict(w=1.25, h=1.65, st="schlicht")], gesimse=[(4.02, .28, .18), (7.75, .18, .14)], kranz="zahn", extra=[door_lamps],
          markisen=[(1.95, 3.0, 3.35), (4.55, 1.9, 3.35), (7.15, 3.0, 3.35)], streifen="markise_rot", schild=dict(t="Brasserie Le Coq Rouge", x=4.55, z=3.42, w=7.6, h=.44, f="Limelight", gr=.32), nase=dict(form="rund", t="Bar", x=8.95, z=3.5, f="Limelight", gr=.19), stil=0,
          vorhaenge=("vorhang", "vorhang_d"), innen=dict(laden="wand_rot", boden="boden_schach", wohn="wand_kueche", bett="wand_gruen", bad="wand_bad", boden_og="parkett"), paneel=1.1),
-    dict(name="uhren", W=7.0, F=[0, 3.7, 6.7, 9.7], top=12.3, laden="uhren", wand="putz_blau", wand_eg="stein_grau", stein="stuck", farbe="lack_schwarz", dach="trauf", ziegel="schiefer_grau", neigung=1.0, gauben=[2.2, 4.8], flur="l",
+    dict(name="uhren", alt=dict(stellen=6, flicken=2, seed=4), schmuck="schlicht", tuerkopf=0, W=7.0, F=[0, 3.7, 6.7, 9.7], top=12.3, laden="uhren", wand="putz_blau", wand_eg="stein_grau", stein="stuck", farbe="lack_schwarz", dach="trauf", ziegel="schiefer_grau", neigung=1.0, gauben=[2.2, 4.8], flur="l",
          eg=[ft(L_, 1.3, 2.95, "haus"), ft(3.75, 1.6, 3.0), fw(5.7, 2.0, 3.0)], ax=[1.4, 3.5, 5.6], og=[dict(w=1.0, h=1.7, st="rahmen", laden="lack_weiss"), dict(w=1.0, h=1.6, st="rahmen", laden="lack_weiss"), dict(w=1.0, h=1.35, st="rahmen")],
          gesimse=[(3.42, .20, .14)], kranz="einfach", schild=dict(t="Horloger Petit", x=4.75, z=3.05, w=3.7, h=.36, f="Playfair", gr=.25), nase=dict(form="rund", t="XII", x=2.55, z=3.15, f="Cinzel", gr=.17), haustuer="lack_schwarz", stil=1,
          innen=dict(laden="wand_blau", boden="parkett", wohn="wand_salon", bett="wand_schlaf", bad="wand_bad", boden_og="parkett")),
-    dict(name="apotheke", W=10.5, F=[0, 3.9, 6.9, 9.9, 12.9], top=15.7, laden="apotheke", wand="putz_grau", wand_eg="stein_hell", stein="stein_hell", farbe="lack_weiss", fenster="lack_anthrazit", dach="flach", flur="r", sockel=False, attika=.6,
+    dict(name="apotheke", alt=dict(stellen=2, flicken=2, anteil=.006), W=10.5, F=[0, 3.9, 6.9, 9.9, 12.9], top=15.7, laden="apotheke", wand="putz_grau", wand_eg="stein_hell", stein="stein_hell", farbe="lack_weiss", fenster="lack_anthrazit", dach="flach", flur="r", sockel=False, attika=.6,
          eg=[ft(1.85, 2.6, 3.1, "modern"), ft(4.6, 2.2, 3.1, "moderntuer"), ft(6.75, 1.4, 3.1, "modern"), ft(10.5 - R_, 1.5, 3.1, "haus")], ax=[1.95, 5.2, 8.5],
          og=[dict(t="modern", w=2.5, h=1.7, s=.8, st="rahmen"), dict(t="modern", w=2.5, h=1.7, s=.8, st="rahmen"), dict(t="modern", w=2.5, h=1.7, s=.8, st="rahmen"), dict(t="modern", w=2.5, h=1.6, s=.8, st="rahmen")], gesimse=[], extra=[pharmacy_cross],
          schild=dict(t="PHARMACIE", x=4.2, z=3.28, brett=False, h=.4, gr=.46, f="BebasNeue", tm="leuchtgruen"), stil=0, vorhaenge=("vorhang_c", "gardine"), innen=dict(laden="wand_weiss", boden="boden_terrazzo", wohn="wand_weiss", bett="wand_schlaf", bad="wand_bad", boden_og="parkett_schraeg", fliese="fliesen_bad")),
-    dict(name="spielzeug", W=9.0, F=[0, 4.0, 7.3], top=10.3, laden="spielzeug", wand="ziegel_bunt", wand_eg="ziegel_bunt", stein="stein_hell", farbe="lack_rot", dach="stufen", ziegel="dachziegel", neigung=1.1, stufen=5, flur="l",
+    dict(name="spielzeug", alt=dict(stellen=6, flicken=2), schmuck="schlicht", tuerkopf=2, W=9.0, F=[0, 4.0, 7.3], top=10.3, laden="spielzeug", wand="ziegel_bunt", wand_eg="ziegel_bunt", stein="stein_hell", farbe="lack_rot", dach="stufen", ziegel="dachziegel", neigung=1.1, stufen=5, flur="l",
          eg=[ft(R_, 1.45, 3.1, "haus"), ft(4.35, 1.7, 3.2), fw(7.0, 2.8, 3.2)], ax=[1.7, 4.5, 7.3], og=[dict(t="arch", w=1.3, h=2.0, rise=.35, st="bogen"), dict(t="arch", w=1.3, h=1.8, rise=.35, st="bogen")], gesimse=[(3.72, .20, .14), (10.1, .18, .12)],
          schild=dict(t="Jouets Pinocchio", x=5.7, z=3.26, w=5.0, h=.42, f="Lobster", gr=.32, tm="lack_creme"), nase=dict(form="eckig", t="Jouets", x=8.7, z=3.4, m="lack_blau", f="Lobster", gr=.17), haustuer="lack_blau", stil=3,
          innen=dict(laden="wand_kind", boden="dielen_hell", wohn="wand_familie", bett="wand_kind", bad="wand_bad", boden_og="dielen_hell")),

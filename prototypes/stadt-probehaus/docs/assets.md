@@ -303,4 +303,5 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/rough_concrete (2K) | https://polyhaven.com/a/rough_concrete | CC0 |
 | blender/scans/lion_head (Löwenmaske an der Fassade) | https://polyhaven.com/a/lion_head | CC0 |
 | blender/scans/marble_bust_01 (Frauenkopf an der Fassade) | https://polyhaven.com/a/marble_bust_01 | CC0 |
+| textures/{red_brick, yellow_brick, red_brick_03, mixed_brick_wall, sandstone_blocks_08}/{form, stein}.png | berechnet von tools/mauerkarten.py aus den Höhenkarten derselben Poly-Haven-Texturen (https://polyhaven.com/a/red_brick usw.) | CC0 |
 | textures/stuck_orn, haus/masken/* | eigene Arbeit (erzeugt von blender/stuck.py und blender/putz.py) | eigene Arbeit |
