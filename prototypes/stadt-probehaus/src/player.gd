@@ -127,7 +127,7 @@ func _ahead() -> float:
 func _ride(dt: float) -> void:
 	rotation.y += ride.turned
 	ride.push(_ahead(), dt)
-	eye.position.y = 0.78
+	eye.position.y = Spielgeraet.SIT
 	global_position = ride.seat()
 
 

@@ -57,18 +57,18 @@ func _turm() -> void:
 	var f: Transform3D = s.frames.spielplatz
 	_stell(f, [10.4, 11.4, 0.0], [10.4, 7.5, 1.6])
 	await _settle()
-	await _to(f, [10.4, 8.75], [10.4, 7.8, 1.4], 1.6)
-	await _to(f, [10.4, 7.0], [10.4, 6.6, 3.2], 3.6)
-	await _to(f, [10.05, 7.4], [10.9, 7.4, 2.4], 1.0)
-	await _to(f, [11.3, 7.4], [11.4, 7.4, 3.6], 3.2)
-	await _to(f, [10.95, 6.85], [10.4, 5.6, 3.6], 0.8)
-	await _to(f, [10.4, 6.75], [10.4, 5.0, 3.3], 0.7)
+	await _to(f, [10.4, 9.05], [10.4, 7.8, 1.4], 1.7)
+	await _to(f, [10.4, 7.0], [10.4, 6.6, 3.2], 2.6)
+	await _to(f, [10.05, 7.4], [10.9, 7.4, 3.2], 1.0)
+	await _to(f, [11.3, 7.4], [12.4, 7.4, 5.0], 2.5)
+	await _to(f, [10.95, 6.85], [10.4, 4.6, 4.9], 0.8)
+	await _to(f, [10.4, 6.75], [10.4, 4.0, 4.6], 0.7)
 	p.auto_dir = _flat(f, [0, -1])
 	yaw = atan2(-p.auto_dir.x, -p.auto_dir.z)
 	for i in 60 * 8:
 		if p.sliding():
 			p.auto_dir = Vector3.ZERO
-			pitch = -0.12
+			pitch = -0.2
 		elif p.auto_dir == Vector3.ZERO:
 			break
 		await _tick(p.sliding())

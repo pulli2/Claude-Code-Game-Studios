@@ -44,9 +44,12 @@ func board(from: Vector3) -> void:
 			rider = i
 
 
-## Standpunkt der sitzenden Figur (Füße hängen unter dem Sitz).
+## Standpunkt der sitzenden Figur. Der Oberkörper neigt sich mit dem Gerät, der Kopf bleibt also zwischen den Ketten.
 func seat() -> Vector3:
-	return target.global_transform * seats[maxi(rider, 0)]
+	return target.global_transform * seats[maxi(rider, 0)] + (target.global_basis.y.normalized() - Vector3.UP) * SIT
+
+
+const SIT := 0.78 ## Augenhöhe über dem Sitz
 
 
 func facing() -> Vector3:

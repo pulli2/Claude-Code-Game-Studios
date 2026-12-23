@@ -1837,7 +1837,7 @@ def tower_roof(b, x, y, z, w, m):
 
 
 def tube_slide(P, r=.42, mat="lack_gruen"):
-    """Röhrenrutsche entlang eines Punktzugs (Rohrachse), innen und außen."""
+    """Röhrenrutsche entlang eines Punktzugs (Rohrachse), in den Windungen oben offen, mit geschlossenen Bögen."""
     b = MeshBuilder()
     n = 24
     rings = []
@@ -1848,11 +1848,22 @@ def tube_slide(P, r=.42, mat="lack_gruen"):
         w = u.cross(d).normalized()
         f = 1.0 if i % 8 else 1.05
         rings.append([[p + q * (math.cos(math.tau * k / n) * u + math.sin(math.tau * k / n) * w) for k in range(n)] for q in (r * f, r - .012)])
-    for a, c in zip(rings, rings[1:]):
+    lo, hi = 2, 10                                             # offene Oberseite zwischen diesen Rippen
+    N = len(rings) - 1
+    offen = lambda i: 5 <= i < N - 5 and i % 14 not in (4, 5)  # Mündungen und einzelne Bögen bleiben geschlossen
+    for i, (a, c) in enumerate(zip(rings, rings[1:])):
         for k in range(n):
             j = (k + 1) % n
+            if offen(i) and lo <= k < hi:
+                continue
             b.face([a[0][k], a[0][j], c[0][j], c[0][k]], mat, True)
             b.face([a[1][j], a[1][k], c[1][k], c[1][j]], mat, True)
+        if offen(i):
+            for k in (lo, hi):                                 # runder Wulst an den Kanten
+                b.tube([a[0][k], c[0][k]], .024, mat, 8)
+            for q, r_ in ((a, not offen(i - 1)), (c, not offen(i + 1))):
+                if r_:
+                    b.tube([q[0][k] for k in range(lo, hi + 1)], .024, mat, 8)
     for e in (rings[0], rings[-1]):
         for k in range(n):
             j = (k + 1) % n
