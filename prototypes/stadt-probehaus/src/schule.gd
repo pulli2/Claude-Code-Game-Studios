@@ -749,8 +749,6 @@ func _town() -> void:
 		info[d.name] = d
 	var names := info.keys()
 	var fake := {}
-	for n: String in names:
-		fake[n] = []
 	# [Anfang x, Ende x, Fassadenlinie y, blickt nach -y?, echt?]
 	var lines := [[-92.0, -3.2, -5.0, true, true], [50.2, 122.0, -5.0, true, true], [-92.0, -6.8, -15.35, false, true], [49.2, 122.0, -15.35, false, true],
 		[-30.0, 76.0, 40.2, true, true], [-32.0, 80.0, -47.5, false, true]]
@@ -765,17 +763,21 @@ func _town() -> void:
 		var x: float = l[0]
 		var last := ""
 		while x < float(l[1]) - 7.0:
-			var n: String = names[rng.randi() % names.size()]
+			var q := StadtFernhaus.wahl(rng, last)
+			var n: String = names[rng.randi() % names.size()] if l[4] else q[0]
 			if n == last:
 				continue
-			var w: float = info[n].W
+			var w: float = info[n].W if l[4] else StadtFernhaus.HAUS[n].W
 			if x + w > float(l[1]) + 0.1:
 				break
 			last = n
 			var f := Transform3D(Basis.IDENTITY, v(x, l[2], G)) if l[3] else Transform3D(Basis(Vector3.UP, PI), v(x + w, l[2], G))
 			x += w
 			if not l[4]:
-				fake[n].append(f)
+				var key := "%s|%d|%d" % [n, q[1], floori(x / 180.0)]
+				if not fake.has(key):
+					fake[key] = []
+				fake[key].append(f)
 				continue
 			for m: MeshInstance3D in src.find_child("fern_" + n, true, false).get_children():
 				var g := MeshInstance3D.new()
@@ -787,6 +789,6 @@ func _town() -> void:
 			var s := BoxShape3D.new()
 			s.size = Vector3(w, 12, 11)
 			_static(s, f * v(w / 2.0, 5.6, 6.0))
-	for n: String in names:
-		_instances(_mass(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
+	for key: String in fake:
+		add_child(StadtFernhaus.stapel(key.get_slice("|", 0), int(key.get_slice("|", 1)), true, fake[key], rng, true))
 	src.free()

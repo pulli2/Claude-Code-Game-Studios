@@ -38,7 +38,7 @@ const FAR_TOWERS := [["glas", -185, 129, 0.0], ["deco", 265, 189, 0.0], ["kontor
 
 func _far_towers(src: Node3D) -> void:
 	for t: Array in FAR_TOWERS:
-		copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1], t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_sockel", "_halle", "_portal"])
+		copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1], t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_wand", "_zier", "_fluegel"])
 
 
 func _ground_plan() -> void:
@@ -57,8 +57,8 @@ func _ground_plan() -> void:
 	box(-4000, -4000, -3.0, 4000, 4000, -0.5, "rasen")
 
 
-## Straßenraster rund um das Zentrum. Nahe Baufelder zeigen die Fassaden der Altbaustraße, weiter weg genügen Baukörper
-## mit den gemalten Vorderseiten (tools/fassaden.gd); einzelne Felder sind Parks.
+## Straßenraster rund um das Zentrum. Nahe Baufelder zeigen die Fassaden der Altbaustraße, weiter weg stehen
+## die Fernmodelle derselben Häuser (src/fernhaus.gd), ab 420 m ohne Gauben und Schornsteine; einzelne Felder sind Parks.
 func _blocks() -> void:
 	var src := (load("res://assets/haus/fern.glb") as PackedScene).instantiate() as Node3D
 	_dress(src, false)
@@ -70,7 +70,6 @@ func _blocks() -> void:
 	var fake := {}
 	for n: String in names:
 		real[n] = []
-		fake[n] = []
 	var plates := [[], [], []] # Gehwegplatten, Parks, Hofgärten
 	var used := {}
 	var reklame := 0
@@ -94,12 +93,18 @@ func _blocks() -> void:
 				continue
 			if rng.randf() < 0.08 and not near: # Park
 				plates[1].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+				if c.length() >= 420.0:
+					for i in 12:
+						_fernbaum(2 if i % 3 else 0, c.x + rng.randf_range(-31, 31), c.y + rng.randf_range(-20, 20), fake)
 				for i in 9 if c.length() < 420.0 else 0:
 					pflanze("buche_park_a" if i % 3 else "linde_strasse_b", c.x + rng.randf_range(-30, 30), c.y + rng.randf_range(-19, 19), 0.0, rng.randf() * 360, rng.randf_range(0.8, 1.15))
 				continue
 			plates[2].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 			if near:
 				_yards(c)
+			if not near:
+				_fernblock(c, fake)
+				continue
 			for side: float in [1.0, -1.0]:
 				var x := -34.0
 				while x < 28.0:
@@ -108,8 +113,8 @@ func _blocks() -> void:
 					if x + w > 35.0:
 						break
 					var f := Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, 0)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, 0))
-					(real if near else fake)[n].append(f)
-					if near and info[n].top > 9.0 and (x < -33.9 or x + w > 27.0) and rng.randf() < 0.55: # Giebel zur Querstraße
+					real[n].append(f)
+					if info[n].top > 9.0 and (x < -33.9 or x + w > 27.0) and rng.randf() < 0.55: # Giebel zur Querstraße
 						var links := x < -33.9
 						reklame = reklame % 3 + 1
 						_reklame(reklame, c.x + (x if links else x + w), c.y - side * 16.0, info[n].top * 0.62, minf(8.4, info[n].top * 0.55), Vector3.LEFT if links else Vector3.RIGHT)
@@ -123,7 +128,12 @@ func _blocks() -> void:
 				g.lod_bias = 0.35
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if m.name.ends_with("_zier") else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				add_child(g)
-		_instances(_mass(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
+	for key: String in fake:
+		var k := key.split("|")
+		if k[0] == "baum":
+			add_child(StadtFernbaum.stapel(int(k[1]), fake[key], rng))
+			continue
+		add_child(StadtFernhaus.stapel(k[0], int(k[1]), k[2] == "1", fake[key], rng, k[2] == "1"))
 	src.free()
 	var into_was := into
 	into = Node3D.new()
@@ -136,6 +146,64 @@ func _blocks() -> void:
 		_instances(m.mesh, plates[i], Transform3D.IDENTITY, 1.0, false)
 	into.free()
 	into = into_was
+
+
+## Geschlossener Häuserblock aus Fernmodellen: zwei Zeilen und meist Häuser an den Querstraßen. Je Sektor ein Stapel, damit
+## nur Sichtbares gezeichnet wird. fake: "Haus|Geschossstufe|fein|Sektor" -> Orte.
+func _fernblock(c: Vector2, fake: Dictionary) -> void:
+	var fern := c.distance_to(Vector2(0, -20))
+	var fein := fern < 420.0
+	var sektor := "%d,%d" % [floori(c.x / 280.0 + 0.5), floori(c.y / 280.0 + 0.5)] if fein else "%d,%d" % [floori(c.x / 800.0), floori(c.y / 800.0)]
+	var setze := func(q: Array, f: Transform3D) -> void:
+		var key := "%s|%d|%d|%s" % [q[0], q[1], int(fein), sektor]
+		if not fake.has(key):
+			fake[key] = []
+		fake[key].append(f)
+	for i in rng.randi_range(3, 7): # Hofbäume
+		_fernbaum(rng.randi() % 2, c.x + rng.randf_range(-20, 20), c.y + rng.randf_range(-7, 7), fake)
+	for i in 8 if fern < 700.0 else 4: # Straßenbäume am Gehwegrand
+		if rng.randf() < 0.7:
+			_fernbaum(rng.randi() % 2, c.x - 31.0 + (i % 4) * 20.0 + rng.randf_range(-1.5, 1.5), c.y + (24.2 if i < 4 else -24.2), fake)
+	for side: float in [1.0, -1.0]:
+		var x := -34.0 + rng.randf_range(0.0, 1.5)
+		var last := ""
+		while true:
+			var q := StadtFernhaus.wahl(rng, last)
+			var w: float = StadtFernhaus.HAUS[q[0]].W
+			if x + w > 35.0:
+				if 35.0 - x < 6.5:
+					break
+				q = ["blumen" if 35.0 - x < 7.0 else "uhren", 1]
+				w = StadtFernhaus.HAUS[q[0]].W
+			last = q[0]
+			setze.call(q, Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, 0)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, 0)))
+			x += w
+		if rng.randf() < 0.65: # Querstraße: 20 m zwischen den Zeilen
+			var paar: Array = [["gemuese", "spielzeug"], ["brasserie", "uhren"], ["wein", "buch"], ["schreiner", "wein"], ["gegen_1"], ["gegen_3"], ["apotheke", "gemuese"], ["buch", "schreiner"]][rng.randi() % 8]
+			var y := 0.0
+			for n: String in paar:
+				y -= StadtFernhaus.HAUS[n].W / 2.0
+			for n: String in paar:
+				var w: float = StadtFernhaus.HAUS[n].W
+				setze.call([n, rng.randi_range(0, 1)], Transform3D(Basis(Vector3.UP, side * PI / 2.0), v(c.x + side * 34.0, c.y + side * y, 0)))
+				y += w
+
+
+func _fernbaum(art: int, x: float, y: float, fake: Dictionary) -> void:
+	var key := "baum|%d|%d,%d" % [art, floori(x / 800.0), floori(y / 800.0)]
+	if not fake.has(key):
+		fake[key] = []
+	fake[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), v(x, y, 0)))
+
+
+## Von oben gesehen reichen die Sonnenschatten bis in die Stadt, auf der Straße bleiben sie nah und fein.
+func _process(dt: float) -> void:
+	super(dt)
+	var cam := get_viewport().get_camera_3d()
+	if cam and sun:
+		var weit := clampf(90.0 + (cam.global_position.y - 12.0) * 6.0, 90.0, 900.0)
+		if absf(weit - sun.directional_shadow_max_distance) > 8.0:
+			sun.directional_shadow_max_distance = weit
 
 
 ## Höfe im Blockinneren: Mauern zwischen den Grundstücken, Pflaster, Schuppen, Bäume. Streifen y -10..10 zwischen den Hauszeilen.
@@ -185,35 +253,6 @@ func _instances(mesh: Mesh, at: Array, local: Transform3D, lod: float, shadow: b
 	add_child(g)
 
 
-## Einfacher Baukörper: gemalte Fassade vorn und hinten, Brandwände, Satteldach.
-func _mass(n: String, w: float, top: float) -> ArrayMesh:
-	var d := 12.0
-	var r := top + 3.0
-	var out := ArrayMesh.new()
-	var face := StandardMaterial3D.new()
-	face.albedo_texture = load("res://assets/bilder/fern_%s.jpg" % n)
-	face.roughness = 0.8
-	var parts := [
-		[face, [[Vector3(0, 0, 0), Vector3(w, 0, 0), Vector3(w, top, 0), Vector3(0, top, 0)], [Vector3(w, 0, -d), Vector3(0, 0, -d), Vector3(0, top, -d), Vector3(w, top, -d)]]],
-		[StadtMaterials.get_mat("ziegel"), [[Vector3(w, 0, 0), Vector3(w, 0, -d), Vector3(w, top, -d), Vector3(w, top, 0)], [Vector3(0, 0, -d), Vector3(0, 0, 0), Vector3(0, top, 0), Vector3(0, top, -d)],
-			[Vector3(w, top, 0), Vector3(w, top, -d), Vector3(w, r, -d / 2)], [Vector3(0, top, -d), Vector3(0, top, 0), Vector3(0, r, -d / 2)]]],
-		[StadtMaterials.get_mat("dachziegel" if n.length() % 2 else "schiefer_grau"), [[Vector3(0, top, 0.3), Vector3(w, top, 0.3), Vector3(w, r, -d / 2), Vector3(0, r, -d / 2)], [Vector3(w, top, -d - 0.3), Vector3(0, top, -d - 0.3), Vector3(0, r, -d / 2), Vector3(w, r, -d / 2)]]]]
-	for p: Array in parts:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for q: Array in p[1]:
-			var nn: Vector3 = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
-			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
-			for i: int in [0, 2, 1, 0, 3, 2].slice(0, 6 if q.size() == 4 else 3):
-				st.set_normal(nn)
-				st.set_uv(uv[i] if p[0] == face else Vector2(q[i].x + q[i].z, -q[i].y))
-				st.add_vertex(q[i])
-		st.generate_tangents()
-		st.set_material(p[0])
-		st.commit(out)
-	return out
-
-
 func _square() -> void:
 	for x: float in [-56, -44, -8, 8, 48, 56]:
 		tree(x, -14.4, x * 13.0, -0.02, 0.55)
@@ -225,7 +264,9 @@ func _square() -> void:
 			["skoda_octavia", 24.0, -25.0, -90], ["bmw_e30", -4.0, -21.0, 90], ["skoda_octavia", 70.0, -21.0, 90], ["mercedes_sprinter", -72.0, -25.0, -90]]:
 		put(q[0], q[1], q[2], -0.15, q[3], {"far": true})
 	for q: Array in [[-3.0, -10.0, 0], [3.0, -10.0, 0], [-3.0, -36.0, 180], [3.0, -36.0, 180]]:
-		put("modular_street_seating", q[0], q[1], -0.02, q[2])
+		# nur die Teile der Lehnenbank: der Baukasten enthält auch lose Verbinder, die sonst frei schweben
+		put("modular_street_seating", q[0], q[1], -0.02, q[2], {"only": ["legs_single", "legs_double", "crossbar", "suspended_support_01",
+			"back_support_r", "back_support_l", "arm_rest_01", "arm_rest_02", "seat", "seat_back"]})
 	put("CoffeeCart_01", -9.5, -8.0, -0.02, 160)
 	put("standing_chalkboard_01", -7.6, -9.6, -0.02, 200)
 	put("korean_public_payphone_01", 12.0, -14.6, -0.02, 180)

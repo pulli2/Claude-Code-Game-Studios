@@ -516,6 +516,7 @@ static func abend(ja: bool) -> void:
 	for n: String in T:
 		if T[n].has("raum"):
 			(get_mat(n) as ShaderMaterial).set_shader_parameter("abend", 1.0 if ja else 0.0)
+	StadtFernhaus.abend(ja)
 
 
 ## Unterputz und Ziegel in den Bruchstellen.
