@@ -50,9 +50,11 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `blender/stockwerke.py`, `blender/stock_a.py` bis `stock_e.py`, `blender/stockmoebel.py` | Obergeschosse der Straßenhäuser ab dem 2. OG: 27 Etagen mit Räumen, Möbeln und Bedienbarem (Anleitung `docs/stockwerke.md`) |
 | `src/stockwerke.gd` | lädt diese Etagen beim Näherkommen: Kollision, Licht, Schalter, Wasser, Fernseher, Klänge |
 | `tools/bild.sh`, `tools/etagentest.gd`, `tools/wendeltest.gd`, `tools/last_oben.gd` | Bilder einzelner Etagen, Prüfung von Laufwegen und losen Teilen, Wendeltreppe, Zeichenlast |
+| `tools/strassen*.py`, `src/strassen*.gd` | Straßennetz mit Autobahn, Landstraße, Stadtstraßen, Brücken, Unterführung und Verkehr (Anleitung `docs/strassen.md`) |
+| `tools/strassentest.gd`, `tools/strassenbild.gd` | Laufwege und Verkehr prüfen, Prüfbilder aus festen Kameras |
 | `tools/gemaelde.py`, `tools/tapeten.py`, `tools/klaenge.py` | Ölgemälde, Tapeten und Geräusche der Obergeschosse |
 
 Begehbar: Grundschule mit zwei Geschossen und Turnhalle, Kindergarten, Spielplatz; das Probehaus mit Café, vier Wohngeschossen, Hof und Garten; 13 Häuser der Straße mit Laden oder Werkstatt, Lager und einer Wohnung; zwei Einfamilienhäuser; in den vier Türmen Halle, Aufzug und einzelne Geschosse.
-Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum), `src/schule.tscn` (Schulviertel).
+Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum), `src/schule.tscn` (Schulviertel), `src/strassen.tscn` (Straßennetz).
 
 Bewegliche Teile erkennt Godot am Objektnamen aus Blender: `dreh_p88_…` (Hochachse, Grad), `kipp_m105_…` (Querachse), `zug_p34_…` (cm nach vorn), `pendel_…` (Schaukel), `schirm_…` (Stoff falten), `feder_…`, `wippe_…`, `kreisel_…` (Spielgeräte; mit `_sitz` im Namen zum Aufsitzen).
