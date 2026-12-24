@@ -101,7 +101,20 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 90 | Von oben kaum Schatten, weil sie nach 90 m endeten | Schattenweite wächst mit der Höhe der Kamera (`src/zentrum.gd`) |
 | 91 | Kanten in der Ferne unruhig | zusätzlich SMAA |
 | 92 | Häuser direkt am Platz waren hinten offen, von oben sichtbar | Hofseiten ergänzt (`StadtFernhaus.rueckwand`), auch an der Schule |
+| 93 | Fassadenmuster wirkten gezeichnet und wiederholten sich | 14 Fotoscans (CC0) in 4K, je Haus anderer Ausschnitt, zweite Probe gedreht, feine Schicht für die Nähe (`tools/scans.py`) |
+| 94 | Abgeplatzter Putz an allen Brandwänden gleich stark | 40 % frisch verputzt, 32 % blanker Ziegel, sonst Putzreste; ferne Häuser genauso |
+| 95 | Fensterglas milchig oder unsichtbar | eigene Spiegelung von Himmel und Häuserzeile nach Blickwinkel (`spiegelung.gdshaderinc`) |
+| 96 | Türme: Erdgeschoss leer und schlicht | Ladenfronten, Lobbys, Vordächer, Schilder, Lampen, Klingeltafel |
+| 97 | Dächer leer | Lüfter, Kanäle, Luken, Antennen, Geländer, Schneefang, Rinnen, auch in der Ferne |
+| 98 | Wohnhaus: Pfosten zu dünn, Sockel fehlte | 16-cm-Pfosten mit Stahlschuh, Kopfbänder, Putzsockel |
+| 99 | Schule und Kindergarten flach | Gewände, Sohlbänke, Lisenen, Säulenportal, Sparrenköpfe, Ortgang, Namensschild an der Vorhalle |
+| 100 | Fenster schwarz nach Umbau des Shaders (doppelter Name) | behoben |
+| 101 | Leuchtschrift am weißen Turm nicht lesbar | dunkle Buchstaben, Leuchtkraft gesenkt |
+| 102 | Rundstützen im Glasturm sahen antik aus | glatte Betonstützen mit Edelstahlfuß |
+| 103 | `main` brauchte beim Prüfen mehr als 16 GB | Rauheitskarten der Scans auf 2K, Texturen jetzt 3,3 GB |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
+
+Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier Orte 0 unerreichbare Räume, `spieltest.gd` FEHLER 0, `walk_test.gd` 0 durchgefallen, keine Fehler in der Konsole. Bilder: `evidence/scan_*.jpg`.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.

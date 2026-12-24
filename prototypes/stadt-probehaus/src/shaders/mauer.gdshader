@@ -129,6 +129,7 @@ void fragment() {
 	col *= 1.0 - 0.45 * smoothstep(-0.0005, 0.004, s) * (1.0 - smoothstep(0.004, 0.011, s)) * nah; // Schatten der Bruchkante
 	ao *= 1.0 - 0.25 * ab;
 
+	float frisch = 0.0; // neu verputzte Brandwand
 	if (putzreste > 0.0) { // Reste des alten Putzes mit gebrochenem Rand, darunter Ruß früherer Kamine
 		float zug = noise(vec2(q.x * 0.55 + 7.0, q.y * 0.03)) + (n1 - 0.5) * 0.10;
 		col *= 1.0 - 0.30 * smoothstep(0.70, 0.86, zug);
@@ -140,7 +141,8 @@ void fragment() {
 		vec3 pd = textureGrad(t_putz, uv * 0.91 + 0.2, gx, gy).rgb;
 		vec3 ton_p = mix(vec3(0.56, 0.51, 0.43), mix(vec3(0.60, 0.57, 0.51), vec3(0.50, 0.49, 0.47), fract(haus * 23.0)), step(1.0, anteil));
 		vec3 putz = ton_p * (0.35 + 0.65 * grau(pd) / max(grau(textureLod(t_putz, uv, 10.0).rgb), 0.02)) * mix(mix(0.72, 0.94, step(1.0, anteil)), mix(1.12, 1.04, step(1.0, anteil)), noise(q * 0.9 + 29.0));
-		putz *= 1.0 - 0.35 * smoothstep(0.55, 0.8, noise(vec2(q.x * 5.0, q.y * 0.35)));
+		frisch = step(1.0, anteil);
+		putz *= 1.0 - mix(0.35, 0.05, frisch) * smoothstep(0.55, 0.8, noise(vec2(q.x * 5.0, q.y * 0.35)));
 		col *= 1.0 - 0.5 * (1.0 - decke) * smoothstep(-0.020, 0.0, k) * nah; // Schatten unter der Bruchkante
 		putz = mix(putz * 1.18, putz, smoothstep(0.0, 0.012, k));
 		col = mix(col, putz, decke);
@@ -162,6 +164,7 @@ void fragment() {
 	// Ruß, Wasserläufer, nasser Sockel
 	float lauf = noise(vec2(q.x * 7.0 + n1 * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;
 	float sm = max(m.r * (0.85 + 0.4 * n1), (mit_maske && p.y > z0 ? 0.0 : 0.45 * menge) * smoothstep(0.55, 0.85, lauf + (gross - 0.5) * 0.3));
+	sm *= 1.0 - 0.75 * frisch;
 	col = mix(col, col * vec3(0.42, 0.40, 0.37) + vec3(0.010, 0.009, 0.008), clamp(sm, 0.0, 1.0) * 0.85);
 	col = mix(col, col * vec3(0.50, 0.48, 0.41), boden * (0.55 + 0.4 * n1) * 0.75);
 
