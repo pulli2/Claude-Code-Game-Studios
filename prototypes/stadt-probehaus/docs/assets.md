@@ -291,6 +291,12 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | pflanzen/*.glb, zweig_*.png | eigene Arbeit, `tools/pflanzen.py` | CC0-Quellen, siehe unten |
 | pflanzen/laub_*.png (2K) | https://ambientcg.com: LeafSet002, 004, 009, 010, 014, 018, 022, 024 | CC0 |
 | pflanzen/bark_brown_01_*, bark_brown_02_*, sakura_bark_* (2K) | https://polyhaven.com/a/bark_brown_01, https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/sakura_bark | CC0 |
+| pflanzen/pine_bark_*, japanese_cedar_bark_*, palm_tree_bark_* (2K, letztere bearbeitet) | https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/japanese_cedar_bark, https://polyhaven.com/a/palm_tree_bark | CC0 |
+| pflanzen/laub_fichte, laub_kiefer, laub_pinie | Zweigbilder aus https://polyhaven.com/a/fir_tree_01 und https://polyhaven.com/a/pine_tree_01 | CC0 |
+| pflanzen/laub_palme, zweig_palme, laub_agave, frucht | eigene Arbeit, `tools/pflanzen_strand.py`, `tools/pflanzen.py` | eigen |
+| pflanzen/fels_findling_a, _b, _c | https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_02, https://polyhaven.com/a/namaqualand_boulder_03 | CC0 |
+| pflanzen/fels_block_a, _b, fels_wand | https://polyhaven.com/a/namaqualand_boulder_05, https://polyhaven.com/a/namaqualand_boulder_06, https://polyhaven.com/a/namaqualand_cliff_02 | CC0 |
+| pflanzen/fels_kueste, fels_moos_a bis _d | https://polyhaven.com/a/coast_rocks_05, https://polyhaven.com/a/rock_moss_set_01 | CC0 |
 | blender/schriften/Cinzel.ttf | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 |
 | blender/schriften/Lobster.ttf | https://fonts.google.com/specimen/Lobster | SIL OFL 1.1 |
 | blender/schriften/AbrilFatface.ttf | https://fonts.google.com/specimen/Abril+Fatface | SIL OFL 1.1 |

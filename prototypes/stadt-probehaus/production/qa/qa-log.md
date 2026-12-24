@@ -112,9 +112,11 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 101 | Leuchtschrift am weißen Turm nicht lesbar | dunkle Buchstaben, Leuchtkraft gesenkt |
 | 102 | Rundstützen im Glasturm sahen antik aus | glatte Betonstützen mit Edelstahlfuß |
 | 103 | `main` brauchte beim Prüfen mehr als 16 GB | Rauheitskarten der Scans auf 2K, Texturen jetzt 3,3 GB |
+| 104 | 33 neue Modelle für Strand bis Wald einzeln und in fünf Schaubildern geprüft | Befunde und Behebung in `docs/pflanzen.md`, Bilder `evidence/zone_*.jpg` |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 
 Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier Orte 0 unerreichbare Räume, `spieltest.gd` FEHLER 0, `walk_test.gd` 0 durchgefallen, keine Fehler in der Konsole. Bilder: `evidence/scan_*.jpg`.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
+| 105 | Pinien: ein Ast als gerader Kegel quer in der Krone, versetzte Aststümpfe. Ursache: der Stamm wurde nach Höhe neu geteilt, der Leittrieb läuft oben aber waagerecht. Auch Apfel, Orange und die Stadtbäume linde_strasse_a, ahorn_strasse_b, buche_park_a betroffen | Nur noch der Stammfuß wird neu geteilt, sieben Modelle neu erzeugt | Alle sieben einzeln und vier Gegenden neu gerendert: behoben |
