@@ -385,3 +385,16 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/gemaelde_18.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/venice_sunrise | CC0 |
 | bilder/gemaelde_19.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/greenwich_park | CC0 |
 | bilder/gemaelde_20.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/bell_park_pier | CC0 |
+
+## Straßennetz
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/asphalt_pit_lane (4K) | https://polyhaven.com/a/asphalt_pit_lane | CC0 |
+| textures/asphalt_04 (4K) | https://polyhaven.com/a/asphalt_04 | CC0 |
+| textures/concrete_layers_02 (2K) | https://polyhaven.com/a/concrete_layers_02 | CC0 |
+| textures/withered_grass (2K) | https://polyhaven.com/a/withered_grass | CC0 |
+| schrift/BarlowSemiCondensed-Medium.ttf, -SemiBold.ttf | https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed | SIL Open Font License 1.1 |
+| haus/strassen.glb, strassen.json, strassen_halme.bin | eigene Arbeit (`tools/strassennetz.py`) | eigen |
+| bilder/strassen/ (Schilder) | eigene Arbeit (`tools/strassenschilder.py`) | eigen |
+| bilder/fernbaum/ | aus den eigenen Baummodellen gerendert (`tools/fernbaumbild.gd`) | wie docs/pflanzen.md |
