@@ -1,4 +1,5 @@
 """Bilder der Verkehrszeichen und Wegweiser (Pillow): python strassenschilder.py ../assets. Schrift: Barlow Semi Condensed (OFL)."""
+import json
 import math
 import os
 import sys
@@ -7,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ASSETS = sys.argv[1]
 ZIEL = os.path.join(ASSETS, "bilder/strassen")
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/stadt.json"), encoding="utf-8") as datei:
+    STADT = json.load(datei)["name"]  # einzige Stelle für den Stadtnamen
 BLAU, GELB, ROT, WEISS, SCHWARZ, GRUEN = (0, 72, 148), (250, 196, 0), (190, 16, 26), (244, 244, 240), (16, 16, 18), (0, 110, 70)
 SS = 2
 
@@ -30,8 +33,11 @@ class Bild:
     def feld(self, x0, y0, x1, y1, farbe, ecke=.05, rand=None, dick=.02):
         self.d.rounded_rectangle(self._(x0, y0, x1, y1), ecke * self.k, fill=farbe, outline=rand, width=max(round(dick * self.k), 1))
 
-    def text(self, x, y, t, hoehe, farbe, anker="lm", fett=False):
+    def text(self, x, y, t, hoehe, farbe, anker="lm", fett=False, breit=None):
+        """breit: Platz in Metern; längere Namen werden kleiner gesetzt."""
         f = ImageFont.truetype(os.path.join(ASSETS, "schrift/BarlowSemiCondensed-%s.ttf" % ("SemiBold" if fett else "Medium")), round(hoehe * self.k / .70))
+        if breit and f.getlength(t) > breit * self.k:
+            f = f.font_variant(size=int(f.size * breit * self.k / f.getlength(t)))
         x0, y0, x1, y1 = self.d.textbbox((0, 0), "H", font=f, anchor="ls")
         self.d.text((x * self.k, y * self.k + (y1 - y0) / 2), t, font=f, fill=farbe, anchor=anker[0] + "s")
 
@@ -102,7 +108,7 @@ def main():
         b.fertig()
     b = tafel("a_ausfahrt", 6.2, 3.0, BLAU, WEISS)
     b.nummer(.35, .55, "12", .5)
-    b.text(.4, 1.40, "Zentrum", .40, WEISS)
+    b.text(.4, 1.40, STADT, .40, WEISS, breit=3.7)
     b.zug(.75, 2.22, .55, WEISS, BLAU)
     b.text(1.3, 2.22, "Bahnhof", .40, WEISS)
     b.pfeil(5.0, 1.6, 2.0, 45, WEISS)
@@ -110,8 +116,8 @@ def main():
     b = tafel("a_vorweg", 4.2, 3.4, BLAU, WEISS)
     b.autobahn(.65, .62, .62, WEISS)
     b.text(1.15, .62, "12", .36, WEISS, fett=True)
-    b.text(.38, 1.40, "Zentrum", .34, WEISS)
-    b.text(.38, 1.95, "Wohnviertel", .34, WEISS)
+    b.text(.38, 1.40, STADT, .34, WEISS, breit=2.35)
+    b.text(.38, 1.95, "Zentrum", .30, WEISS)
     b.linie([(3.0, 3.0), (3.0, .5)], WEISS, .16)
     b.linie([(3.0, 2.35), (3.62, 1.55)], WEISS, .12)
     b.text(.38, 2.85, "1000 m", .32, WEISS)
@@ -137,7 +143,7 @@ def main():
         for r in "rl":
             b = tafel("l_wegweiser_%s_%s" % (k, r), 2.5, 1.9, GELB, SCHWARZ)
             b.pfeil(.32, .42, .42, 0, SCHWARZ)
-            b.text(.62, .42, "Zentrum" if k == "s" else "Waldsee", .22, SCHWARZ)
+            b.text(.62, .42, STADT if k == "s" else "Waldsee", .22, SCHWARZ, breit=1.70)
             b.feld(.10, .78, 2.40, 1.80, BLAU, .05)
             x = .68 if r == "r" else .25
             b.nummer(x, 1.05, "A 8", .30)
@@ -147,10 +153,16 @@ def main():
     for k, x, w in (("rechts", 2.18, 90), ("links", .32, -90)):
         b = tafel("l_stadt_" + k, 2.5, 1.3, GELB, SCHWARZ)
         x0 = .16 if k == "rechts" else .66
-        b.text(x0, .40, "Zentrum", .22, SCHWARZ)
+        b.text(x0, .40, STADT, .22, SCHWARZ, breit=1.68)
         b.zug(x0 + .16, .90, .32, SCHWARZ, GELB)
         b.text(x0 + .46, .90, "Bahnhof", .20, SCHWARZ)
         b.pfeil(x, .64, .46, w, SCHWARZ)
+        b.fertig()
+    for n in ("ortstafel", "ortsende"):
+        b = tafel(n, 2.4, 1.0, GELB, SCHWARZ)
+        b.text(1.2, .5, STADT, .30, SCHWARZ, "mm", breit=2.05)
+        if n == "ortsende":
+            b.linie([(.14, .86), (2.26, .14)], ROT, .07)
         b.fertig()
     b = tafel("l_autobahn", 2.2, .8, BLAU, WEISS)
     b.nummer(.62, .40, "A 8", .34)

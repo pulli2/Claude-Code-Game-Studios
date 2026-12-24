@@ -601,6 +601,9 @@ steh(E, 40, -4.1, 1, [("parken", .6, .6, None)])
 steh(S, sy(182), -6.3, 1, [("parken", .6, .6, None)])
 steh(Q, qx(806), 5.2, -1, [K("tempo50")])
 steh(S, sy(-118), 6.2, -1, [("l_autobahn", 2.2, .8, None)], 1.7)
+for st, s, w, vor in ((S, sy(138), 6.4, 1), (Q, qx(160), 6.4, 1), (Q, qx(646), 6.4, -1)):  # Ortstafel am Stadtrand, gegenüber das Ortsende
+    steh(st, s, -vor * w, vor, [("ortstafel", 2.4, 1.0, None)], 1.9)
+    steh(st, s, vor * w, -vor, [("ortsende", 2.4, 1.0, None)], 1.9)
 sag("Ausstattung")
 
 # --- Daten für Godot: Häuser, Bäume, Autos, Laternen, Fahrwege --------------------------------------------------------------------------

@@ -30,10 +30,13 @@ Unterführung: Stadtstraße unter der Autobahn, lichte Höhe rund 5 m, beschilde
     cd tools && python3 strassennetz.py ../assets/haus     # numpy, scipy, shapely, bpy; etwa 75 Sekunden
     godot --headless --import
 
-Schilder: `python3 tools/strassenschilder.py`. Danach Test und Prüfbilder:
+Schilder: `cd tools && python3 strassenschilder.py ../assets`. Danach Test und Prüfbilder:
 
     godot --headless --fixed-fps 60 -s tools/strassentest.gd              # 6 Laufwege, 2 Minuten Verkehr
     godot -s tools/strassenbild.gd -- <zielordner> kreuzung,nase 1600     # feste Kameras, Namen stehen im Skript
+
+## Stadtname
+Der vorläufige Name Sunrock City steht nur in `src/stadt.json`. Nach einer Änderung `strassenschilder.py ../assets` im Ordner `tools` und den Godot-Import ausführen; lange Namen werden auf den Schildern kleiner gesetzt. In GDScript: `JSON.parse_string(FileAccess.get_file_as_string("res://src/stadt.json")).name`. Beim Export muss `*.json` in den Exportfiltern stehen.
 
 ## Einen Ort anschließen
 1. In `strassennetz.py` eine `Achse` bis zum Ort verlängern oder neu anlegen und mit `setze_hoehen` auf dessen Höhe führen.
@@ -50,5 +53,5 @@ Angaben aus der Bahnhofsarbeit (Zweig `claude/project-thread-pt2ktg`, `prototype
 
 ## Offen
 - Die Bildrate auf einer echten Grafikkarte ist nicht gemessen. Gezeichnet werden je Blick 1,7 bis 11,4 Millionen Dreiecke.
-- Ortsnamen auf den Schildern (Waldsee, Seehafen, Bergdorf, Lindau, Neustadt, A 8) sind Platzhalter, bis die Stadt einen Namen hat. Sie stehen in `strassenschilder.py`.
+- Die Nachbarorte auf den Schildern (Waldsee, Seehafen, Bergdorf, Lindau, Neustadt) und die Autobahnnummer A 8 sind erfunden. Sie stehen in `strassenschilder.py`.
 - Die Häuser im Straßennetz haben Fassaden, Schaufenster und Rückseiten, sind aber nicht begehbar.
