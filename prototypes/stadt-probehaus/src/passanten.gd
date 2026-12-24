@@ -6,6 +6,7 @@ extends Node3D
 const ORDNER := "res://assets/menschen/"
 const ARTEN := ["m_anzug", "f_jeans", "m_shirt", "f_kostuem", "m_pulli", "f_kleid", "m_sakko", "f_rock", "m_blau", "f_sport", "m_hemd", "f_alt"]
 const SICHTWEITE := 190.0
+const ABSTAND := 0.62 ## seitlicher Abstand zweier Personen in m, wenn sie aneinander vorbeigehen
 ## Farbvarianten der Kleidung (multipliziert auf den Stoff)
 const TOENE := [Color(1, 1, 1), Color(0.72, 0.78, 0.90), Color(0.95, 0.80, 0.70), Color(0.70, 0.82, 0.72), Color(0.62, 0.62, 0.66), Color(1.0, 0.93, 0.78)]
 const TELEFON := Vector3(0.075, 0.150, 0.009)
@@ -13,8 +14,8 @@ const TELEFON := Vector3(0.075, 0.150, 0.009)
 static var _stoffe := {}
 static var _tempo := {}
 
+var verkehr: StadtStrassenVerkehr ## Autos, vor denen Fußgänger auf der Fahrbahn warten
 var leute := [] ## {node, spieler, weg, laenge, s, tempo, ist, seite, rueck}
-var verkehr: StadtStrassenVerkehr ## Fußgänger auf dem Zebrastreifen bremsen den Verkehr
 var _takt := 0
 
 
@@ -190,7 +191,7 @@ func _ort(w: Dictionary, s: float) -> Transform3D:
 	var d := c.sample_baked(minf(s + 0.3, l), true) - c.sample_baked(maxf(s - 0.3, 0.0), true)
 	d.y = 0.0
 	d = d.normalized() * (-1.0 if w.rueck else 1.0)
-	return Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), a + Vector3(-d.z, 0, d.x) * w.seite)
+	return Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), a + Vector3(-d.z, 0, d.x) * (float(w.seite) + float(w.get("aus", 0.0))))
 
 
 func _stelle(w: Dictionary, weich: float) -> void:
@@ -209,6 +210,7 @@ func _process(dt: float) -> void:
 		if (i + _takt) % 5 == 0:
 			w.soll = _frei(w, n)
 		var soll: float = w.get("soll", 1.0)
+		w.aus = move_toward(w.get("aus", 0.0), w.get("aus_soll", 0.0), dt * 0.55)
 		w.ist = move_toward(w.ist, soll, dt * 2.2)
 		var a := w.spieler as AnimationPlayer
 		if w.ist < 0.06 and a.current_animation != "stehen":
@@ -230,10 +232,11 @@ func _process(dt: float) -> void:
 			a.active = cam.global_position.distance_squared_to(n.global_position) < 120.0 * 120.0
 
 
-## Wie frei der Weg voraus ist: 1 geht, 0 bleibt stehen (Vordermann, Auto vor dem Zebrastreifen).
+## Wie frei der Weg voraus ist: 1 geht, 0 bleibt stehen (Vordermann, Auto auf der Fahrbahn). Entgegenkommenden weicht die Person seitlich aus.
 func _frei(w: Dictionary, n: Node3D) -> float:
 	var f := n.basis.z
 	var frei := 1.0
+	w.aus_soll = 0.0
 	for o: Dictionary in leute:
 		if o == w:
 			continue
@@ -241,4 +244,27 @@ func _frei(w: Dictionary, n: Node3D) -> float:
 		var vor := d.dot(f)
 		if vor > 0.0 and vor < 1.5 and absf(d.dot(n.basis.x)) < 0.42 and (o.node as Node3D).basis.z.dot(f) > 0.3:
 			frei = minf(frei, clampf((vor - 0.7) / 0.8, 0.0, 1.0))
+		elif vor > -0.3 and vor < 3.2:
+			var quer := d.dot(n.basis.x)
+			if absf(quer) < ABSTAND:
+				w.aus_soll = (1.0 if quer > 0.0 else -1.0) * minf(ABSTAND - absf(quer) + absf(w.get("aus", 0.0)), 0.45)
+	if verkehr and (n.position + f * 1.2).y < 0.1 and _ort(w, w.s + (-1.0 if w.rueck else 1.0)).origin.y < -0.03 and _auto_naht(n.position, f):
+		return 0.0
 	return frei
+
+
+## Steht die Person vor einer Fahrspur, in der gleich ein Auto kommt oder gerade eines vorbeifährt? Bremsende Autos lassen sie gehen.
+func _auto_naht(p: Vector3, f: Vector3) -> bool:
+	for w: Dictionary in verkehr.wagen:
+		var a := w.node as StadtStrassenAuto
+		var d := p - a.position
+		if absf(d.x) > 45.0 or absf(d.z) > 12.0:
+			continue
+		var quer := d.dot(a.basis.x)
+		var rand := absf(quer) - a.breite * 0.5
+		if rand < 0.3 or rand > 1.6 or signf(quer) == signf(f.dot(a.basis.x)):
+			continue
+		var weit := d.dot(-a.basis.z) - a.laenge * 0.5
+		if weit > -a.laenge - 0.4 and (weit < 0.3 or (float(w.v) > 1.5 and weit < float(w.v) * 2.6 + 2.0)):
+			return true
+	return false

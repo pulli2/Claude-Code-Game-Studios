@@ -4,7 +4,7 @@ extends RefCounted
 ## Straßenlampen, Fahrbahn mit Markierung, parkende Autos, Verkehr und Passanten. Maße in Hauskoordinaten (x Ost, y Nord, z Höhe).
 
 const BANK := ["legs_single", "legs_double", "crossbar", "suspended_support_01", "back_support_r", "back_support_l", "arm_rest_01", "arm_rest_02", "seat", "seat_back"]
-const NAESSE := 0.55
+const NAESSE := 0.68
 const FAHRBAHN := -0.132
 const G := -0.02 ## Höhe des Gehwegs
 const BECKEN := [-3.0, 9.0, 4.0, 25.0]
@@ -123,7 +123,7 @@ func _fahrbahn() -> void:
 	var g := MeshInstance3D.new()
 	g.mesh = st.commit()
 	var m := (StadtStrassenMaterial.get_mat("fahrbahn") as ShaderMaterial).duplicate() as ShaderMaterial
-	m.set_shader_parameter("naesse", NAESSE)
+	m.set_shader_parameter("naesse", NAESSE + 0.17) # Asphalt hält das Wasser länger
 	g.material_override = m
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	o.into.add_child(g)
@@ -372,8 +372,68 @@ func bank(x: float, y: float, grad: float) -> void:
 	_baenke.append([x, y, grad])
 
 
+## Kreideschrift auf beiden Seiten des Aufstellers; die Flächen lehnen 12 Grad zurück.
+func _menuetafel(tafel: Node3D) -> void:
+	for seite in 2:
+		var flaeche := Node3D.new()
+		flaeche.transform = Transform3D(Basis(Vector3.UP, PI * seite), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-12.0)), Vector3(0.0, 0.874, 0.1475) + Vector3(0, 0.208, 0.978) * 0.038)
+		tafel.add_child(flaeche)
+		for q: Array in [["Sunrock Kaffee", 0.0, 0.43, 74, HORIZONTAL_ALIGNMENT_CENTER, Color(0.93, 0.80, 0.55)],
+				["Espresso\nCappuccino\nFlat White\nEiskaffee\nZimtschnecke", -0.32, 0.03, 54, HORIZONTAL_ALIGNMENT_LEFT, Color(0.86, 0.86, 0.82)],
+				["2,20\n3,40\n3,80\n4,50\n2,90", 0.32, 0.03, 54, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.86, 0.86, 0.82)],
+				["auch zum Mitnehmen", 0.0, -0.43, 44, HORIZONTAL_ALIGNMENT_CENTER, Color(0.70, 0.84, 0.80)]]:
+			var t := Label3D.new()
+			t.text = q[0]
+			t.font = load("res://assets/schrift/PatrickHand.woff2")
+			t.font_size = q[3]
+			t.pixel_size = 0.0014
+			t.outline_size = 0
+			t.horizontal_alignment = q[4]
+			t.modulate = q[5]
+			t.shaded = true
+			t.double_sided = false
+			t.position = Vector3(q[1], q[2], 0)
+			t.visibility_range_end = 40.0
+			flaeche.add_child(t)
+
+
+## Papierkorb: Stahlzylinder mit Holzlatten, Deckelring und dunkler Öffnung, 0,92 m hoch.
 func eimer(x: float, y: float) -> void:
-	o.put("metal_trash_can", x, y, G, 0, {"only": ["trash_can", "handle_left", "handle_right", "_lid"]})
+	var stahl := StadtMaterials.get_mat("lack_anthrazit")
+	for q: Array in [[0.215, 0.215, 0.80, 0.44, stahl], [0.255, 0.255, 0.035, 0.05, stahl], [0.262, 0.262, 0.05, 0.845, stahl], [0.15, 0.262, 0.045, 0.892, stahl], [0.152, 0.152, 0.006, 0.914, _schwarz()]]:
+		var c := CylinderMesh.new()
+		c.top_radius = q[0]
+		c.bottom_radius = q[1]
+		c.height = q[2]
+		c.radial_segments = 32
+		c.rings = 1
+		_koerper(c, v(x, y, G + q[3]), q[4])
+	var latte := BoxMesh.new()
+	latte.size = Vector3(0.058, 0.74, 0.020)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = latte
+	mm.instance_count = 22
+	for i in 22:
+		var b := Basis(Vector3.UP, TAU * i / 22.0)
+		mm.set_instance_transform(i, Transform3D(b, b.z * 0.238))
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = mm
+	g.position = v(x, y, G + 0.445)
+	g.material_override = StadtMaterials.get_mat("laerche_dunkel")
+	g.visibility_range_end = 90.0
+	o.add_child(g)
+	var s := CylinderShape3D.new()
+	s.radius = 0.26
+	s.height = 0.92
+	o._static(s, v(x, y, G + 0.46))
+
+
+func _schwarz() -> Material:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.008, 0.008, 0.009)
+	m.roughness = 1.0
+	return m
 
 
 func _moebel() -> void:
@@ -381,15 +441,15 @@ func _moebel() -> void:
 		bank(-7.4, y, 90)
 		bank(8.4, y, -90)
 	for x: float in [-26.5, -19.0, 19.0, 26.5]:
-		bank(x, -11.2 if absf(x) < 20.0 else -4.0, 0)
+		bank(x, -10.6 if absf(x) < 20.0 else -4.0, 0)
 	for x: float in [-26.0, 28.0]:
 		bank(x - 1.6, -38.0, 180)
 		bank(x + 1.6, -38.0, 180)
-	for q: Array in [[-7.4, 0.3], [8.4, 0.3], [-24.5, -11.2], [24.5, -11.2], [-12.0, -33.6], [13.0, -33.6], [-7.4, 36.0]]:
+	for q: Array in [[-7.4, 0.3], [8.4, 0.3], [-24.5, -10.6], [24.5, -10.6], [-12.0, -33.6], [13.0, -33.6], [-7.4, 36.0]]:
 		eimer(q[0], q[1])
 	# Straßencafé am Rand des Platzes
 	o.put("CoffeeCart_01", -10.4, -4.6, G, 160)
-	o.put("standing_chalkboard_01", -11.9, -6.6, G, 200)
+	_menuetafel(o.put("standing_chalkboard_01", -11.9, -6.6, G, 200))
 	for q: Array in [[-13.6, -4.2, 20], [-16.9, -3.6, 75], [-20.3, -4.4, -15]]:
 		o.put("outdoor_table_chair_set_01", q[0], q[1], G, q[2])
 		schirm(q[0] + 0.95, q[1] + 0.75)
@@ -401,8 +461,8 @@ func _moebel() -> void:
 			poller(x, y)
 	for i in 6:
 		poller(-2.6 + i * 1.3 * 0.98, -1.2)
-	saeule(-12.6, -11.6, 0)
-	saeule(33.8, -12.4, 1)
+	saeule(-12.6, -11.0, 0)
+	saeule(33.8, -11.0, 1)
 	saeule(6.2, -36.6, 2)
 
 
@@ -598,7 +658,7 @@ func _lampen() -> void:
 		l.position = v(q[0], q[1], 4.55)
 		l.light_color = Color(1.0, 0.74, 0.44)
 		l.omni_range = 19.0
-		l.omni_attenuation = 1.25
+		l.omni_attenuation = 1.0
 		l.light_size = 0.10
 		l.shadow_enabled = not fern
 		l.shadow_bias = 0.10
@@ -610,7 +670,7 @@ func _lampen() -> void:
 		l.distance_fade_shadow = 20.0
 		l.distance_fade_length = 20.0
 		o.add_child(l)
-		zeit.lampe(l, 15.0)
+		zeit.lampe(l, 9.0)
 
 
 var _glaeser := {}
@@ -636,7 +696,7 @@ func _schriftzug() -> void:
 	t.curve_step = 0.6
 	var g := MeshInstance3D.new()
 	g.mesh = t
-	var front := _leuchte(Color(1.0, 0.70, 0.40), 0.0, 2.4)
+	var front := _leuchte(Color(1.0, 0.66, 0.34), 0.0, 0.9)
 	g.material_override = front
 	var a := t.get_aabb()
 	g.position = v(0.5, 6.2, G + 0.16) - Vector3(a.get_center().x, a.position.y, 0)
@@ -705,15 +765,15 @@ func _menschen() -> void:
 		for q: Array in p:
 			r.append(v(q[0], q[1], q[2] if q.size() > 2 else G))
 		return r
-	var nord: PackedVector3Array = L.call([[-59, -12.2], [-26, -12.6], [-14, -12.9], [-4, -11.4], [4, -11.4], [14, -12.9], [26, -12.6], [59, -12.2]])
+	var nord: PackedVector3Array = L.call([[-59, -12.6], [-26, -12.8], [-14, -12.9], [-4, -11.4], [4, -11.4], [14, -12.9], [26, -12.8], [59, -12.6]])
 	var nord2: PackedVector3Array = L.call([[-58, -4.6], [-48, -5.2], [-36, -2.8], [-24, -5.6], [-12, -9.4], [0, -4.0], [12, -5.0], [24, -5.6], [36, -5.4], [58, -4.6]])
 	var sued: PackedVector3Array = L.call([[-58, -34.6], [-20, -34.9], [0, -34.6], [20, -36.0], [30, -34.8], [58, -34.6]])
 	var sued2: PackedVector3Array = L.call([[-40, -41.4], [-20, -41.6], [0, -42.4], [22, -41.6], [56, -41.4]])
 	var hain: PackedVector3Array = L.call([[-5.0, -8.0], [-5.0, 3.5], [-4.9, 16], [-4.9, 27.5], [0.5, 29.5], [5.9, 27.5], [5.9, 16], [6.0, 3.5], [5.2, -8.0], [0.5, -9.6]])
-	var quer: PackedVector3Array = L.call([[-5.6, 1.0], [-7.6, -7.0], [-9.0, -14.4], [-9.0, -16.6, FAHRBAHN], [-9.0, -29.4, FAHRBAHN], [-9.0, -31.6], [-7.0, -36.0], [2.2, -46.0], [2.2, -76.0]])
+	var quer: PackedVector3Array = L.call([[-5.6, -1.4], [-7.2, -7.0], [-9.0, -14.4], [-9.0, -16.6, FAHRBAHN], [-9.0, -29.4, FAHRBAHN], [-9.0, -31.6], [-7.0, -36.0], [2.2, -46.0], [2.2, -76.0]])
 	var quer2: PackedVector3Array = L.call([[6.9, 0.6], [10.0, -8.6], [9.0, -14.4], [9.0, -16.6, FAHRBAHN], [9.0, -29.4, FAHRBAHN], [9.0, -31.6], [10.6, -40.6], [26.0, -43.0]])
 	var deco: PackedVector3Array = L.call([[-30.0, -1.5], [-30.0, -9.5], [-14.0, -12.0], [-9.0, -14.4], [-9.0, -16.6, FAHRBAHN], [-9.0, -29.4, FAHRBAHN], [-9.0, -31.6], [-11.0, -35.0], [-26.0, -41.0], [-26.0, -44.0]])
-	for q: Array in [["m_anzug", nord, 0.12, 0.5, 0, false], ["f_jeans", nord, 0.30, -0.6, 0, false], ["m_shirt", nord, 0.47, 0.7, 0, true], ["f_kostuem", nord, 0.62, -0.3, 0, false], ["m_blau", nord, 0.80, 0.4, 0, false],
+	for q: Array in [["m_anzug", nord, 0.12, 0.5, 0, false], ["f_jeans", nord, 0.30, -0.45, 0, false], ["m_shirt", nord, 0.47, 0.45, 0, true], ["f_kostuem", nord, 0.62, -0.3, 0, false], ["m_blau", nord, 0.80, 0.4, 0, false],
 			["f_rock", nord2, 0.15, 0.4, 0, false], ["m_pulli", nord2, 0.40, -0.4, 0, false], ["f_kleid", nord2, 0.58, 0.5, 0, false], ["m_hemd", nord2, 0.77, -0.3, 0, false],
 			["m_sakko", sued, 0.20, 0.5, 0, false], ["f_sport", sued, 0.38, -0.5, 0, true], ["m_blau", sued, 0.55, 0.5, 2, false], ["f_alt", sued, 0.70, -0.5, 0, false], ["m_shirt", sued, 0.90, 0.3, 1, false],
 			["f_jeans", sued2, 0.25, 0.4, 3, false], ["m_anzug", sued2, 0.60, -0.4, 1, true], ["f_kostuem", sued2, 0.85, 0.3, 1, false],
@@ -724,7 +784,7 @@ func _menschen() -> void:
 		leute.geht(q[0], hain, q[1], true, q[2], q[3], q[4])
 	# Gruppen im Gespräch, Leute auf Bänken, am Café und mit Telefon
 	var steht := [["m_blau", "reden", 2.4, -7.4, 60, 3], ["f_kostuem", "zuhoeren", 3.7, -7.0, -100, 0], ["m_sakko", "stehen", 3.1, -8.5, 10, 0],
-		["f_jeans", "handy", -11.7, -2.9, 40, 4], ["m_pulli", "reden", -9.0, -7.0, 110, 3], ["f_rock", "zuhoeren", -7.8, -6.7, -80, 0],
+		["f_jeans", "handy", -11.7, -2.9, 40, 4], ["m_hemd", "reden", -9.0, -7.0, 110, 0], ["f_rock", "zuhoeren", -7.8, -6.7, -80, 0],
 		["m_anzug", "handy", 20.6, -5.9, 200, 0], ["f_sport", "handy", -13.3, -10.2, 20, 5], ["m_shirt", "stehen", 11.7, -14.9, 180, 5],
 		["m_sakko", "reden", 26.5, -40.4, 90, 5], ["f_kostuem", "stehen", 27.8, -40.3, -90, 4]]
 	for q: Array in steht:
@@ -735,4 +795,5 @@ func _menschen() -> void:
 		var dreh := Basis(Vector3.UP, deg_to_rad(b[2]))
 		leute.steht(q[0], q[1], v(b[0], b[1], G) + dreh * Vector3(q[3], 0.0, -0.10), b[2], q[4])
 	if verkehr:
+		leute.verkehr = verkehr
 		verkehr.fussgaenger.assign(leute.leute.filter(func(w: Dictionary) -> bool: return w.weg.sample_baked(w.laenge * 0.5).y < -0.05).map(func(w: Dictionary) -> Node3D: return w.node))

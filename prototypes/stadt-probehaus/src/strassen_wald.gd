@@ -114,15 +114,5 @@ func folge(p: Vector3) -> void:
 
 ## Baum aus StadtPflanzen mit kürzeren Sichtweiten: hier stehen Hunderte, in der Altbaustraße nur wenige. Das grobe Netz wirft den Schatten.
 func _neu(art: String) -> Node3D:
-	var n := StadtPflanzen.neu(art)
-	var netze := StadtPflanzen.netze(art)
-	var w: Array = [13.0, 42.0] if MASS[art] > 5.0 else [6.0, 20.0]
-	for i in 3:
-		var m := n.get_node("LOD%d" % i) as MeshInstance3D
-		m.visibility_range_begin = 0.0 if i == 0 else w[i - 1]
-		m.visibility_range_end = w[i] if i < 2 else 0.0
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var s := n.get_node("Schatten") as MeshInstance3D
-	s.mesh = netze[2]
-	s.visibility_range_end = 0.0
-	return n
+	var baum: bool = MASS[art] > 5.0
+	return StadtPflanzen.sparsam(StadtPflanzen.neu(art), art, 13.0 if baum else 6.0, 42.0 if baum else 20.0)

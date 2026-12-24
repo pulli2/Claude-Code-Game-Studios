@@ -29,7 +29,17 @@ func _ready() -> void:
 	row._flush()
 	zeit.stelle(zeit.stunde)
 	player.eye.far = 4500.0
-	(find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment.fog_density = 0.0006 # weiter Blick von oben
+	var e: Environment = env.environment
+	e.fog_density = 0.0006 # weiter Blick von oben
+	e.sdfgi_enabled = false # rechnet Türme und Platz als massive Blöcke und macht Schatten schwarz; das Himmelslicht genügt
+
+
+## Im Zentrum stehen über tausend Pflanzen: sparsamere Stufen als in der Altbaustraße.
+func pflanze(art: String, x: float, y: float, z: float, deg: float, size := 1.0) -> Node3D:
+	var n := super(art, x, y, z, deg, size)
+	if StadtPflanzen.netze(art)[0].get_aabb().size.y > 5.0:
+		return StadtPflanzen.sparsam(n, art, 16.0, 48.0)
+	return StadtPflanzen.sparsam(n, art, 6.0, 20.0, 260.0)
 
 
 func _dress(root: Node3D, playable: bool) -> void:

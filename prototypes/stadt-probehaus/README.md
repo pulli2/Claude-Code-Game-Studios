@@ -37,6 +37,11 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/shaders/gebraucht.gdshader` | abgegriffene Kanten, Kratzer und Lackschäden an Möbeln und Spielgeräten |
 | `tools/turm.gd` | schnelle Prüfbilder einzelner Häuser ohne den Rest der Stadt |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
+| `src/platz.gd`, `src/passanten.gd` | Musterecke im Zentrum: Platz, Allee mit Verkehr, Café, Laternen, Menschen |
+| `src/tageszeit.gd`, `src/shaders/himmel.gdshader` | Uhr, Sonne, Mond, Himmel und Lampen; im Zentrum Taste T = Uhr anhalten, Bild auf/ab = halbe Stunde vor/zurück |
+| `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |
+| `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
+| `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
 | `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd` | backen Fassaden und Bäume der Fernansicht, `tools/fernschau.gd` zeigt sie |

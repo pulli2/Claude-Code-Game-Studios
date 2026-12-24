@@ -105,7 +105,7 @@ func _physics_process(dt: float) -> void:
 			for m in fussgaenger:
 				var e := m.position - a.position
 				var weit := e.dot(-a.basis.z) - a.laenge * 0.5
-				if weit > 0.0 and weit < 35.0 and absf(e.dot(a.basis.x)) < a.breite * 0.5 + 1.7:
+				if weit > 0.0 and weit < 35.0 and absf(e.dot(a.basis.x)) < a.breite * 0.5 + 1.9:
 					w.mensch = minf(w.mensch, weit - 1.6)
 		if w.get("mensch", 1000.0) < vorn:
 			vorn = maxf(w.mensch, 0.1)

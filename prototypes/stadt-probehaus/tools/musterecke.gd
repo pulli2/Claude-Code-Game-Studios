@@ -3,7 +3,7 @@ extends SceneTree
 ## godot -s tools/musterecke.gd -- <ordner> <kamera:uhrzeit,kamera:uhrzeit> [breite]      z. B. platz:16.5,platz:21
 const CAMS := { # Ort, Ziel, Bildwinkel
 	"platz": [[-5.6, -13.4, 1.7], [3.4, 14.0, 5.2], 74],
-	"allee": [[-34.0, -14.0, 1.7], [4.0, -22.6, 3.2], 66],
+	"allee": [[-33.0, -13.0, 1.7], [4.0, -20.6, 3.4], 66],
 	"allee_ost": [[33.0, -30.9, 1.7], [-12.0, -20.5, 4.0], 66],
 	"zebra": [[-4.2, -31.6, 1.7], [-12.0, -14.0, 2.2], 70],
 	"becken": [[7.0, 1.2, 1.7], [-1.0, 18.0, 1.4], 72],
@@ -32,6 +32,7 @@ func _go() -> void:
 	root.add_child(s)
 	print("aufgebaut ", Time.get_ticks_msec(), " ms")
 	s.zeit.laeuft = false
+	s.env.environment.sky.process_mode = Sky.PROCESS_MODE_QUALITY # Himmelslicht sofort vollständig, nicht über viele Bilder verteilt
 	s.player.process_mode = Node.PROCESS_MODE_DISABLED
 	var cam := Camera3D.new()
 	cam.near = 0.05

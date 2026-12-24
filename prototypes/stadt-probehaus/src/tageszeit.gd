@@ -185,7 +185,7 @@ func _schalten(_e: Environment, nacht: float, warm: float, tag: float) -> void:
 			l.set_meta("an", l.visible)
 		for g: Array in _gluehen:
 			(g[0] as BaseMaterial3D).emission_energy_multiplier = lerpf(g[1], g[2], stand)
-		if (stand > 0.5) != (war > 0.5):
+		if war < 0.0 or (stand > 0.5) != (war > 0.5):
 			lampen_geschaltet.emit(stand > 0.5)
 	var ton := Color(0.012, 0.016, 0.030).lerp(Color(0.92, 0.98, 1.05), tag).lerp(Color(1.05, 0.62, 0.40), warm * 0.6)
 	var bild := [abend, ton]

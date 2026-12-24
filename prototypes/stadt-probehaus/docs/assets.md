@@ -303,6 +303,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/karte, globus | Umrisse aus Natural Earth 110m, https://www.naturalearthdata.com, Zeichnung eigene Arbeit | Public Domain |
 | bilder/tafel_*, alphabet, einmaleins, klang/schulglocke.wav | eigene Arbeit (Skripte in tools/) | eigene Arbeit |
 | schrift/BebasNeue.ttf | https://fonts.google.com/specimen/Bebas+Neue | SIL OFL 1.1 |
+| schrift/PatrickHand.woff2 (Menütafel am Café) | https://fonts.google.com/specimen/Patrick+Hand, bezogen aus dem npm-Paket `@fontsource/patrick-hand` 5.3.1 | SIL OFL 1.1 |
 | textures/rough_concrete (2K) | https://polyhaven.com/a/rough_concrete | CC0 |
 | blender/scans/lion_head (Löwenmaske an der Fassade) | https://polyhaven.com/a/lion_head | CC0 |
 | blender/scans/marble_bust_01 (Frauenkopf an der Fassade) | https://polyhaven.com/a/marble_bust_01 | CC0 |

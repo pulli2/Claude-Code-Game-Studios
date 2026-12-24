@@ -34,6 +34,51 @@ static func neu(art: String) -> Node3D:
 	return n
 
 
+## Für Orte mit Hunderten Pflanzen: kürzere Sichtweiten nah und mittel, das grobe Netz wirft den Schatten.
+## Ab ende (0 = nie) verschwindet die Pflanze samt Schatten.
+static func sparsam(n: Node3D, art: String, nah: float, mittel: float, ende := 0.0) -> Node3D:
+	var w := [0.0, nah, mittel, ende]
+	for i in 3:
+		var m := n.get_node("LOD%d" % i) as MeshInstance3D
+		m.visibility_range_begin = w[i]
+		m.visibility_range_end = w[i + 1]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := n.get_node("Schatten") as MeshInstance3D
+	if art == "buchskugel":
+		(n.get_node("LOD2") as MeshInstance3D).mesh = _duenn(netze(art)[2])
+	s.mesh = (n.get_node("LOD2") as MeshInstance3D).mesh
+	s.visibility_range_end = ende
+	return n
+
+
+## Dichtes Laub für die Ferne: jedes sechste Blatt (je 6 Punkte, 4 Dreiecke), dafür 2,2-mal so groß. Der dunkle Kern bleibt.
+static func _duenn(netz: ArrayMesh) -> ArrayMesh:
+	if _stoffe.has(netz):
+		return _stoffe[netz]
+	var out := ArrayMesh.new()
+	for k in netz.get_surface_count():
+		var a := netz.surface_get_arrays(k)
+		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if p.size() > 1000:
+			var ecken: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var neu_i := PackedInt32Array()
+			for b in range(0, p.size() - 5, 36):
+				var m := Vector3.ZERO
+				for j in 6:
+					m += p[b + j] / 6.0
+				for j in 6:
+					p[b + j] = m + (p[b + j] - m) * 2.2
+			for i in ecken.size():
+				if (ecken[i] / 6) % 6 == 0:
+					neu_i.append(ecken[i])
+			a[Mesh.ARRAY_VERTEX] = p
+			a[Mesh.ARRAY_INDEX] = neu_i
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(k, netz.surface_get_material(k))
+	_stoffe[netz] = out
+	return out
+
+
 static func _stufe(titel: String, netz: Mesh, von: float, bis: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = titel

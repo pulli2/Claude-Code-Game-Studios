@@ -118,3 +118,17 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier Orte 0 unerreichbare Räume, `spieltest.gd` FEHLER 0, `walk_test.gd` 0 durchgefallen, keine Fehler in der Konsole. Bilder: `evidence/scan_*.jpg`.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
+
+## Musterecke im Zentrum mit Tag-Nacht-Wechsel (24.12.2026)
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| 104 | Schatten fast schwarz, Hauswände im Schatten ohne Zeichnung | indirekte Beleuchtung (SDFGI) rechnete Türme als massive Blöcke, im Zentrum aus; Himmelslicht verstärkt |
+| 105 | Pflaster zu gelb und zu grob | Platten kleiner und grauer |
+| 106 | Laternen warfen ihren eigenen Schatten als dunkle Balken, gepunktete Schatten | Laterne auf eigener Lichtebene, Schattenabstand erhöht |
+| 107 | Laternen, Brunnen und Autolichter brannten am Tag | Anfangszustand beim Anmelden und beim Zeitsprung gesetzt |
+| 108 | Nachts Hauswand neben Laternen und Schriftzug überstrahlt | Leuchtstärken gesenkt |
+| 109 | 43 Mio. Dreiecke je Bild | Pflanzen mit kürzeren Sichtweiten und grobem Schattennetz, Buchskugeln ausgedünnt, Lampenschatten nur bis 20 m: 8 bis 16 Mio. |
+| 110 | Menütafel am Café leer | Kreideschrift auf beiden Seiten |
+| 111 | gleiche Person zweimal nebeneinander | andere Person in der Gruppe |
+| 112 | Passanten streiften Bänke, Plakatsäule, Eimer und Entgegenkommende, ein Auto berührte eine Person | Wege und Möbel versetzt, Ausweichen und Warten am Zebrastreifen |
