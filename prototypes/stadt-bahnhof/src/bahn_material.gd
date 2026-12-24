@@ -226,6 +226,14 @@ const T := {
 	"schiene_rost": {"color": Color(0.155, 0.082, 0.050), "metal": 0.25, "rough": 0.82, "bump": "rust_coarse_01", "tile": 0.8, "bumpy": 0.6},
 	"schotter": {"schotter": true},
 	"gelaende": {"gelaende": true},
+	"titel_hefte": {"bild": "bahn_hefte", "rau": 0.28},
+	"titel_buecher": {"bild": "bahn_buecher", "rau": 0.5},
+	"titel_etiketten": {"bild": "bahn_etiketten", "rau": 0.6},
+	"flasche_gruen": {"color": Color(0.010, 0.045, 0.018), "rough": 0.05, "coat": 1.0},
+	"flasche_braun": {"color": Color(0.085, 0.028, 0.006), "rough": 0.05, "coat": 1.0},
+	"flasche_blau": {"color": Color(0.03, 0.13, 0.24), "rough": 0.05, "coat": 1.0},
+	"flasche_bernstein": {"color": Color(0.42, 0.17, 0.02), "rough": 0.06, "coat": 1.0},
+	"flasche_rot": {"color": Color(0.34, 0.015, 0.01), "rough": 0.05, "coat": 1.0},
 	"mast_zink": {"color": Color(0.36, 0.38, 0.385), "metal": 0.55, "rough": 0.52, "bump": "concrete_wall_008", "tile": 0.9, "bumpy": 0.2},
 	"werk_rot": {"zug": Color(0.42, 0.035, 0.022), "lack": 0.3, "rauh": 0.45, "schmutz": 0.6, "rost": 0.22},
 	"kran_gelb": {"zug": Color(0.74, 0.42, 0.02), "lack": 0.3, "rauh": 0.42, "schmutz": 0.5, "rost": 0.14},
@@ -335,7 +343,8 @@ static func _make(n: String, c: Dictionary) -> Material:
 		g.resource_name = n
 		g.shader = load("res://src/shaders/bahnschotter.gdshader")
 		for k: String in ["diff", "nor", "arm"]:
-			g.set_shader_parameter("t_" + k, StadtMaterials.tex("gravel_stones", k))
+			g.set_shader_parameter("t_" + k, StadtMaterials.tex("gray_rocks", k))
+		g.set_shader_parameter("tile", 1.15)
 		g.set_shader_parameter("gleise", PackedFloat32Array(BahnGleis.GLEISE.values()))
 		return g
 	if c.has("gelaende"):
@@ -352,6 +361,13 @@ static func _make(n: String, c: Dictionary) -> Material:
 		g.resource_name = n
 		g.shader = load("res://src/shaders/bahndraht.gdshader")
 		return g
+	if c.has("bild"): # Bildtafel aus assets/bilder
+		var b := StandardMaterial3D.new()
+		b.resource_name = n
+		b.albedo_texture = load("res://assets/bilder/%s.jpg" % c.bild)
+		b.roughness = c.rau
+		b.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		return b
 	var m := StadtMaterials._make(n, c)
 	if m is StandardMaterial3D:
 		var s := m as StandardMaterial3D

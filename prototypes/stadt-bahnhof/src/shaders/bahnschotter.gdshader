@@ -31,7 +31,7 @@ void fragment() {
 	vec3 c = mix(texture(t_diff, uv).rgb, texture(t_diff, uw).rgb, k);
 	vec3 arm = mix(texture(t_arm, uv).rgb, texture(t_arm, uw).rgb, k);
 	float g = dot(c, vec3(0.33));
-	c = mix(vec3(g), c, 0.55) * vec3(0.86, 0.80, 0.74);
+	c = mix(vec3(g), c, 0.45) * vec3(0.74, 0.70, 0.66);
 	float big = noise(p * vec2(0.5, 0.08)) * 0.6 + noise(p * 0.9) * 0.4;
 	c *= mix(0.72, 1.16, big);
 	float rost = exp(-(d - 0.75) * (d - 0.75) / 0.1156); // Abrieb neben den Schienen

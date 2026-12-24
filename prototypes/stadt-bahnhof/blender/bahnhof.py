@@ -798,8 +798,7 @@ def innen_rechts(H):
     for k, z in enumerate((1.45, 1.90, 2.35, 2.80)):
         c.rbox((31.30, 6.6, z), (.28, 5.0, .03), "glas_klar" if k % 2 else "zug_nussbaum", .004, 1)
         c.rbox((31.42, 6.6, z - .02), (.02, 4.9, .012), "leucht_linie", .002, 1)
-        for j in range(5):
-            H.ding("wine_bottles_01", 31.28, 4.6 + j * .98, z + .016, -90, solid=False)
+        flaschenreihe(H, at(31.29, 6.6, z + .016, -HALF), 4.8, 40 + k)
     H.wand(31.0, 3.9, 0, 31.5, 9.3, 3)
     for x, y in ((20.2, 1.9), (23.2, 1.9), (26.2, 1.9), (20.2, 4.9), (23.2, 4.9), (26.2, 4.9), (20.2, 7.9)):
         H.ding("round_wooden_table_02", x, y, 0, x * 40)
@@ -810,7 +809,25 @@ def innen_rechts(H):
         sitz(H, at(28.75, y, 0, HALF), 0, 0, .75)
     for x, d_ in ((20.4, "gemaelde_3"), (28.9 + .6, "gemaelde_6")):
         bild(H, "brass_" + d_, d_, x, 9.99, 2.5, 0, 1.0, 1.08 if d_.endswith("3") else 1.22)
-    kuebel(H, 18.9, 9.3, 0, .9)
+    kuebel(H, 18.9, 9.3, 0, .9), kuebel(H, 27.4, 9.35, 0, .8)
+    # Wandgestaltung: Vertäfelung unter den Fenstern, Vorhänge, Spiegel, Bilder und Leuchten
+    taefer(c, (31.5, ST), (18.3, ST), .90)
+    for x in (20.25, 24.75, 29.25):
+        vorhang(H, x, ST + .10, .95, 2.5, 2.55, 0)
+        c.tube([(x - 1.6, ST + .12, 3.52), (x + 1.6, ST + .12, 3.52)], .016, "messing", 12)
+        for e in (-1.6, 1.6):
+            c.revolve([(.0005, -.03), (.026, -.018), (.030, 0), (.026, .018), (.0005, .03)], "messing", 16, "z", (x + e, ST + .12, 3.52))
+    for x, d_ in ((22.5, "gemaelde_10"), (27.0, "gemaelde_15")):
+        bild(H, "brass_" + d_, d_, x, ST + .01, 2.35, math.pi, .74, .80)
+    for y, w_ in ((2.6, 1.3), (5.3, 1.9), (8.0, 1.3)):
+        c.add(Netz().rbox((0, -.012, 0), (w_, .012, 1.25), "spiegel", .004, 1), at(18.32, y, 2.15, HALF))
+        q = Netz()
+        extrude(q, rrect(-w_ / 2 - .07, -.70, w_ / 2 + .07, .70, .05, 5), 0, .05, "schriftgold", None, .015, holes=[rrect(-w_ / 2, -.63, w_ / 2, .63, .03, 5)])
+        c.add(q, at(18.33, y, 2.15, HALF))
+    for y in (1.35, 3.85, 6.75, 9.2):
+        lampe_wand(H, 18.32, y, 2.25, HALF, .4, 3.5)
+    for x, y in ((20.2, 1.9), (23.2, 4.9), (26.2, 1.9), (20.2, 7.9)):
+        H.viel("flasche_0", lambda: flasche(0), at(x - .16, y + .14, .752, x))
     tafel_steller(H, 21.4, 10.95, 0, math.pi - .25, ["Plat du jour", "Soupe à l'oignon  7", "Croque Monsieur  9", "Tarte Tatin  6", "Café  2,50"])
     # --- Presse
     ladenfront(H, 34.7, 41.7, 10.2, math.pi, "Presse & Livres", "lack_petrol")
@@ -821,6 +838,12 @@ def innen_rechts(H):
     pr = H.z("presse")
     magazinwand(H, pr, at(31.72, 5.0, 0, HALF), 8.0, 7)
     magazinwand(H, pr, at(X - ST - .02, 5.0, 0, -HALF), 8.0, 8)
+    for y in (2.3, 5.0, 7.7):                                             # große Reiseplakate über den Heften
+        for x, rz, n in ((31.62, HALF, ("alpen", "nizza", "paris")), (X - ST - .01, -HALF, ("bretagne", "provence", "elsass"))):
+            d_ = n[int(y / 2.7)]
+            bild(H, f"presse_{d_}", "reise_" + d_, x, y, 3.38, rz, 1.0, 1.4, "eiche_dunkel", .05)
+    for x, y in ((34.7, 9.4), (32.3, 1.1)):
+        kuebel(H, x, y, 0, .75)
     # --- Bäckerei
     ladenfront(H, 19.2, 25.8, 13.5, 0, "Boulangerie", "lack_ocker", font="Lobster")
     vitrine(H, "baeckerei", 23.6, 16.9, 0, 0, 3.0)
@@ -896,15 +919,9 @@ def magazinwand(H, b, T, L, seed):
         q.rbox((0, y, z), (L, .05, .10), "eiche", .006, 1)
         n = int(L / .235)
         for i in range(n):
-            m = r.choice(("karton_rot", "karton_lila", "bahn_petrol", "gebaeck_c", "karton_rosa", "bahn_gruen_hell", "papier_creme", "dose_blau"))
-            mm = r.choice(("papier", "schild_gelb_matt", "karton_schwarz"))
-            def heft(m=m, mm=mm):
-                h = Netz().rbox((0, 0, .145), (.205, .012, .29), m, .002, 1)
-                h.rbox((0, -.0065, .255), (.18, .002, .045), mm, .0006, 1)
-                h.rbox((.02, -.0065, .13), (.12, .002, .15), "gebaeck_c" if m != "gebaeck_c" else "karton_rosa", .0006, 1)
-                h.rbox((-.02, -.0065, .03), (.14, .002, .012), mm, .0006, 1)
-                return h
-            H.viel(f"magazin_{m}_{mm}", heft, np.asarray(T) @ at(-L / 2 + (i + .5) * L / n, y + .06, z + .03, r.uniform(-.02, .02), -.22))
+            q.add(druck((i * 5 + k * 7 + seed + r.randrange(3)) % 24), at(-L / 2 + (i + .5) * L / n, y + .055, z + .03, r.uniform(-.02, .02), -.20))
+            for t in (1, 2):                                             # weitere Hefte dahinter
+                q.add(Netz().rbox((0, 0, .15), (.21, .006, .296), "papier", .001, 1), at(-L / 2 + (i + .5) * L / n + .003 * t, y + .055 + .008 * t, z + .031, 0, -.20))
     b.add(q, T)
     wand_T(H, T, -L / 2, -.42, 0, L / 2, 0, 2.45)
 

@@ -34,7 +34,8 @@ void fragment() {
 	vec3 kies = mix(texture(t_kies, p / 2.1).rgb, texture(t_kies, q / 2.9).rgb, k);
 	vec3 kn = mix(texture(t_kies_n, p / 2.1).rgb, texture(t_kies_n, q / 2.9).rgb, k);
 	float big = noise(p * 0.045) * 0.6 + noise(p * 0.19 + 9.0) * 0.4;
-	gras *= mix(vec3(0.30, 0.42, 0.24), vec3(0.42, 0.50, 0.30), big);
+	gras = mix(gras, vec3(dot(gras, vec3(0.3, 0.6, 0.1))) * vec3(0.72, 1.12, 0.42), 0.75); // sattere Wiese
+	gras *= mix(vec3(0.24, 0.32, 0.22), vec3(0.38, 0.44, 0.28), big);
 	vec3 wald = mix(vec3(0.050, 0.062, 0.024), vec3(0.085, 0.070, 0.038), noise(p * 0.6)) * (0.6 + 1.2 * gras.g);
 	gras = mix(gras, wald, COLOR.g);
 	kies *= mix(vec3(0.40, 0.37, 0.33), vec3(0.66, 0.60, 0.53), big);

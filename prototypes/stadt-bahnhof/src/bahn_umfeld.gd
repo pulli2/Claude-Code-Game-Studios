@@ -80,7 +80,7 @@ func _boden() -> void:
 		ort.box(minf(e * 66.0, e * 89.0), 16.7, -1.3, maxf(e * 66.0, e * 89.0), 17.0, 0.12, "granit")
 		var lagen := []
 		for i in 8:
-			lagen.append(Transform3D(Basis.IDENTITY, ort.v(minf(e * 66.0, e * 89.0) - 0.4 + i * 3.0, 16.85, 0.0)))
+			lagen.append(Transform3D(Basis.IDENTITY, ort.v((66.0 if e > 0.0 else -90.0) + i * 3.0, 16.85, 0.0)))
 		ort.add_child(BahnhofBau.stapel(ort.bauten[2].meshes.zaunfeld, lagen))
 		var c := BoxShape3D.new()
 		c.size = Vector3(23, 2.4, 0.1)

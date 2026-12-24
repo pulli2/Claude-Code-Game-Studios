@@ -127,7 +127,7 @@ def pult(F, y, z, w, e, tief=.62, name="a", h=.80):
     F.sitz(p[0], p[1], p[2], 0 if e > 0 else 180, "fahrer")
 
 
-def fuehrerraum(F, K, e, y0, zf, yp, loch, sloch, n, w=2.44, tief=.95, lz=3.62, wand="zug_innen", geteilt=False, h=.80):
+def fuehrerraum(F, K, e, y0, zf, yp, loch, sloch, n, w=2.44, tief=.95, lz=3.62, wand="zug_innen", geteilt=False, h=.80, bug=None):
     """Verkleideter Führerraum von der Rückwand y0 bis zur Stirn, Pult bei yp. geteilt: Durchgang zum Fahrgastraum."""
     i = F.z("innen")
     ye = e * (K.kante(e, np.array([zf + .1]))[0] + K.e[e]["t"] * .5)
@@ -135,7 +135,7 @@ def fuehrerraum(F, K, e, y0, zf, yp, loch, sloch, n, w=2.44, tief=.95, lz=3.62, 
     F.wand(-1.42, y0, zf - .25, 1.42, ye, zf)
     yk = e * K.k[e][1]
     innenhaut(i, K, wand, .062, zf - .02, min(y0, yk), max(y0, yk), loch)
-    innenstirn(i, K, e, wand, .062, sloch, zf - .1)
+    innenstirn(i, K, e, bug or wand, .062, sloch, zf - .1)
     if not geteilt:
         i.flat(ring(K, y0, .062, zf - .02), wand, n=(0, e, 0))
         for x in (-.55, .55):                                           # Schaltschränke an der Rückwand

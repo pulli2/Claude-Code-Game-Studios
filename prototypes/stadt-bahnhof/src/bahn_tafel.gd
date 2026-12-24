@@ -94,6 +94,10 @@ func _process(dt: float) -> void:
 		return
 	_wait = 0.1
 	var a := ort.auge()
+	if ort.spieler and ort.spieler.zug: # Tacho und Anzeigen im Führerstand laufen ohne Verzug mit
+		for p: Dictionary in _liste:
+			if p.art == "pult" and p.an.any(func(m: Node3D) -> bool: return m.global_position.distance_to(a) < 4.0):
+				_auf(p)
 	for i in 4: # reihum, nie alle auf einmal
 		_next = (_next + 1) % _liste.size()
 		var p: Dictionary = _liste[_next]
@@ -233,12 +237,13 @@ func _gleis(g: int, w: float, h: float) -> void:
 		return
 	var x := h * 0.62
 	_t(ort.zeit_text(z.plan), x, h * 0.30, h * 0.30, GELB)
-	_t(z.nummer, x + h * 0.72, h * 0.30, h * 0.24, WEISS)
+	_t(z.nummer, 0, h * 0.28, h * 0.22, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w - h * 0.10)
 	_t(z.ziel, x, h * 0.66, h * 0.36, WEISS)
-	_t("über " + z.via, x, h * 0.88, h * 0.15, Color(0.75, 0.82, 0.92), normal)
 	var i := ort.lage_text(z)
-	if i != "":
-		_t(i, 0, h * 0.28, h * 0.18, GRUEN if i == "Zug steht bereit" else GELB, normal, HORIZONTAL_ALIGNMENT_RIGHT, w - h * 0.12)
+	if i != "" and fmod(ort.uhr(), 8.0) < 4.0: # Meldung und Weg wechseln sich ab
+		_t(i, x, h * 0.88, h * 0.16, GRUEN if i == "Zug steht bereit" else GELB, normal)
+	else:
+		_t("über " + z.via, x, h * 0.88, h * 0.15, Color(0.75, 0.82, 0.92), normal, HORIZONTAL_ALIGNMENT_LEFT, w - x - h * 0.06)
 
 
 func _bruecke(i: int, w: float, h: float) -> void:

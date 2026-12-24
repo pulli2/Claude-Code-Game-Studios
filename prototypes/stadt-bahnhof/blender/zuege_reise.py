@@ -292,6 +292,35 @@ def eclair_deko(K, reg, y0, y1, dach=True):
     reg += [(K.band(1.86, 3.02, y0, y1), "eclair_petrol"), (K.band(1.76, 1.80, y0, y1), "eclair_kupfer"), (K.band(.40, .80), "lok_grau")]
 
 
+def kanzel(b, zf):
+    """Ausbau um den Fahrerplatz: blendfreie Pultabdeckung, Dachkonsole, Sonnenblenden, Seitenkonsolen, Griffe."""
+    b.rbox((0, 7.85, zf + .955), (2.0, 1.5, .03), "zug_dunkel", .012)
+    b.rbox((0, 6.55, 3.335), (1.56, .56, .13), "zug_schale", .035, 4)                      # Dachkonsole
+    b.rbox((0, 6.55, 3.266), (1.40, .42, .012), "pult_dunkel", .004)
+    for k in range(3):
+        for n in range(14):
+            x = -.60 + n * .092
+            if abs(x) < .16:
+                continue
+            m = ("taste_weiss", "pult_dunkel", "taste_gelb", "taste_weiss", "taste_gruen", "taste_weiss", "taste_rot")[(n * 3 + k * 2) % 7]
+            b.rbox((x, 6.41 + k * .13, 3.254), (.036, .036, .018), m, .005)
+    for x in (-.075, .075):                                                                # Leselampen
+        b.revolve([(.044, 0), (.044, .012), (.030, .014), (1e-4, .014)], "zug_chrom", 20, "z", (x, 6.55, 3.246))
+        b.revolve([(.028, 0), (1e-4, .001)], "zug_lichtband", 20, "z", (x, 6.55, 3.244))
+    for sg in (-1, 1):
+        b.add(Netz().rbox((0, 0, -.13), (.74, .014, .24), "zug_dunkel", .006, 3), at(sg * .42, 7.02, 3.23, 0, .35))   # Sonnenblende
+        b.tube([(sg * .06, 7.02, 3.235), (sg * .78, 7.02, 3.235)], .009, "zug_chrom", 8)
+        b.rbox((sg * 1.17, 5.75, zf + .36), (.34, 1.5, .72), "pult_grau", .03, 3)           # Seitenkonsole
+        b.rbox((sg * 1.17, 5.75, zf + .727), (.28, 1.38, .014), "pult_dunkel", .005)
+        for n in range(6):
+            b.rbox((sg * 1.17 - .06, 6.28 - n * .07, zf + .742), (.034, .034, .018), ("taste_gruen", "taste_weiss", "taste_gelb")[n % 3], .005)
+            b.rbox((sg * 1.17 + .06, 6.28 - n * .07, zf + .742), (.034, .034, .018), ("taste_weiss", "pult_dunkel", "taste_rot")[n % 3], .005)
+        b.tube([(sg * 1.27, 6.98, 2.42), (sg * 1.19, 6.93, 2.45), (sg * 1.15, 6.70, 2.72), (sg * 1.20, 6.60, 2.80)], .013, "zug_griff", 10)
+    b.tube([(-1.17, 5.62, zf + .74), (-1.17, 5.62, zf + .95), (-1.05, 5.68, zf + 1.04)], .012, "zug_schwarz", 8)   # Funkhörer
+    b.rbox((-1.17, 5.35, zf + .775), (.07, .22, .05), "zug_schwarz", .018, 3)
+    b.revolve([(.036, 0), (.042, .09), (.038, .09), (.032, .008), (1e-4, .008)], "porzellan", 24, "z", (1.17, 5.35, zf + .735))   # Kaffeebecher
+
+
 def eclair(name):
     """Kopf (mit Führerraum), Großraumwagen, Bistrowagen."""
     kopf, bar = name == "eclair_kopf", name == "eclair_bar"
@@ -328,10 +357,10 @@ def eclair(name):
         for sd in (1, -1):
             reg.append(([K.seite_poly([(6.0, 1.86), (ym, 1.62), (ym, 3.02), (6.0, 3.02)], sd)], "eclair_petrol"))
             reg.append(([K.seite_poly([(6.0, 1.76), (ym, 1.50), (ym, 1.545), (6.0, 1.80)], sd)], "eclair_kupfer"))
-            w = K.seite_poly([(4.35, 2.05), (5.55, 2.05), (5.15, 2.84), (4.35, 2.84)], sd, .10)
+            w = K.seite_poly([(4.55, 2.05), (7.05, 2.05), (6.35, 2.88), (4.55, 2.88)], sd, .10)
             loch.append(w)
             wins.append((K.S, w, True))
-        front = rounded([(-.98, 2.24), (.98, 2.24), (.80, 3.12), (-.80, 3.12)], .20, 6)
+        front = rounded([(-1.20, 2.20), (1.20, 2.20), (1.0, 3.19), (-1.0, 3.19)], .20, 6)
         w = K.auf_stirn(1, front, .06)
         sl = [w]
         wins.append((K.stirn(1), w, False))
@@ -421,7 +450,8 @@ def eclair(name):
             q.rbox((.68, sg * .035, 1.02), (.11, .03, .025), "zug_chrom", .008)
         F.teil("fstuer", q, at(-.38, yb - .02, zf), art="dreh", grad=-88, text="Führerraum öffnen")
         F.wand(-1.42, yb - .04, zf, -.40, yb + .04, 3.4), F.wand(.40, yb - .04, zf, 1.42, yb + .04, 3.4)
-        fuehrerraum(F, K, 1, yb, zf - .0, 6.45, loch, sl, "a", 1.9, 1.3, 3.28, wand="zug_schale_hell", geteilt=True, h=.72)
+        fuehrerraum(F, K, 1, yb, zf - .0, 6.45, loch, sl, "a", 1.9, 1.3, 3.28, wand="zug_schale_hell", geteilt=True, h=.72, bug="zug_schale")
+        kanzel(i, zf)
         F.lampe(0, 5.6, 2.85, .7, 3.0)
         F.wand(-1.42, yb, .9, -1.34, 6.5, 3.3), F.wand(1.34, yb, .9, 1.42, 6.5, 3.3)
         for x in (1, -1):

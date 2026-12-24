@@ -283,6 +283,76 @@ def carton(w, d, h, mat, band="schriftgold"):
     return b
 
 
+# ---- Bücher, Hefte und Flaschen mit Titelbild (Bildtafeln aus titelbilder.py) ----------------------------------------
+def feld(i, spalten, zeilen, rand=.004):
+    """UV-Rechteck (links, unten, rechts, oben) des Feldes i einer Bildtafel."""
+    c, r = i % spalten, i // spalten
+    return (c + rand) / spalten, 1 - (r + 1 - rand) / zeilen, (c + 1 - rand) / spalten, 1 - (r + rand) / zeilen
+
+
+def blatt(q, P, n, uv, mat):
+    """Rechteck P (unten links gegen den Uhrzeigersinn) mit Ausschnitt einer Bildtafel."""
+    u0, v0, u1, v1 = uv
+    q.raw(P, [n] * 4, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [(0, 1, 2), (0, 2, 3)], mat)
+
+
+def druck(i, art="heft", d=None):
+    """Heft oder Buch, aufrecht, Titel nach -y, Unterkante z = 0."""
+    if art == "heft":
+        w, h, d, uv, mat = .214, .30, d or .007, feld(i % 24, 8, 3), "titel_hefte"
+    else:
+        w, h, d, uv, mat = .140, .196, d or .030, feld(i % 16, 8, 2), "titel_buecher"
+    q = Netz()
+    x, y = w / 2, d / 2
+    blatt(q, [(-x, -y, 0), (x, -y, 0), (x, -y, h), (-x, -y, h)], (0, -1, 0), uv, mat)
+    e = (uv[0], uv[1], uv[0] + (uv[2] - uv[0]) * .02, uv[1] + (uv[3] - uv[1]) * .02)      # Rücken in der Farbe des Umschlags
+    blatt(q, [(x, y, 0), (-x, y, 0), (-x, y, h), (x, y, h)], (0, 1, 0), e, mat)
+    blatt(q, [(-x, y, 0), (-x, -y, 0), (-x, -y, h), (-x, y, h)], (-1, 0, 0), e, mat)
+    c = .002 if art != "heft" else 0
+    q.flat([(x - c, -y, 0), (x - c, y, 0), (x - c, y, h), (x - c, -y, h)], "papier", n=(1, 0, 0))
+    q.flat([(-x, -y, h - c), (x, -y, h - c), (x, y, h - c), (-x, y, h - c)], "papier", n=(0, 0, 1))
+    return q
+
+
+def flasche(k):
+    """Acht Sorten: Bordeaux, Burgunder, Schaumwein, Cognac, Gin, Pastis, Obstbrand, Aperitif."""
+    q = Netz()
+    glas = ("flasche_gruen", "flasche_gruen", "flasche_gruen", "flasche_bernstein", "flasche_blau", "flasche_bernstein", "flasche_braun", "flasche_rot")[k]
+    kapsel = ("karton_rot", "schriftgold", "schriftgold", "messing", "zug_chrom", "karton_rot", "messing", "karton_schwarz")[k]
+    R = (.038, .042, .044, .046, .040, .040, .036, .041)[k]
+    P = {0: [(R, .19), (.030, .215), (.0145, .232), (.0135, .30)], 1: [(R, .15), (.032, .195), (.016, .245), (.0135, .30)], 2: [(R, .15), (.034, .20), (.018, .25), (.0145, .31)],
+         3: [(R, .13), (.040, .155), (.017, .175), (.016, .235)]}.get(k, [(R, .20), (.036, .222), (.016, .238), (.0145, .285)])
+    q.revolve([(.0005, .004), (R - .006, .001), (R, .008), *P], glas, 24, "z")
+    zt, r = P[-1][1], P[-1][0]
+    q.revolve([(r + .0012, zt - .055), (r + .0016, zt), (r - .002, zt + .003), (.0005, zt + .003)], kapsel, 20, "z")
+    u0, v0, u1, v1 = feld(k, 4, 2, .01)
+    z0, z1, m, a = .045, min(.045 + .075, P[0][1] - .012), 14, 1.0                              # Etikett um die Vorderseite
+    V, N, U, F = [], [], [], []
+    for i in range(m + 1):
+        t = -a + 2 * a * i / m
+        for z, v in ((z0, v0), (z1, v1)):
+            V.append(((R + .0008) * math.sin(t), -(R + .0008) * math.cos(t), z)), N.append((math.sin(t), -math.cos(t), 0)), U.append((u0 + (u1 - u0) * i / m, v))
+        if i < m:
+            j = 2 * i
+            F += [(j, j + 2, j + 3), (j, j + 3, j + 1)]
+    q.raw(V, N, U, F, "titel_etiketten")
+    return q
+
+
+def flaschenreihe(H, T, L, seed, eng=.098):
+    """Flaschen nebeneinander auf einem Boden, in kleinen Gruppen je Sorte. T: Mitte, Blick nach -y."""
+    r = random.Random(seed)
+    x = -L / 2 + .06
+    while x < L / 2 - .05:
+        k = r.randrange(8)
+        for _ in range(r.randint(2, 5)):
+            if x > L / 2 - .05:
+                break
+            H.viel(f"flasche_{k}", lambda k=k: flasche(k), T @ at(x, r.uniform(-.008, .008), 0, r.uniform(-.12, .12)))
+            x += eng
+        x += r.choice((0, .03, .09))
+
+
 def gondola(H, x, y, z, rz, w=2.4, h=1.5, wares="duft", seed=1, double=True, zone="dutyfree"):
     """Freistehendes Regal mit beleuchteten Böden und echten Waren."""
     r = random.Random(seed)
@@ -334,11 +404,21 @@ def gondola(H, x, y, z, rz, w=2.4, h=1.5, wares="duft", seed=1, double=True, zon
                     k_ = r.uniform(.85, 1.1)
                     H.viel(f"baer_{m}", lambda: bear(m), T @ at(xx + .06, sd * .22, zz + .014, (0 if sd < 0 else math.pi) + r.uniform(-.3, .3)) @ np.diag([k_, k_, k_, 1]))
                     xx += .24
-                else:                                                  # Zeitschriften und Bücher
-                    m = r.choice(["karton_rot", "karton_lila", "bahn_petrol", "schild_gelb", "karton_rosa", "flug_gruen", "papier"])
-                    for s_ in range(r.randint(2, 6)):
-                        H.viel(f"heft_{m}", lambda: Netz().rbox((0, 0, .006), (.19, .26, .010), m, .002, 1), T @ at(xx + .11, sd * .22, zz + .014 + s_ * .011, r.uniform(-.05, .05)))
-                    xx += .23
+                else:                                                  # Bücher: vorn aufgestellt, dahinter gestapelt
+                    i_ = r.randrange(16)
+                    M = at(xx + .07, sd * .27, zz + .016, 0 if sd < 0 else math.pi)
+                    q.add(druck(i_, "buch"), M @ at(0, -.055, 0, 0, -.16))
+                    for s_ in range(r.randint(3, 6)):
+                        q.add(druck(i_, "buch"), M @ at(0, .16, s_ * .0305 + .016, r.uniform(-.05, .05), -HALF) @ at(0, 0, -.098))
+                    xx += .185
+    if wares in ("heft", "schoko") and zone == "presse":                  # Heftständer an beiden Stirnseiten
+        for e in (-1, 1):
+            S = at(e * (w / 2 + .002), 0, 0, e * HALF)
+            for k in range(3):
+                zz = .30 + k * .40
+                q.add(Netz().rbox((0, -.035, zz), (.76, .07, .02), "eiche", .004, 1).rbox((0, -.066, zz + .03), (.76, .008, .07), "glas_klar", .002, 1), S)
+                for a in range(3):
+                    q.add(druck(r.randrange(24)), S @ at(-.25 + a * .25, -.045, zz + .012, 0, -.09))
     b.add(q, T)
     P = [T @ np.array([a * w / 2, c * (.43 if double else .23), 0, 1]) for a in (-1, 1) for c in (-1, 1)]
     H.wand(min(p[0] for p in P), min(p[1] for p in P), z, max(p[0] for p in P), max(p[1] for p in P), z + h)

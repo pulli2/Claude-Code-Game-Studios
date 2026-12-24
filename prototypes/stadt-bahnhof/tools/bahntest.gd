@@ -98,7 +98,7 @@ func _wege() -> void:
 	pruef("Treppe in der Halle", await geh([[1.8, 13.92]]) and hoehe(6), ort_text())
 	await stell(-3, -10, 0)
 	pruef("Seitenweg am Gebäude vorbei zum Bahnsteig", await geh([[-7, -3.2], [-50, -3.2], [-57.5, 5], [-57.5, 23]]) and hoehe(0), ort_text())
-	pruef("Rampe am Bahnsteigende", await geh([[-60, 25.6], [-86, 25.6]]) and p.global_position.y < -0.7, ort_text())
+	pruef("Rampe am Bahnsteigende", await _tor("steigtor_0_0") and await geh([[-60, 25.6], [-68, 25.6], [-72, 23.5], [-86, 23.5]]) and absf(p.global_position.y + 0.2) < 0.15, ort_text())
 	await stell(-92.65, 80.6, -1.06)
 	pruef("Treppe zum Stellwerk", await geh([[-92.65, 87.4]]) and hoehe(2.3), ort_text())
 	await stell(112, 89.5, -1.06)
@@ -108,6 +108,16 @@ func _wege() -> void:
 	for l: Array in [["Wartesaal", [[-20, 11.8], [-31.5, 11.8]]], ["Ladenpassage rechts", [[20, 11.8], [40, 11.8]]]]:
 		await stell(0, 11.2, 0)
 		pruef(l[0], await geh(l[1]), ort_text())
+
+
+## Öffnet ein Tor oder eine Tür der Bauten, wie es die Taste E tut.
+func _tor(n: String) -> bool:
+	for b in s.bauten:
+		if b.teile.has(n):
+			b.teile[n].toggle()
+			await warte(1.5)
+			return true
+	return false
 
 
 func _bedienen() -> void:
