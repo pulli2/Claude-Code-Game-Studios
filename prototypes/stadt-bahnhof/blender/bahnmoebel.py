@@ -1123,6 +1123,8 @@ def vitrine(H, zone, x, y, z, rz, w, art="brot"):
         while xx < w / 2 - .16:
             k = r.choice(("croissant", "baguette", "torte", "eclair", "toertchen", "brot") if lvl == 0 else ("croissant", "toertchen", "eclair", "torte"))
             n = r.randint(2, 4)
+            if k == "torte" and xx > w / 2 - .36:                        # Torte passt nicht mehr ganz hinein
+                k = "eclair"
             if k == "croissant":
                 for a in range(n):
                     for c in range(2):

@@ -245,7 +245,7 @@ def kugelleuchte(H, x, y, decke, unten=.9, e=1.0, r=7.0, gross=1.0):
     def netz():
         q = Netz()
         q.revolve([(.0005, 0), (.09, 0), (.09, -.02), (.03, -.05), (.012, -.06), None, (.012, -.06), (.012, -unten + .20), (.05, -unten + .18), (.10, -unten + .13), (.10, -unten + .10)][::-1], "messing", 18, "z")
-        q.revolve([(.0005, -unten - .20), (.09, -unten - .17), (.155, -unten - .09), (.175, -unten), (.15, -unten + .08), (.09, -unten + .125)], "opalglas", 22, "z")
+        q.revolve([(max(.0005, .175 * math.sin(t)), -unten - .02 - .175 * math.cos(t)) for t in np.linspace(0, 2.62, 13)], "opalglas", 32, "z")
         return q
     H.viel(f"kugel_{round(unten * 100)}", netz, at(x, y, decke) @ np.diag([gross, gross, gross, 1]))
     H.lampe(x, y, decke - (unten + .3) * gross, e, r)

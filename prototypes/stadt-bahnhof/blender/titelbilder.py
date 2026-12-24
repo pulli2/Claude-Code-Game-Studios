@@ -1,5 +1,5 @@
 """Titelseiten für Presseladen und Weinetiketten: drei Bildtafeln für assets/bilder.
-Aufruf: python titelbilder.py <stadtbilder> <flughafenbilder> <bahnhofbilder> <zielordner>
+Aufruf: python titelbilder.py <stadtbilder> <flughafenbilder> <bahnhofbilder> <zugbilder> <zielordner>
 Die Fotos auf den Heften sind Aufnahmen aus dem Spiel selbst."""
 import os
 import sys
@@ -7,7 +7,7 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-S, F, B, ZIEL = sys.argv[1:5]
+S, F, B, Z, ZIEL = sys.argv[1:6]
 BILDER = os.path.join(HIER, "..", "assets", "bilder")
 W, H = 400, 560
 
@@ -118,6 +118,25 @@ def etikett(i):
     return im
 
 
+KARTONS = [("Dampflok 1898", "dampflok_vorn", "#17402e"), ("Éclair 320", "eclair_kopf_vorn", "#0e4f66"), ("Elektrolok BB 9041", "elok_vorn", "#7c1820"), ("Regio", "regio_kopf_vorn", "#d2691e"),
+           ("Diesellok Fret", "diesel_vorn", "#3a4048"), ("Rangierlok", "rangier_vorn", "#b5830f"), ("Kesselwagen", "kessel_vorn", "#5a5f66"), ("Containerwagen", "container_a_vorn", "#1f3d6d"),
+           ("Tender", "tender_schraeg", "#17402e"), ("Salonwagen", "salon_schraeg", "#5b3a1c"), ("Holzwagen", "holz_vorn", "#6a4a22"), ("Schiebewandwagen", "schiebewand_schraeg", "#44566a")]
+
+
+def karton(i):
+    """Schachtel im Modellbahnladen, 480 x 320."""
+    n, bild, ton = KARTONS[i]
+    im = Image.new("RGB", (480, 320), ton)
+    im.paste(ausschnitt(os.path.join(Z, bild + ".png"), .5, 480, 212, 1.35), (0, 54))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 50, 480, 55), fill="#e8c65a"), d.rectangle((0, 264, 480, 269), fill="#e8c65a")
+    d.text((18, 26), "MONTREVAL MODÈLES", font=schrift("BebasNeue", 34), fill="#ffffff", anchor="lm")
+    d.text((462, 26), "H0  1:87", font=schrift("BebasNeue", 30), fill="#e8c65a", anchor="rm")
+    d.text((18, 294), n, font=schrift("Playfair", 30), fill="#ffffff", anchor="lm")
+    d.text((462, 294), f"{4100 + i * 37}", font=schrift("BebasNeue", 28), fill="#ffffff", anchor="rm")
+    return im
+
+
 def tafel(name, zellen, spalten, w, h):
     o = Image.new("RGB", (spalten * w, -(-len(zellen) // spalten) * h))
     for i, z in enumerate(zellen):
@@ -129,3 +148,4 @@ def tafel(name, zellen, spalten, w, h):
 tafel("bahn_hefte.jpg", [heft(i) for i in range(24)], 8, W, H)
 tafel("bahn_buecher.jpg", [buch(i) for i in range(16)], 8, W, H)
 tafel("bahn_etiketten.jpg", [etikett(i) for i in range(8)], 4, 512, 384)
+tafel("bahn_kartons.jpg", [karton(i) for i in range(12)], 4, 480, 320)

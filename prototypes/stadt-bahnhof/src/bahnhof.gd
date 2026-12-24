@@ -53,6 +53,7 @@ func _ready() -> void:
 	umfeld = BahnUmfeld.new(self)
 	umfeld.aufbauen()
 	row._flush()
+	BahnLast.oertlich(self)
 	_mood()
 	_probes()
 	_figur()

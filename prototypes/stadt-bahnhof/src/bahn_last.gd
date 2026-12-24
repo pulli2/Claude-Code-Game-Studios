@@ -24,6 +24,31 @@ static func sparen(ort: StadtBahnhof) -> void:
 
 
 ## Alle Flächen einer Liste [Netz, Lage] nach Material zusammengefasst, mit Detailstufen.
+## Die Kleinteile aus der Stadt liegen je Modell in einem Stapel über das ganze Gelände. Ausgeblendet wird nach dem Abstand zur Mitte
+## des Stapels, deshalb verschwänden Topfpflanzen und Waren direkt vor der Figur. Hier wird jeder Stapel in Felder geteilt.
+static func oertlich(ort: Node, feld := 11.0) -> void:
+	for g: MultiMeshInstance3D in ort.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm := g.multimesh
+		if mm == null or mm.use_colors or mm.instance_count < 2 or g.visibility_range_end <= 0.0 or g.visibility_range_end > 40.0 or g.get_aabb().size.length() < feld * 1.6:
+			continue
+		var bins := {}
+		for i in mm.instance_count:
+			var t := mm.get_instance_transform(i)
+			var k := Vector3i((t.origin / Vector3(feld, 6.0, feld)).floor())
+			if not bins.has(k):
+				bins[k] = []
+			bins[k].append(t)
+		for k: Vector3i in bins:
+			var n := BahnhofBau.stapel(mm.mesh, bins[k])
+			n.transform = g.transform
+			n.visibility_range_end = maxf(g.visibility_range_end, 26.0)
+			n.lod_bias = g.lod_bias
+			n.cast_shadow = g.cast_shadow
+			n.layers = g.layers
+			g.get_parent().add_child(n)
+		g.queue_free()
+
+
 static func verbinden(liste: Array) -> ArrayMesh:
 	var by := {}
 	for q: Array in liste:

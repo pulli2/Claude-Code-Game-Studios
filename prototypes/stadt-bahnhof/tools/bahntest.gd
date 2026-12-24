@@ -105,7 +105,7 @@ func _wege() -> void:
 	pruef("Lokschuppen", await geh([[121, 89.5], [140, 89.5]]) and p.global_position.y > -1.2, ort_text())
 	await stell(-70, -44, 0)
 	pruef("Straße und Zebrastreifen", await geh([[-64.0, -45.6], [-20, -47], [0, -47], [0, -61.5]]) and hoehe(0), ort_text())
-	for l: Array in [["Wartesaal", [[-20, 11.8], [-31.5, 11.8]]], ["Ladenpassage rechts", [[20, 11.8], [40, 11.8]]]]:
+	for l: Array in [["Wartesaal", [[-20, 11.8], [-33.45, 11.8], [-33.45, 7.4], [-38.8, 7.0]]], ["Ladenpassage rechts", [[20, 11.8], [40, 11.8]]]]:
 		await stell(0, 11.2, 0)
 		pruef(l[0], await geh(l[1]), ort_text())
 
@@ -192,10 +192,11 @@ func _tuer(z: BahnZug, w: BahnWagen, i: int) -> Vector3:
 
 
 func _zug() -> void:
+	for g in [1, 2, 3, 4, 5]: # Abfahrten hängen an der Uhrzeit des Rechners: für den Test alle Züge am Bahnsteig halten
+		s.zug_auf(g).plan = s.zeit + 400.0
+		s.zug_auf(g).warte = 400.0
 	for g in [1, 2, 3, 4, 5]:
 		var z := s.zug_auf(g)
-		z.plan = s.zeit + 400.0
-		z.warte = 400.0
 		var steig: float = {1: 23.5, 2: 39.8, 3: 39.8, 4: 57.6, 5: 57.6}[g]
 		var w := z.wagen[mini(3 if g == 5 else 1, z.wagen.size() - 1)]
 		var best := 0

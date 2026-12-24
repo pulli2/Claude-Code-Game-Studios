@@ -228,6 +228,7 @@ const T := {
 	"gelaende": {"gelaende": true},
 	"titel_hefte": {"bild": "bahn_hefte", "rau": 0.28},
 	"titel_buecher": {"bild": "bahn_buecher", "rau": 0.5},
+	"titel_kartons": {"bild": "bahn_kartons", "rau": 0.38},
 	"titel_etiketten": {"bild": "bahn_etiketten", "rau": 0.6},
 	"flasche_gruen": {"color": Color(0.010, 0.045, 0.018), "rough": 0.05, "coat": 1.0},
 	"flasche_braun": {"color": Color(0.085, 0.028, 0.006), "rough": 0.05, "coat": 1.0},

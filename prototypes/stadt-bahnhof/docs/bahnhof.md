@@ -33,6 +33,7 @@ Beim ersten Öffnen importiert Godot die neuen Dateien, das dauert einige Minute
 ## Prüfen
 `godot --headless --fixed-fps 60 -s tools/bahntest.gd -- <abschnitt>` mit wege, bedienen, zug, fahren, umlauf oder sitze.
 Prüfbilder: `tools/bahnbild.gd` (feste Punkte) und `tools/zugfahrt.gd` (aus den Zügen). Last: `tools/bahnlast.gd`.
+Überdeckte Bodenflächen: `python tools/flimmer.py assets/haus/bahnhof_haus.glb`.
 Ergebnisse: `production/qa/qa-bahnhof.md`.
 
 ## Herkunft und Lizenzen
@@ -41,6 +42,7 @@ Ergebnisse: `production/qa/qa-bahnhof.md`.
 | assets/haus/bahnhof_*.glb und .json | eigene Arbeit, blender/bahn*.py, gleishalle.py, gueterhof.py, vorplatz.py | eigene Arbeit |
 | assets/haus/zug_*.glb und .json | eigene Arbeit, blender/zuege*.py und zugteile.py | eigene Arbeit |
 | assets/bilder/reise_*.jpg | eigene Arbeit, blender/reiseplakate.py | eigene Arbeit |
+| assets/bilder/bahn_*.jpg (Hefte, Bücher, Kartons, Etiketten) | eigene Arbeit, blender/titelbilder.py, Fotos sind Aufnahmen aus dem Spiel; Buchmotive aus assets/bilder der Stadt | eigene Arbeit, Vorlagen siehe docs/assets.md |
 | assets/textures/bahn_terrazzo | eigene Arbeit, per Skript erzeugt | eigene Arbeit |
 | assets/textures/gravel_stones (2K) | https://polyhaven.com/a/gravel_stones | CC0 |
 | assets/textures/gray_rocks (2K) | https://polyhaven.com/a/gray_rocks | CC0 |

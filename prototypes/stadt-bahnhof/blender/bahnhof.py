@@ -300,7 +300,7 @@ def galerie(H):
     b.flat([(x, y, UP) for x, y in vor], "boden_bahnhof", [[(x, y, UP) for x, y in L]], n=(0, 0, 1))
     b.flat([(x, y, UP - d) for x, y in vor], "stuck_halle", [[(x, y, UP - d) for x, y in L]], n=(0, 0, -1))
     b.rbox((0, D - .27, UP - .2), (8.8, .6, .4), "stein_hell", .01, 1)
-    b.flat([(-4.4, yh, UP + .001), (4.4, yh, UP + .001), (4.4, D + .02, UP + .001), (-4.4, D + .02, UP + .001)], "marmor_dunkel", n=(0, 0, 1))
+    b.flat([(-4.4, yh, UP + .008), (4.4, yh, UP + .008), (4.4, D + .02, UP + .008), (-4.4, D + .02, UP + .008)], "marmor_dunkel", n=(0, 0, 1))
     for (xa, ya), (xb, yb) in zip(vor[1:-2], vor[2:-1]):
         n = (yb - ya, xa - xb)
         p, q = ((xa, ya), (xb, yb))
@@ -456,6 +456,42 @@ def kuebel(H, x, y, z=0, s=1.0, modell="pachira_aquatica_01"):
     b.revolve([(.345, .57), (.0005, .59)], "erde", 28, "z", (x, y, z))
     H.wand(x - .32, y - .32, z, x + .32, y + .32, z + 1.8)
     H.ding(modell, x, y, z + .56, (x * 57 + y * 31) % 360, scale=1.05 * s, only=["_d"], solid=False)
+
+
+TOPF = {"anthurium_botany_01": "_c", "fern_02": "_b", "calathea_orbifolia_01": "_b", "periwinkle_plant": "_02_LOD0", "flower_gazania": "_c_LOD0", "flower_ursinia": "_a_LOD0"}
+
+
+def topfpflanze(H, x, y, z, modell, r=.10, s=1.0, ton="terrakotta_glasiert"):
+    """Einzelne Pflanze im Topf mit Untersetzer."""
+    def netz():
+        q = Netz()
+        q.revolve([(.0005, 0), (r * 1.05, 0), (r * 1.18, .018), (r * 1.12, .02), (r * .70, .012)], ton, 28, "z")
+        q.revolve([(r * .68, .012), (r * .98, r * 1.55), (r * 1.08, r * 1.58), (r * 1.08, r * 1.85), (r * .98, r * 1.86), (r * .94, r * 1.5)], ton, 28, "z")
+        q.revolve([(r * .95, r * 1.68), (.0005, r * 1.72)], "erde", 20, "z")
+        return q
+    H.viel(f"topf_{round(r * 100)}_{ton}", netz, at(x, y, z))
+    H.ding(modell, x, y, z + r * 1.68, (x * 97 + y * 53) % 360, scale=s, only=[TOPF[modell]], solid=False)
+
+
+def tafelwand(H, x, y, z, rz, w, h, zeilen, kopf):
+    """Schiefertafel an der Wand mit Holzrahmen und Kreideschrift."""
+    T = at(x, y, z, rz)
+    q = Netz().rbox((0, -.015, 0), (w, .02, h), "karton_schwarz", .003, 1)
+    extrude(q, rrect(-w / 2 - .05, -h / 2 - .05, w / 2 + .05, h / 2 + .05, .01, 3), 0, .045, "eiche", None, .01, holes=[rrect(-w / 2, -h / 2, w / 2, h / 2, .004, 2)])
+    text(q, kopf, "Lobster", .17, "schild_gelb_matt", at(0, -.027, h / 2 - .20))
+    n = len(zeilen)
+    for i, (a, p) in enumerate(zeilen):
+        zz = h / 2 - .36 - i * (h - .44) / n
+        text(q, a, "Playfair", .085, "papier", at(-w / 2 + .10, -.027, zz), align="l")
+        text(q, p, "Playfair", .085, "papier", at(w / 2 - .10, -.027, zz), align="r")
+    H.z("tafeln").add(q, T)
+
+
+def wandbrett(b, x, y, z, rz, w, t=.24):
+    T = at(x, y, z, rz)
+    b.add(Netz().rbox((0, -t / 2, 0), (w, t, .035), "eiche", .006, 1), T)
+    for e in np.linspace(-w / 2 + .14, w / 2 - .14, max(2, round(w / 1.1) + 1)):
+        b.add(Netz().tube([(e, -.012, -.20), (e, -.03, -.14), (e, -t * .8, -.03), (e, -t * .86, -.018)], .010, "bahn_gruen", 8), T)
 
 
 def plakat(H, x, y, z, rz, datei, w=1.05, h=1.5):
@@ -677,8 +713,11 @@ def innen_links(H):
     innenwand(H, (-33.4, D - ST), (-33.4, 13.5), h, "wand_creme", "wand_creme", ())
     raum(H, -31 + .1, ST, -18, 10.1, h, "boden_schach", lampen=[(-28.4, 3.2), (-28.4, 7.4), (-24.4, 3.2), (-24.4, 7.4), (-20.6, 3.2), (-20.6, 7.4)])
     raum(H, -X + ST, ST, -31 + .1, 8.5, h, "parkett", "decke", [(-42.2, 4.4), (-33.8, 4.4)])
-    raum(H, -36, 8.5, -18, 13.6, h, "boden_bahnhof", lampen=[(-34.6, 11.0), (-30, 11.8), (-25.6, 11.8), (-21.2, 11.8)])
-    raum(H, -36, 13.5, -18, D - ST + .02, h, "boden_bahnhof", lampen=[(-34.6, 16.6), (-30.5, 16.6), (-25.6, 16.6), (-20.6, 16.6)])
+    fl = H.z("bau_innen")                                                 # Nische zum Wartesaal, ohne Überdeckung mit dem Reisezentrum
+    fl.flat([(-36, 8.5, 0), (-30.9, 8.5, 0), (-30.9, 10.1, 0), (-36, 10.1, 0)], "boden_bahnhof", n=(0, 0, 1))
+    fl.flat([(-36, 8.5, h), (-30.9, 8.5, h), (-30.9, 10.1, h), (-36, 10.1, h)], "decke", n=(0, 0, -1))
+    raum(H, -36, 10.1, -18, 13.6, h, "boden_bahnhof", lampen=[(-34.6, 11.0), (-30, 11.8), (-25.6, 11.8), (-21.2, 11.8)])
+    raum(H, -36, 13.6, -18, D - ST + .02, h, "boden_bahnhof", lampen=[(-34.6, 16.6), (-30.5, 16.6), (-25.6, 16.6), (-20.6, 16.6)])
     # --- Reisezentrum
     r = H.z("reisezentrum")
     ladenfront(H, -28, -21, 10.2, math.pi, "Reisezentrum", "eiche_dunkel")
@@ -716,7 +755,7 @@ def innen_links(H):
     stuehle(H, -21.2, 7.4, .85, (90, 210, 330))
     # --- Wartesaal
     w = H.z("wartesaal")
-    for x0, y0, x1, y1, rz in ((-X + ST, 8.4, -36.6, 8.4, 0), (-33.6, 8.4, -31.0, 8.4, 0), (-31.0, 8.4, -31.0, ST, -HALF), (-X + ST, ST, -X + ST, 8.4, HALF)):
+    for x0, y0, x1, y1, rz in ((-X + ST, 8.4, -34.42, 8.4, 0), (-32.48, 8.4, -31.0, 8.4, 0), (-31.0, 8.4, -31.0, ST, -HALF), (-X + ST, ST, -X + ST, 8.4, HALF)):
         taefer(w, (x0, y0), (x1, y1), 1.35)
     H.ding("scandinavian_masonry_heater", -X + ST + .75, 4.5, 0, 90)
     H.ding("vintage_grandfather_clock_01", -39.8, 8.12, .12, 0)
@@ -729,13 +768,26 @@ def innen_links(H):
     for k, (d_, x) in enumerate((("gemaelde_17", -42.6), ("gemaelde_12", -38.4))):
         bild(H, f"warte_{k}", d_, x, 8.4 - .01, 2.75, 0, 1.6 if k else 1.25, 1.17 if k else 1.57)
     bild(H, "warte_3", "gemaelde_19", -31.01, 4.4, 2.75, -HALF, 2.2, 1.6)
-    kuebel(H, -44.0, 1.2, 0, .9), kuebel(H, -44.0, 7.7, 0, .9), kuebel(H, -31.7, 7.6, 0, .9)
+    kuebel(H, -44.0, 1.2, 0, .9), kuebel(H, -44.0, 7.7, 0, .9)
     w.flat([(x, y, .006) for x, y in rechteck(-41.6, 1.7, -36.8, 7.1)], "teppich", n=(0, 0, 1))
     for i, (x, y) in enumerate(((-34.0, 3.2), (-33.7, 3.6))):
         for k in range(3):
-            H.viel(f"heft_{('karton_rot', 'bahn_petrol')[i]}", lambda i=i: Netz().rbox((0, 0, .006), (.19, .26, .010), ("karton_rot", "bahn_petrol")[i], .002, 1), at(x, y, .395 + k * .011, i + k * .2))
-    kopf = at(-33.45 - 1.5, 8.6, 0, math.pi)
-    sign(b, -34.95 + .5, 8.63, 3.35, math.pi, [("icon", "warten"), ("text", "WARTESAAL")], .34, False)
+            w.add(druck(i * 9 + k * 5), at(x, y, .398 + k * .0085, i + k * .35, -HALF) @ at(0, 0, -.15))
+    w.flat([(x, y, .006) for x, y in rechteck(-35.0, 1.5, -31.35, 6.6)], "teppich", n=(0, 0, 1))
+    for x in (-37.0, -35.5):                                              # Sessel an der grünen Wand, dazwischen Beistelltisch
+        H.ding("ArmChair_01", x, 7.75, 0, 0)
+        sitz(H, at(x, 7.75, 0, 0), 0, .05, .44)
+    H.ding("side_table_01", -36.25, 7.95, 0, 0)
+    H.ding("vintage_oil_lamp", -36.32, 7.95, .55, 20, solid=False)
+    w.add(druck(12), at(-36.12, 7.85, .558, .4, -HALF) @ at(0, 0, -.15))
+    bild(H, "warte_4", "gemaelde_10", -36.25, 8.39, 2.75, 0, 1.3, 1.4)
+    for x in (-43.7, -40.6, -37.4, -35.0):
+        lampe_wand(H, x, 8.39, 2.5, 0, .4, 3.5)
+    for y in (1.6, 7.0):
+        lampe_wand(H, -31.01, y, 2.5, -HALF, .4, 3.5)
+        lampe_wand(H, -X + ST + .01, y, 2.5, HALF, .4, 3.5)
+    magazinwand(H, w, at(-31.02, 7.25, 0, -HALF) @ at(0, 0, 0), 1.2, 3)
+    sign(b, -33.45, 8.63, 3.35, math.pi, [("icon", "warten"), ("text", "WARTESAAL")], .34, False)
     # --- Schließfächer und Gepäckaufbewahrung
     schliessfach(H, 1, -32.0, D - ST - .42, 0, 5)
     schliessfach(H, 2, -22.6, D - ST - .42, 0, 6)
@@ -751,7 +803,7 @@ def innen_links(H):
     # Flur
     for x, d_ in ((-19.6, "normandie"), (-32.3, "elsass")):
         plakat(H, x, 13.48, 1.75, 0, d_)
-    abfalltrio(H, -33.0, 10.45, 0, math.pi)
+    abfalltrio(H, -35.35, 8.85, 0, math.pi)
 
 
 def taefer(b, p0, p1, h, mat="eiche_dunkel"):
@@ -787,19 +839,19 @@ def innen_rechts(H):
     # --- Brasserie
     c = H.z("brasserie")
     ladenfront(H, 22.3, 27.3, 10.2, math.pi, "Brasserie du Quai", "lack_wein")
-    taefer(c, (18.3, ST), (18.3, .9), 1.2), taefer(c, (31.5, 10), (31.5, ST), 1.2)
+    taefer(c, (18.3, ST), (18.3, .9), 1.2), taefer(c, (31.29, 9.98), (31.29, ST), 1.2)
     counter(H, "brasserie", 29.6, 6.6, 0, -HALF, 5.2, .7, 1.08, "zug_nussbaum", "marmor_dunkel")
     vitrine(H, "brasserie", 29.65, 2.6, 0, -HALF, 2.0)
     coffee_machine(c, at(29.7, 8.3, 1.10, -HALF))
     H.ding("CashRegister_01", 29.7, 4.6, 1.10, -90, scale=.75, solid=False)
-    c.rbox((31.25, 6.6, .45), (.44, 5.2, .90), "zug_nussbaum", .015)
-    c.rbox((31.25, 6.6, .92), (.48, 5.3, .04), "marmor_dunkel", .01)
-    c.rbox((31.47, 6.6, 2.1), (.02, 5.0, 2.2), "spiegel", .004, 1)
+    c.rbox((31.06, 6.6, .45), (.44, 5.2, .90), "zug_nussbaum", .015)
+    c.rbox((31.06, 6.6, .92), (.48, 5.3, .04), "marmor_dunkel", .01)
+    c.rbox((31.285, 6.6, 2.1), (.02, 5.0, 2.2), "spiegel", .004, 1)
     for k, z in enumerate((1.45, 1.90, 2.35, 2.80)):
-        c.rbox((31.30, 6.6, z), (.28, 5.0, .03), "glas_klar" if k % 2 else "zug_nussbaum", .004, 1)
-        c.rbox((31.42, 6.6, z - .02), (.02, 4.9, .012), "leucht_linie", .002, 1)
-        flaschenreihe(H, at(31.29, 6.6, z + .016, -HALF), 4.8, 40 + k)
-    H.wand(31.0, 3.9, 0, 31.5, 9.3, 3)
+        c.rbox((31.13, 6.6, z), (.28, 5.0, .03), "glas_klar" if k % 2 else "zug_nussbaum", .004, 1)
+        c.rbox((31.25, 6.6, z - .02), (.02, 4.9, .012), "leucht_linie", .002, 1)
+        flaschenreihe(H, at(31.13, 6.6, z + .016, -HALF), 4.8, 40 + k)
+    H.wand(30.82, 3.9, 0, 31.5, 9.3, 3)
     for x, y in ((20.2, 1.9), (23.2, 1.9), (26.2, 1.9), (20.2, 4.9), (23.2, 4.9), (26.2, 4.9), (20.2, 7.9)):
         H.ding("round_wooden_table_02", x, y, 0, x * 40)
         stuehle(H, x, y, .72, (0, 180) if y > 2 else (90, 270, 180))
@@ -866,6 +918,20 @@ def innen_rechts(H):
         ba.rbox(((x0 + x1) / 2, D - ST - .02, 1.45), (x1 - x0 + .06, .03, 2.3), "eiche_dunkel", .006)
         ba.rbox(((x0 + x1) / 2, D - ST - .22, .45), (x1 - x0 + .06, .44, .9), "zug_nussbaum", .01)
     H.wand(18.3, D - ST - .45, 0, 20.75, D - ST, 2.6), H.wand(24.4, D - ST - .45, 0, 26.9, D - ST, 2.6)
+    for x0, x1 in ((18.3, 20.7), (24.4, 26.8)):                          # Regalwangen und Kranz
+        for e in (x0 - .015, x1 + .015):
+            ba.rbox((e, D - ST - .22, 1.32), (.035, .44, 2.64), "eiche_dunkel", .006, 1)
+        ba.rbox(((x0 + x1) / 2, D - ST - .23, 2.66), (x1 - x0 + .12, .50, .07), "eiche_dunkel", .02, 2)
+    taefer(ba, (18.12, 13.7), (18.12, D - ST), 1.15), taefer(ba, (26.79, D - ST), (26.79, 13.7), 1.15)
+    text(ba, "Boulangerie", "Lobster", .46, "schriftgold", at(22.55, D - ST - .01, 3.55), .03)
+    ba.rbox((22.55, D - ST - .02, 3.42), (3.3, .03, .03), "schriftgold", .004, 1)
+    tafelwand(H, 18.14, 16.0, 2.15, HALF, 1.7, 1.25, [("Baguette", "1,20"), ("Pain de campagne", "3,40"), ("Croissant", "1,40"), ("Éclair au café", "3,20"), ("Tarte aux fraises", "4,10")], "Pain du jour")
+    tafelwand(H, 26.78, 15.3, 2.15, -HALF, 1.3, 1.1, [("Café", "2,50"), ("Chocolat", "3,20"), ("Thé", "2,20"), ("Citron pressé", "3,50")], "À emporter")
+    wandbrett(ba, 18.13, 18.2, 1.75, HALF, 1.6)
+    for k in range(3):
+        H.ding(("wicker_basket_01", "jug_01", "wooden_bowl_01")[k], 18.27, 17.7 + k * .5, 1.77, 90 + k * 20, solid=False)
+    for y in (14.9, 17.3):
+        lampe_wand(H, 26.79, y + 1.6, 2.45, -HALF, .35, 3.0)
     tafel_steller(H, 18.9 + .1, 13.0, 0, .2, ["Pain du jour", "Baguette  1,20", "Croissant  1,40", "Éclair  3,20", "Tartelette  3,80"])
     # --- Blumen
     ladenfront(H, 28.3, 34.7, 13.5, 0, "Fleurs", "lack_salbei", font="Lobster")
@@ -873,9 +939,33 @@ def innen_rechts(H):
     blumenstand(H, "blumen", 32.0, D - ST - .75, 0, 0, 3.4, 3, 2)
     blumenstand(H, "blumen", 34.95, 14.9, 0, -HALF, 2.0, 2, 3)
     counter(H, "blumen", 34.7, 17.6, 0, -HALF, 2.0, .7, 1.0, "eiche", "eiche")
-    for x, y, m in ((29.8, 18.8, "potted_plant_01"), (31.6, 15.6, "planter_box_01"), (30.7, 14.6, "anthurium_botany_01")):
-        H.ding(m, x, y, 0, x * 31 % 360, solid=False)
+    bl = H.z("blumen")
+    H.ding("potted_plant_01", 29.8, 18.8, 0, 30, solid=False)
     H.ding("wooden_bucket_01", 33.0, 14.4, 0, 20)
+    H.ding("watering_can_metal_01", 33.6, 15.0, 0, 70, solid=False)
+    bl.rbox((31.4, 16.0, .36), (1.9, .95, .04), "eiche", .01), bl.rbox((31.4, 16.0, .70), (1.2, .50, .04), "eiche", .01)     # Pflanzentisch
+    for e in (-1, 1):
+        for f in (-1, 1):
+            bl.rbox((31.4 + e * .88, 16.0 + f * .40, .17), (.06, .06, .34), "eiche", .006, 1), bl.rbox((31.4 + e * .54, 16.0 + f * .19, .53), (.05, .05, .32), "eiche", .006, 1)
+    H.wand(30.4, 15.5, 0, 32.4, 16.5, .75)
+    for i, (dx, dy, z, m, r_, s_) in enumerate(((-.72, -.30, .38, "fern_02", .09, .55), (-.72, .28, .38, "calathea_orbifolia_01", .10, .55), (.74, -.28, .38, "flower_gazania", .08, 1.0), (.74, .30, .38, "anthurium_botany_01", .10, .60),
+                                               (-.24, -.36, .38, "flower_ursinia", .07, 1.0), (.24, -.36, .38, "periwinkle_plant", .07, 1.1), (-.36, 0, .72, "anthurium_botany_01", .11, .8), (.04, .02, .72, "flower_gazania", .08, 1.1), (.40, 0, .72, "fern_02", .10, .6))):
+        topfpflanze(H, 31.4 + dx, 16.0 + dy, z, m, r_, s_, ("terrakotta_glasiert", "porzellan")[i % 2])
+    for k, z in enumerate((1.75, 2.35)):                                 # Wandbretter über dem Stufenregal
+        wandbrett(bl, 27.13, 16.6, z, HALF, 4.0)
+        for i in range(7):
+            if (i + k) % 4 == 3:
+                H.ding(("ceramic_vase_01", "ceramic_vase_03")[k], 27.27, 14.9 + i * .56, z + .018, i * 40, solid=False)
+            else:
+                topfpflanze(H, 27.26, 14.9 + i * .56, z + .018, ("fern_02", "calathea_orbifolia_01", "flower_ursinia", "periwinkle_plant")[(i * 3 + k) % 4], .08, .5 if (i * 3 + k) % 4 < 2 else 1.0, ("porzellan", "terrakotta_glasiert")[(i + k) % 2])
+    wandbrett(bl, 35.79, 17.6, 1.55, -HALF, 2.4)
+    for i in range(5):
+        H.ding(("ceramic_vase_02", "antique_ceramic_vase_01", "ceramic_vase_04", "planter_pot_clay", "ceramic_vase_01")[i], 35.66, 16.65 + i * .48, 1.568, i * 50, solid=False)
+    text(bl, "Fleurs", "Lobster", .52, "schriftgold", at(35.79, 17.6, 2.55, -HALF), .03)
+    for x, m in ((34.55, "papier_creme"), (34.68, "karton_rosa"), (34.80, "bahn_gruen_hell")):     # Papierrollen auf der Theke
+        zylinder(bl, (x, 16.95, 1.065), (x, 17.45, 1.065), .045, m, 20)
+    for x, y in ((29.6, 14.6), (34.2, 18.9)):
+        kuebel(H, x, y, 0, .7)
     # --- Modellbahnladen
     ladenfront(H, 37.2, 43.4, 13.5, 0, "Trains Miniatures", "lack_blau")
     modellbahn(H, "modellladen", 40.4, 16.5, 0, 2.6, 1.3)
@@ -888,13 +978,23 @@ def innen_rechts(H):
                 if (j + k) % 3 == 0:
                     H.viel("spielzug", spielzug, at(x + (.03 if x < 40 else -.03), 14.6 + j * .4, z + .018, 0))
                 else:
-                    m = ("karton_rot", "bahn_petrol", "schild_gelb_matt", "bahn_gruen_hell", "karton_lila")[(j * 2 + k) % 5]
-                    H.viel(f"schachtel_{m}", lambda m=m: carton(.30, .20, .24, m), at(x, 14.6 + j * .4, z + .018, rz + .04 * (j % 3)))
+                    i_ = (j * 5 + k * 7 + (x > 40) * 3) % 12
+                    for t in range(1 if (j + k) % 2 else 2):
+                        mo.add(schachtel(i_), at(x + (.05 if x < 40 else -.05), 14.6 + j * .4, z + .018 + t * .222, rz + .04 * (j % 3 - 1)))
     for x, e in ((36.22, 1), (X - ST - .02, -1)):
         mo.rbox((x, 16.6, 1.3), (.03, 4.7, 2.6), "eiche_dunkel", .006)
         for yy in (14.28, 16.6, 18.92):
             mo.rbox((x + e * .21, yy, 1.3), (.42, .035, 2.6), "eiche_dunkel", .006)
         H.wand(x, 14.2, 0, x + e * .44, 19.0, 2.6)
+    for i, (x, d_) in enumerate(((37.6, "normandie"), (43.2, "alpen"))):
+        bild(H, "modell_" + d_, "reise_" + d_, x, D - ST - .01, 2.4, 0, .86, 1.2, "eiche_dunkel", .05)
+    text(mo, "Trains Miniatures", "Lobster", .42, "schriftgold", at(40.4, D - ST - .01, 3.5), .03)
+    taefer(mo, (36.7, D - ST), (X - ST - .5, D - ST), .95, "lack_blau")
+    for y0 in (14.7, 17.0):                             # Großmodelle auf dem Kranz
+        for x in (36.42, X - ST - .22):
+            for t in range(3):
+                H.viel("spielzug", spielzug, at(x, y0 + t * .75, 2.62, HALF) @ np.diag([1.6, 1.6, 1.6, 1]))
+            mo.rbox((x, 16.6, 2.60), (.46, 4.7, .035), "eiche_dunkel", .006)
     counter(H, "modellladen", 40.6, 18.9, 0, 0, 2.2, .6, 1.0, "zug_nussbaum", "eiche")
     # Flur
     geldautomat(b, 32.9, 10.58, math.pi)
@@ -905,6 +1005,19 @@ def innen_rechts(H):
     abfalltrio(H, 26.9, 13.2, 0, 0)
     putzwagen(b, 35.9, 13.05, 0)
     H.wand(35.3, 12.8, 0, 36.6, 13.35, 1.1)
+
+
+def schachtel(i, w=.33, h=.22, d=.12):
+    """Modellbahnkarton mit Bild auf der Vorderseite, Blick nach -y."""
+    uv = feld(i, 4, 3)
+    q = Netz()
+    x, y = w / 2, d / 2
+    e = (uv[0], uv[3] - .04, uv[0] + .02, uv[3] - .01)                    # Seiten in der Grundfarbe
+    blatt(q, [(-x, -y, 0), (x, -y, 0), (x, -y, h), (-x, -y, h)], (0, -1, 0), uv, "titel_kartons")
+    blatt(q, [(-x, y, 0), (-x, -y, 0), (-x, -y, h), (-x, y, h)], (-1, 0, 0), e, "titel_kartons")
+    blatt(q, [(x, -y, 0), (x, y, 0), (x, y, h), (x, -y, h)], (1, 0, 0), e, "titel_kartons")
+    blatt(q, [(-x, -y, h), (x, -y, h), (x, y, h), (-x, y, h)], (0, 0, 1), e, "titel_kartons")
+    return q
 
 
 def magazinwand(H, b, T, L, seed):
@@ -1003,7 +1116,7 @@ def turm(H):
         b.add(q_, M)
         b.add(zifferblatt(1.74, "rom"), M @ at(0, -.175, 0))
         zeiger(H, f"turm{i}", M @ at(0, -.19, 0), 1.74, False)
-    b.flat([(x, y, zt) for x, y in ecken], "zink", n=(0, 0, 1))
+    b.flat([(x, y, zt + .03) for x, y in ecken], "zink", n=(0, 0, 1))
     # Glockenstube mit Säulen, Dach und Laterne
     z = zt + .14
     r = a - .55
