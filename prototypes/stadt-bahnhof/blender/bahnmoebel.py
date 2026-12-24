@@ -406,6 +406,11 @@ def vending(H, i, x, y, z, rz):
     q.rbox((0, 0, .30), (.96, .78, .56), "bahn_petrol", .015)
     q.rbox((.33, -.36, 1.22), (.28, .08, 1.25), "flug_dunkel", .012)
     q.rbox((-.16, -.395, .36), (.52, .02, .22), "flug_dunkel", .012)
+    q.rbox((-.16, -.47, .235), (.56, .16, .02), "flug_metall", .005, 1)  # Ausgabeschale
+    q.rbox((-.16, -.548, .262), (.56, .014, .06), "flug_metall", .005, 1)
+    for e in (-1, 1):
+        q.rbox((-.16 + e * .274, -.47, .262), (.014, .16, .06), "flug_metall", .005, 1)
+    wand_T(H, T, -.44, -.555, .20, .12, -.38, .245), wand_T(H, T, -.44, -.56, .20, .12, -.54, .30)
     q.rbox((-.16, -.39, 1.22), (.66, .012, 1.24), "glas_klar", .004, 1)
     q.rbox((-.16, -.30, 1.82), (.62, .05, .02), "leucht_linie", .004)
     q.rbox((.33, -.405, 1.30), (.18, .008, .10), "leucht_blau", .004)
@@ -422,7 +427,7 @@ def vending(H, i, x, y, z, rz):
             for d in range(2):
                 H.viel(m, lambda: can(m), T @ at(-.415 + c * .085, -.26 + d * .09, zz + .008))
     H.wand(*(lambda P: (min(p[0] for p in P), min(p[1] for p in P), z, max(p[0] for p in P), max(p[1] for p in P), z + 1.9))([T @ np.array([a * .5, c * .40, 0, 1]) for a in (-1, 1) for c in (-1, 1)]))
-    H.teil(f"automat_{i}", Netz().rbox((0, 0, 0), (.16, .012, .05), "schalter_rot", .006), T @ at(.33, -.41, 1.08), art="knopf", weg=[0, .008, 0], text="Getränk ziehen", aktion="getraenk", griff=[.95, .10, 1.5], ausgabe=[round(float(v), 3) for v in (T @ np.array([-.16, -.52, .34, 1]))[:3]])
+    H.teil(f"automat_{i}", Netz().rbox((0, 0, 0), (.16, .012, .05), "schalter_rot", .006), T @ at(.33, -.41, 1.08), art="knopf", weg=[0, .008, 0], text="Getränk ziehen", aktion="getraenk", griff=[.95, .10, 1.5], ausgabe=[round(float(v), 3) for v in (T @ np.array([-.16, -.465, .27, 1]))[:3]])
 
 
 def can(mat):

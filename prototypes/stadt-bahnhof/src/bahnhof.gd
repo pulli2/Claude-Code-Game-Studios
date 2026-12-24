@@ -317,7 +317,7 @@ func durchsage(t: String) -> void:
 
 func wagen_bei(p: Vector3) -> BahnWagen:
 	for z in zuege:
-		if absf(-p.z - z.y) > 330.0 or z.wagen[0].global_position.distance_to(p) > z.laenge + 25.0:
+		if z.wagen[0].global_position.distance_to(p) > z.laenge + 25.0:
 			continue
 		var w := z.an_bord_wagen(p)
 		if w:

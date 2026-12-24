@@ -334,7 +334,7 @@ def galerie(H):
         rolltreppe(H, i, at(-2.5 - run, y, 0, -HALF), UP, auf=i == 1)
     aufzug(H, "halle", lx, ly, 0, UP, 0, lw, ld)
     # Raum unter den schrägen Läufen schließen (sonst läuft man mit dem Kopf dagegen)
-    H.wand(2.5 + TL - 5.5, 12.45, 0, 2.5 + TL, 15.4, .9)
+    H.wand(2.5 + TL - 5.5, 12.45, 0, 2.5 + TL - 1.9, 15.4, .9)
     b2 = H.z("treppenbeet")
     for x0, x1 in ((2.5 + TL - 5.6, 2.5 + TL - .6), (-2.5 - run + .8, -2.5 - run + 5.4)):
         s = 1 if x0 > 0 else -1
@@ -429,8 +429,8 @@ def halle_einrichtung(H):
             b.revolve([(.0005, 0), (.16, 0), (.16, .03), (.04, .08)], "gusseisen", 20, "z", (x + e, 11.9, 0))
             H.wand(x + e - .05, 11.85, 0, x + e + .05, 11.95, 3.9)
     for i in range(5):
-        H.viel("kofferkuli", cart, at(-17.0, 14.8 + i * .30, 0, 0))
-    H.wand(-17.35, 14.3, 0, -16.65, 16.6, 1.0)
+        H.viel("kofferkuli", cart, at(-17.35, 15.6 + i * .30, 0, 0))
+    H.wand(-17.7, 15.1, 0, -17.0, 17.4, 1.0)
     for x, y, m, r in ((-7.0, 4.0, "koffer_rot", .3), (-6.8, 9.0, "koffer_blau", -.5), (10.4, 4.1, "koffer_gelb", .2)):
         H.viel(f"koffer_{m}", lambda m=m: suitcase(mat=m), at(x, y, 0, r))
         H.wand(x - .22, y - .18, 0, x + .22, y + .18, .7)

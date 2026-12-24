@@ -62,8 +62,8 @@ func _platte(x0: float, y0: float, x1: float, y1: float, z: float, mat: String) 
 func _boden() -> void:
 	ort.box(-66, -46, -0.6, 66, 0.0, -0.012, "gehweg")
 	for q: Array in [[-66.0, -45.05], [53.55, 66.0]]: # neben dem Gebäude bis zum Hausbahnsteig
-		ort.box(q[0], 0.0, -1.3, q[1], 19.5, -0.012, "gehweg")
-		_platte(q[0], 0.0, q[1], 19.5, 0.0, "platz_pflaster")
+		ort.box(q[0], 0.0, -1.3, q[1], 20.0, -0.012, "gehweg")
+		_platte(q[0], 0.0, q[1], 20.0, 0.0, "platz_pflaster")
 	_platte(-66, -46, 66, 0, 0.0, "platz_pflaster")
 	# helle Plattenbahnen: vor der Fassade, Mittelachse, rings um den Brunnen
 	_platte(-66, -5.2, 66, 0.0, 0.004, "platz_stein")

@@ -328,16 +328,23 @@ func _process(_dt: float) -> void:
 	eye.global_transform = Transform3D(Basis.IDENTITY, goal).looking_at(mitte, Vector3.UP)
 
 
-## Wie bei der Grundfigur, aber mit höherer Stufe: Trittstufen der Wagen liegen bis 25 cm auseinander.
+## Wie bei der Grundfigur, aber mit höherer Stufe: Trittstufen der Wagen liegen bis 25 cm auseinander. Die Figur wird
+## dabei ein Stück auf die Stufe gesetzt, sonst rutscht die runde Kapsel an der Kante wieder ab.
 func _step_up(dt: float) -> void:
-	super(dt)
 	var h := Vector3(velocity.x, 0, velocity.z) * dt
 	if not is_on_floor() or h.length() < 0.001 or not test_move(global_transform, h):
 		return
 	const HIGH := 0.31
-	var up := global_transform.translated(Vector3.UP * HIGH)
-	if test_move(global_transform, Vector3.UP * HIGH) or test_move(up, h.normalized() * 0.08):
+	if test_move(global_transform, Vector3.UP * HIGH):
 		return
-	var hit := KinematicCollision3D.new()
-	if test_move(up.translated(h.normalized() * 0.08), Vector3.DOWN * HIGH, hit) and hit.get_normal().y > 0.7:
-		global_position.y += HIGH + hit.get_travel().y + 0.004
+	var up := global_transform.translated(Vector3.UP * HIGH)
+	var dir := h.normalized()
+	for f: float in [0.24, 0.16, 0.08]:
+		if test_move(up, dir * f):
+			continue
+		var hit := KinematicCollision3D.new()
+		if test_move(up.translated(dir * f), Vector3.DOWN * HIGH, hit) and hit.get_normal().y > 0.7:
+			var hoch := HIGH + hit.get_travel().y + 0.004
+			if hoch > 0.02:
+				global_position += Vector3.UP * hoch + dir * minf(f, 0.10)
+			return

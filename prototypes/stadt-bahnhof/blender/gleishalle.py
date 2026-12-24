@@ -234,15 +234,23 @@ def gerade(H):
     # Bahnsteig 1 neben dem Gebäude: Ziegelwand mit Blendbögen
     for x0, x1 in ((-LS, -45.0), (45.0, LS)):
         n = 6
-        lo = [loch((k + .5) * 5.0, 3.4, 1.1, 1.9, 1.0, laibung="stein_hell") for k in range(n)]
+        tor = 2 if x0 < 0 else 3                                         # ein Feld ist offen: Seiteneingang vom Vorplatz
+        lo = [loch((k + .5) * 5.0, 3.4, 0 if k == tor else 1.1, 3.0 if k == tor else 1.9, 1.0, offen=k == tor, laibung="stein_hell") for k in range(n)]
         T = mauer(H, "bau_mauer", (x1, 20.0), (x0, 20.0), 0, 5.2, .45, "ziegel_rot", "ziegel_rot", lo)
         for k, l in enumerate(lo):
+            if k == tor:
+                rahmung(H, T, l["c"], 3.4, 0, 3.0, 1.0, .28, .07, bank=False)
+                sign(b, *(T @ np.array([l["c"], -.02, 4.62, 1]))[:3], math.pi, [("icon", "pfeil"), ("text", "VORPLATZ", "schild_gelb")], .36, False)
+                sign(b, *(T @ np.array([l["c"], .47, 4.62, 1]))[:3], 0, [("icon", "pfeil"), ("text", "GLEIS 1 - 5", "schild_gelb")], .36, False)
+                continue
             rahmung(H, T, l["c"], 3.4, 1.1, 1.9, 1.0, .28, .07)
-            b.add(Netz().flat([(a, .30, c) for a, c in bogen(l["c"], 3.4, 1.1, 1.9, 1.0)], "ziegel_dunkel", n=(0, -1, 0)), T)
-            p = T @ np.array([l["c"], .28, 2.2, 1])
+            for d, e in ((.26, -1), (.34, 1)):
+                b.add(Netz().flat([(a, d, c) for a, c in bogen(l["c"], 3.4, 1.1, 1.9, 1.0)], "ziegel_dunkel", n=(0, e, 0)), T)
+            p = T @ np.array([l["c"], .24, 2.2, 1])
             plakat(H, *p[:3], math.pi, ("nizza", "elsass", "alpen", "bretagne", "paris", "provence")[(k + (3 if x0 > 0 else 0)) % 6], 1.05, 1.5)
         gesims(b, (T @ np.array([0, 0, 0, 1]))[:2], (T @ np.array([30, 0, 0, 1]))[:2], 4.75, [(.08, 0), (.14, .10), (.30, .18), (.34, .40)], "stein_hell")
-        gesims(b, (T @ np.array([0, 0, 0, 1]))[:2], (T @ np.array([30, 0, 0, 1]))[:2], 0, [(.10, 0), (.10, .60), (.04, .68)], "granit")
+        for u0, u1 in ((0, tor * 5.0 + .52), (tor * 5.0 + 4.48, 30)):
+            gesims(b, (T @ np.array([u0, 0, 0, 1]))[:2], (T @ np.array([u1, 0, 0, 1]))[:2], 0, [(.10, 0), (.10, .60), (.04, .68)], "granit")
         b.rbox(((x0 + x1) / 2, 19.75, 5.22), (30.2, .7, .10), "stein_hell", .02, 1)
 
 
@@ -289,9 +297,9 @@ def bruecke(H):
             rolltreppe(H, 2 + i * 2 + k, at(-w - LR, y, 0, -HALF), UP, auf=k == 0)
             luecke_l.append((y - .60, y + .60))
         luecke_r += [(yt - 1.42, yt + 1.42), (yl - .55, yl + .55)]
-        H.wand(w + LT - 5.5, yt - 1.5, 0, w + LT, yt + 1.5, .9)
+        H.wand(w + LT - 5.5, yt - 1.5, 0, w + LT - 1.9, yt + 1.5, .9)
         for y in (yc - .95, yc + .75):
-            H.wand(-w - LR + 1.4, y - .72, 0, -w - LR + 4.4, y + .72, .6)
+            H.wand(-w - LR + 2.7, y - .72, 0, -w - LR + 4.4, y + .72, .6)
     for x, L in ((w + .02, sorted(luecke_r)), (-w - .02, sorted(luecke_l))):
         y = y0 + .15
         for a, c in L + [(y1, y1)]:

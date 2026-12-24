@@ -110,6 +110,17 @@ func _ausbauen(i: int) -> void:
 	_koerper.append(b)
 	for k: Array in w.d.kasten:
 		_kasten(b, k)
+	for q: Array in w.d.get("tueren", []): # Niederflurtür: Schräge vom Tritt auf den Wagenboden, damit niemand an der Kante hängt
+		if float(q[2]) < 1.1:
+			var a := BahnWagen.v(float(q[1]) * 1.44, q[0], q[2])
+			var e := BahnWagen.v(float(q[1]) * 1.04, q[0], 1.21)
+			var c := CollisionShape3D.new()
+			var f := BoxShape3D.new()
+			f.size = Vector3(float(q[3]), 0.1, a.distance_to(e))
+			c.shape = f
+			c.transform = Transform3D(BahnhofBau.slope(a, e), (a + e) / 2.0)
+			c.position -= c.basis.y * 0.05
+			b.add_child(c)
 	# Boden und Seiten der Übergänge zum nächsten Wagen
 	if i < wagen.size() - 1 and w.d.has("gang") and wagen[i + 1].d.has("gang"):
 		var e := -1.0 if not umgekehrt[i] else 1.0
