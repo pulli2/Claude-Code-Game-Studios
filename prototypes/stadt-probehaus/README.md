@@ -29,6 +29,10 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/bilder_schule.py`, `tools/klang.py` | Landkarte, Globus, Tafelbilder, Kinderbilder; Klang der Schulglocke |
 | `tools/pflanzen.py`, `src/pflanzen.gd` | Bäume, Sträucher, Hecken: Netze und Texturen erzeugen (numpy, scipy, Pillow), laden, Detailstufen |
 | `src/haeuser.gd` | stellt Häuser auf, richtet sie ein, entfernte Straßenstücke und Skyline |
+| `tools/texturen4k.py` | eigene 4K-Texturen: Ziegel, Quader, Putz, Beton, Dächer, Holz, Böden, Gebrauchsspuren |
+| `blender/fensterraeume.py`, `src/shaders/raum.gdshader` | Zimmer hinter den Fenstern der Hochhäuser |
+| `src/shaders/gebraucht.gdshader` | abgegriffene Kanten, Kratzer und Lackschäden an Möbeln und Spielgeräten |
+| `tools/turm.gd` | schnelle Prüfbilder einzelner Häuser ohne den Rest der Stadt |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |

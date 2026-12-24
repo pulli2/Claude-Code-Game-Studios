@@ -385,3 +385,14 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/gemaelde_18.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/venice_sunrise | CC0 |
 | bilder/gemaelde_19.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/greenwich_park | CC0 |
 | bilder/gemaelde_20.jpg | nachgemalt mit `tools/gemaelde.py` nach https://polyhaven.com/a/bell_park_pier | CC0 |
+
+## Eigene 4K-Texturen und Fensterräume
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/eigen_ziegel_rot, _gelb, _bunt, _brand, eigen_klinker (4K) | eigene Arbeit, errechnet mit `tools/texturen4k.py` | eigen |
+| textures/eigen_quader, eigen_quader_hell, eigen_putz, eigen_kratzputz, eigen_beton (4K) | eigene Arbeit, `tools/texturen4k.py` | eigen |
+| textures/eigen_pfanne, eigen_biber, eigen_schiefer (4K) | eigene Arbeit, `tools/texturen4k.py` | eigen |
+| textures/eigen_lack, eigen_holz, eigen_linoleum, eigen_granulat, eigen_gebrauch (4K) | eigene Arbeit, `tools/texturen4k.py` | eigen |
+| textures/fensterraeume | eigene Bilder aus `blender/fensterraeume.py`, gerendert mit den oben aufgeführten Modellen (Poly Haven, CC0) und eigenen Möbeln | eigen / CC0 |
+| decals/reklame_1 bis reklame_3 (4K) | eigene Entwürfe mit erfundenen Marken, `tools/werbung.py`, Schriften siehe oben (SIL OFL) | eigen |

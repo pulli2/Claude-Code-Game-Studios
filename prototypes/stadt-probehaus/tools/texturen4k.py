@@ -2,7 +2,7 @@
 
 Jede Textur wird aus einer Höhenkarte in Metern aufgebaut (Stein für Stein, Korn für Korn), daraus entstehen Normale und
 Verschattung. Alle Kacheln sind nahtlos. Je Ordner: diff.jpg (4K), nor.jpg (4K, OpenGL), arm.jpg (2K: Verschattung, Rauheit, 0)
-und für Mauerwerk form.png/stein.png (2K) mit dem Aufbau aus tools/mauerkarten.py. Braucht numpy, scipy, Pillow.
+und für Mauerwerk form.png (2K) und stein.png (1K) mit dem Aufbau aus tools/mauerkarten.py. Braucht numpy, scipy, Pillow.
 """
 import os
 import sys
@@ -284,7 +284,7 @@ def mauer(ziel, name, seed, groesse, lagen, laenge, art, fuge, palette, moertel,
     naht = (np.floor((sx[j] - 40) / k) < np.floor((sx[j] + sy[j] + 40) / k)) & (x < k / 2)
     code = np.where(naht, 128, 0)
     zz = zuf[j]
-    stein = Image.fromarray(np.stack([zz[..., 0], zz[..., 1], code], -1).astype(np.uint8))
+    stein = Image.fromarray(np.stack([zz[..., 0], zz[..., 1], code], -1).astype(np.uint8)[::2, ::2])   # 1K genügt, liegt unkomprimiert im Speicher
     speichern(ziel, name, C, H, R, groesse, form=form, stein=stein)
 
 

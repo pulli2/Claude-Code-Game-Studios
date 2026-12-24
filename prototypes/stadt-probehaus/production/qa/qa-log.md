@@ -85,6 +85,16 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 74 | Heller runder Fleck neben dem Vorhang im Kinosalon | Fensterlicht sitzt jetzt vor dem Vorhang |
 | 75 | Schiffsmodelle kippten aus dem Regal, Dusche beim Friseur stand im Schlafzimmer, Mäntel wie Säcke | Standfuß und tiefer Schwerpunkt, Seite je Haus gespiegelt, neue Mäntel mit Kragen und Knöpfen |
 | 76 | `pruefung.gd` meldete zwei Etagen fälschlich als unerreichbar (Rundung der Höhe) | Suche mit Spielraum, 248 Räume erreichbar |
+| 77 | Wolkenkratzer aus der Nähe: Fenster schwarze oder dunkelblaue Platten ohne Räume dahinter | 16 eingerichtete Zimmer (`blender/fensterraeume.py`), Blick hinein über `raum.gdshader`, Vorhänge, Jalousien, Licht einzelner Zimmer |
+| 78 | Fassaden der Türme flach: Wohnturm ohne Fugen und Balkonmöbel, Sockel aus glattem Beton, Glasturm ohne Schwerter | Tafelfugen, Fensterbänke, Balkone mit Möbeln und Blumenkästen, Quadersockel, Sonnenfächer in Bronze, Glasschwerter |
+| 79 | Texturen der Häuser nur 2K, Ziegel und Dachpfannen teils im falschen Maßstab | 18 eigene Sätze in 4K (`tools/texturen4k.py`), Steine und Pfannen in echter Größe |
+| 80 | Dachflächen: Ziegelreihen entlang der Schräge um bis zu 41 % gestreckt | Abwicklung entlang der Dachschräge (`blender/kit.py`) |
+| 81 | Klinkerhaus: weißer flackernder Streifen an allen Hausecken | Stirnseiten der Wände tragen das Material der Außenwand |
+| 82 | Lamellen aller Klappläden von vorn unsichtbar (umgedrehte Normalen), auch an der Straße | Lamellen als Körper |
+| 83 | Gebrauchsspuren im Kindergarten zuerst viel zu stark, Türen und Tische sahen verfallen aus | Lack platzt nur noch an Kanten, Flächen haben Kratzer und Griffspuren |
+| 84 | Brandwände groß und glatt, Höfe im Zentrum leere Wiesen | Putzreste, Kaminspuren, drei verblasste Reklamen, Hofmauern, Pflaster, Bäume, Schuppen |
+| 85 | Lauftest: vier dünne Gegenstände (Dreikant, drei Materialmuster) fielen durch Tisch und Boden, auch schon im alten Stand | durchgehende Kollisionsprüfung für lose Teile (`src/stockwerke.gd`), danach 0 von 1.200 |
+| 86 | Steinkarten der eigenen Ziegel lagen unkomprimiert mit 2K im Speicher | 1K, sichtbar gleich |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

@@ -80,7 +80,7 @@ void fragment() {
 	vec3 f = textureGrad(t_form, uv, gx, gy).rgb;
 	float kante = (f.g - 0.5) * 48.0 / 2048.0 * tile; // Meter bis zur Steinkante, innen positiv
 	float fuge = f.b;
-	vec3 st = texelFetch(t_stein, ivec2(fract(uv) * 2047.99), 0).rgb;
+	vec3 st = texelFetch(t_stein, ivec2(fract(uv) * (vec2(textureSize(t_stein, 0)) - 0.01)), 0).rgb;
 	float code = floor(st.b * 255.0 + 0.5);
 	vec2 kachel = floor(uv) - vec2(step(127.0, code), step(63.0, mod(code, 128.0)));
 	vec2 id = floor(st.rg * 255.0 + 0.5) + kachel * vec2(37.0, 71.0) + versatz;

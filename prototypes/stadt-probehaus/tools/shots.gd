@@ -198,6 +198,7 @@ func _go() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s%s%s.png" % [a[0], n, OS.get_environment("TAG"), "_abend" if OS.get_environment("ABEND") else ""])
 		print(n, " ", Time.get_ticks_msec() - t, " ms, Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		print("Texturen MB ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, ", Puffer MB ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576)
 	OS.kill(OS.get_process_id()) # quit() bleibt mit dem Software-Treiber manchmal hängen
 
 

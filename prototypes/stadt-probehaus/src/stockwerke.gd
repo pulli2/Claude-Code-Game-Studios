@@ -152,6 +152,7 @@ func _loose(m: MeshInstance3D, mass: float) -> void:
 	b.collision_layer = 4
 	b.collision_mask = 1 | 2 | 4
 	b.sleeping = true
+	b.continuous_cd = true # dünne Teile fallen sonst durch Tischplatten und Böden
 	var c := CollisionShape3D.new()
 	c.shape = m.mesh.create_convex_shape(true, true)
 	b.add_child(c)
