@@ -15,7 +15,7 @@ W, H = 400, 560
 HEFTE = [
     ("Grande Ligne", "Playfair", "#f6efdf", (B, "z_aussen.png"), .60, ["Unter Dampf", "nach Saint-Malo"], "#8d1f1b"),
     ("RAILS", "BebasNeue", "#ffd23c", (B, "steig2.png"), .30, ["Der neue Éclair", "320 km/h im Test"], "#123a5a"),
-    ("Façades", "AbrilFatface", "#ffffff", (S, "strasse.jpg"), .35, ["Hundert Jahre", "Montreval"], "#31533f"),
+    ("Façades", "AbrilFatface", "#ffffff", (S, "strasse.jpg"), .35, ["Hundert Jahre", "Stadtgeschichte"], "#31533f"),
     ("Maison", "Playfair", "#ffffff", (S, "pool.jpg"), .50, ["Wohnen am Wasser"], "#1f6f7d"),
     ("Jardins", "Lobster", "#fff4c2", (S, "garten.jpg"), .45, ["Der Hof im Sommer", "12 Ideen"], "#4d6b2a"),
     ("AÉRO", "BebasNeue", "#ffffff", (F, "regioT.jpg"), .45, ["Propeller sind zurück"], "#c2491d"),
@@ -40,7 +40,7 @@ HEFTE = [
 ]
 ROMANE = [("Der letzte Zug", "A. Lenoir", "gemaelde_1"), ("Nebel über Tours", "C. Marchand", "gemaelde_4"), ("Die Uhrmacherin", "H. Valois", "gemaelde_7"), ("Gleis Neun", "P. Rivière", "gemaelde_9"),
           ("Winter in Vichy", "M. Delorme", "gemaelde_12"), ("Das Haus am Kai", "J. Aubert", "gemaelde_14"), ("Rauchzeichen", "E. Colbert", "gemaelde_16"), ("Sommerfahrt", "L. Perrin", "gemaelde_18")]
-WEINE = [("Château Valmont", "BORDEAUX", "2019", "#f3ead6", "#5a1220"), ("Clos du Quai", "BOURGOGNE", "2020", "#efe6cf", "#22362a"), ("Montreval", "BLANC DE BLANCS", "Brut", "#181818", "#d8b665"), ("Vieux Rail", "COGNAC", "XO", "#c9a24e", "#2a1608"),
+WEINE = [("Château Valmont", "BORDEAUX", "2019", "#f3ead6", "#5a1220"), ("Clos du Quai", "BOURGOGNE", "2020", "#efe6cf", "#22362a"), ("Grand Quai", "BLANC DE BLANCS", "Brut", "#181818", "#d8b665"), ("Vieux Rail", "COGNAC", "XO", "#c9a24e", "#2a1608"),
          ("L'Abeille", "GIN SEC", "43 %", "#dfe9ec", "#1b4a66"), ("Pastis Cigale", "MARSEILLE", "45 %", "#ffd65a", "#0e4a7c"), ("Mirabelle", "EAU DE VIE", "40 %", "#f7e7a9", "#7a4a0c"), ("Rouge Amer", "APÉRITIF", "11 %", "#b3201c", "#fff1d8")]
 
 
@@ -130,7 +130,7 @@ def karton(i):
     im.paste(ausschnitt(os.path.join(Z, bild + ".png"), .5, 480, 212, 1.35), (0, 54))
     d = ImageDraw.Draw(im)
     d.rectangle((0, 50, 480, 55), fill="#e8c65a"), d.rectangle((0, 264, 480, 269), fill="#e8c65a")
-    d.text((18, 26), "MONTREVAL MODÈLES", font=schrift("BebasNeue", 34), fill="#ffffff", anchor="lm")
+    d.text((18, 26), "MODÈLES DU QUAI", font=schrift("BebasNeue", 34), fill="#ffffff", anchor="lm")
     d.text((462, 26), "H0  1:87", font=schrift("BebasNeue", 30), fill="#e8c65a", anchor="rm")
     d.text((18, 294), n, font=schrift("Playfair", 30), fill="#ffffff", anchor="lm")
     d.text((462, 294), f"{4100 + i * 37}", font=schrift("BebasNeue", 28), fill="#ffffff", anchor="rm")

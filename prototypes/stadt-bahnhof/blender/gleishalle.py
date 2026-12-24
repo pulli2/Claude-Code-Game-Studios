@@ -162,7 +162,7 @@ def hallendach(H):
         for a, c in zip(P[:-1], P[1:]):
             balken(b, a, c, .5, .26, "zink", (1, 0, 0))
         bahnhofsuhr(H, f"giebel{s + 1}", x, YC, 11.9, s * HALF, .95, 0, True)
-        text(b, "GARE  CENTRALE", "Cinzel", 1.0, "schriftgold", at(x + s * .14, YC, zu + 2.0 + 1.35, s * HALF), .05, space=.1)
+        stadtname(H, "{NAME}", "Cinzel", 1.0, "schriftgold", at(x + s * .14, YC, zu + 2.0 + 1.35, s * HALF), .05, breite=16, space=.1)
     for x in BINDER:                                                     # Hallenleuchten
         for y in (31, 39.8, 48.7, 57.6):
             t = math.acos((YC - y) / A)
@@ -351,7 +351,7 @@ def namensschild(H, x, y, rz=0, z=2.6):
     b.add(Netz().rbox((0, 0, 0), (2.6, .05, .46), "schild_blau", .02), T)
     for s in (0, math.pi):
         M = T @ at(0, 0, 0, s) @ at(0, -.027, 0)
-        text(b, "GARE CENTRALE", "BebasNeue", .33, "schild_weiss", M @ at(0, 0, -.115), 0)
+        stadtname(H, "{NAME}", "BebasNeue", .33, "schild_weiss", M @ at(0, 0, -.115), breite=2.4)
     for e in (-1.15, 1.15):
         p = (T @ np.array([e, 0, 0, 1]))[:3]
         b.tube([(p[0], p[1], 0), (p[0], p[1], z + .3)], .035, "bahn_gruen", 12)

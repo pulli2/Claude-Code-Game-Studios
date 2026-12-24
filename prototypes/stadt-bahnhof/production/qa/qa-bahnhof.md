@@ -23,6 +23,8 @@ Stand 24.12.2026, Godot 4.8, Software-Vulkan (kein Grafikchip vorhanden). Bildra
 | 16 | Vertäfelung und Abfallbehälter versperrten die Tür zum Wartesaal | versetzt, Test geht jetzt hinein |
 | 17 | Wandregal der Brasserie steckte in der Wand | vorgezogen |
 | 18 | Test „Einsteigen“ hing von der Uhrzeit des Rechners ab (Éclair fuhr vorher ab) | Züge halten für den Test, zwei Läufe hintereinander gut |
+| 19 | Schriftzug am Haupteingang lag hinter dem Vordach, Name im Streckennetz über einer Linie | Buchstaben stehen auf dem Vordach, Beschriftung versetzt |
+| 20 | Stadtname an mehreren Stellen fest eingetragen | alle Stellen lesen `src/stadt.json` |
 
 ## Tests (headless, `tools/bahntest.gd`)
 | Abschnitt | Ergebnis |

@@ -160,6 +160,12 @@ func _t(s: String, x: float, y: float, size: float, col := WEISS, f: Font = null
 	_c.draw_string(f if f else schmal, Vector2(x, y), s, align, w, maxi(6, int(size)), col)
 
 
+## Wie _t, aber so weit verkleinert, dass der Text in die Breite passt (der Stadtname kann sich ändern).
+func _passt(s: String, x: float, y: float, size: float, breite: float, col := WEISS) -> void:
+	var b := schmal.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(6, int(size))).x
+	_t(s, x, y, size * minf(1.0, breite / maxf(b, 1.0)), col)
+
+
 func _mitte(s: String, y: float, size: float, col := WEISS, f: Font = null) -> void:
 	_t(s, 0, y, size, col, f, HORIZONTAL_ALIGNMENT_CENTER, _c.size.x)
 
@@ -273,7 +279,7 @@ func _automat(w: float, h: float) -> void:
 
 
 func _info(w: float, h: float) -> void:
-	_t("Montreval Central", w * 0.04, h * 0.16, h * 0.15, GELB)
+	_passt(StadtBahnhof.stadt + " Central", w * 0.04, h * 0.16, h * 0.15, w * 0.92, GELB)
 	var l := ort.abfahrten()
 	for i in mini(6, l.size()):
 		var y := h * (0.31 + i * 0.12)
@@ -291,7 +297,7 @@ func _schalter(i: int, w: float, h: float) -> void:
 func _netz(w: float, h: float) -> void:
 	_r(0, 0, w, h, Color(0.90, 0.89, 0.84))
 	var tief := Color(0.03, 0.09, 0.12)
-	_t("Streckennetz", w * 0.03, h * 0.13, h * 0.13, tief)
+	_t("Streckennetz", w * 0.03, h * 0.105, h * 0.085, tief)
 	var m := Vector2(w * 0.47, h * 0.50)
 	for q: Array in [["Nizza", 0.86, 0.90, Color(0.75, 0.30, 0.12), ["Avignon", "Marseille"]], ["Paris", 0.36, 0.16, Color(0.02, 0.42, 0.50), ["Dijon"]], ["Straßburg", 0.88, 0.14, Color(0.80, 0.50, 0.04), ["Belfort", "Colmar"]],
 			["Bordeaux", 0.07, 0.84, Color(0.45, 0.06, 0.10), ["Limoges"]], ["Saint-Malo", 0.05, 0.30, Color(0.10, 0.36, 0.18), ["Tours", "Rennes"]], ["Annecy", 0.92, 0.52, Color(0.12, 0.20, 0.45), ["Lac-Bleu", "Genf"]]]:
@@ -311,7 +317,7 @@ func _netz(w: float, h: float) -> void:
 		_t(q[0], e.x - w * 0.05, e.y - h * 0.045, h * 0.075, tief)
 	_c.draw_circle(m, h * 0.05, tief)
 	_c.draw_circle(m, h * 0.03, Color.WHITE)
-	_t("Montreval", m.x + h * 0.06, m.y + h * 0.085, h * 0.10, tief)
+	_t(StadtBahnhof.stadt, m.x - h * 0.19, m.y + h * 0.27, h * 0.075 * minf(1.0, 14.0 / maxi(StadtBahnhof.stadt.length(), 1)), tief, null, HORIZONTAL_ALIGNMENT_CENTER, h * 0.38)
 
 
 func _im_zug(z: BahnZug, w: float, h: float) -> void:
@@ -325,7 +331,7 @@ func _im_zug(z: BahnZug, w: float, h: float) -> void:
 	if z.stand == BahnZug.Lage.STEHT:
 		_t("Abfahrt " + ort.zeit_text(z.plan), w * 0.03, h * 0.72, h * 0.16, GRUEN)
 	else:
-		_t("Nächster Halt  Montreval", w * 0.03, h * 0.72, h * 0.16, WEISS)
+		_passt("Nächster Halt  " + StadtBahnhof.stadt, w * 0.03, h * 0.72, h * 0.16, w * 0.94, WEISS)
 	_t("%d km/h" % roundi(absf(z.v) * 3.6), w * 0.03, h * 0.93, h * 0.15, GRAU)
 
 

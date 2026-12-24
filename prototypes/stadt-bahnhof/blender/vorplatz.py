@@ -229,7 +229,7 @@ def stadtplan(H, x, y, rz):
     for r in (0, math.pi):
         M = T @ at(0, 0, 0, r)
         b.add(Netz().rbox((0, -.083, 1.18), (1.26, .012, 1.36), "schild_weiss", .004, 1), M)
-        text(b, "MONTREVAL", "BebasNeue", .17, "schriftgold", M @ at(-.62, -.084, 1.97), .004, "l")
+        stadtname(H, "{NAME}", "BebasNeue", .17, "schriftgold", M @ at(-.62, -.084, 1.97), .004, "l", 1.24)
         rr = np.random.default_rng(3)                                    # Plan: Baufelder, Park, Fluss, Gleise
         for i in range(9):
             for j in range(8):

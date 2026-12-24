@@ -1,4 +1,4 @@
-# Bahnhof Montreval Central
+# Bahnhof Sunrock City Central
 
 Quelltext des Bahnhofs der neuen Stadt (Godot 4.8). Die Ordner gehören an dieselbe Stelle im Stadt-Projekt.
 Modelle, Bilder und Texturen liegen wegen ihrer Größe nicht im Repository, sondern im Paket `bahnhof.zip` in der Projektablage unter `stadt/bahnhof/`.

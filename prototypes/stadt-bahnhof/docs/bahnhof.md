@@ -1,4 +1,4 @@
-# Bahnhof Montreval Central
+# Bahnhof Sunrock City Central
 
 Start: `src/bahnhof.tscn` in Godot 4.8 öffnen und F6 drücken. Es werden keine vorhandenen Dateien verändert.
 Beim ersten Öffnen importiert Godot die neuen Dateien, das dauert einige Minuten.
@@ -30,6 +30,9 @@ Beim ersten Öffnen importiert Godot die neuen Dateien, das dauert einige Minute
 | Selbst fahren | Im Führerstand auf den Fahrersitz, E. W mehr Kraft, S bremsen, Leertaste Schnellbremsung |
 | Im Führerstand | O Türen, R Richtung, F Pfeife oder Horn, L Licht, C Außenansicht, T Fahrplan fährt weiter, H Hilfe |
 
+## Stadtname
+Der Name steht nur in `src/stadt.json`. Schilder, Fassade, Anzeigen und Meldungen lesen ihn beim Start. Lange Namen werden verkleinert, bis sie auf das Schild passen.
+
 ## Prüfen
 `godot --headless --fixed-fps 60 -s tools/bahntest.gd -- <abschnitt>` mit wege, bedienen, zug, fahren, umlauf oder sitze.
 Prüfbilder: `tools/bahnbild.gd` (feste Punkte) und `tools/zugfahrt.gd` (aus den Zügen). Last: `tools/bahnlast.gd`.
@@ -54,6 +57,7 @@ Ergebnisse: `production/qa/qa-bahnhof.md`.
 | Shader bahn* und zuglack | src/shaders | eigene Arbeit |
 | Klänge | zur Laufzeit erzeugt, src/bahn_klang.gd | eigene Arbeit |
 | Bäume und Sträucher | aus dem Stadt-Projekt | siehe docs/pflanzen.md |
+| assets/schrift/Cinzel.ttf | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 |
 | Schriften, Möbel, Autos, Hausfassaden, übrige Texturen | aus dem Stadt-Projekt | siehe docs/assets.md |
 
-Bahngesellschaft, Zugnamen und der Ort Montreval Central sind erfunden.
+Bahngesellschaft, Zugnamen und die Stadt sind erfunden.

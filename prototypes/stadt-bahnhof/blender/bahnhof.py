@@ -1072,6 +1072,10 @@ def vordach(H):
         z = z0 + (z1 - z0) * k / 5
         b.rbox(((x0 + x1) / 2, y, z + .06), (x1 - x0 + .1, .05, .06), m, .01, 1)
     b.rbox((0, y0 - .02, z1), (x1 - x0 + .16, .07, .26), m, .02, 2)
+    b.rbox((0, y0, z1 + .27), (14.2, .10, .05), m, .01, 1)                # Schiene mit frei stehenden Buchstaben: Name der Stadt
+    for i in range(15):
+        b.rbox((-7 + i, y0, z1 + .19), (.05, .06, .16), m, .008, 1)
+    stadtname(H, "{NAME}", "Cinzel", 1.25, "schriftgold", at(0, y0 - .05, z1 + .295), .10, breite=13.8, space=.12)
     for i in range(56):                                                  # Zierkante
         b.rbox((x0 + .25 + i * .5, y0 - .02, z1 - .20), (.22, .02, .20), m, .02, 2)
     for i in range(n):

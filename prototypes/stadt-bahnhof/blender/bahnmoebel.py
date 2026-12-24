@@ -64,6 +64,12 @@ class Gruppe(Bau):
                 H.extra.setdefault(k, []).append(q)
 
 
+def stadtname(H, vorlage, font, size, mat, T, tief=.0, align="c", breite=9.0, space=0.0):
+    """Schriftzug mit dem Stadtnamen. Der Text entsteht erst in Godot aus src/stadt.json, {name} steht für den Namen."""
+    M = np.asarray(T, float)
+    merke(H, "namen", t=vorlage, font=font, size=size, mat=mat, tief=tief, align=align, breite=breite, space=space, m=[round(float(v), 4) for v in M[:3, :].T.reshape(-1)])
+
+
 def merke(H, art, **kw):
     """Eintrag für Godot (Sitz, Rampe, Rolltreppe, Uhr …). p/q Punkte, dreh Grad."""
     for k in ("p", "q"):

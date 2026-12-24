@@ -38,6 +38,8 @@ func load_from(place: StadtOrt, file: String) -> void:
 			_fest(n as MeshInstance3D, k)
 	_solid()
 	_stacks()
+	for n: Dictionary in data.get("namen", []):
+		_name(n)
 	for t: Dictionary in data.teile:
 		_part(t)
 	for l: Array in data.lampen:
@@ -122,6 +124,31 @@ func add_box(p: Vector3, size: Vector3, b := Basis.IDENTITY) -> void:
 func ramp(a: Vector3, b: Vector3, width: float) -> void:
 	var t := slope(a, b)
 	add_box((a + b) / 2.0 - t.y * 0.1, Vector3(width, 0.2, a.distance_to(b) + 0.02), t)
+
+
+## Schriftzug mit dem Stadtnamen (src/stadt.json); wird bei langen Namen verkleinert, damit er auf das Schild passt.
+func _name(n: Dictionary) -> void:
+	const PX := 72
+	var f := FontVariation.new()
+	f.base_font = load("res://assets/schrift/%s.ttf" % n.font)
+	f.spacing_glyph = roundi(float(n.space) / float(n.size) * PX)
+	var t := TextMesh.new()
+	t.text = String(n.t).replace("{NAME}", StadtBahnhof.stadt.to_upper())
+	t.font = f
+	t.font_size = PX
+	t.pixel_size = float(n.size) / PX
+	t.depth = float(n.tief)
+	t.material = BahnMaterial.get_mat(n.mat)
+	var a := t.get_aabb()
+	var k := minf(1.0, float(n.breite) / maxf(a.size.x, 0.01))
+	var x := -a.position.x * k if n.align == "l" else -a.get_center().x * k
+	var m := MeshInstance3D.new()
+	m.name = "stadtname"
+	m.mesh = t
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = clampf(float(n.size) * 400.0, 60.0, 400.0)
+	m.transform = lage(n.m) * Transform3D(Basis.from_scale(Vector3(k, k, 1.0)), Vector3(x, -a.position.y * k + float(n.size) * 0.35 * (1.0 - k), float(n.tief) / 2.0 + 0.001))
+	add_child(m)
 
 
 # --- Gestapelte Netze ------------------------------------------------------------------------------------

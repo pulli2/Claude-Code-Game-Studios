@@ -682,8 +682,9 @@ def stellwerk(H):
     H.wand(x0, y0, zz, x1, y1, zz + .2)
     for e in (-1, 1):
         q = Netz().rbox((0, 0, 0), (3.4, .05, .52), "schild_blau", .01, 1)
-        text(q, "MONTREVAL-SUD", "BebasNeue", .34, "schild_weiss", at(0, -.027, -.115), 0, "c", .03)
-        r.add(q, at(X, Y + e * (d / 2 + .10), zz - .28, 0 if e < 0 else math.pi))
+        S = at(X, Y + e * (d / 2 + .10), zz - .28, 0 if e < 0 else math.pi)
+        stadtname(H, "{NAME} SÜD", "BebasNeue", .34, "schild_weiss", S @ at(0, -.027, -.115), breite=3.2, space=.03)
+        r.add(q, S)
     # Außentreppe
     treppe(H, "stellwerktreppe", at(x1 + .85, y0 - 3.7, ERDE + .02, 0), 1.1, zf - ERDE - .02, .9, .18, .25, "bretter_boden", True, "bretter")
     yy = y0 - 3.7

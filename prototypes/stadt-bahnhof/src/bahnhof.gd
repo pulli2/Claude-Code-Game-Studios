@@ -3,7 +3,7 @@ extends StadtZentrum
 ## Hauptbahnhof der Stadt: Empfangsgebäude, Gleishalle, Güterbereich und acht Gleise mit fahrenden Zügen. Alles Bedienbare
 ## läuft über E. Koordinaten: x Osten, y Norden (Gebäude y 0..20, Gleise y 28..80), z hoch; Bahnsteig und Straße z = 0.
 
-const NAME := "Montreval"
+static var stadt: String = JSON.parse_string(FileAccess.get_file_as_string("res://src/stadt.json")).name ## einzige Quelle des Stadtnamens
 ## Gleis: Titel, Verband, Mitte, hält, erste Abfahrt in Minuten, Zeit im Tunnel, Richtung, Ziele [Nummer, Ziel, über]
 const ZUEGE := {
 	1: ["Regionalzug", ["regio_kopf", "regio_mitte", "-regio_kopf"], true, 2, 35.0, 1, [["RE 4213", "Tours", "Vichy, Bourges"], ["RE 4219", "Lac-Bleu", "Roanne, Annecy"], ["RE 4231", "Nevers", "Moulins"]]],
@@ -140,7 +140,7 @@ func _figur() -> void:
 	spieler.position = v(0.0, -14.0, 0.05)
 	spieler.eye.attributes = _exposure()
 	spieler.eye.far = 6000.0
-	spieler.hud.say("Willkommen am Bahnhof Montreval. H zeigt die Tasten.", 7)
+	spieler.hud.say("Willkommen am Bahnhof %s. H zeigt die Tasten." % stadt, 7)
 
 
 func say(t: String, s := 5.0) -> void:
@@ -193,7 +193,7 @@ func _fuhrpark() -> void:
 	r.haelt = false
 	r.nummer = "RA 7"
 	r.ziel = "Güterbahnhof"
-	r.via = NAME
+	r.via = stadt
 	r.aufstellen(self, 7, ["rangier", "-schuettgut", "schuettgut", "-kessel", "holz"], 62.0)
 	r.schranke = [-187.0, 187.0]
 	r.warte = INF
@@ -293,14 +293,14 @@ func abfahrten() -> Array:
 
 func _an(z: BahnZug) -> void:
 	if an_bord(z):
-		say("%s. Der Zug hält einige Minuten, dann geht es weiter nach %s." % [NAME, z.ziel], 7)
+		say("%s. Der Zug hält einige Minuten, dann geht es weiter nach %s." % [stadt, z.ziel], 7)
 	elif _am_bahnhof():
 		durchsage("Auf Gleis %d steht %s nach %s zur Abfahrt um %s bereit." % [z.gleis, z.nummer, z.ziel, zeit_text(z.plan)])
 
 
 func _ab(z: BahnZug) -> void:
 	if an_bord(z):
-		say("%s nach %s fährt ab. Nächster Halt: %s, nach einer Runde durch die Tunnel." % [z.nummer, z.ziel, NAME], 8)
+		say("%s nach %s fährt ab. Nächster Halt: %s, nach einer Runde durch die Tunnel." % [z.nummer, z.ziel, stadt], 8)
 
 
 func _am_bahnhof() -> bool:
