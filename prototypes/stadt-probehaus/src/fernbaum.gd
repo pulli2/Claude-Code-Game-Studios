@@ -27,7 +27,7 @@ static func netz(nr: int) -> ArrayMesh:
 			st.set_uv(Vector2((k + [0.0, 1.0, 1.0, 0.0][i]) / 3.0, [1.0, 1.0, 0.0, 0.0][i]))
 			st.add_vertex(p)
 	var m := ShaderMaterial.new()
-	m.shader = load("res://src/shaders/fernbaum.gdshader")
+	m.shader = load("res://src/shaders/hofbaum.gdshader")
 	m.set_shader_parameter("t_bild", load("res://assets/textures/fernhaus/baum_%d.png" % nr))
 	st.set_material(m)
 	_netze[nr] = st.commit()

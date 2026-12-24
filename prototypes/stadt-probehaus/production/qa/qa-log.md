@@ -95,6 +95,12 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 84 | Brandwände groß und glatt, Höfe im Zentrum leere Wiesen | Putzreste, Kaminspuren, drei verblasste Reklamen, Hofmauern, Pflaster, Bäume, Schuppen |
 | 85 | Lauftest: vier dünne Gegenstände (Dreikant, drei Materialmuster) fielen durch Tisch und Boden, auch schon im alten Stand | durchgehende Kollisionsprüfung für lose Teile (`src/stockwerke.gd`), danach 0 von 1.200 |
 | 86 | Steinkarten der eigenen Ziegel lagen unkomprimiert mit 2K im Speicher | 1K, sichtbar gleich |
+| 87 | Bänke auf dem Platz: Verbinder und lose Teile des Baukastens schwebten (`modular_street_seating`) | nur die Teile der Lehnenbank werden gesetzt |
+| 88 | Luftansicht (Hinweis Chris): ferne Häuser einfarbige Klötze in gleichen Reihen | Fernmodelle mit gebackener Fassade, Relief und Glas von 19 echten Häusern, 4 Dachformen, Gauben, Schornsteine, drei Höhen, wechselnde Anstriche, geschlossene Blöcke, Bäume (`src/fernhaus.gd`, `src/fernbaum.gd`) |
+| 89 | Ferne Hochhäuser mit weißen Dächern und weißem Band: Dach und ein Geschoss fehlten in der Kopie | Bauteile ergänzt |
+| 90 | Von oben kaum Schatten, weil sie nach 90 m endeten | Schattenweite wächst mit der Höhe der Kamera (`src/zentrum.gd`) |
+| 91 | Kanten in der Ferne unruhig | zusätzlich SMAA |
+| 92 | Häuser direkt am Platz waren hinten offen, von oben sichtbar | Hofseiten ergänzt (`StadtFernhaus.rueckwand`), auch an der Schule |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

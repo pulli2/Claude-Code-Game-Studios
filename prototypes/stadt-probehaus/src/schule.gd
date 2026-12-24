@@ -779,6 +779,7 @@ func _town() -> void:
 					fake[key] = []
 				fake[key].append(f)
 				continue
+			add_child(StadtFernhaus.rueckwand(n, [f], rng))
 			for m: MeshInstance3D in src.find_child("fern_" + n, true, false).get_children():
 				var g := MeshInstance3D.new()
 				g.mesh = m.mesh

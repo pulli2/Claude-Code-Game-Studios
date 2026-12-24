@@ -22,7 +22,7 @@ func _ready() -> void:
 	row._flush()
 	start(0.0, -30.0, 0.05)
 	player.eye.far = 4500.0
-	(find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment.fog_density = 0.0008 # weiter Blick von oben
+	(find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment.fog_density = 0.0006 # weiter Blick von oben
 
 
 func _dress(root: Node3D, playable: bool) -> void:
@@ -120,6 +120,8 @@ func _blocks() -> void:
 						_reklame(reklame, c.x + (x if links else x + w), c.y - side * 16.0, info[n].top * 0.62, minf(8.4, info[n].top * 0.55), Vector3.LEFT if links else Vector3.RIGHT)
 					x += w
 	for n: String in names:
+		if not real[n].is_empty():
+			add_child(StadtFernhaus.rueckwand(n, real[n], rng))
 		for m: MeshInstance3D in src.find_child("fern_" + n, true, false).get_children():
 			for f: Transform3D in real[n]: # einzeln, damit jede Fassade ihre eigene Detailstufe hat
 				var g := MeshInstance3D.new()

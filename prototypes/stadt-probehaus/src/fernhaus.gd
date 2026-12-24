@@ -51,6 +51,14 @@ static func netz(name: String, stufe := 0, fein := true) -> ArrayMesh:
 	return _netze[key]
 
 
+## Nur die Hofseite: schließt die hinten offenen Fassadenhäuser aus fern.glb, sobald man sie von oben sieht.
+static func rueckwand(name: String, orte: Array, rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var key := "rueck|" + name
+	if not _netze.has(key):
+		_netze[key] = StadtFernhaus.new()._rueck(name)
+	return _stapel_aus(_netze[key], orte, rng, true)
+
+
 static func stoff() -> ShaderMaterial:
 	if _stoff == null:
 		_stoff = ShaderMaterial.new()
@@ -85,10 +93,14 @@ static func _stapel(bilder: Array[Image]) -> Texture2DArray:
 
 ## Stapel gleicher Häuser. Jede Instanz bekommt eigene Zufallswerte für Anstrich, Dach und Alterung.
 static func stapel(name: String, stufe: int, fein: bool, orte: Array, rng: RandomNumberGenerator, schatten: bool) -> MultiMeshInstance3D:
+	return _stapel_aus(netz(name, stufe, fein), orte, rng, schatten)
+
+
+static func _stapel_aus(mesh: Mesh, orte: Array, rng: RandomNumberGenerator, schatten: bool) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
-	mm.mesh = netz(name, stufe, fein)
+	mm.mesh = mesh
 	mm.instance_count = orte.size()
 	for i in orte.size():
 		mm.set_instance_transform(i, orte[i])
@@ -139,6 +151,20 @@ func _bau(name: String, stufe: int, fein: bool) -> ArrayMesh:
 		"mansarde": _mansarde(fein)
 		"giebel", "stufen": _giebel(fein)
 		"flach": _flach(fein)
+	st.generate_tangents()
+	st.set_material(stoff())
+	return st.commit()
+
+
+func _rueck(name: String) -> ArrayMesh:
+	h = HAUS[name]
+	nr = HAUS.keys().find(name)
+	w = h.W
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y := D - 0.02
+	_bild([[w, y, 0], [0, y, 0], [0, y, h.top], [w, y, h.top]], 0.0, true)
+	_kachel([_p(0.02, D - 0.45, 0), _p(w - 0.02, D - 0.45, 0), _p(w - 0.02, D - 0.45, h.top), _p(0.02, D - 0.45, h.top)], BRANDWAND) # Innenseite, damit nichts durchscheint
 	st.generate_tangents()
 	st.set_material(stoff())
 	return st.commit()

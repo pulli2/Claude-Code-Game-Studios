@@ -69,8 +69,8 @@ void fragment() {
 		float g = noise(UV * 0.45 + s), k = noise(UV * 1.9 + s.yx);
 		c *= mix(0.72, 1.12, g * 0.65 + k * 0.35);
 		if (UV2.x > 2.5 && UV2.x < 3.5) { // Brandwand: Putzreste und Rußfahnen
-			float p = smoothstep(0.50, 0.56, g * 0.62 + k * 0.38 + (zufall.z - 0.5) * 0.35);
-			c = mix(c, vec3(0.47, 0.43, 0.37) * (0.8 + 0.3 * k), p * 0.85);
+			float p = smoothstep(0.52, 0.66, g * 0.62 + k * 0.38 + (zufall.z - 0.5) * 0.35);
+			c = mix(c, vec3(0.36, 0.31, 0.26) * (0.8 + 0.3 * k), p * 0.7);
 			c *= 1.0 - 0.35 * noise(vec2(UV.x * 1.3 + s.x, UV.y * 0.08));
 		}
 		ALBEDO = c;

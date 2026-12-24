@@ -36,7 +36,8 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
-| `tools/fassaden.gd` | malt die Vorderseiten der fernen Baukörper |
+| `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd` | backen Fassaden und Bäume der Fernansicht, `tools/fernschau.gd` zeigt sie |
+| `src/fernhaus.gd`, `src/fernbaum.gd` | leichte Häuser und Bäume der Stadt in der Ferne |
 | `src/hof.gd` | Hof einrichten: Möbel, Pflanzen, Rasen, Efeu, Licht, Wasser, Feuer |
 | `src/materials.gd` | PBR-Material zu jedem Materialnamen |
 | `src/street.gd` | Straße, Einrichtung, Licht, bewegliche Teile, Abendstimmung (`evening()`) |
