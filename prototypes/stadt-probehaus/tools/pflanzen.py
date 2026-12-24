@@ -14,7 +14,7 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
@@ -30,14 +30,13 @@ LAUB = {
     "hartriegel": dict(set="018", skip=[], tint=(0.36, 0.50, 0.46), size=0.085, n=10, twig=0.28, opposite=True, droop=0.30),
     "lorbeer": dict(set="022", skip=[], tint=(0.52, 0.62, 0.50), size=0.115, n=10, twig=0.26, opposite=False, droop=-0.25),
     "buchs": dict(set="002", skip=[], tint=(0.55, 0.72, 0.56), size=0.070, n=1, twig=0.05, opposite=False, droop=-0.3),
-    "apfel": dict(set="014", skip=[], tint=(0.56, 0.68, 0.72), size=0.085, n=9, twig=0.24, opposite=False, droop=0.30),
-    "kirsche": dict(set="014", skip=[], tint=(0.46, 0.60, 0.52), size=0.125, n=8, twig=0.28, opposite=False, droop=0.75),
-    "orange": dict(set="022", skip=[], tint=(0.44, 0.58, 0.46), size=0.100, n=10, twig=0.22, opposite=False, droop=-0.05),
-    # Nadelzweige: fotografierte Triebe der CC0-Modelle fir_tree_01 und pine_tree_01 (Poly Haven); Punkte = Lage im Bild, Drehung in Grad
-    "fichte": dict(nadel="fir_tree_01", teile=[(0.31, 0.165, 0), (0.563, 0.157, 0), (0.81, 0.195, 0), (0.54, 0.337, 0), (0.485, 0.60, 0), (0.793, 0.645, 0)],
-                   tint=(0.75, 0.90, 0.93), size=0.34, n=4, twig=0.26, opposite=False, droop=0.45, kreuz=0.55),
-    "kiefer": dict(nadel="pine_tree_01", teile=[(0.125, 0.24, 0), (0.79, 0.43, 68)], tint=(0.70, 0.90, 0.92), size=0.24, n=7, twig=0.24, opposite=False, droop=-0.35, kreuz=0.9),
-    "pinie": dict(nadel="pine_tree_01", teile=[(0.125, 0.24, 0), (0.79, 0.43, 68)], tint=(0.76, 0.96, 0.76), size=0.30, n=7, twig=0.22, opposite=False, droop=-0.55, kreuz=0.9),
+    "apfel": dict(locker=True, set="014", skip=[], tint=(0.56, 0.68, 0.72), size=0.085, n=9, twig=0.24, opposite=False, droop=0.30),
+    "kirsche": dict(locker=True, set="014", skip=[], tint=(0.46, 0.60, 0.52), size=0.125, n=8, twig=0.28, opposite=False, droop=0.75),
+    "orange": dict(locker=True, set="022", skip=[], tint=(0.44, 0.58, 0.46), size=0.100, n=10, twig=0.22, opposite=False, droop=-0.05),
+    # Nadeltriebe werden Nadel für Nadel gezeichnet: Nadellänge, Nadelbreite, Nadeln je Trieb, Farbe Ansatz/Spitze (sRGB)
+    "fichte": dict(nadel="trieb", lang=0.019, breit=0.0012, zahl=112, farbe=((52, 82, 44), (122, 158, 82)), size=0.17, n=10, twig=0.30, opposite=False, droop=0.55, kreuz=0.60),
+    "kiefer": dict(nadel="büschel", lang=0.068, breit=0.0013, zahl=64, farbe=((62, 92, 62), (142, 172, 116)), size=0.135, n=10, twig=0.25, opposite=False, droop=-0.45, kreuz=1.0),
+    "pinie": dict(nadel="büschel", lang=0.110, breit=0.0015, zahl=70, farbe=((62, 98, 44), (150, 184, 88)), size=0.175, n=10, twig=0.25, opposite=False, droop=-0.60, kreuz=1.0),
     "hainbuche": dict(set="014", skip=[], tint=(0.50, 0.64, 0.60), size=0.075, n=8, twig=0.20, opposite=False, droop=0.2),
 }
 
@@ -84,58 +83,62 @@ def bleed(rgb, mask):
     return rgb[idx[0], idx[1]]
 
 
-def needle_atlas(src, dst, kind):
-    """Nadelzweige aus dem Zweigbild ausschneiden, aufrecht drehen und zu einem eigenen Bild zusammenstellen."""
+def needle_atlas(dst, kind):
+    """Zeichnet sechs Triebe mit einzelnen Nadeln (Farbe mit Alpha, Normalen) in ein Bild, 3 x 2 Felder."""
     o = LAUB[kind]
-    path = os.path.join(src, "nadel", o["nadel"] + "_twig_%s_2k.png")
-    rgb = np.asarray(Image.open(path % "diff").convert("RGB"))
-    mask = np.asarray(Image.open(path % "alpha").convert("L"))
-    nor = np.asarray(Image.open(path % "nor_gl").convert("RGB"))
-    lab, _ = ndimage.label(ndimage.binary_dilation(mask > 60, iterations=4))
-    boxes = ndimage.find_objects(lab)
-    H, W = mask.shape
-    crops = []
-    for x, y, turn in o["teile"]:
-        near = lab[int(y * H) - 60:int(y * H) + 60, int(x * W) - 60:int(x * W) + 60]
-        i = int(np.bincount(near[near > 0]).argmax())
-        ys, xs = boxes[i - 1]
-        ok = lab[ys, xs] == i
-        a = np.where(ok, mask[ys, xs], 0).astype(np.uint8)
-        c = np.clip(bleed(rgb[ys, xs], ok & (a > 200)).astype(np.float32) * np.array(o["tint"], np.float32), 0, 255).astype(np.uint8)
-        im = Image.fromarray(np.dstack([c, a]), "RGBA")
-        n = nor[ys, xs].astype(np.float32) / 127.5 - 1
-        if turn:
-            t = math.radians(turn)
-            n = np.dstack([n[..., 0] * math.cos(t) - n[..., 1] * math.sin(t), n[..., 0] * math.sin(t) + n[..., 1] * math.cos(t), n[..., 2]])
-        nm = Image.fromarray(np.dstack([((n + 1) * 127.5).clip(0, 255).astype(np.uint8), a]), "RGBA")
-        if turn:
-            im, nm = (q.rotate(turn, Image.BICUBIC, expand=True) for q in (im, nm))
-            box = im.getchannel("A").point(lambda v: 255 * (v > 60)).getbbox()
-            im, nm = im.crop(box), nm.crop(box)
-        crops.append((im, nm))
-    wide, x, y, row, at = 2048, 8, 8, 0, []
-    for im, _ in crops:
-        if x + im.width + 8 > wide:
-            x, y, row = 8, y + row + 16, 0
-        at.append((x, y))
-        x, row = x + im.width + 16, max(row, im.height)
-    used = max(p[0] + im.width for p, (im, _) in zip(at, crops)) + 8
-    W, H = (int(math.ceil(q / 256) * 256) for q in (used, y + row + 8))
-    sheet, norm = Image.new("RGBA", (W, H)), Image.new("RGB", (W, H), (128, 128, 255))
+    r = np.random.default_rng(5)
+    slim = o["nadel"] == "trieb"
+    h, w, up = 1024, 320 if slim else 1024, 2
+    sheet, norm = Image.new("RGBA", (w * 3, h * 2)), Image.new("RGB", (w * 3, h * 2), (128, 128, 255))
+    lo, hi = (np.array(c, float) for c in o["farbe"])
     out = []
-    for p, (im, nm) in zip(at, crops):
-        sheet.paste(im, p)
-        norm.paste(nm.convert("RGB"), p, im.getchannel("A"))
-        a = np.asarray(im.getchannel("A"))
-        foot = np.nonzero(a[-14:-3] > 100)[1]
-        out.append(dict(uv=(p[0] / W, p[1] / H, (p[0] + im.width) / W, (p[1] + im.height) / H), foot=float(foot.mean()) / im.width, aspect=im.width / im.height, img=im))
-    a = np.array(sheet)
-    a[..., :3] = bleed(a[..., :3], a[..., 3] > 128)
-    Image.fromarray(a, "RGBA").save(os.path.join(dst, "laub_%s.png" % kind))
+    for c in range(6):
+        im, nm = Image.new("RGBA", (w * up, h * up)), Image.new("RGB", (w * up, h * up), (128, 128, 255))
+        ink, rel = ImageDraw.Draw(im), ImageDraw.Draw(nm)
+        k = h * up / o["size"] # Pixel je Meter
+        ln, wide = o["lang"] * k, max(3, o["breit"] * k)
+        stem = h * up - 2 - (ln * 0.75 if slim else ln * 1.02)
+        sway = r.uniform(-0.05, 0.05) * h * up
+        axis = lambda t: np.array([w * up / 2 + sway * t * t * (0.5 if slim else 1), h * up - 2 - stem * t])
+        jobs = []
+        for i in range(o["zahl"]):
+            t = (i + r.random()) / o["zahl"]
+            if not slim:
+                t = 1 - 0.80 * (1 - t) ** 1.25
+            open_ = math.radians(r.normal(56, 9) if slim else r.normal(58 - 34 * max(0, t - 0.4) / 0.6, 13))
+            side = 1 if i % 2 else -1
+            if t > (0.975 if slim else 0.93):
+                side, open_ = r.choice((-1, 1)), abs(r.normal(0, 0.5))
+            jobs.append((r.random(), t, side * open_ * (1 if r.random() < 0.8 else r.random()), ln * r.uniform(0.75, 1.05) * (min(1, 0.55 + 4 * (1 - t)) if slim else 1)))
+        dark = tuple(int(q) for q in (74, 58, 40))
+        half = len(jobs) // 2
+        for j, (depth, t, a, L) in enumerate(sorted(jobs)):
+            if j == half: # Achse liegt zwischen den hinteren und vorderen Nadeln
+                line = [tuple(axis(q)) for q in np.linspace(0, 1, 12)]
+                ink.line(line, fill=dark + (255,), width=int(0.0030 * k), joint="curve")
+            p = axis(t)
+            bend = r.normal(0, 0.10)
+            pts = [p]
+            for q in range(5):
+                b = a + bend * q / 4 * (1 if slim else 2.2)
+                pts.append(pts[-1] + np.array([math.sin(b), -math.cos(b)]) * L / 5)
+            tone = (0.55 + 0.50 * depth) * r.uniform(0.85, 1.12)
+            dry = r.random() < 0.035
+            n = np.array([math.cos(a), math.sin(a), 0]) * r.normal(0, 0.45) + [0, 0, 1]
+            n = tuple(int(q) for q in (n / np.linalg.norm(n) * 0.5 + 0.5) * 255)
+            for q in range(5):
+                col = (lo + (hi - lo) * (q + 0.5) / 5) * tone if not dry else np.array([128, 100, 52]) * tone
+                seg = [tuple(pts[q]), tuple(pts[q + 1])]
+                thick = max(2, int(wide * (1.0 if q < 4 else 0.6)))
+                ink.line(seg, fill=tuple(int(min(255, x)) for x in col) + (255,), width=thick)
+                rel.line(seg, fill=n, width=thick)
+        im = Image.fromarray(np.dstack([bleed(np.asarray(im)[..., :3], np.asarray(im)[..., 3] > 0), np.asarray(im)[..., 3]]), "RGBA").resize((w, h), Image.LANCZOS)
+        at = (c % 3 * w, c // 3 * h)
+        sheet.paste(im, at)
+        norm.paste(nm.resize((w, h), Image.LANCZOS), at)
+        out.append(dict(uv=(at[0] / sheet.width, at[1] / sheet.height, (at[0] + w) / sheet.width, (at[1] + h) / sheet.height), foot=0.5, aspect=w / h, img=im, rel=1.0))
+    sheet.save(os.path.join(dst, "laub_%s.png" % kind))
     norm.save(os.path.join(dst, "laub_%s_n.png" % kind))
-    big = max(q["img"].height for q in out)
-    for q in out:
-        q["rel"] = q["img"].height / big
     return out
 
 
@@ -143,7 +146,7 @@ def leaf_atlas(src, dst, kind):
     """Farbe mit Alpha und Normalen speichern; liefert je Blatt Rechteck (u0, v0, u1, v1), Stielfuß und Seitenverhältnis."""
     o = LAUB[kind]
     if "nadel" in o:
-        return needle_atlas(src, dst, kind)
+        return needle_atlas(dst, kind)
     rgb = np.asarray(load_map(src, (o["set"], "Color")).convert("RGB"))
     mask = np.asarray(load_map(src, (o["set"], "Opacity")).convert("L"))
     nor = np.asarray(load_map(src, (o["set"], "NormalGL")).convert("RGB"))
@@ -185,6 +188,10 @@ def twig_leaves(kind, leaves, r):
         a = r.normal(0, 0.22) if end else side * (math.radians(62 - 24 * t) + r.normal(0, 0.16))
         d = np.array([math.sin(a), math.cos(a), -o["droop"] * r.uniform(0.35, 1.25)])
         nor = np.array([-math.sin(a) * 0.1 + r.normal(0, o.get("kreuz", 0.28)), r.normal(0.1, 0.28), 1.0])
+        if o.get("locker"): # Blätter stehen rund um den Zweig statt in einer Ebene, sonst wirkt er wie ein einziges gelapptes Blatt
+            turn, wide = i * 2.4 + r.normal(0, 0.3), math.radians(r.uniform(12, 30) if end else r.uniform(42, 78) - 22 * t)
+            d = np.array([math.sin(wide) * math.cos(turn), math.cos(wide), math.sin(wide) * math.sin(turn) * 0.8 - o["droop"] * r.uniform(0.3, 1.2)])
+            nor = unit(np.array([r.normal(0, 0.55) - 0.35 * d[0], r.normal(0, 0.45), 1.0]))
         s = o["size"] * r.uniform(0.72, 1.08) * (0.80 if end else 1.0) * (0.75 + 0.45 * math.sin(math.pi * min(t, 0.95)))
         out.append((np.array([0.0, t * o["twig"], 0.0]), d, nor, s, r.integers(len(leaves))))
     return out
@@ -200,11 +207,17 @@ def twig_cards(dst, kind, leaves, r):
         card = Image.new("RGBA", (px, px), (0, 0, 0, 0))
         k = px / span
         if "nadel" in o: # gefiederter Nadelzweig mit Lücken, sonst liest er sich von weitem wie ein Laubblatt
-            m, parts = 17, []
+            m, parts = 23 if o["nadel"] == "trieb" else 19, []
             for i in range(m):
                 t = (i + 1) / m
-                a = r.normal(0, 0.10) if i == m - 1 else (1 if i % 2 else -1) * (math.radians(66 - 34 * t) + r.normal(0, 0.12))
-                parts.append((np.array([0.0, t * 0.70 * span, 0.0]), np.array([math.sin(a), math.cos(a), 0.0]), None, span * (0.44 - 0.17 * t) * r.uniform(0.8, 1.1), r.integers(len(leaves))))
+                a = r.normal(0, 0.10) if i == m - 1 else (1 if i % 2 else -1) * (math.radians(64 - 34 * t) + r.normal(0, 0.14))
+                parts.append((np.array([0.0, t * 0.68 * span, 0.0]), np.array([math.sin(a), math.cos(a), 0.0]), None, span * ((0.46 if o["nadel"] == "trieb" else 0.36) - 0.16 * t) * r.uniform(0.7, 1.1), r.integers(len(leaves))))
+        elif o.get("locker"): # vier Triebe, versetzt und gedreht: loses Büschel mit Lücken
+            parts = []
+            for shift, turn, grow in ((0.0, 0.0, 0.92), (0.16, 0.62, 0.74), (0.26, -0.66, 0.70), (0.42, 0.30, 0.60)):
+                ca, sa = math.cos(turn), math.sin(turn)
+                rot = np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])
+                parts += [(rot @ p * grow + [0, shift * o["twig"], 0], rot @ e, q, z * 0.80, i) for p, e, q, z, i in twig_leaves(kind, leaves, r)]
         else:
             parts = twig_leaves(kind, leaves, r) + (twig_leaves(kind, leaves, r) if o["n"] > 1 else [])
         for p, d, nor, s, i in sorted(parts, key=lambda q: q[1][2]):
@@ -219,7 +232,7 @@ def twig_cards(dst, kind, leaves, r):
             m = (B / w * ca, B / w * sa, q["foot"] * B - B / w * (ca * fx + sa * fy),
                  -H / h * sa, H / h * ca, H - H / h * (-sa * fx + ca * fy))
             leaf = q["img"].transform((px, px), Image.AFFINE, m, Image.BICUBIC)
-            tone = r.uniform(0.78, 1.08)
+            tone = r.uniform(0.48, 1.12) if o.get("locker") else r.uniform(0.78, 1.08)
             leaf = Image.merge("RGBA", [b.point(lambda x: min(255, int(x * tone))) for b in leaf.split()[:3]] + [leaf.split()[3]])
             card.alpha_composite(leaf)
         sheet.paste(card, (c % 2 * px, c // 2 * px))
@@ -588,7 +601,8 @@ def crown_normals(at, geo, o):
     k = np.array([o["r"], o["r"], 0.55 * (o["h"] - o["base"])])
     out = unit((at - mid) / k ** 2)
     geo = geo * np.where(np.sum(geo * (out + UP * 0.4), 1, keepdims=True) < 0, -1, 1)
-    return unit(out * 0.62 + unit(geo) * 0.48 + UP * 0.12)
+    own = 0.80 if "nadel" in LAUB[o["laub"]] or LAUB[o["laub"]].get("locker") else 0.48 # Eigenneigung der Blätter
+    return unit(out * 0.62 + unit(geo) * own + UP * 0.12)
 
 
 def foliage(o, kind, leaves, span, foot, d, top, r, height, normal):
@@ -618,9 +632,10 @@ def foliage(o, kind, leaves, span, foot, d, top, r, height, normal):
     F, D, N, S, I, T = (np.concatenate(q) for q in (F, D, N, S, I, T))
     rects = np.array([q["uv"] for q in leaves])
     offs, asp = np.array([q["foot"] for q in leaves]), np.array([q["aspect"] for q in leaves])
-    tone = np.clip(0.5 + r.normal(0, 0.16, len(F)) + (phase[T] - 0.5) * 0.4, 0, 1)
+    loose = L.get("locker") or "nadel" in L
+    tone = np.clip(0.5 + r.normal(0, 0.26 if loose else 0.16, len(F)) + (phase[T] - 0.5) * 0.4, 0, 1)
     wind = np.clip((foot[:, 2] / height) ** 2 * 0.35 + 0.35, 0, 1)
-    col = np.c_[np.clip(ao[T] * r.uniform(0.86, 1.08, len(F)), 0, 1), tone, np.clip(wind[T] + 0.2, 0, 1), phase[T]]
+    col = np.c_[np.clip(ao[T] * r.uniform(0.60 if L.get("locker") else 0.86, 1.08, len(F)), 0, 1), tone, np.clip(wind[T] + 0.2, 0, 1), phase[T]]
     net0 = Netz()
     quads(net0, F, D, N, S, rects[I], offs[I], asp[I], normal(F, unit(N)), col, r.uniform(0.0, 0.45, len(F)), r.random(len(F)) < 0.5)
     # Zweigstiele
@@ -641,7 +656,7 @@ def foliage(o, kind, leaves, span, foot, d, top, r, height, normal):
         at = np.sort(r.permutation(len(foot))[:int(len(foot) * keep)])
         net = Netz()
         c = np.c_[ao, np.clip(0.5 + (phase - 0.5) * 0.7, 0, 1), wind, phase][at]
-        c[:, 0] *= 1.0 if nr == 0 else 0.82 # fern fehlt der Schattenwurf im Inneren
+        c[:, 0] *= (1.0 if nr == 0 else 0.82) * (0.70 if "nadel" in L else 1.0) # fern fehlt der Schattenwurf im Inneren
         tilt = top[at] + r.normal(0, 0.30, (len(at), 3))
         quads(net, foot[at] - d[at] * span * (grow - 1) * 0.5, d[at] - top[at] * 0.15, tilt, span * scale[at] * grow, cell[r.integers(4, size=len(at))],
               np.full(len(at), 0.5), np.ones(len(at)), normal(foot[at] + d[at] * 0.2, unit(tilt)), c, np.full(len(at), 0.22), np.ones(len(at), bool) if nr == 0 else r.random(len(at)) < 0.5)

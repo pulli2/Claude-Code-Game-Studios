@@ -292,7 +292,13 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | pflanzen/laub_*.png (2K) | https://ambientcg.com: LeafSet002, 004, 009, 010, 014, 018, 022, 024 | CC0 |
 | pflanzen/bark_brown_01_*, bark_brown_02_*, sakura_bark_* (2K) | https://polyhaven.com/a/bark_brown_01, https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/sakura_bark | CC0 |
 | pflanzen/pine_bark_*, japanese_cedar_bark_*, palm_tree_bark_* (2K, letztere bearbeitet) | https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/japanese_cedar_bark, https://polyhaven.com/a/palm_tree_bark | CC0 |
-| pflanzen/laub_fichte, laub_kiefer, laub_pinie | Zweigbilder aus https://polyhaven.com/a/fir_tree_01 und https://polyhaven.com/a/pine_tree_01 | CC0 |
+| pflanzen/laub_fichte, laub_kiefer, laub_pinie | eigene, gerechnete Texturen | eigenes Werk |
+| pflanzen/farn_*, loewenzahn_*, scharbockskraut_*, ampfer | Poly Haven: fern_02, dandelion_01, celandine_01, weed_plant_02 (https://polyhaven.com/a/<name>) | CC0 |
+| pflanzen/klein_ast_*, klein_rinde_*, klein_kiesel_*, klein_muschel | Poly Haven: dry_branches_medium_01, bark_debris_01, namaqualand_stones_01, lambis_shell | CC0 |
+| pflanzen/fels_stumpf, fels_treibholz, fels_laterne | Poly Haven: tree_stump_01, dead_quiver_branch_01, street_lamp_01 | CC0 |
+| boden/pflaster, rinne, bordstein | Poly Haven: pavement_03, cobblestone_floor_04, concrete_pavement_02 | CC0 |
+| boden/sand, sand_nass, sand_rippel | Poly Haven: dense_sand, damp_beach_sand, aerial_beach_01 | CC0 |
+| boden/wiese, erde, kies, waldboden, nadelstreu | Poly Haven: leafy_grass, gravelly_sand, stadium_limestone_gravel_floor, forest_leaves_02, forest_leaves_04 | CC0 |
 | pflanzen/laub_palme, zweig_palme, laub_agave, frucht | eigene Arbeit, `tools/pflanzen_strand.py`, `tools/pflanzen.py` | eigen |
 | pflanzen/fels_findling_a, _b, _c | https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_02, https://polyhaven.com/a/namaqualand_boulder_03 | CC0 |
 | pflanzen/fels_block_a, _b, fels_wand | https://polyhaven.com/a/namaqualand_boulder_05, https://polyhaven.com/a/namaqualand_boulder_06, https://polyhaven.com/a/namaqualand_cliff_02 | CC0 |

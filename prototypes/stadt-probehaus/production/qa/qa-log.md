@@ -114,6 +114,10 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 103 | `main` brauchte beim Prüfen mehr als 16 GB | Rauheitskarten der Scans auf 2K, Texturen jetzt 3,3 GB |
 | 104 | 33 neue Modelle für Strand bis Wald einzeln und in fünf Schaubildern geprüft | Befunde und Behebung in `docs/pflanzen.md`, Bilder `evidence/zone_*.jpg` |
 | 105 | Pinien: ein Ast als gerader Kegel quer in der Krone, versetzte Aststümpfe. Ursache: der Stamm wurde nach Höhe neu geteilt, der Leittrieb läuft oben aber waagerecht. Auch Apfel, Orange und die Stadtbäume linde_strasse_a, ahorn_strasse_b, buche_park_a betroffen | Nur noch der Stammfuß wird neu geteilt, sieben Modelle neu erzeugt. Alle sieben einzeln und vier Gegenden neu gerendert: behoben |
+| 106 | Chris: Wege, Gras und Strand ohne Details. Weg einfarbig, Gras nur Bild, Wasser flach, Uferlinie gerade | Pflaster mit Rinne und Randsteinen, Gras aus Halmen, Brandung mit Schaum und nassem Sand, geschwungenes Ufer; Vergleich in `evidence/zone_*_vergleich.jpg` |
+| 107 | Obst- und Nadelbäume mit Blättern wie Ahorn oder Eiche | Zweige neu aufgebaut, Nadeln einzeln gezeichnet |
+| 108 | Schwarzer Punkt auf dem Meer nahe dem Horizont | Rückseiten der Wellen werden nicht mehr gezeichnet, fünf Kontrollbilder ohne Punkt |
+| 109 | Waldboden orange, Moosfelsen gelb | Farbsättigung gesenkt |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 

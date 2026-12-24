@@ -27,6 +27,19 @@ FELSEN = {
     "fels_moos_b": ("rock_moss_set_01", 2.6, 0.22, (11000, 2400, 450), "rock02", "fels_moos"),
     "fels_moos_c": ("rock_moss_set_01", 1.9, 0.16, (11000, 2400, 450), "rock04", "fels_moos"),
     "fels_moos_d": ("rock_moss_set_01", 2.8, 0.30, (16000, 2600, 450), "rock05", "fels_moos"),
+    # Kleinzeug am Boden: Totholz, Rinde, Kiesel, Muschel
+    "klein_ast_a": ("dry_branches_medium_01", 1.30, 0.06, (3000, 700, 120), "medium_01_a", "totholz"),
+    "klein_ast_b": ("dry_branches_medium_01", 1.05, 0.10, (2600, 600, 110), "medium_01_b", "totholz"),
+    "klein_ast_c": ("dry_branches_medium_01", 0.80, 0.10, (2600, 600, 110), "medium_01_c", "totholz"),
+    "klein_rinde_a": ("bark_debris_01", 0.42, 0.15, (1500, 350, 80), "debris_01_a", "rindenstueck"),
+    "klein_rinde_b": ("bark_debris_01", 0.48, 0.15, (1500, 350, 80), "debris_01_b", "rindenstueck"),
+    "klein_kiesel_a": ("namaqualand_stones_01", 0.09, 0.25, (600, 160, 40), "stones_01_a", "kiesel"),
+    "klein_kiesel_b": ("namaqualand_stones_01", 0.16, 0.25, (700, 180, 40), "stones_01_b", "kiesel"),
+    "klein_kiesel_c": ("namaqualand_stones_01", 0.12, 0.25, (600, 160, 40), "stones_01_d", "kiesel"),
+    "klein_muschel": ("lambis_shell", 0.14, 0.18, (2500, 600, 100), "", "muschel"),
+    "fels_stumpf": ("tree_stump_01", 1.35, 0.06, (12000, 2400, 450), "", "baumstumpf"),
+    "fels_treibholz": ("dead_quiver_branch_01", 2.6, 0.12, (9000, 2000, 350), "", "treibholz"),
+    "fels_laterne": ("street_lamp_01", 0.72, 0.0, (16000, 5000, 900), "", "laterne"),
 }
 
 
@@ -44,6 +57,20 @@ def mesh_net(ob, zero):
     net = Netz()
     net.add(uniq[:, :3], uniq[:, 3:6], uniq[:, 6:], np.tile([1, 0.5, 0, 0], (len(uniq), 1)), inv.ravel()[loops])
     return net
+
+
+def reduced(ob, t):
+    """Kopie des Netzes mit höchstens t Dreiecken."""
+    now = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    dup = ob.copy(); dup.data = ob.data.copy(); bpy.context.collection.objects.link(dup)
+    if now > t:
+        m = dup.modifiers.new("d", "DECIMATE"); m.ratio = t / now; m.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = dup
+        bpy.ops.object.select_all(action="DESELECT"); dup.select_set(True)
+        bpy.ops.object.modifier_apply(modifier="d")
+    for p in dup.data.polygons:
+        p.use_smooth = True
+    return dup
 
 
 def main(src, dst, *names):
@@ -70,16 +97,7 @@ def main(src, dst, *names):
         zero = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] + sink * (hi[2] - lo[2])])
         lods = []
         for i, t in enumerate(tris):
-            now = sum(len(p.vertices) - 2 for p in ob.data.polygons)
-            dup = ob.copy(); dup.data = ob.data.copy(); bpy.context.collection.objects.link(dup)
-            if now > t:
-                m = dup.modifiers.new("d", "DECIMATE"); m.ratio = t / now; m.use_collapse_triangulate = True
-                bpy.context.view_layer.objects.active = dup
-                bpy.ops.object.select_all(action="DESELECT"); dup.select_set(True)
-                bpy.ops.object.modifier_apply(modifier="d")
-            for p in dup.data.polygons:
-                p.use_smooth = True
-            lods.append(("LOD%d" % i, [("fels_" + look, mesh_net(dup, zero))]))
+            lods.append(("LOD%d" % i, [("fels_" + look, mesh_net(reduced(ob, t), zero))]))
         save_glb(os.path.join(dst, name + ".glb"), lods)
         tex = os.path.join(src, model, "textures")
         for a, b in (("diff", "diff"), ("nor_gl", "nor"), ("arm", "arm")):
