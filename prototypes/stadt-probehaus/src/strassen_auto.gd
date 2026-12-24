@@ -22,6 +22,7 @@ var _radius := 0.31
 
 func _init(modell: String, farbe: int, faehrt := false) -> void:
 	var b := bauteile(modell)
+	_modell = modell
 	laenge = b.masse.z
 	breite = b.masse.x
 	hoehe = b.masse.y
@@ -54,6 +55,82 @@ func _teil(netz: Mesh, von: float, bis: float) -> MeshInstance3D:
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(m)
 	return m
+
+
+## Lage der Leuchten je Modell: vorn und hinten [halber Abstand, Höhe, Abstand von der Mitte], Vorderseite bei -z
+const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 3.26], [0.86, 1.05, 3.43]]}
+static var _schein := {}
+var _modell := ""
+var _lichter: Node3D
+
+
+## Scheinwerfer und Rücklichter; licht(true) schaltet sie ein.
+func beleuchten() -> void:
+	_lichter = Node3D.new()
+	_lichter.visible = false
+	add_child(_lichter)
+	var l: Array = LEUCHTEN[_modell]
+	for s: float in [-1.0, 1.0]:
+		_fleck(Vector3(s * l[0][0], l[0][1], -l[0][2] - 0.02), 0.52, "weiss")
+		_fleck(Vector3(s * l[1][0], l[1][1], l[1][2] + 0.02), 0.34, "rot")
+	var k := SpotLight3D.new() # ein Kegel für beide Scheinwerfer
+	k.position = Vector3(0, l[0][1], -l[0][2] - 0.15)
+	k.rotation.x = deg_to_rad(-4.5)
+	k.spot_angle = 34.0
+	k.spot_angle_attenuation = 1.6
+	k.spot_range = 30.0
+	k.light_energy = 9.0
+	k.light_color = Color(1.0, 0.93, 0.80)
+	k.light_size = 0.15
+	k.distance_fade_enabled = true
+	k.distance_fade_begin = 75.0
+	k.distance_fade_length = 25.0
+	_lichter.add_child(k)
+	var r := OmniLight3D.new()
+	r.position = Vector3(0, 0.6, l[1][2] + 0.35)
+	r.light_color = Color(1.0, 0.06, 0.03)
+	r.light_energy = 0.8
+	r.omni_range = 3.2
+	r.distance_fade_enabled = true
+	r.distance_fade_begin = 50.0
+	_lichter.add_child(r)
+
+
+func licht(an: bool) -> void:
+	if _lichter:
+		_lichter.visible = an
+
+
+## Heller Lichtpunkt, der immer zur Kamera zeigt.
+func _fleck(ort: Vector3, groesse: float, art: String) -> void:
+	if not _schein.has(art):
+		var g := GradientTexture2D.new()
+		g.width = 64
+		g.height = 64
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.gradient = Gradient.new()
+		g.gradient.offsets = PackedFloat32Array([0.0, 0.16, 0.36, 1.0])
+		g.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(0.12, 0.12, 0.12), Color.BLACK])
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_texture = g
+		m.albedo_color = Color(5.0, 4.6, 3.9) if art == "weiss" else Color(3.2, 0.12, 0.06)
+		m.disable_receive_shadows = true
+		_schein[art] = m
+	var f := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * groesse
+	f.mesh = q
+	f.material_override = _schein[art]
+	f.position = ort
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.visibility_range_end = 700.0
+	_lichter.add_child(f)
 
 
 ## Dreht die Räder um den gefahrenen Weg.

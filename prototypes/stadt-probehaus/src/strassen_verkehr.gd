@@ -8,6 +8,7 @@ const LUECKE := 2.5 ## Abstand im Stand
 var wege := [] ## {punkte, laenge (aufsummiert), tempo, halt, vorrang}
 var wagen := [] ## {node, weg, s, v, ziel, frei}
 var spieler: Node3D
+var fussgaenger: Array[Node3D] = [] ## auch vor diesen Figuren wird gebremst
 var _koerper: Array[AnimatableBody3D] = []
 var _takt := 0
 var _knoten := {} ## Feld -> Wagen, für die Suche nach dem Vordermann
@@ -99,6 +100,16 @@ func _physics_process(dt: float) -> void:
 				vorn = voraus - a.laenge * 0.5 - 0.6
 				vv = 0.0
 			da.append([d.length_squared(), a])
+		if (n + _takt) % 3 == 0:
+			w.mensch = 1000.0
+			for m in fussgaenger:
+				var e := m.position - a.position
+				var weit := e.dot(-a.basis.z) - a.laenge * 0.5
+				if weit > 0.0 and weit < 35.0 and absf(e.dot(a.basis.x)) < a.breite * 0.5 + 1.7:
+					w.mensch = minf(w.mensch, weit - 1.6)
+		if w.get("mensch", 1000.0) < vorn:
+			vorn = maxf(w.mensch, 0.1)
+			vv = 0.0
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)

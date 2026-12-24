@@ -548,6 +548,16 @@ static func abend(ja: bool) -> void:
 	StadtFernhaus.abend(ja)
 
 
+## Stufenlose Dämmerung für alle Fenster: wert 0 = Tag, 1 = Nacht; ton färbt den gespiegelten Himmel (src/tageszeit.gd).
+static func daemmerung(wert: float, ton: Color) -> void:
+	for n: String in T:
+		if T[n].has("raum") or T[n].has("scheibe"):
+			var m := get_mat(n) as ShaderMaterial
+			m.set_shader_parameter("abend", wert)
+			m.set_shader_parameter("himmel_ton", Vector3(ton.r, ton.g, ton.b))
+	StadtFernhaus.daemmerung(wert)
+
+
 ## Unterputz und Ziegel in den Bruchstellen.
 static func _kern(c: Dictionary) -> ShaderMaterial:
 	var m := _pbr("kern", c)

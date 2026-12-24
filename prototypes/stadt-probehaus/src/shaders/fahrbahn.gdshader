@@ -6,7 +6,9 @@ uniform sampler2D t_alt : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D t_alt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_riss : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_riss_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float naesse = 0.0; // 0 trocken, 1 nach starkem Regen
 varying vec3 world;
+#include "res://src/shaders/naesse.gdshaderinc"
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -76,9 +78,15 @@ void fragment() {
 	float rand = smoothstep(0.25, 1.0, COLOR.b * (0.55 + 0.9 * n3));
 	c = mix(c, vec3(0.155, 0.135, 0.105) * (0.7 + 0.6 * n3), rand * 0.62);
 	rough = mix(rough, 0.97, rand);
+	// Nässe: dunkler feuchter Belag, in Senken und Spurrinnen stehendes Wasser
+	vec3 pf = n_pfuetze(p, naesse, COLOR.r * 0.9 + 0.5 * COLOR.b, 0.0);
+	c *= mix(1.0, 0.50, pf.x);
+	rough = mix(rough + 0.08 * far, 0.34, pf.x * 0.85);
+	rough = mix(max(rough, mix(0.35, 0.22, pf.x)), 0.03, pf.y);
+	nm = mix(nm, vec3(0.5, 0.5, 1.0), pf.y * 0.97);
 	ALBEDO = c;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = mix(0.95, 0.15, far);
-	ROUGHNESS = clamp(rough + 0.08 * far, 0.35, 1.0);
-	SPECULAR = 0.42;
+	ROUGHNESS = clamp(rough, 0.03, 1.0);
+	SPECULAR = mix(0.42, 0.55, pf.y);
 }

@@ -49,7 +49,7 @@ void fragment() {
 		NORMAL_MAP_DEPTH = 1.0;
 		ROUGHNESS = mix(0.86, 0.10, f.b);
 		SPECULAR = mix(0.35, 0.75, f.b);
-		EMISSION = f.b * abend * step(0.58, z) * mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.84, 0.62), fract(z * 13.0)) * (0.35 + 0.9 * fract(z * 29.0)) * 1.4;
+		EMISSION = f.b * smoothstep(0.0, 0.08, abend * 1.08 - fract(z * 57.0)) * step(0.55, z) * mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.84, 0.62), fract(z * 13.0)) * (0.35 + 0.9 * fract(z * 29.0)) * 1.4;
 	} else {
 		float e = UV2.x;
 		vec3 tint = vec3(1.0);

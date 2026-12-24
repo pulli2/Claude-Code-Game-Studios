@@ -1,0 +1,72 @@
+extends SceneTree
+## Prüfbilder der Musterecke im Zentrum zu festen Uhrzeiten:
+## godot -s tools/musterecke.gd -- <ordner> <kamera:uhrzeit,kamera:uhrzeit> [breite]      z. B. platz:16.5,platz:21
+const CAMS := { # Ort, Ziel, Bildwinkel
+	"platz": [[-5.6, -13.4, 1.7], [3.4, 14.0, 5.2], 74],
+	"allee": [[-34.0, -14.0, 1.7], [4.0, -22.6, 3.2], 66],
+	"allee_ost": [[33.0, -30.9, 1.7], [-12.0, -20.5, 4.0], 66],
+	"zebra": [[-4.2, -31.6, 1.7], [-12.0, -14.0, 2.2], 70],
+	"becken": [[7.0, 1.2, 1.7], [-1.0, 18.0, 1.4], 72],
+	"cafe": [[-7.2, -10.6, 1.65], [-17.0, -2.4, 1.4], 64],
+	"sued": [[-2.0, -30.6, 1.7], [10.0, -52.0, 9.0], 78],
+	"weit": [[0.5, -62.0, 11.0], [0.5, 4.0, 16.0], 74],
+	"schraeg": [[-34.0, -39.0, 9.0], [4.0, -6.0, 5.0], 66],
+	"oben": [[-75.0, -95.0, 62.0], [4.0, -6.0, 4.0], 52],
+	"boden": [[-2.0, -13.0, 1.1], [1.6, -10.4, 0.0], 70],
+	"fahrbahn": [[-12.4, -20.6, 1.1], [8.0, -23.2, 0.5], 62],
+	"leute": [[0.2, -10.6, 1.62], [3.2, -7.4, 1.25], 52],
+	"himmel": [[0.0, -36.0, 1.7], [-60.0, -10.0, 34.0], 78],
+}
+
+
+func _init() -> void:
+	_go.call_deferred()
+
+
+func _go() -> void:
+	var a := OS.get_cmdline_user_args()
+	var w := int(a[2]) if a.size() > 2 else 1280
+	root.size = Vector2i(w, w * 9 / 16)
+	StadtPlatz.ohne = OS.get_environment("OHNE").split(",")
+	var s := (load("res://src/zentrum.tscn") as PackedScene).instantiate() as StadtZentrum
+	root.add_child(s)
+	print("aufgebaut ", Time.get_ticks_msec(), " ms")
+	s.zeit.laeuft = false
+	s.player.process_mode = Node.PROCESS_MODE_DISABLED
+	var cam := Camera3D.new()
+	cam.near = 0.05
+	cam.far = 4500.0
+	root.add_child(cam)
+	cam.make_current()
+	var e: Environment = s.env.environment
+	var aus := OS.get_environment("OFF").split(",")
+	if "gi" in aus: e.sdfgi_enabled = false
+	for auftrag: String in a[1].split(","):
+		var n := auftrag.get_slice(":", 0)
+		var h := float(auftrag.get_slice(":", 1))
+		var c: Array = CAMS[n]
+		s.zeit.stelle(h)
+		cam.fov = c[2]
+		cam.look_at_from_position(s.v(c[0][0], c[0][1], c[0][2]), s.v(c[1][0], c[1][1], c[1][2]))
+		e.tonemap_exposure = s.zeit.belichtung * (float(OS.get_environment("EV")) if OS.get_environment("EV") else 1.0)
+		var gi := e.sdfgi_enabled
+		e.sdfgi_enabled = false
+		await process_frame
+		e.sdfgi_enabled = gi
+		root.size = Vector2i(384, 216) # klein einschwingen lassen (Himmel, GI), dann in voller Größe
+		var t0 := Time.get_ticks_msec()
+		for i in int(OS.get_environment("N")) if OS.get_environment("N") else 24:
+			await process_frame
+			if i < 4: print("Bild ", i, " ", Time.get_ticks_msec() - t0, " ms")
+		var war := [e.ssr_enabled, e.ssil_enabled]
+		e.ssr_enabled = false
+		e.ssil_enabled = false
+		root.size = Vector2i(w, w * 9 / 16)
+		await process_frame
+		e.ssr_enabled = war[0]
+		e.ssil_enabled = war[1]
+		for i in 2: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s_%s%s.png" % [a[0], n, s.zeit.uhr().replace(":", ""), OS.get_environment("TAG")])
+		print("%s %s  %d Dreiecke, %d Aufrufe, %d ms" % [n, s.zeit.uhr(), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Time.get_ticks_msec()])
+	quit()
