@@ -43,6 +43,11 @@ Schilder: `python3 tools/strassenschilder.py`. Danach Test und Prüfbilder:
 **Straße über Gleise:** `balkenbruecke(net, m, achse, s0, s1, a, b, pfeiler, grund, ...)`; `s0` und `s1` sind die Stationen der Widerlager, `a` und `b` die Fahrbahnränder, `pfeiler` die Stationen der Stützen. Die Höhe setzt die Achse.
 **Straße unter Gleisen:** `rahmendecke` für die Platte, `trogwand` für die Rampen.
 
+## Maße für den Anschluss des Bahnhofs
+Angaben aus der Bahnhofsarbeit (Zweig `claude/project-thread-pt2ktg`, `prototypes/stadt-bahnhof`), in Bahnhofskoordinaten (x Osten, y Norden, z hoch):
+- Bahnhofstraße: Fahrbahn y -60 bis -46, Mittellinie y -54,5, Oberfläche z -0,15, gerade von x -330 bis 330. Bei x 0 geht eine 18 m breite Allee nach Süden ab.
+- Brücke über die Gleise am besten bei x 170 oder x -170: Gleise y 26 bis 82, Schienenoberkante z -0,76, Unterkante Brücke ab z 6,8, Stützen nur bei y 38 bis 43 oder y 55 bis 60.
+
 ## Offen
 - Die Bildrate auf einer echten Grafikkarte ist nicht gemessen. Gezeichnet werden je Blick 1,7 bis 11,4 Millionen Dreiecke.
 - Ortsnamen auf den Schildern (Waldsee, Seehafen, Bergdorf, Lindau, Neustadt, A 8) sind Platzhalter, bis die Stadt einen Namen hat. Sie stehen in `strassenschilder.py`.
