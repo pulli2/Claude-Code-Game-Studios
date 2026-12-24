@@ -73,6 +73,7 @@ func _blocks() -> void:
 		fake[n] = []
 	var plates := [[], [], []] # Gehwegplatten, Parks, Hofgärten
 	var used := {}
+	var reklame := 0
 	for t: Array in FAR_TOWERS:
 		used[Vector2i(t[1], t[2])] = true
 	var xs: Array[int] = [-40, 40]
@@ -97,6 +98,8 @@ func _blocks() -> void:
 					pflanze("buche_park_a" if i % 3 else "linde_strasse_b", c.x + rng.randf_range(-30, 30), c.y + rng.randf_range(-19, 19), 0.0, rng.randf() * 360, rng.randf_range(0.8, 1.15))
 				continue
 			plates[2].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+			if near:
+				_yards(c)
 			for side: float in [1.0, -1.0]:
 				var x := -34.0
 				while x < 28.0:
@@ -106,6 +109,10 @@ func _blocks() -> void:
 						break
 					var f := Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, 0)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, 0))
 					(real if near else fake)[n].append(f)
+					if near and info[n].top > 9.0 and (x < -33.9 or x + w > 27.0) and rng.randf() < 0.55: # Giebel zur Querstraße
+						var links := x < -33.9
+						reklame = reklame % 3 + 1
+						_reklame(reklame, c.x + (x if links else x + w), c.y - side * 16.0, info[n].top * 0.62, minf(8.4, info[n].top * 0.55), Vector3.LEFT if links else Vector3.RIGHT)
 					x += w
 	for n: String in names:
 		for m: MeshInstance3D in src.find_child("fern_" + n, true, false).get_children():
@@ -129,6 +136,37 @@ func _blocks() -> void:
 		_instances(m.mesh, plates[i], Transform3D.IDENTITY, 1.0, false)
 	into.free()
 	into = into_was
+
+
+## Höfe im Blockinneren: Mauern zwischen den Grundstücken, Pflaster, Schuppen, Bäume. Streifen y -10..10 zwischen den Hauszeilen.
+func _yards(c: Vector2) -> void:
+	var hof := (load("res://assets/haus/hof.glb") as PackedScene).instantiate() as Node3D
+	_dress(hof, false)
+	box(c.x - 33.6, c.y - 0.12, -0.2, c.x + 33.6, c.y + 0.12, 2.0, "hofmauer", false)
+	box(c.x - 33.6, c.y - 0.17, 2.0, c.x + 33.6, c.y + 0.17, 2.08, "granit", false)
+	var x := -33.6
+	while x < 33.0:
+		var w := rng.randf_range(9.0, 14.0)
+		if x + w > 28.0:
+			w = 33.6 - x
+		for s: float in [1.0, -1.0]:
+			box(c.x + x - 0.12, minf(c.y, c.y + s * 10.0), -0.2, c.x + x + 0.12, maxf(c.y, c.y + s * 10.0), 2.0, "hofmauer", false)
+			box(c.x + x + 0.12, minf(c.y + s * 6.4, c.y + s * 10.0), -0.2, c.x + x + w - 0.12, maxf(c.y + s * 6.4, c.y + s * 10.0), 0.035, "pflaster", false)
+			box(c.x + x + 0.5, minf(c.y + s * 0.15, c.y + s * 1.0), -0.2, c.x + x + w - 0.5, maxf(c.y + s * 0.15, c.y + s * 1.0), 0.05, "erde", false)
+			pflanze(["linde_strasse_a", "ahorn_strasse_a", "linde_strasse_b"][rng.randi() % 3], c.x + x + w * rng.randf_range(0.52, 0.8), c.y + s * 3.8, 0.0, rng.randf() * 360, rng.randf_range(0.7, 1.0))
+			for i in int(w / 1.3):
+				pflanze("lorbeer" if i % 3 else "buchskugel", c.x + x + 0.9 + i * 1.25, c.y + s * 0.6, 0.03, rng.randf() * 360, rng.randf_range(0.55, 0.95))
+			if rng.randf() < 0.6: # Schuppen in der Ecke; steht in hof.glb bei x 0,55..3,55 und y 23,7..26,65
+				for n: String in ["schuppen", "schuppenfenster", "schuppentuer_l", "schuppentuer_r"]:
+					var m := hof.find_child(n, true, false) as MeshInstance3D
+					if m:
+						var g := MeshInstance3D.new()
+						g.mesh = m.mesh
+						var f := Transform3D(Basis.IDENTITY, v(c.x + x + 0.2, c.y - 28.3, 0)) if s < 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + 4.4, c.y + 28.3, 0))
+						g.transform = f * m.transform
+						add_child(g)
+		x += w
+	hof.free()
 
 
 func _instances(mesh: Mesh, at: Array, local: Transform3D, lod: float, shadow: bool) -> void:

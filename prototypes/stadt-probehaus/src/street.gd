@@ -100,6 +100,7 @@ func evening() -> void:
 	e.background_energy_multiplier = 0.55
 	e.fog_light_color = Color(0.16, 0.18, 0.26)
 	sun.visible = false
+	StadtMaterials.abend(true)
 	for p in [[-1.5, -3.05], [17.5, -3.05], [7.0, -15.95], [-20.0, -3.05], [36.0, -3.05]]:
 		var l := OmniLight3D.new()
 		l.position = v(p[0], p[1], 4.15)
@@ -232,7 +233,7 @@ func _dress(root: Node3D, playable: bool) -> void:
 		var glass := false
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
-			if mat and not mat is ShaderMaterial and StadtMaterials.T.has(mat.resource_name):
+			if mat and not mat is ShaderMaterial and StadtMaterials.kennt(mat.resource_name):
 				m.mesh.surface_set_material(i, StadtMaterials.get_mat(mat.resource_name))
 			glass = glass or (mat and mat.resource_name == "glas")
 		var n := String(m.name)
@@ -872,6 +873,19 @@ func _leaks() -> void:
 	for i in 11:
 		_leak(0.7 + i * 1.3, FLOOR[1] - 0.34, r.randf_range(0.6, 1.2), r.randf_range(0.5, 1.0), r)
 		_leak(0.7 + i * 1.3, 13.2, r.randf_range(0.6, 1.2), r.randf_range(0.6, 1.4), r)
+
+
+## Verblasste Wandreklame (tools/werbung.py) auf einer Brandwand; nach = Außenrichtung der Wand.
+func _reklame(nr: int, x: float, y: float, z: float, breit: float, nach: Vector3) -> void:
+	var d := Decal.new()
+	d.texture_albedo = load("res://assets/decals/reklame_%d.png" % nr)
+	d.size = Vector3(breit, 1.0, breit * 2.0 / 3.0)
+	d.transform = Transform3D(Basis(Vector3.UP.cross(nach), nach, Vector3.DOWN), v(x, y, z))
+	d.normal_fade = 0.7
+	d.albedo_mix = 0.9
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 170.0
+	add_child(d)
 
 
 func _leak(x: float, z: float, w: float, h: float, r: RandomNumberGenerator) -> void:

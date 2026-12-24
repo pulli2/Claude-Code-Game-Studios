@@ -26,7 +26,7 @@ func _go() -> void:
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
 			if mat and not mat is ShaderMaterial:
-				if StadtMaterials.T.has(mat.resource_name):
+				if StadtMaterials.kennt(mat.resource_name):
 					m.mesh.surface_set_material(i, StadtMaterials.get_mat(mat.resource_name))
 				else:
 					print("Material fehlt: ", mat.resource_name)

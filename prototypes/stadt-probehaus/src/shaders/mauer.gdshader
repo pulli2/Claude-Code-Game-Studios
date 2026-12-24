@@ -18,6 +18,9 @@ uniform vec3 moertel : source_color = vec3(0.62, 0.58, 0.51); // neue Fuge
 uniform float tile = 2.0;
 uniform float spiel = 0.22; // Tonunterschied von Stein zu Stein
 uniform float quader = 0.0; // 1 = große Werksteine: Kanten brechen, statt dass ganze Köpfe abfallen
+uniform float putzreste = 0.0; // Brandwände: Anteil, auf dem noch alter Putz hängt
+uniform sampler2D t_putz : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D t_putz_n : hint_normal, filter_linear_mipmap_anisotropic;
 uniform float menge = 1.0; // Schäden außerhalb der Schadstellen
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -116,12 +119,32 @@ void fragment() {
 	col *= 1.0 - 0.45 * smoothstep(-0.0005, 0.004, s) * (1.0 - smoothstep(0.004, 0.011, s)) * nah; // Schatten der Bruchkante
 	ao *= 1.0 - 0.25 * ab;
 
+	if (putzreste > 0.0) { // Reste des alten Putzes mit gebrochenem Rand, darunter Ruß früherer Kamine
+		float zug = noise(vec2(q.x * 0.55 + 7.0, q.y * 0.03)) + (n1 - 0.5) * 0.10;
+		col *= 1.0 - 0.42 * smoothstep(0.70, 0.86, zug);
+		float r = noise(q * 0.21 + 17.0) * 0.52 + noise(q * 0.63 + 3.0) * 0.24 + noise(q * 2.1) * 0.12 + n1 * 0.075 + n2 * 0.045;
+		float k = r - mix(0.80, 0.30, putzreste);
+		float decke = smoothstep(-0.004 - fw * 0.2, 0.004 + fw * 0.2, k);
+		vec3 pd = textureGrad(t_putz, uv * 0.91 + 0.2, gx, gy).rgb;
+		vec3 putz = vec3(0.56, 0.51, 0.43) * (0.35 + 0.65 * grau(pd) / max(grau(textureLod(t_putz, uv, 10.0).rgb), 0.02)) * mix(0.72, 1.12, noise(q * 0.9 + 29.0));
+		putz *= 1.0 - 0.35 * smoothstep(0.55, 0.8, noise(vec2(q.x * 5.0, q.y * 0.35)));
+		col *= 1.0 - 0.5 * (1.0 - decke) * smoothstep(-0.020, 0.0, k) * nah; // Schatten unter der Bruchkante
+		putz = mix(putz * 1.18, putz, smoothstep(0.0, 0.012, k));
+		col = mix(col, putz, decke);
+		n = mix(n, (textureGrad(t_putz_n, uv * 0.91 + 0.2, gx, gy).rg * 2.0 - 1.0), decke);
+		rauh = mix(rauh, 0.95, decke);
+		ao = mix(ao, 1.0, decke);
+		ab *= 1.0 - decke;
+		fuge *= 1.0 - decke;
+		mulde *= 1.0 - decke;
+	}
+
 	// Verwitterung, Salzausblühung
 	float hell = m.g - 0.5;
 	col = mix(col, vec3(grau(col)) * vec3(1.05, 1.03, 0.98), clamp(hell * 0.9, 0.0, 0.4));
 	col *= 1.0 + hell * 0.65;
 	float salz = smoothstep(0.60, 0.80, noise(q * vec2(0.55, 0.9) + 41.0) + (n1 - 0.5) * 0.25) * smoothstep(0.35, 0.8, n2 * 0.5 + n1 * 0.5 + fuge * 0.25);
-	col = mix(col, vec3(0.62, 0.60, 0.56), salz * 0.24 * (1.0 - ab) * (1.0 - quader * 0.7));
+	col = mix(col, vec3(0.62, 0.60, 0.56), salz * 0.15 * (1.0 - ab) * (1.0 - quader * 0.7));
 
 	// Ruß, Wasserläufer, nasser Sockel
 	float lauf = noise(vec2(q.x * 7.0 + n1 * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;

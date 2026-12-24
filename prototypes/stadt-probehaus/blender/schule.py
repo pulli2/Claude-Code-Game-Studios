@@ -15,6 +15,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import house as h  # noqa: E402
+import kit  # noqa: E402
 import moebel as mo  # noqa: E402
 import wohnhaus as wh  # noqa: E402
 from kit import *  # noqa: E402,F403
@@ -2174,6 +2175,7 @@ def playground():
 
 def main(out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    kit.SPUREN = True                                         # Möbel und Spielgeräte mit Gebrauchsspuren
     roots, data = [], []
     for fn in (school, yard, kindergarten, playground):
         H = fn()

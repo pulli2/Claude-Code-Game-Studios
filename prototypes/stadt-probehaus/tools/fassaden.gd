@@ -6,7 +6,7 @@ func _go() -> void:
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
-			if mat and not mat is ShaderMaterial and StadtMaterials.T.has(mat.resource_name):
+			if mat and not mat is ShaderMaterial and StadtMaterials.kennt(mat.resource_name):
 				m.mesh.surface_set_material(i, StadtMaterials.get_mat("fensterglas" if mat.resource_name == "glas" else mat.resource_name))
 	root.add_child(g)
 	root.size = Vector2i(512, 1024)

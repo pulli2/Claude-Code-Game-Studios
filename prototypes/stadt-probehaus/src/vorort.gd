@@ -61,16 +61,16 @@ func _neighbours(src: Node3D) -> void:
 	var mirror := Transform3D(Basis.from_scale(Vector3(-1, 1, 1)))
 	# [Vorlage, x, Südseite?, gespiegelt?, Farben]
 	for q: Array in [
-			[k, -39.0, false, true, {"ziegel_dunkel": "putz_weiss", "ziegel_ton": "schiefer_grau", "ziegel_rot": "stein_grau", "kiefer": "lack_anthrazit"}],
-			[k, 32.0, false, false, {"ziegel_dunkel": "ziegel_gelb", "ziegel_ton": "schiefer_grau", "eiche": "lack_weiss"}],
-			[f, -66.0, false, false, {"putz_neu_weiss": "ziegel_dunkel", "kiefer": "putz_weiss"}],
-			[k, 56.0, false, true, {"ziegel_dunkel": "putz_blau", "ziegel_rot": "stuck"}],
-			[f, -34.0, true, true, {"putz_neu_weiss": "putz_grau", "kiefer": "putz_weiss"}],
-			[k, -10.0, true, false, {"ziegel_dunkel": "putz_ocker", "ziegel_rot": "stuck"}],
-			[k, 14.0, true, true, {"ziegel_dunkel": "ziegel_bunt", "ziegel_ton": "schiefer_grau"}],
-			[f, 38.0, true, false, {"putz_neu_weiss": "putz_rosa", "kiefer": "stein_hell"}],
-			[k, -58.0, true, false, {"ziegel_dunkel": "putz_gruen", "ziegel_rot": "stuck"}],
-			[f, 66.0, true, true, {"kiefer": "ziegel_dunkel"}]]:
+			[k, -39.0, false, true, {"ziegel_dunkel_a": "putz_weiss", "ziegel_ton": "schiefer_grau", "klinker_a": "stein_grau", "klinker_b": "stein_grau", "klinker_c": "stein_grau", "kiefer": "lack_anthrazit"}],
+			[k, 32.0, false, false, {"ziegel_dunkel_a": "ziegel_gelb_a", "ziegel_ton": "schiefer_grau", "eiche": "lack_weiss"}],
+			[f, -66.0, false, false, {"putz_neu_weiss": "ziegel_dunkel_a", "kiefer": "lack_weiss", "laerche": "lack_weiss", "laerche_hell": "lack_weiss", "laerche_dunkel": "lack_weiss"}],
+			[k, 56.0, false, true, {"ziegel_dunkel_a": "putz_blau", "klinker_a": "stuck", "klinker_b": "stuck", "klinker_c": "stuck"}],
+			[f, -34.0, true, true, {"putz_neu_weiss": "putz_grau", "kiefer": "lack_weiss", "laerche": "lack_weiss", "laerche_hell": "lack_weiss", "laerche_dunkel": "lack_weiss"}],
+			[k, -10.0, true, false, {"ziegel_dunkel_a": "putz_ocker", "klinker_a": "stuck", "klinker_b": "stuck", "klinker_c": "stuck"}],
+			[k, 14.0, true, true, {"ziegel_dunkel_a": "ziegel_bunt_a", "ziegel_ton": "schiefer_grau"}],
+			[f, 38.0, true, false, {"putz_neu_weiss": "putz_rosa", "kiefer": "lack_creme", "laerche": "lack_creme", "laerche_hell": "lack_creme", "laerche_dunkel": "lack_creme"}],
+			[k, -58.0, true, false, {"ziegel_dunkel_a": "putz_gruen", "klinker_a": "stuck", "klinker_b": "stuck", "klinker_c": "stuck"}],
+			[f, 66.0, true, true, {"kiefer": "lack_anthrazit", "laerche": "lack_anthrazit", "laerche_hell": "lack_anthrazit", "laerche_dunkel": "lack_anthrazit"}]]:
 		var south: bool = q[2]
 		var w: float = 10.4 if q[0] == k else 14.0
 		var d: float = 9.2 if q[0] == k else 10.0

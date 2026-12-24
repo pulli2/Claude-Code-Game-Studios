@@ -6,6 +6,7 @@ Koordinaten je Haus: x an der Straßenseite, y in den Garten, z = 0 auf dem Fuß
 import json
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -13,12 +14,14 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import house as h  # noqa: E402
+import hochhaus as ho  # noqa: E402
 import moebel as mo  # noqa: E402
 from kit import *  # noqa: E402,F403
 from laeden import Ort, kitchen_run  # noqa: E402
-from strasse import Bau, dye, modern_window  # noqa: E402
+from strasse import Bau, dye, flowerbox, modern_window, shutter  # noqa: E402
 
 piece = h.piece
+T = lambda x=0, y=0, z=0, rot=0.0: Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, "Z")
 A, I = .36, .12                                               # Außenwand, Innenwand
 GELAENDE = -.30
 
@@ -48,7 +51,7 @@ def wall(H, b, p0, p1, z0, z1, ops=(), out="ziegel_rot", inn="wand_weiss", th=A,
     to = lambda u, v, q: (p0[0] + d[0] * u + n[0] * q, p0[1] + d[1] * u + n[1] * q, v)
     outer = [(0, z0), (L, z0)] + (top or [(L, z1), (0, z1)])
     holes = [rect(o["u"] - o["w"] / 2, z0 + o["z"] + .001, o["u"] + o["w"] / 2, z0 + o["z"] + o["h"]) for o in ops]
-    b.prism(outer, holes, 0, -th, to, out, inn, trim if ops else None)
+    b.prism(outer, holes, 0, -th, to, out, inn, trim if ops else None, out if ops else None)   # Stirnseiten wie außen: liegen an den Ecken in der Fläche der Nachbarwand
     rot = math.atan2(d[1], d[0])
     for o in ops:
         fit(H, o, to(o["u"], z0 + o["z"], 0), rot, th)
@@ -112,6 +115,14 @@ def _sill(w):
     return b
 
 
+def _blumenkasten(w):
+    b = flowerbox(w)
+    r = random.Random(3)
+    for x in (-w / 2 + .40, w / 2 - .40):
+        ho._kasten(b, x, -.20, .02, r, w / 2 - .01)
+    return b
+
+
 def _board(w, th):
     b = MeshBuilder()
     b.box(-w / 2 - .06, .235, .0, w / 2 + .06, th + .10, .03, "marmor")
@@ -142,6 +153,35 @@ def _garage_door(w, hh, col):
         b.box(-w / 2 + .02, .012, z - .008, w / 2 - .02, .045, z + .008, "lack_schwarz")
     b.box(-.09, -.03, -hh * .62, .09, 0, -hh * .62 + .03, "edelstahl")
     return b
+
+
+def platten(b, x0, y0, x1, y1, z0, z, mat, gross=.6, fuge=.006, seed=1):
+    """Plattenbelag: einzelne Steine mit Fuge auf dunklem Bett, jede einen Hauch anders gelegt."""
+    r = random.Random(seed)
+    b.box(x0, y0, z0, x1, y1, z - .012, mat)
+    nx, ny = max(1, round((x1 - x0) / gross)), max(1, round((y1 - y0) / gross))
+    dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
+    for i in range(nx):
+        for j in range(ny):
+            d = r.uniform(-.0012, .0012)
+            b.box(x0 + i * dx + (fuge / 2 if i else 0), y0 + j * dy + (fuge / 2 if j else 0), z - .03, x0 + (i + 1) * dx - (fuge / 2 if i < nx - 1 else 0), y0 + (j + 1) * dy - (fuge / 2 if j < ny - 1 else 0), z + d, mat)
+
+
+def latten(b, x0, x1, z0, z1, holes, y, mat, breit=.092, fuge=.010, tief=.022, seed=1):
+    """Senkrechte Holzschalung vor einer Wand (Außenseite -y); holes = [(x0, z0, x1, z1)]."""
+    r = random.Random(seed)
+    b.box(x0, y - .004, z0, x1, y, z1, "fuge_dunkel") if not holes else None
+    n = round((x1 - x0) / (breit + fuge))
+    p = (x1 - x0) / n
+    for i in range(n):
+        a, c = x0 + i * p + fuge / 2, x0 + (i + 1) * p - fuge / 2
+        cuts = sorted((q[1], q[3]) for q in holes if q[0] < c - .004 and q[2] > a + .004)
+        z = z0
+        for u, v in cuts + [(z1, z1)]:
+            if u - z > .02:
+                d = r.uniform(0, .002)
+                b.box(a, y - tief - d, z, c, y, u, r.choice(mat))
+            z = max(z, v)
 
 
 def plate(b, r, z, mat, t=.012):
@@ -186,7 +226,7 @@ def klinker():
     H = Haus("klinker", "lack_weiss")
     W, D, Z1, KN = 10.4, 9.2, 2.90, 1.05                      # Breite, Tiefe, Fußboden oben, Kniestock
     ZE, C1, C2 = Z1 + KN, 2.62, Z1 + 2.45                     # Traufe, Decken
-    out, w0, w1 = "ziegel_dunkel", A, W - A
+    out, w0, w1 = "ziegel_dunkel_a", A, W - A
     b = MeshBuilder()
     G = GELAENDE - .3
     b.box(-.03, -.03, G, W + .03, D + .03, -.02, "stein_grau")
@@ -197,12 +237,24 @@ def klinker():
     wall(H, b, (W, 0), (W, D), -.02, ZE, [F(4.0, 1.2), F(7.45, 1.2), op(3.3, 1.5, Z1 + .9, 1.35)], out, top=gable)
     wall(H, b, (W, D), (0, D), -.02, ZE, [F(W - 8.6, 1.5), op(W - 6.0, .98, .02, 2.12, "haustuer", t="lack_weiss"), op(W - 2.6, 3.2, .02, 2.2, "schiebe", lauf=0)], out)
     wall(H, b, (0, D), (0, 0), -.02, ZE, [F(D - 2.2, 1.2), F(D - 6.8, 1.2), op(D - 3.0, 1.2, Z1 + .9, 1.35), op(D - 6.2, 1.2, Z1 + .9, 1.35)], out, top=gable)
-    # Rollschicht über den Öffnungen und Ortgang
-    for x, w, z in ((2.6, 1.7, 2.30), (6.0, 1.45, 2.47), (8.6, 1.0, 2.30)):
-        n = round((w + .24) / .075)
+    # Rollschicht über allen Öffnungen, Sockelabschluss
+    r = random.Random(5)
+    def rollschicht(p, d, u, w, z):
+        """Hochkant gestellte Steine; p = Wandanfang, d = Richtung, außen rechts davon."""
+        m, n = MeshBuilder(), round((w + .24) / .075)
+        m.box(-(w + .24) / 2, -.004, 0, (w + .24) / 2, .03, .24, "moertel")
         for i in range(n):
-            u = x - (w + .24) / 2 + i * (w + .24) / n
-            b.box(u + .005, -.018, z + .005, u + (w + .24) / n - .005, .05, z + .235, "ziegel_rot")
+            x, q = -(w + .24) / 2 + i * (w + .24) / n, r.uniform(-.002, .002)
+            m.box(x + .005, -.016 + q, .005, x + (w + .24) / n - .005, .02, .235, r.choice(("klinker_a", "klinker_a", "klinker_b", "klinker_c")))
+        b.add(m, T(p[0] + d[0] * u, p[1] + d[1] * u, z, math.atan2(d[1], d[0])))
+    for u, w, z in ((2.6, 1.7, 2.30), (6.0, 1.45, 2.47), (8.6, 1.0, 2.30)):
+        rollschicht((0, 0), (1, 0), u, w, z - .02)
+    for u, w, z in ((4.0, 1.2, 2.30), (7.45, 1.2, 2.30), (3.3, 1.5, Z1 + 2.25)):
+        rollschicht((W, 0), (0, 1), u, w, z - .02)
+    for u, w, z in ((W - 8.6, 1.5, 2.30), (W - 6.0, .98, 2.14), (W - 2.6, 3.2, 2.22)):
+        rollschicht((W, D), (-1, 0), u, w, z - .02)
+    for u, w, z in ((D - 2.2, 1.2, 2.30), (D - 6.8, 1.2, 2.30), (D - 3.0, 1.2, Z1 + 2.25), (D - 6.2, 1.2, Z1 + 2.25)):
+        rollschicht((0, D), (0, -1), u, w, z - .02)
     # Innenwände Erdgeschoss
     zi = C1 + .02
     wall(H, b, (4.90, D - A), (4.90, A), 0, zi, [op(D - A - 1.55, .95, 0, 2.1, "innen", deg=-88), op(D - A - 7.45, 1.9, 0, 2.25, "frei")], "wand_familie", "wand_weiss", I)
@@ -271,18 +323,59 @@ def klinker():
         x = W - .12 if s == 0 else .12
         wy = -.07 if s == 0 else D + .07
         b.tube([(x, ye_, ZE - o), (x, ye_, ZE - o - .1), (x, wy, ZE - o - .5), (x, wy, GELAENDE + .1)], .045, "zink", 10)
-    b.tube([(-.36, D / 2, ZE + D / 2 + .16), (W + .36, D / 2, ZE + D / 2 + .16)], .11, "ziegel_ton", 8)
+    zf = ZE - o + .10 + SL * c                                 # First: einzelne halbrunde Ziegel, mit Klammern, leicht überlappend
+    n = round((W + .72) / .38)
+    for i in range(n):
+        x0, x1 = -.36 + i * (W + .72) / n, -.36 + (i + 1) * (W + .72) / n + .035
+        q = [(D / 2 + (.125 + .012 * e) * math.cos(t), zf - .045 + (.105 + .012 * e) * math.sin(t)) for e in (1,) for t in [math.pi * j / 10 for j in range(11)]]
+        b.prism(q, [], x0, x1, side(), "terrakotta" if i % 5 else "terrakotta_dunkel")
+        b.box(x1 - .05, D / 2 - .014, zf + .062, x1 - .035, D / 2 + .014, zf + .085, "zink")
+    for s in (0, 1):
+        ey, sy = (-o, 1) if s == 0 else (D + o, -1)
+        to = lambda u, v, q, ey=ey, sy=sy: (u, ey + sy * (v * c - q * c), ZE - o + .10 + v * c + q * c)
+        for x0, x1 in ((-.385, -.345), (W + .345, W + .385)):      # Ortgangbretter mit Blechkante
+            b.prism(rect(x0, -.02, x1, SL + .01), [], .035, -.24, to, "lack_weiss")
+            b.prism(rect(x0 - .012, -.03, x1 + .012, SL + .01), [], .045, .035, to, "zink")
+        b.prism(rect(-.35, -.02, W + .35, .008), [], -.05, -.22, to, "lack_weiss")                # Traufbrett
+        for i in range(12):                                   # Rinnenhalter
+            x = -.25 + i * (W + .5) / 11
+            y = ey - sy * .06
+            b.tube([(x, y + sy * .10, ZE - o + .075), (x, y + sy * .078, ZE - o + .04), (x, y + sy * .055, ZE - o - .015), (x, y, ZE - o - .038), (x, y - sy * .055, ZE - o - .015), (x, y - sy * .078, ZE - o + .045)], .006, "zink", 5)
+        for i in range(9):                                    # Schneefanggitter über der Traufe
+            x = .4 + i * (W - .8) / 8
+            b.prism([(0, 0), (.16, 0), (0, .17)], [], x - .006, x + .006, lambda u, v, d, to=to: to(d, .52 + u, v + .004), "zink")
+        for q in (.05, .10, .15):
+            b.prism(rect(.3, .515, W - .3, .527), [], q + .012, q, to, "zink")
+        x, wy = (W - .12, -.07) if s == 0 else (.12, D + .07)
+        for z in (.9, 2.4):                                    # Rohrschellen, Standrohr
+            b.lathe([(.047, z - .018), (.054, z - .018), (.054, z + .018), (.047, z + .018)], x, wy, "zink", 12)
+            b.box(x - .012, min(wy, wy - (wy if s == 0 else wy - D)), z - .012, x + .012, max(wy, wy - (wy if s == 0 else wy - D)), z + .012, "zink")
+        b.lathe([(.056, GELAENDE), (.056, GELAENDE + .75), (.066, GELAENDE + .76), (.066, GELAENDE + .82), (.047, GELAENDE + .83)], x, wy, "gusseisen", 14)
     from strasse import chimney
-    chimney(b, 4.3, 5.6, ZE + 2.6, ZE + D / 2 + .85, "ziegel_dunkel", 1)
+    chimney(b, 4.3, 5.6, ZE + 2.6, ZE + D / 2 + .85, "ziegel_dunkel_a", 1)
+    b.tube([(7.6, 6.9, ZE + 2.0), (7.6, 6.9, ZE + 3.1)], .055, "zink", 12)                         # Strangentlüftung
+    b.lathe([(.055, ZE + 3.08), (.10, ZE + 3.10), (.10, ZE + 3.12), (.02, ZE + 3.20)], 7.6, 6.9, "zink", 14)
     H.z(to_mesh(b, "dach"))
+    # Klappläden und Blumenkästen
+    for side_, u, z, w in (("S", 2.6, .85, 1.7), ("S", 8.6, 1.25, 1.0), ("W", 3.0, Z1 + .9, 1.2), ("W", 6.2, Z1 + .9, 1.2), ("O", 3.3, Z1 + .9, 1.5)):
+        hh = {.85: 1.45, 1.25: 1.05}.get(z, 1.35)
+        l = piece(f"wh_laden_{w}x{hh}", lambda: shutter(w / 2 - .02, hh, "lack_salbei"), .001)
+        r_ = piece(f"wh_laden_r_{w}x{hh}", lambda: h.mirror(shutter(w / 2 - .02, hh, "lack_salbei")), .001)
+        rot, at = {"S": (0, lambda q: (u + q, -.002)), "W": (-HALF, lambda q: (-.002, u - q)), "O": (HALF, lambda q: (W + .002, u + q))}[side_]
+        H.z(r_, *at(-w / 2 - .07), z, rot)
+        H.z(l, *at(w / 2 + .07), z, rot)
+    H.w(piece("wh_blumenkasten", lambda: _blumenkasten(1.5), 0), 2.6, 0, .80)
     # Vordach, Stufen, Terrasse
     b = MeshBuilder()
     b.box(4.9, -1.25, 2.72, 7.1, .02, 2.84, "lack_anthrazit")
     for x in (5.0, 7.0):
         b.box(x - .05, -1.2, GELAENDE, x + .05, -1.1, 2.72, "eiche")
-    b.box(4.85, -1.35, G, 7.15, 0, -.03, "stein_grau")
+    platten(b, 4.85, -1.35, 7.15, 0, G, -.03, "stein_grau", .56)
     b.box(5.1, -1.68, G, 6.9, -1.35, -.17, "stein_grau")
-    b.box(.2, D, G, 7.2, D + 3.2, -.05, "bretter_boden")
+    b.box(.22, D, G, 7.18, D + 3.18, -.085, "fuge_dunkel")                                        # Terrassendielen einzeln, Fuge 6 mm
+    n = round(3.2 / .146)
+    for i in range(n):
+        b.box(.2, D + i * 3.2 / n + .003, -.078, 7.2, D + (i + 1) * 3.2 / n - .003, -.05, "bretter_boden")
     b.box(.2, D + 3.2, G, 7.2, D + 3.5, -.18, "bretter_boden")
     H.w(to_mesh(b, "aussen", .004))
     # Schaukelgerüst mit Rutsche und Sandkasten im Garten
@@ -396,6 +489,10 @@ def flachdach():
     wall(H, b, (W, 0), (W, D), -.02, T1, [FI(4.7, 1.4, .75, 1.55), FI(8.0, 1.8, .3, 2.1)], out)
     wall(H, b, (W, D), (0, D), -.02, T1, [op(3.6, 5.2, .02, 2.5, "schiebe", lauf=2), op(9.3, 3.6, .02, 2.5, "schiebe", lauf=0), FI(12.6, .8, .6, 1.9, .99)], out)
     wall(H, b, (0, D), (0, 0), -.02, T1, [FI(2.2, 1.4, .75, 1.55), FI(6.8, 1.2, 1.6, .7)], out)
+    op_ = [(2.72 + 4 - .725, 0, 2.72 + 4 + .725, 2.47), (4.75, .28, 5.25, 2.38), (4.5, Z1 + .73, 6.9, Z1 + 2.23)]
+    latten(b, 4.0, 7.45, -.02, T2, [(q[0] - .03, q[1] - .03, q[2] + .03, q[3] + .03) for q in op_] , 0, ("laerche", "laerche", "laerche_hell", "laerche_dunkel"))
+    for q in op_:                                              # Leibungsrahmen aus Aluminium vor der Schalung
+        frame_rect(b, q[0] - .034, q[1] - .034, q[2] + .034, q[3] + .034, .034, -.045, .02, "lack_anthrazit")
     # Obergeschosswürfel x 4,0..11,0, y 0..7,0
     wall(H, b, (11.0, 0), (11.0, 7.0), Z1 - .01, T2, [op(2.4, 2.4, .01, 2.35, "schiebe", lauf=0)], out)
     wall(H, b, (11.0, 7.0), (4.0, 7.0), Z1 - .01, T2, [FI(1.9, 2.6, .55, 1.7), FI(5.3, 1.8, .9, 1.3)], out)
@@ -449,13 +546,26 @@ def flachdach():
     b = MeshBuilder()                                         # Vordach, Platten, Terrasse, Pool
     b.box(4.0, -1.5, 2.62, 11.0, .02, 2.80, "putz_neu_weiss")
     b.box(10.75, -1.45, GELAENDE, 10.95, -.0, 2.62, "putz_neu_weiss")
-    b.box(5.8, -1.6, G, 7.45, 0, -.03, "stein_hell")
+    platten(b, 5.8, -1.6, 7.45, 0, G, -.03, "stein_hell", .8)
+    for x in (4.9, 6.6, 8.3, 10.0):                           # Einbauleuchten im Vordach
+        b.lathe([(.06, 2.612), (.06, 2.619), (.045, 2.619)], x, -.8, "edelstahl", 18)
+        b.lathe([(.001, 2.616), (.045, 2.616)], x, -.8, "opalglas", 18)
+    b.box(3.98, -1.53, 2.80, 11.02, .0, 2.835, "zink")
+    for x, y, z in ((.10, D + .06, T1), (W + .06, 1.2, T1), (11.06, 6.8, T2)):   # Speier, Wasserfangkasten und Fallrohr
+        q = (0, 1) if y > D else (1, 0)
+        zu = GELAENDE if z == T1 else Z1 - .02
+        b.box(x - .11 + q[0] * .06, y - .11 + q[1] * .06, z - .62, x + .11 + q[0] * .06, y + .11 + q[1] * .06, z - .38, "zink")
+        b.box(x - .125 + q[0] * .06, y - .125 + q[1] * .06, z - .39, x + .125 + q[0] * .06, y + .125 + q[1] * .06, z - .365, "zink")
+        b.tube([(x + q[0] * .02, y + q[1] * .02, z - .6), (x + q[0] * .02, y + q[1] * .02, zu)], .04, "zink", 12)
+        for k in range(1, 4):
+            zz = zu + (z - .7 - zu) * k / 4
+            b.lathe([(.042, zz - .018), (.049, zz - .018), (.049, zz + .018), (.042, zz + .018)], x + q[0] * .02, y + q[1] * .02, "zink", 12)
     b.box(5.8, -1.95, G, 7.45, -1.6, -.17, "stein_hell")
     b.prism([(-2.2, GELAENDE), (0, -.02), (0, G), (-2.2, G)], [], .45, 3.65, side(), "stein_grau")
-    b.box(2.0, D, G, W - .2, D + 3.4, -.04, "stein_hell")
+    platten(b, 2.0, D, W - .2, D + 3.4, G, -.04, "stein_hell", .8, seed=3)
     x0, y0, x1, y1 = 4.0, D + 4.8, 11.5, D + 8.4
     for r in ((x0 - .5, y0 - .5, x1 + .5, y0), (x0 - .5, y1, x1 + .5, y1 + .5), (x0 - .5, y0, x0, y1), (x1, y0, x1 + .5, y1)):
-        b.box(r[0], r[1], G, r[2], r[3], GELAENDE + .06, "stein_hell")
+        platten(b, *r, G, GELAENDE + .06, "stein_hell", .5, seed=4)
     for r in ((x0 - .02, y0, x0, y1), (x1, y0, x1 + .02, y1), (x0, y0 - .02, x1, y0), (x0, y1, x1, y1 + .02)):
         b.box(r[0], r[1], -1.9, r[2], r[3], GELAENDE + .05, "fliesen_bad")
     b.box(x0, y0, -1.95, x1, y1, -1.9, "fliesen_bad")

@@ -20,6 +20,7 @@ class MeshBuilder:
 
     def __init__(self):
         self.v, self.f, self.m, self.s, self.sheets = [], [], [], [], set()
+        self.uv2 = {}                                         # Fläche -> [(Feld, Höhe)] für Räume hinter Glas (raum.gdshader)
 
     def face(self, pts, mat, smooth=False, sheet=False):
         i = len(self.v)
@@ -38,14 +39,15 @@ class MeshBuilder:
         self.m += other.m
         self.s += other.s
         self.sheets |= {a + k for a in other.sheets}
+        self.uv2.update({a + k: q for a, q in other.uv2.items()})
 
     def box(self, x0, y0, z0, x1, y1, z1, mat):
         p = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
         for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
             self.face([p[a] for a in q], mat)
 
-    def prism(self, outer, holes, d0, d1, to3d, mat, back=None, reveal=None):
-        """Platte aus einem 2D-Umriss mit Löchern: Vorderseite, Rückseite und Laibungen."""
+    def prism(self, outer, holes, d0, d1, to3d, mat, back=None, reveal=None, rand=None):
+        """Platte aus einem 2D-Umriss mit Löchern: Vorderseite, Rückseite, Laibungen und Außenrand (rand, sonst wie Laibungen)."""
         loops = [outer] + list(holes)
         flat = [p for l in loops for p in l]
         tris = tessellate_polygon([[Vector((p[0], p[1], 0)) for p in l] for l in loops])
@@ -55,7 +57,7 @@ class MeshBuilder:
         for n, l in enumerate(loops):
             for a, b in zip(l, l[1:] + l[:1]):
                 self.face([to3d(*a, d0), to3d(*b, d0), to3d(*b, d1), to3d(*a, d1)],
-                          (reveal or mat) if n or reveal else mat)
+                          (reveal or mat) if n else (rand or reveal or mat))
 
     def sweep(self, path, profile, to3d, mat, closed=False, smooth=False):
         """Zieht ein geschlossenes Profil [(Versatz nach links, Tiefe)] mit Gehrung am Pfad entlang."""
@@ -110,11 +112,21 @@ class MeshBuilder:
         self.face(rings[-1], mat)
 
 
+# Möbel und Spielgeräte: Namen mit Gebrauchsspuren (src/shaders/gebraucht.gdshader); schule.py schaltet es ein
+SPUREN = False
+GEBRAUCHT = {"kiefer", "eiche", "eiche_dunkel", "rundholz", "lack_weiss", "lack_blau", "lack_rot", "lack_gelb", "lack_gruen", "lack_orange", "lack_grau", "lack_salbei",
+             "lack_petrol", "lack_schwarz", "lack_creme", "lack_taube", "lack_ocker", "lack_rosa", "lack_wein", "k_salbei", "k_salbei_dunkel", "k_nebel", "k_taube", "k_nacht",
+             "k_senf", "k_ziegel", "k_ziegel_hell", "k_creme", "k_grau"}
+DACH = {"dachziegel", "ziegel_ton", "schiefer", "schiefer_grau"}
+
+
 def to_mesh(b, name, bevel=0.0, two_sided=False):
     """MeshBuilder -> Blender-Mesh: verschweißen, Normalen, Fase, UVs, Materialien."""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     vs = [bm.verts.new(p) for p in b.v]
+    uv = bm.loops.layers.uv.new("UVMap")
+    uv2 = bm.loops.layers.uv.new("Raum") if b.uv2 else None
     names = []
     sheet = []
     for i, (f, m, s) in enumerate(zip(b.f, b.m, b.s)):
@@ -126,6 +138,8 @@ def to_mesh(b, name, bevel=0.0, two_sided=False):
             continue
         face.material_index = names.index(m)
         face.smooth = s
+        for l, q in zip(face.loops, b.uv2.get(i, ())):
+            l[uv2].uv = q
         if i in b.sheets:
             sheet.append(face)
     solid = [f for f in bm.faces if f not in set(sheet)]
@@ -138,13 +152,33 @@ def to_mesh(b, name, bevel=0.0, two_sided=False):
                  and e.calc_face_angle(0) > math.radians(35)]
         bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect="EDGES", clamp_overlap=True,
                         profile=0.5, material=-1)
-    uv = bm.loops.layers.uv.new("UVMap")
+    dach = {i for i, m in enumerate(names) if m in DACH}
     for f in bm.faces:
         n = f.normal
+        if f.material_index in dach and .15 < n.z < .985 and abs(n.x * n.y) < .25:   # Dachfläche: Reihen waagerecht, Maß entlang der Schräge
+            t = Vector((-n.y, n.x, 0)).normalized()
+            r = n.cross(t)
+            for l in f.loops:
+                l[uv].uv = (l.vert.co.dot(t), l.vert.co.dot(r))
+            continue
         ax = max(range(3), key=lambda a: abs(n[a]) - (0.02 if a == 0 else 0))
         for l in f.loops:
             c = l.vert.co
             l[uv].uv = (c.x, c.y) if ax == 2 else (c.x, c.z) if ax == 1 else (c.y, c.z)
+    if SPUREN and GEBRAUCHT & set(names):                      # Lage auf der Fläche für abgegriffene Kanten
+        far = bm.loops.layers.float_color.new("Color")
+        q = lambda s: min(math.sqrt(s / 4), 1)
+        for f in bm.faces:
+            L = f.loops
+            if len(L) == 4 and not f.smooth:
+                p = [l.vert.co for l in L]
+                w, hh = ((p[1] - p[0]).length + (p[2] - p[3]).length) / 2, ((p[2] - p[1]).length + (p[3] - p[0]).length) / 2
+                for l, (a, c) in zip(L, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                    l[far] = (a, c, q(w), q(hh))
+            else:
+                for l in L:
+                    l[far] = (1, 1, 1, 1)
+        names = [m + "_g" if m in GEBRAUCHT else m for m in names]
     bm.to_mesh(me)
     bm.free()
     for m in names:

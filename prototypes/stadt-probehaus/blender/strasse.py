@@ -111,7 +111,7 @@ def shutter(w, hh, mat, slats=True):
         n = max(3, int((z1 - z0) / .062))
         for i in range(n):
             z = z0 + (z1 - z0) * (i + .5) / n
-            b.face([(f, y1 - .004, z + .022), (w - f, y1 - .004, z + .022), (w - f, y0 + .004, z - .026), (f, y0 + .004, z - .026)], mat, sheet=True)
+            b.prism([(y1 - .004, z + .022), (y1 - .004, z + .028), (y0 + .004, z - .020), (y0 + .004, z - .026)], [], f - .004, w - f + .004, side(), mat)
     for z in (.16, hh - .16):
         b.box(-.02, y0 - .006, z - .015, w * .45, y0, z + .015, "schmiedeeisen")
     return b
