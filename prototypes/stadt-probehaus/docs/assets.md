@@ -390,6 +390,22 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 
 | Asset | Quelle | Lizenz |
 |---|---|---|
+| **Fotoscans der Fassaden und Dächer** | | |
+| textures/scan_ziegel_rot (4K) | ambientCG Bricks101 (https://ambientcg.com/view?id=Bricks101), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_ziegel_gelb (4K) | ambientCG Bricks105 (https://ambientcg.com/view?id=Bricks105), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_klinker (4K) | ambientCG Bricks085 (https://ambientcg.com/view?id=Bricks085), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_ziegel_bunt (4K) | ambientCG Bricks059 (https://ambientcg.com/view?id=Bricks059), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_ziegel_brand (4K) | ambientCG Bricks094 (https://ambientcg.com/view?id=Bricks094), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_quader (4K) | ambientCG Tiles143 (https://ambientcg.com/view?id=Tiles143), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_quader_hell (4K) | ambientCG Tiles139 (https://ambientcg.com/view?id=Tiles139), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_kratzputz (4K) | Poly Haven plastered_wall_05 (https://polyhaven.com/a/plastered_wall_05), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_putz (4K) | ambientCG Plaster001 (https://ambientcg.com/view?id=Plaster001), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_beton (4K) | ambientCG Concrete034 (https://ambientcg.com/view?id=Concrete034), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_marmor (4K) | ambientCG Marble004 (https://ambientcg.com/view?id=Marble004), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_marmor_dunkel (4K) | ambientCG Marble006 (https://ambientcg.com/view?id=Marble006), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_dachziegel (4K) | Poly Haven clay_roof_tiles_03 (https://polyhaven.com/a/clay_roof_tiles_03), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_schiefer (4K) | Poly Haven roof_slates_03 (https://polyhaven.com/a/roof_slates_03), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_laufspur/spur.png (Wasserspuren) | ambientCG Leaking001, 003, 004, 005 (https://ambientcg.com/view?id=Leaking001), je eine Spur pro Farbkanal | CC0 |
 | textures/eigen_ziegel_rot, _gelb, _bunt, _brand, eigen_klinker (4K) | eigene Arbeit, errechnet mit `tools/texturen4k.py` | eigen |
 | textures/eigen_quader, eigen_quader_hell, eigen_putz, eigen_kratzputz, eigen_beton (4K) | eigene Arbeit, `tools/texturen4k.py` | eigen |
 | textures/eigen_pfanne, eigen_biber, eigen_schiefer (4K) | eigene Arbeit, `tools/texturen4k.py` | eigen |

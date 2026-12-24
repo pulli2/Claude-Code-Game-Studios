@@ -15,6 +15,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import detail as de  # noqa: E402
 import house as h  # noqa: E402
 import moebel as mo  # noqa: E402
 from kit import *  # noqa: E402,F403
@@ -59,6 +60,21 @@ def perimeter(b, poly, pitch, bay, skip=()):
             m.uv2 = {k: [(feld + i + m.v[a][0] * n / L, m.v[a][2]) for a in f] for k, f in enumerate(m.f) if m.m[k].startswith("raum")}
             b.add(m, T(p[0], p[1], 0, rot) @ T(i * L / n))
         feld += n
+
+
+def erdgeschoss(H, b, p, q, z1, t, u, w, hh, out, inn, laeden, hoch=.70, gesims="granit_alt", **k):
+    """Außenwand mit Ladenfronten: u = Mitten der Öffnungen, laeden = Angaben je Öffnung für detail.ladenfront; Steinsockel dazwischen."""
+    wall(H, b, p, q, -.6, z1, [op(x, w, .6, hh, "frei") for x in u], out, inn, t)
+    M = T(p[0], p[1], 0, math.atan2(q[1] - p[1], q[0] - p[0]))
+    L, m = math.dist(p, q), MeshBuilder()
+    kanten = [0] + [x + s * w / 2 for x in u for s in (-1, 1)] + [L]
+    for a, c in zip(kanten[::2], kanten[1::2]):
+        if c - a > .05:
+            m.box(a - (.07 if a == 0 else 0), -.07, -.6, c + (.07 if c == L else 0), .02, hoch - .08, gesims)
+            m.box(a - (.09 if a == 0 else 0), -.10, hoch - .08, c + (.09 if c == L else 0), .02, hoch, gesims)
+    b.add(m, M)
+    for i, x in enumerate(u):
+        de.ladenfront(H, M @ Matrix.Translation((x, 0, 0)), w, hh, "laden", feld=i * 3 + round(p[0] + p[1]) % 7, **{**k, **laeden[i % len(laeden)]})
 
 
 def box_poly(x0, y0, x1, y1):
@@ -112,8 +128,12 @@ def _lift_door():
     return b
 
 
-def columns(b, pts, z0, z1, r, mat, base="granit"):
+def columns(b, pts, z0, z1, r, mat, base="granit", glatt=False):
     for x, y in pts:
+        if glatt:                                              # moderne Rundstütze mit Edelstahlfuß
+            b.lathe([(r, z0), (r, z1)], x, y, mat, 32)
+            b.lathe([(r + .012, z0), (r + .012, z0 + .16), (r, z0 + .162)], x, y, "edelstahl", 32)
+            continue
         b.lathe([(r * 1.35, z0), (r * 1.35, z0 + .12), (r * 1.15, z0 + .18), (r, z0 + .24), (r, z1 - .25), (r * 1.25, z1 - .12), (r * 1.25, z1)], x, y, mat, 24)
 
 
@@ -183,6 +203,7 @@ def wohnturm():
                 b.box(x0 - .04, -.077, z - .045, x1 + .04, -.071, z - .004, "zink")
                 for x in (x0 - .044, x1 + .038):
                     b.box(x, -.077, z - .03, x + .006, .0, z + .045, "zink")
+                spur(b, x0 - .04, x1 + .04, z - .04, .82)
                 b.sweep([(x1 + .10, z - .02), (x1 + .10, z + hh + .10), (x0 - .10, z + hh + .10), (x0 - .10, z - .02)], [(-.10, .0), (-.10, .022), (0, .022), (0, .0)], front(), "putz_grau")
             if loggia:                                         # Balkon mit farbiger Brüstung
                 d = 1.45
@@ -250,13 +271,34 @@ def wohnturm():
         b.box(*r[:2], zt, *r[2:], zt + .95, "putz_weiss")
         b.box(r[0] - .03, r[1] - .03, zt + .95, r[2] + .03, r[3] + .03, zt + 1.0, "zink")
     b.box(-4, 4, zt, 3, 10, zt + 3.1, "putz_grau")
+    zd = zt + .25
+    b.box(-4.12, 3.88, zt + 3.1, 3.12, 10.12, zt + 3.22, "zink")
+    b.box(-1.0, 3.95, zd, -.05, 4.0, zd + 2.1, "lack_grau")                                    # Tür zum Treppenhaus
     for i in range(3):
-        b.box(5 + i * 2.2, 6, zt + .25, 6.6 + i * 2.2, 8, zt + 1.6, "zink")
-        b.lathe([(.55, zt + 1.6), (.55, zt + 1.75), (.5, zt + 1.75)], 5.8 + i * 2.2, 7, "lack_schwarz", 18)
-    b.tube([(-3, 5, zt + 3), (-3, 5, zt + 9)], .05, "edelstahl", 8)
+        de.geraet(b, 6.6 + i * 2.1, 8.0, zd, 2.6, 1.3, 1.25, 2, HALF)
+    de.kanal(b, [(6.6, 6.2), (6.6, 5.2), (3.0, 5.2)], zd)
+    de.kanal(b, [(10.8, 6.2), (10.8, 5.2), (6.6, 5.2)], zd)
+    for x, y in ((-11, 3), (-11, 11.5), (-7.5, 6.5), (-7.5, 12), (4.6, 12.6), (11.4, 12.6), (.5, 12.4), (-1, 2.2), (8, 2.4)):
+        de.rohr(b, x, y, zd, .7)
+    for x, y in ((-9.2, 4.6), (-9.2, 9.8), (-5.4, 12.6), (5.0, 2.2)):
+        de.pilz(b, x, y, zd)
+    de.oberlicht(b, -9.6, 7.2, zd, 1.6, 2.4)
+    de.luke(b, -6.2, 2.4, zd)
+    de.antenne(b, -3, 5, zt + 3.22, 5.6, 1)
+    de.antenne(b, 1.8, 9.0, zt + 3.22, 3.4, 2)
+    de.schuessel(b, 2.0, 5.0, zt + 3.22, .5)
+    de.schuessel(b, -7.4, 1.4, zd, .3)
+    de.schuessel(b, 9.6, 1.4, zd, .8)
+    de.laufsteg(b, -.9, 3.2, 11.5, 3.2, zd)
+    for x, y in ((-11.8, 1.2), (11.8, 1.2), (-11.8, 13.6), (11.8, 13.6)):
+        de.gully(b, x, y, zd)
+    de.gelaender(b, [(-X + .5, .5), (X - .5, .5), (X - .5, D - .5), (-X + .5, D - .5)], zd, 1.25)
     # Sockelgeschoss: Halle mit Glasfront in der Mitte, seitlich Lochwände
-    wall(H, b, (-X, 0), (-3.3, 0), -.6, Z, [op(1.9 + i * 3.2, 2.0, 2.0, .9, "fest") for i in range(3)], "ziegel_dunkel_a", "wand_weiss", .3)
-    wall(H, b, (3.3, 0), (X, 0), -.6, Z, [op(1.4 + i * 3.2, 2.0, 2.0, .9, "fest") for i in range(3)], "ziegel_dunkel_a", "wand_weiss", .3)
+    laeden = dict(tief=.14, schrift="BebasNeue", farbe="leuchtweiss", rahmen="lack_anthrazit", sockel="stein_grau", gr=.34)
+    erdgeschoss(H, b, (-X, 0), (-3.3, 0), Z, .3, [1.75, 4.85, 7.95], 2.5, 3.2, "ziegel_dunkel_a", "wand_weiss",
+                [dict(text="LAVERIE"), dict(text="BOULANGERIE", markise="markise_rot"), dict(text="PRESSE  TABAC")], .45, "stein_grau", **laeden)
+    erdgeschoss(H, b, (3.3, 0), (X, 0), Z, .3, [1.75, 4.85, 7.95], 2.5, 3.2, "ziegel_dunkel_a", "wand_weiss",
+                [dict(text="COIFFURE"), dict(text="FLEURS", markise="markise_blau"), dict(text="ÉPICERIE")], .45, "stein_grau", **laeden)
     wall(H, b, (X, 0), (X, D), -.6, Z, [], "ziegel_dunkel_a", "wand_weiss", .3)
     wall(H, b, (X, D), (-X, D), -.6, Z, [op(3 + i * 4, 1.4, 2.0, .9, "fest") for i in range(6)], "ziegel_dunkel_a", "wand_weiss", .3)
     wall(H, b, (-X, D), (-X, 0), -.6, Z, [], "ziegel_dunkel_a", "wand_weiss", .3)
@@ -271,7 +313,16 @@ def wohnturm():
     glass_entry(H, 6.6, Z - .35, 0, "lack_anthrazit")
     lift(H, "wohnturm_u", -1.6, 8.2, 0, 0)
     lift(H, "blind1", 1.6, 8.2, 0, 0)
-    canopy(H, 7.6, 2.6, 3.1, "lack_ocker", "RÉSIDENCE BELLEVUE")
+    canopy(H, 7.0, 2.6, 3.06, "lack_anthrazit", "RÉSIDENCE BELLEVUE", tm="lack_anthrazit", size=.50)
+    b = MeshBuilder()
+    for s in (-1, 1):                                         # Stützen, Klingeltafel, Pflanztröge
+        b.lathe([(.09, -.3), (.09, .03), (.055, .05), (.055, 3.0), (.09, 3.06)], s * 3.1, -2.35, "edelstahl", 16)
+        b.box(min(s * 3.35, s * 4.25), -.75, -.3, max(s * 3.35, s * 4.25), -.20, .42, "stein_hell")
+        b.box(min(s * 3.41, s * 4.19), -.69, .40, max(s * 3.41, s * 4.19), -.26, .425, "erde")
+        _kasten(b, s * 3.8, -.47, .25, random.Random(s + 5), 1)
+    b.box(-3.3, -2.7, -.6, 3.3, 0, -.02, "gehwegplatte")
+    de.klingeltafel(b, -3.12, 1.05, 8, 1, .06)
+    H.w(to_mesh(b, "eingang_wohnturm", 0))
     b = MeshBuilder()                                         # Briefkästen
     for i in range(8):
         for j in range(4):
@@ -305,9 +356,9 @@ def glass_entry(H, w, hh, y, m, x=0.0, z=0.0, rot=0.0):
                 p = (c - a) / n
                 if i:
                     b.box(a + i * p - .025, .12, 0, a + i * p + .025, .20, hh, m)
-            b.box(a, .156, .02, c, .164, 2.46, "glas")
+            b.box(a, .156, .02, c, .164, 2.46, "fensterscheibe")
             b.box(a, .10, 0, c, .22, .10, m)
-        b.box(-w / 2 + .05, .156, 2.5, w / 2 - .05, .164, hh - .04, "glas")
+        b.box(-w / 2 + .05, .156, 2.5, w / 2 - .05, .164, hh - .04, "fensterscheibe")
         return b
     H.w(piece(f"glashalle_{w}x{hh:.2f}_{m}", f, .002), x, y, z, rot)
     M = T(x, y, z, rot)
@@ -323,7 +374,7 @@ def canopy(H, w, d, z, m, text, font="BebasNeue", tm="leuchtweiss", size=.42):
         x = (i - 1.5) * w / 4.5
         b.lathe([(.001, z - .03), (.09, z - .03), (.10, z - .012)], x, -d / 2, "leuchtweiss", 16)
     H.w(to_mesh(b, "vordach", .006))
-    H.z(h.text_mesh(text, size, tm, .03, font), 0, -d + .02, z + .22 + size * .55)
+    H.z(h.text_mesh(text, size, tm, .03, font, fein=False), 0, -d + .02, z + .22 + size * .55)
 
 
 def wohnung(H, z, hh, X, D):
@@ -469,6 +520,7 @@ def kontor():
                     frame_rect(b, x + .065, z0, x + m - .065, z1, .035, .15 + (.03 if z0 < 1 else 0), .185 + (.03 if z0 < 1 else 0), "lack_schwarz")
                 b.box(x + m / 2 - .009, .155, 2.35, x + m / 2 + .009, .19, top - .05, "lack_schwarz")
                 b.box(x + .05, .205, .80, x + m - .05, .212, top - .04, "raum_kontor")
+            spur(b, p + .02, w - p - .02, .62, .60, -.024 if ornament else -.006)
         return f
     lower, upper = box_poly(-X, 0, X, D), box_poly(-X + 3.6, 3.6, X - 3.6, D - 3.6)
     for k in range(14):
@@ -496,11 +548,29 @@ def kontor():
         b.tube([(x, y, zt + .5), (x, y, zt + 3.5)], .09, "schmiedeeisen", 8)
     b.box(-6, 8, zt, -1, 14, zt + 3.4, "ziegel_rot_a")
     b.sweep(box_poly(-6, 8, -1, 14), [(-q, p) for p, q in p_cornice(.4, .3)][::-1], plan(zt + 3.2), "stein_hell", closed=True)
+    zd, zo = zs + .5, zt + .6                                 # Dachtechnik auf Staffel und oberstem Dach
+    for x, y, q in ((-9.5, 1.9, 0), (6.5, 1.9, 0), (12.6, 9.0, HALF), (-12.6, 15.0, HALF)):
+        de.geraet(b, x, y, zd, 2.3, 1.1, 1.1, 2, q)
+    for x, y in ((-3, 1.8), (1, 1.8), (12.6, 4), (12.6, 14.5), (-12.6, 6), (-12.6, 10.5), (-6, 20), (0, 20), (7, 20)):
+        de.rohr(b, x, y, zd, .7) if (x + y) % 2 else de.pilz(b, x, y, zd)
+    de.luke(b, 10.4, 2.0, zd)
+    de.gelaender(b, [(-X + .6, .6), (X - .6, .6), (X - .6, D - .6), (-X + .6, D - .6)], zd, 1.35, mat="schmiedeeisen")
+    de.geraet(b, 7.6, 6.2, zo, 2.6, 1.3, 1.3, 2)
+    de.geraet(b, 7.6, 15.4, zo, 2.6, 1.3, 1.3, 2)
+    de.kanal(b, [(6.2, 15.4), (1.0, 15.4), (1.0, 12.6), (-.8, 12.6)], zo)
+    de.oberlicht(b, -8.4, 6.4, zo, 1.6, 2.6)
+    for x, y in ((-9, 11), (-9, 15.5), (-3.5, 16.4), (0, 5.4), (3.6, 5.2)):
+        de.rohr(b, x, y, zo, .8)
+        de.pilz(b, x + .9, y + .5, zo)
+    de.antenne(b, -3.5, 11, zt + 3.5, 4.6, 4)
+    de.schuessel(b, -2.2, 9.0, zt + 3.5, .4)
     # Halle
     t = .5
-    sockel_ops = lambda L: [op(2.4 + i * 3.6, 2.2, .9, 4.0, "fest", teil=.99) for i in range(int((L - 1.5) / 3.6))]
-    for p, q in (((-X, 0), (-2.4, 0)), ((2.4, 0), (X, 0)), ((X, 0), (X, D)), ((X, D), (-X, D)), ((-X, D), (-X, 0))):
-        wall(H, b, p, q, -.6, Z, sockel_ops(math.dist(p, q)), "sandstein_a", "wand_salon", t)
+    laeden = [dict(text="BANQUE MERCURE", tuer=False), dict(text="Voyages", schrift="Playfair", markise="markise_blau"), dict(text="ASSURANCES", tuer=False), dict(text="CAFÉ DU PORT", schrift="Limelight", markise="markise_rot"),
+              dict(text="Librairie", schrift="Playfair"), dict(text="NOTAIRE", tuer=False), dict(text="TAILLEUR", schrift="Limelight", markise="markise_blau")]
+    for k, (p, q, u) in enumerate((((-X, 0), (-2.4, 0), [2.1, 5.5, 8.6]), ((2.4, 0), (X, 0), [3.4, 6.5, 9.9]), ((X, 0), (X, D), [2.6 + i * 3.36 for i in range(6)]), ((-X, D), (-X, 0), [2.6 + i * 3.36 for i in range(6)]))):
+        erdgeschoss(H, b, p, q, Z, t, u, 2.6, 4.5, "sandstein_a", "wand_salon", laeden[k * 2:] + laeden[:k * 2], tief=.26, rahmen="lack_petrol" if k % 2 else "lack_schwarz")
+    wall(H, b, (X, D), (-X, D), -.6, Z, [op(2.4 + i * 3.6, 1.6, 2.6, 2.0, "fest", teil=.99) for i in range(7)], "sandstein_a", "wand_salon", t)
     wall(H, b, (-2.4, 0), (2.4, 0), 4.6, Z, [], "sandstein_a", "wand_salon", t)
     b.box(-X + t, t, Z - .35, X - t, D - t, Z - .02, "decke")
     b.box(-X + t, t, -.4, X - t, D - t, -.014, "stein_grau")
@@ -514,8 +584,9 @@ def kontor():
     for p, q in ((((-X, 0), (-3.7, 0))), ((3.7, 0), (X, 0)), ((X, 0), (X, D)), ((X, D), (-X, D)), ((-X, D), (-X, 0))):    # Granitsockel und Gurt
         L = math.dist(p, q)
         m = MeshBuilder()
-        m.box(-.07, -.07, -.6, L + .07, .02, .62, "granit_alt")
-        m.box(-.09, -.10, .62, L + .09, .02, .70, "granit_alt")
+        if p == (X, D):                                       # die übrigen Seiten haben ihren Sockel aus erdgeschoss()
+            m.box(-.07, -.07, -.6, L + .07, .02, .62, "granit_alt")
+            m.box(-.09, -.10, .62, L + .09, .02, .70, "granit_alt")
         m.sweep([(L + .1, 5.05), (-.1, 5.05)], [(-a_, c_) for a_, c_ in p_cornice(.26, .16)] + [(-.26, 0)], front(), "stein_hell_alt") if L < 1 else m.box(-.06, -.08, 5.08, L + .06, .02, 5.30, "stein_hell_alt")
         b.add(m, T(p[0], p[1], 0, math.atan2(q[1] - p[1], q[0] - p[0])))
     H.w(to_mesh(b, "sockel", 0))
@@ -528,8 +599,13 @@ def kontor():
     b.box(-3.6, -1.6, -.6, 3.6, 0, -.02, "granit")
     b.box(-3.9, -2.0, -.6, 3.9, -1.6, -.16, "granit")
     H.w(to_mesh(b, "portal", .01))
-    H.z(h.text_mesh("KONTORHAUS MERCURE", .44, "schriftgold", .03, "Cinzel"), 0, -.82, 5.18)
+    H.z(h.text_mesh("KONTORHAUS MERCURE", .44, "schriftgold", .03, "Cinzel", fein=False), 0, -.84, 5.18)
     glass_entry(H, 4.8, 4.55, .1, "messing")
+    b = MeshBuilder()
+    for x in (-3.1, 3.1):
+        de.wandleuchte(b, x, 2.6, -.70, "messing", .85)
+    de.glasdach(b, 5.0, 1.9, 3.35, -.10, "messing_alt")
+    H.w(to_mesh(b, "vordach_kontor", 0))
     for x, n in ((-4.2, "blind3"), (-1.4, "kontor_u"), (1.4, "blind4"), (4.2, "blind5")):
         lift(H, n, x, 12.0, 0, 0)
     o = Ort(H, 5.0, 8.0 - .0, 0, 0)
@@ -569,7 +645,7 @@ def buero(H, z, FH, X, D, bay):
         q = MeshBuilder()
         bay(q, w, i, n, s)
         keep = [k for k, f in enumerate(q.f) if q.m[k] not in ("wand_dunkel",)]
-        q.f, q.s, q.m = [q.f[k] for k in keep], [q.s[k] for k in keep], ["glas" if q.m[k] == "fensterglas" else q.m[k] for k in keep]
+        q.f, q.s, q.m = [q.f[k] for k in keep], [q.s[k] for k in keep], ["fensterscheibe" if q.m[k] == "fensterglas" else q.m[k] for k in keep]
         q.sheets = set()
         b_.add(q)
         for z0, z1 in ((0, .78), (FH - .34, FH)):             # Innenseite verputzt
@@ -683,6 +759,15 @@ def deco():
                 m.prism([(x - .55, hh), (x + .55, hh), (x, hh + .9)], [], .45, -.45, front(), "messing" if j == 3 else "stein_hell_alt")
             b.add(m, T(p[0], p[1], z, rot))
         b.box(-a + .2, CY - e + .2, z - .05, a - .2, CY + e - .2, z + .35, "bitumen")
+    zk = Z                                                    # Dachtechnik auf den Rücksprüngen
+    for j, (a, e, n) in enumerate(steps[:2]):
+        zk += n * FH
+        if j == 1:
+            continue                                          # dritte Stufe: Dachterrasse mit Bar
+        for x, y, q in ((-a + 2.0, CY - 6, HALF), (-a + 2.0, CY + 5, HALF), (a - 2.0, CY + 2, HALF), (5, CY + e - 2.0, 0), (-7, CY + e - 2.0, 0)):
+            de.geraet(b, x, y, zk + .35, 2.4, 1.1, 1.1, 2, q)
+        for k in range(10):
+            de.rohr(b, -a + 2.2 + k * (2 * a - 4.4) / 9, CY - e + 1.7, zk + .35, .7) if k % 3 else de.pilz(b, -a + 2.2 + k * (2 * a - 4.4) / 9, CY - e + 1.9, zk + .35)
     # Krone: gestaffelte Bögen und Spitze
     for i in range(5):
         a, hh = 5.6 - i * 1.0, 3.6
@@ -705,14 +790,19 @@ def deco():
     b = MeshBuilder()
     a, t = 18.0, .6
     y0, y1 = CY - a, CY + a
-    ops = [op(3.6 + i * 3.6, 2.0, 1.0, 5.6, "fest", teil=.99, m="messing") for i in range(3)]
-    wall(H, b, (-a, y0), (-3.6, y0), -.6, Z, ops, "quader_hell_a", "marmor", t)
-    wall(H, b, (3.6, y0), (a, y0), -.6, Z, ops, "quader_hell_a", "marmor", t)
+    laeden = [dict(text="JOAILLIER", tuer=False), dict(text="Parfums Étoile", schrift="Limelight"), dict(text="CHAPELIER"), dict(text="BANQUE", tuer=False), dict(text="Salon de Thé", schrift="Limelight"), dict(text="FOURRURES", tuer=False), dict(text="GALERIE D'ART")]
+    art = dict(tief=.30, rahmen="messing_alt", farbe="schriftgold", sockel="marmor_dunkel", gr=.32)
+    erdgeschoss(H, b, (-a, y0), (-5.7, y0), Z, t, [2.6, 6.2, 9.8], 2.7, 6.4, "quader_hell_a", "marmor", laeden, .80, **art)
+    erdgeschoss(H, b, (5.7, y0), (a, y0), Z, t, [2.5, 6.1, 9.7], 2.7, 6.4, "quader_hell_a", "marmor", laeden[3:], .80, **art)
+    wall(H, b, (-5.7, y0), (-3.6, y0), -.6, Z, [], "quader_hell_a", "marmor", t)
+    wall(H, b, (3.6, y0), (5.7, y0), -.6, Z, [], "quader_hell_a", "marmor", t)
     wall(H, b, (-3.6, y0), (3.6, y0), 7.0, Z, [], "quader_hell_a", "marmor", t)
-    for p, q in (((a, y0), (a, y1)), ((a, y1), (-a, y1)), ((-a, y1), (-a, y0))):
-        wall(H, b, p, q, -.6, Z, [op(3.6 + i * 3.6, 2.0, 1.0, 5.6, "fest", teil=.99, m="messing") for i in range(9)], "quader_hell_a", "marmor", t)
-    for u, w in ((-a - .1, -3.6), (3.6, a + .1)):
-        b.box(u, y0 - .1, -.6, w, y0 + .02, .8, "granit_alt")
+    for k, (p, q) in enumerate((((a, y0), (a, y1)), ((a, y1), (-a, y1)), ((-a, y1), (-a, y0)))):
+        erdgeschoss(H, b, p, q, Z, t, [3.6 + i * 3.6 for i in range(9)], 2.5, 6.4, "quader_hell_a", "marmor", [dict(l, tuer=l.get("tuer", True) and k != 1) for l in laeden[k:] + laeden[:k]], .80, **art)
+    m = MeshBuilder()                                         # Leuchten zwischen den Schaufenstern
+    for x in (-13.6, -10.0, -6.6, 6.4, 10.0, 13.6):
+        de.wandleuchte(m, x, 4.3, y0, "messing_alt", .95)
+    b.add(m)
     b.box(-a + t, y0 + t, Z - .4, a - t, y1 - t, Z - .02, "decke")
     b.box(-a + t, y0 + t, -.4, a - t, y1 - t, -.014, "stein_grau")
     L0, L1 = y0 + t, y0 + 17.0
@@ -753,8 +843,20 @@ def deco():
     b.box(-6, y0 - 2.2, -.6, 6, y0, -.02, "granit")
     b.box(-6.4, y0 - 2.6, -.6, 6.4, y0 - 2.2, -.16, "granit")
     H.w(to_mesh(b, "portal", .01))
-    H.z(h.text_mesh("TOUR ÉTOILE", .62, "schriftgold", .05, "Limelight"), 0, y0 - .93, 7.25)
+    H.z(h.text_mesh("TOUR ÉTOILE", .62, "schriftgold", .05, "Limelight", fein=False), 0, y0 - 2.96, 4.42)
     glass_entry(H, 7.2, 6.9, y0 + .1, "messing")
+    b = MeshBuilder()                                         # Vordach mit Lichtkante, aufgehängt am Portal
+    for i, (e, z0, z1, m_) in enumerate(((0, 4.05, 4.80, "lack_petrol"), (.10, 3.95, 4.05, "messing_alt"), (.10, 4.80, 4.90, "messing_alt"))):
+        b.box(-3.5 - e, y0 - 2.9 - e, z0, 3.5 + e, y0 - .3, z1, m_)
+    for i in range(9):
+        for j in range(4):
+            b.lathe([(.001, 3.90), (.07, 3.905), (.09, 3.95)], -3.0 + i * .75, y0 - 2.55 + j * .62, "leuchtwarm", 12)
+    for s in (-1, 1):
+        b.tube([(s * 2.9, y0 - 2.5, 4.9), (s * 2.9, y0 - .6, 7.0)], .03, "messing", 10)
+        for k in range(5):
+            b.box(s * 3.55 - .05, y0 - 2.6 + k * .45, 4.12, s * 3.55 + .05, y0 - 2.5 + k * .45, 4.73, "messing")
+        de.wandleuchte(b, s * 4.6, 3.0, y0 - .68, "messing", 1.1)
+    H.w(to_mesh(b, "vordach_deco", 0))
     for x, n in ((-5.4, "blind9"), (-1.8, "deco_u"), (1.8, "blind10"), (5.4, "blind11")):
         lift(H, n, x, L1, 0, 0)
     H.w(piece("deco_theke", lambda: desk(4.2, .8, 1.12, "marmor_dunkel", "marmor"), .004), -2.1, L0 + 11.5, 0)
@@ -779,7 +881,7 @@ def deco():
     b.box(-3.15, ya, z3, -3.0, yc, z3 + 3.0, "stein_hell")
     b.box(-3.3, ya - .27, z3 + 3.0, -.85, yc, z3 + 3.2, "messing")
     yb = CY - e1 + .55
-    b.box(-e1 + .5, yb - .01, z3 + .9, e1 - .5, yb + .01, z3 + 1.5, "glas")
+    b.box(-e1 + .5, yb - .01, z3 + .9, e1 - .5, yb + .01, z3 + 1.5, "fensterscheibe")
     H.w(to_mesh(b, "dachterrasse"))
     lift(H, "deco_o", -1.0, CY - e2 - 1.36, z3, HALF)
     o = Ort(H, 4.2, CY - e2 - 1.3, z3, 0)
@@ -821,7 +923,7 @@ def glas():
             m.box(0, -.22, FH - .10, w, .30, FH, "edelstahl")                 # Sonnenschutz in Deckenhöhe
             m.box(0, -.24, FH - .115, w, -.20, FH + .015, "edelstahl")
             m.box(0, -.02, FH - .30, w, .30, FH - .10, "lack_anthrazit")
-            raum = glass != "glas"
+            raum = glass != "fensterscheibe"
             m.box(0, 0, 0, w, .04, FH - .3, glass)
             if raum:
                 m.box(0, -.012, 0, w, .02, .34, "turmglas")                   # Brüstungsstreifen aus emailliertem Glas
@@ -840,7 +942,7 @@ def glas():
         else:
             b.prism([(x * .97, y * .97) for x, y in P], [], FH - .3, FH - .02, plan(), "wand_dunkel")
         return b
-    std, open_ = to_mesh(floor("raum_glas"), "glas_geschoss"), to_mesh(floor("glas", True), "glas_aussicht")
+    std, open_ = to_mesh(floor("raum_glas"), "glas_geschoss"), to_mesh(floor("fensterscheibe", True), "glas_aussicht")
     f = lambda k: (math.radians(1.45 * k), 1.0 - .34 * (k / NF) ** 1.7)
     LIVE = 58
     for k in range(NF):
@@ -862,6 +964,9 @@ def glas():
         b.add(m, T(x, y, 0, TAU * i / len(P)))
     b.prism([(x * .96, y * .96) for x, y in P], [], 0, .5, plan(), "bitumen")
     b.lathe([(4.0, .5), (4.0, 4.0), (.01, 4.2)], 0, 0, "lack_anthrazit", 32)
+    for i in range(8):
+        q_ = TAU * (i + .5) / 8
+        de.geraet(b, 7.0 * math.cos(q_), 7.0 * math.sin(q_), .5, 2.4, 1.2, 1.4, 2, q_ + HALF)
     b.tube([(0, 0, 4), (0, 0, 22)], .22, "lack_weiss", 10)
     b.lathe([(.001, 22), (.30, 22.1), (.30, 22.5), (.001, 22.6)], 0, 0, "leuchtrot", 12)
     H.shell(to_mesh(b, "glas_krone"), T(0, CY, zt, q))
@@ -873,10 +978,10 @@ def glas():
         m.box(0, 0, Z - .6, w, .3, Z, "edelstahl")
         m.box(-.06, -.2, 2.5 if s == 36 else 0, .06, .10, Z - .6, "lack_weiss" if s % 4 == 0 else "lack_anthrazit")
         if s not in (35, 36):
-            m.box(0, .02, 0, w, .035, Z - .6, "glas")
+            m.box(0, .02, 0, w, .035, Z - .6, "fensterscheibe")
             m.box(0, -.02, -.3, w, .10, .12, "edelstahl")
         else:
-            m.box(0, .02, 2.55, w, .035, Z - .6, "glas")
+            m.box(0, .02, 2.55, w, .035, Z - .6, "fensterscheibe")
             m.box(0, -.04, 2.44, w, .10, 2.56, "edelstahl")
     perimeter(b, P2, 99, entry)
     b.prism(P2, [], Z - .3, Z - .02, plan(), "decke")
@@ -890,9 +995,19 @@ def glas():
                                 wall(H, b, (-4.6, CY + 4.2), (-4.6, CY - 4.2), z0, z1, [], mat, "wand_weiss", .2))
     core(0, Z - .3, "eiche")
     core(zl, zl + FH - .3, "eiche")
-    columns(b, [(10.5 * math.cos(a), CY + 10.5 * math.sin(a)) for a in [TAU * (i + .5) / 8 for i in range(8)]], 0, Z - .3, .42, "stein_hell")
+    columns(b, [(10.5 * math.cos(a), CY + 10.5 * math.sin(a)) for a in [TAU * (i + .5) / 8 for i in range(8)]], 0, Z - .3, .42, "stein_grau", glatt=True)
     H.w(to_mesh(b, "halle", 0))
-    H.z(h.text_mesh("SPIRALE", .95, "leuchtweiss", .06, "BebasNeue"), 0, ey - .24, Z - .35)
+    H.z(h.text_mesh("SPIRALE", .62, "leuchtweiss", .05, "BebasNeue", fein=False), 0, ey - 3.36, 3.78)
+    m = MeshBuilder()                                         # Vordach, Stele, Bänke aus Stein vor dem Eingang
+    de.glasdach(m, 7.2, 3.2, 3.2, ey - .12)
+    m.box(-1.7, ey - 3.32, 3.40, 1.7, ey - 3.26, 3.46, "edelstahl")
+    for s in (-1, 1):
+        m.lathe([(.10, -.02), (.10, .03), (.06, .05), (.06, 3.2)], s * 3.3, ey - 3.05, "edelstahl", 16)
+        m.box(min(s * 5.4, s * 7.6), ey - 2.2, -.6, max(s * 5.4, s * 7.6), ey - 1.7, .44, "stein_hell")
+    m.box(5.9, ey - 4.6, -.6, 6.9, ey - 4.42, 3.6, "lack_anthrazit")
+    m.box(5.9, ey - 4.615, 2.9, 6.9, ey - 4.60, 3.0, "leuchtweiss")
+    H.w(to_mesh(m, "vordach_glas", 0))
+    H.z(h.text_mesh("SPIRALE", .27, "leuchtweiss", .01, "BebasNeue", fein=False), 6.4, ey - 4.612, 3.25)
     p36, p35 = P[36], P[35]
     w = math.dist(P[35], P[37])
     M = T(0, ey, 0)
@@ -901,7 +1016,7 @@ def glas():
     b = MeshBuilder()
     for s in (-1, 1):
         x1 = P[37][0] if s > 0 else P[35][0]
-        b.box(min(s * 1.11, x1), ey + .09, 0, max(s * 1.11, x1), ey + .10, 2.45, "glas")
+        b.box(min(s * 1.11, x1), ey + .09, 0, max(s * 1.11, x1), ey + .10, 2.45, "fensterscheibe")
         b.box(s * 1.13 - .03, ey + .04, 0, s * 1.13 + .03, ey + .14, 2.45, "lack_anthrazit")
     H.w(to_mesh(b, "eingang"))
     for x, a, c in ((-2.8, "blind12", "blind13"), (0, "glas_u", "glas_o"), (2.8, "blind14", "blind15")):

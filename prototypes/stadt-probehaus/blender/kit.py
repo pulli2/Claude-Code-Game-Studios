@@ -6,6 +6,7 @@ UVs in Metern (Würfelprojektion), damit Texturen überall denselben Maßstab ha
 """
 import math
 import random
+import zlib
 
 import bmesh
 import bpy
@@ -204,6 +205,21 @@ def rect(x0, z0, x1, z1):
     return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 
 
+def spur(b, x0, x1, z, l=.8, y=-.005):
+    """Wasserspuren vor der Wandfläche y (außen = -y) unter einer Tropfkante bei z, Länge l (src/shaders/laufspur.gdshader)."""
+    k = zlib.crc32(f"{x0:.2f}{x1:.2f}{z:.2f}{len(b.f)}".encode()) % 97
+    b.uv2[len(b.f)] = [(k + .001, 0), (k + .999, 0), (k + .999, 1), (k + .001, 1)]
+    b.face([(x0, y, z - l), (x1, y, z - l), (x1, y, z), (x0, y, z)], "laufspur", sheet=True)
+
+
+def scheibe(b, x0, z0, x1, z1, y, mat, feld, breite, boden=0.0):
+    """Einfache Glasscheibe mit Zimmer dahinter (raum.gdshader); breite = Meter je Feld wie in src/materials.gd, ein Zimmer je Öffnung."""
+    m = (x0 + x1) / 2
+    q = lambda x, z: (feld + .5 + (x - m) / breite, z - boden)
+    b.uv2[len(b.f)] = [q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)]
+    b.face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat, sheet=True)
+
+
 def notched(x0, z0, x1, z1, doors):
     """Wandumriss mit Türöffnungen [(x0, x1, höhe)], die bis zum Boden reichen."""
     p = [(x0, z0)]
@@ -263,7 +279,7 @@ def sash(b, x0, z0, x1, z1, y, bars=0, mat="lack_weiss"):
     for i in range(bars):
         z = z0 + (z1 - z0) * (i + 1) / (bars + 1)
         b.box(x0 + s, y + .008, z - .012, x1 - s, y + .037, z + .012, mat)
-    b.box(x0 + s, y + .021, z0 + .06, x1 - s, y + .027, z1 - s, "glas")
+    b.box(x0 + s, y + .021, z0 + .06, x1 - s, y + .027, z1 - s, "fensterscheibe")
 
 
 def window(w, h, door=False, leaves=True):
@@ -332,7 +348,7 @@ def panel_door(w, h, mat, layout, y=0.0, t=.045, glazed=0, handle=1):
             b.sweep(rect(x0, a, x1, c), [(0, 0), (0, .004), (.012, .004), (.028, -.012), (.028, -.018), (0, -.018)],
                     (lambda u, v, d, yy=yy, sg=sg: (u, yy - sg * d, v)), mat, closed=True)
         if gl:
-            b.box(x0, y + t / 2 - .003, a, x1, y + t / 2 + .003, c, "glas")
+            b.box(x0, y + t / 2 - .003, a, x1, y + t / 2 + .003, c, "fensterscheibe")
         else:
             b.box(x0, y + .016, a, x1, y + t - .016, c, mat)
             if x1 - x0 > .3 and c - a > .25:

@@ -54,7 +54,7 @@ def double_door(H, at, rot, w, hh, mat, th, light=.55, glazed=1, deg=88):
             for i in range(1, 4):
                 x = -w / 2 + w * i / 4
                 b.box(x - .014, y + .03, d + .07, x + .014, y + .08, hh - .06, mat)
-            b.box(-w / 2 + .05, y + .05, d + .06, w / 2 - .05, y + .056, hh - .05, "glas")
+            b.box(-w / 2 + .05, y + .05, d + .06, w / 2 - .05, y + .056, hh - .05, "fensterscheibe")
         return b
     H.w(piece(f"doppelrahmen_{w}x{hh}_{mat}_{th:.2f}", rahmen, .002), *at, rot)
     lw, lh = w / 2 - .065, d - .02
@@ -65,7 +65,7 @@ def double_door(H, at, rot, w, hh, mat, th, light=.55, glazed=1, deg=88):
         H.put(piece(f"fluegeltuer_{name}{'l' if s < 0 else 'r'}", leaf if s < 0 else lambda: h.mirror(leaf()), .003), *p, rot, move=("dreh", -s * deg))
 
 
-def slope_roof(b, W, D, ZE, pitch, over, tile, verge=.35, holes=((), ())):
+def slope_roof(b, W, D, ZE, pitch, over, tile, verge=.35, holes=((), ()), sparren="lack_weiss"):
     """Satteldach, First entlang x, Traufhöhe ZE an den Wänden. Liefert die Firsthöhe."""
     c, s = math.cos(pitch), math.sin(pitch)
     SL = (D / 2 + over) / c
@@ -75,6 +75,18 @@ def slope_roof(b, W, D, ZE, pitch, over, tile, verge=.35, holes=((), ())):
         to = lambda u, v, q, ey=ey, sy=sy: (u, ey + sy * (v * c - q * s), z0 + v * s + q * c)
         b.prism(rect(-verge, 0, W + verge, SL + .02), list(holes[k]), .0, -.05, to, tile)
         b.prism(rect(-verge + .05, .06, W + verge - .05, SL - .02), list(holes[k]), -.05, -.22, to, "lack_weiss")
+        n = round((W + 2 * verge - .3) / .82)
+        for i in range(n + 1):                                 # Sparrenköpfe unter dem Überstand
+            x = -verge + .15 + i * (W + 2 * verge - .3) / n
+            b.prism([(x - .05, .10), (x + .05, .10), (x + .05, over / c + .04), (x - .05, over / c + .04)], [], -.22, -.36, to, sparren)
+        for x0, x1 in ((-verge - .035, -verge + .015), (W + verge - .015, W + verge + .035)):   # Ortgangbrett mit Blech
+            b.prism(rect(x0, -.01, x1, SL + .01), [], .03, -.30, to, "lack_weiss")
+            b.prism(rect(x0 - .012, -.02, x1 + .012, SL + .01), [], .045, .03, to, "zink")
+        for i in range(round(W / 1.1)):                        # Schneefang
+            x = .3 + i * (W - .6) / max(1, round(W / 1.1) - 1)
+            b.prism([(0, 0), (.14, 0), (0, .15)], [], x - .006, x + .006, lambda u, v, d, to=to: to(d, over / c + .25 + u, v + .004), "zink")
+        for q in (.05, .10):
+            b.prism(rect(.2, over / c + .245, W - .2, over / c + .257), [], q + .012, q, to, "zink")
         yg = ey - sy * .06
         pr = [(.075 * math.cos(math.radians(a)), .075 * math.sin(math.radians(a))) for a in range(180, 361, 30)]
         pr += [(.068 * math.cos(math.radians(a)), .068 * math.sin(math.radians(a))) for a in range(360, 179, -30)]
@@ -656,17 +668,45 @@ def school():
     band(ZE - .34, ZE - .22, .05, trim)
     for x in [i * .32 for i in range(int(W / .32) + 1)]:
         if not RX0 - .1 < x < RX1:
-            b.box(x, -.09, ZE - .22, x + .16, .0, ZE - .04, "ziegel_rot")
-        b.box(x, D, ZE - .22, x + .16, D + .09, ZE - .04, "ziegel_rot")
+            b.box(x, -.15, ZE - .22, x + .16, .0, ZE - .04, "ziegel_rot")
+        b.box(x, D, ZE - .22, x + .16, D + .15, ZE - .04, "ziegel_rot")
+    for x0, x1 in ((0, RX0), (RX1, W)):                       # Traufgesims über dem Zahnfries
+        b.sweep([(x1, ZE - .04), (x0, ZE - .04)], [(-p, q) for p, q in p_cornice(.18, .30)], front(), trim)
+    def gewaende(x, z, w, hh, y, s):
+        """Steinernes Gewände mit Verzahnung; die Fenster liegen dadurch sichtbar tief in der Wand."""
+        for sx in (-1, 1):
+            for i in range(round(hh / .29)):
+                l = .17 if i % 2 else .10
+                a, c = sorted((x + sx * w / 2, x + sx * (w / 2 + l)))
+                e, f = sorted((y - s * .02, y + s * .065))
+                b.box(a, e, z + i * hh / round(hh / .29) + .004, c, f, z + (i + 1) * hh / round(hh / .29) - .004, trim)
+        e, f = sorted((y - s * .02, y + s * .13))
+        b.box(x - w / 2 - .26, e, z - .16, x + w / 2 + .26, f, z - .04, trim)
+        for sx in (-1, 1):                                     # Konsolen unter der Sohlbank
+            e, f = sorted((y, y + s * .10))
+            b.box(x + sx * (w / 2 + .10) - .06, e, z - .32, x + sx * (w / 2 + .10) + .06, f, z - .16, trim)
+        if s < 0:
+            spur(b, x - w / 2 - .02, x + w / 2 + .02, z - .16, .7)
+    for z in (0, Z1):
+        for x in XF:
+            gewaende(x, z + .85, 1.35, 2.35, 0, -1)
+        for x in XB:
+            gewaende(x, z + .85, 1.35, 2.35, D, 1)
+    for x in (10.9, 13.2, 15.5):
+        gewaende(x, Z1 + .85, 1.35, 2.35, 0, -1)
+    for x in (10.75, 15.65):
+        gewaende(x, 1.08, .95, 2.0, 0, -1)
+    for x in (.50, 7.80, 19.3, 22.0, 31.72 - .22):             # Lisenen aus Ziegeln gliedern die Front
+        b.box(x - .20, -.11, .70, x + .20, 0, Z1 - .16, "ziegel_rot") if 1 < x < 31 else None
+        b.box(x - .20, -.11, Z1 + .06, x + .20, 0, ZE - .34, "ziegel_rot") if 1 < x < 31 else None
     def lintel(x, z, w, y, s):
         """Sturz mit Keilstein; s = -1 vorn, 1 hinten."""
-        a, c = sorted((y, y + s * .035))
         n = 9
         L = w + .44
         for i in range(n):
             u = x - L / 2 + i * L / n
             m = trim if i in (0, n // 2, n - 1) else "ziegel_dunkel"
-            a, c = sorted((y, y + s * (.06 if i == n // 2 else .035)))
+            a, c = sorted((y, y + s * (.13 if i == n // 2 else .075)))
             b.box(u + .004, a, z, u + L / n - .004, c, z + (.38 if i == n // 2 else .30), m)
     for x in XF:
         for z in (0, Z1):
@@ -697,19 +737,25 @@ def school():
     # Portal
     for s_ in (-1, 1):
         x = XC + s_ * 1.30
-        b.box(x - .22, -.24, GELAENDE, x + .22, 0, .34, "granit")
-        b.box(x - .17, -.19, .34, x + .17, 0, 3.12, trim)
-        b.box(x - .22, -.24, 3.12, x + .22, 0, 3.26, trim)
-    b.box(XC - 1.56, -.22, 3.26, XC + 1.56, 0, 3.76, trim)
-    b.sweep([(XC + 1.60, 3.76), (XC - 1.60, 3.76)], [(-p, q) for p, q in p_cornice(.20, .36)], front(), trim)
-    b.prism([(XC - 1.5, 3.96), (XC + 1.5, 3.96), (XC, 4.62)], [], -.02, .16, front(), trim)
+        b.box(x - .24, -.74, GELAENDE, x + .24, 0, .34, "granit")                                # Sockel, freie Säule, Wandpfeiler
+        b.box(x - .19, -.10, .34, x + .19, 0, 3.12, trim)
+        b.lathe([(.20, .34), (.20, .40), (.17, .44), (.185, .48), (.155, .54), (.150, 1.5), (.128, 2.90), (.15, 2.93), (.15, 2.97), (.19, 3.06), (.19, 3.12)], x, -.52, trim, 24)
+        b.box(x - .22, -.74, 3.12, x + .22, 0, 3.26, trim)
+    b.box(XC - 1.56, -.72, 3.26, XC + 1.56, 0, 3.76, trim)
+    b.sweep([(XC + 1.60, 3.76), (XC - 1.60, 3.76)], [(-p, q) for p, q in p_cornice(.20, .26)] + [(-.20, -.70), (0, -.70)], front(-.70), trim)
+    b.prism([(XC - 1.62, 3.96), (XC + 1.62, 3.96), (XC, 4.62)], [], -.02, .78, front(), trim)
+    for s2 in (-1, 1):                                         # geneigtes Giebelgesims
+        b.prism([(XC + s2 * 1.80, 3.95), (XC + s2 * 1.80, 4.04), (XC, 4.76), (XC, 4.62)][::s2], [], -.02, .92, front(), trim)
+    import detail as de
+    de.wandleuchte(b, XC - 1.95, 2.35, 0, "schmiedeeisen", .6)
+    de.wandleuchte(b, XC + 1.95, 2.35, 0, "schmiedeeisen", .6)
     b.box(XC - 1.06, -.0, 3.05, XC + 1.06, .05, 3.27, trim)
     # Giebelkanten in Stein
     for s_ in (-1, 1):
         b.prism([(XC + s_ * 3.72, ZE + .86), (XC + s_ * 3.72, ZE + 1.12), (XC, ZE + 4.22), (XC, ZE + 3.92)], [], -.05, .12, front(), trim)
     H.z(to_mesh(b, "schmuck", .004))
     H.z(to_mesh(clock_face(.78), "uhr"), XC, -.01, ZE + 1.95)
-    lettering(H, "ÉCOLE PRIMAIRE", .27, XC, -.222, 3.50, mat="schriftgold")
+    lettering(H, "ÉCOLE PRIMAIRE", .27, XC, -.722, 3.50, mat="schriftgold")
     lettering(H, "1898", .30, XC, -.03, ZE + .62, mat=trim)
     # Dach mit Quergiebel, Dachreiter und Schornsteinen
     b = MeshBuilder()
@@ -753,8 +799,8 @@ def school():
     H.z(to_mesh(b, "dach"))
     # Stufen
     b = MeshBuilder()
-    b.box(XC - 1.75, -1.5, G, XC + 1.75, 0, -.03, "granit")
-    b.box(XC - 2.1, -1.85, G, XC + 2.1, -1.5, -.165, "granit")
+    b.box(XC - 1.75, -1.7, G, XC + 1.75, 0, -.03, "granit")
+    b.box(XC - 2.1, -2.05, G, XC + 2.1, -1.7, -.165, "granit")
     b.box(13.2, D, G, 16.0, D + 1.3, -.03, "granit")
     b.box(12.9, D + 1.3, G, 16.3, D + 1.65, -.165, "granit")
     H.w(to_mesh(b, "stufen", .005))
@@ -1397,7 +1443,10 @@ def kindergarten():
     for x, w, z, hh, m in ((1.9, 1.6, .47, 1.95, "k_ziegel"), (4.7, 1.6, .47, 1.95, "k_senf"), (7.5, 1.6, .47, 1.95, "k_salbei"), (16.0, 1.2, 1.05, 1.35, "k_ziegel"), (18.0, 1.2, 1.05, 1.35, "k_senf"), (21.4, 1.2, 1.35, 1.05, "k_salbei")):
         z -= .02
         o_, w2 = .13, w / 2
-        [b.box(*q, "lack_weiss") for q in ((x - w2 - o_, -.025, z, x - w2, 0, z + hh + o_), (x + w2, -.025, z, x + w2 + o_, 0, z + hh + o_), (x - w2, -.025, z + hh, x + w2, 0, z + hh + o_))]
+        b.box(x - w2 - o_ - .05, -.13, z - .075, x + w2 + o_ + .05, .0, z - .005, "stein_hell")
+        spur(b, x - w2 - o_, x + w2 + o_, z - .075, min(.5, z + .1))
+        b.box(x - w2 - o_ - .03, -.10, z + hh + o_, x + w2 + o_ + .03, .0, z + hh + o_ + .05, "lack_weiss")
+        [b.box(*q, "lack_weiss") for q in ((x - w2 - o_, -.06, z, x - w2, 0, z + hh + o_), (x + w2, -.06, z, x + w2 + o_, 0, z + hh + o_), (x - w2, -.06, z + hh, x + w2, 0, z + hh + o_))]
     for i in range(11):                                        # Handabdrücke als bunte Kacheln neben dem Eingang
         x, z = (9.75 + (i % 3) * .30, 1.0 + (i // 3) * .32) if i < 6 else (13.45 + ((i - 6) % 3) * .30, 1.0 + ((i - 6) // 3) * .32)
         b.box(x, -.018, z, x + .24, 0, z + .24, FARBEN[(i * 3 + i // 3) % 4])
@@ -1409,7 +1458,11 @@ def kindergarten():
             q.tube([(cx + .03 * math.cos(a), -.021, cz + .03 * math.sin(a)), (cx + .075 * math.cos(a), -.021, cz + .075 * math.sin(a))], .009, "lack_weiss", 6)
             b.add(q)
     H.z(to_mesh(b, "schmuck", .002))
-    lettering(H, "École maternelle", .36, XC, -.03, ZE + .62, mat="k_taube", font="Pacifico", depth=.03)
+    sb = MeshBuilder()                                         # Namensschild am Balken der Vorhalle
+    sb.box(XC - 1.35, -1.63, ZE - .12, XC + 1.35, -1.585, ZE + .38, "k_creme")
+    frame_rect(sb, XC - 1.39, ZE - .16, XC + 1.39, ZE + .42, .05, -1.65, -1.585, "k_taube")
+    H.z(to_mesh(sb, "namensschild", .003))
+    lettering(H, "École maternelle", .27, XC, -1.635, ZE + .06, mat="k_taube", font="Pacifico", depth=.02)
     b = MeshBuilder()                                          # Sonne im Giebel
     sx, sz = XC, ZE + 1.42
     b.prism([(sx + .26 * math.cos(math.tau * i / 28), sz + .26 * math.sin(math.tau * i / 28)) for i in range(28)], [], .0, .05, front(), "k_senf")
@@ -1420,7 +1473,7 @@ def kindergarten():
     H.z(to_mesh(b, "sonne", .003))
     # Dach mit Quergiebel
     b = MeshBuilder()
-    ridge = slope_roof(b, W, D, ZE, PI35, .55, "ziegel_ton", .40)
+    ridge = slope_roof(b, W, D, ZE, PI35, .55, "ziegel_ton", .40, sparren="kiefer")
     a = math.atan2(2.2, 2.6)
     ca, sa = math.cos(a), math.sin(a)
     zr = ZE + 2.45 + .12
@@ -1440,7 +1493,10 @@ def kindergarten():
     H.z(to_mesh(b, "dach"))
     b = MeshBuilder()                                          # Vorhalle, Stufe, Rampe, Terrasse
     for x in (9.75, 14.25):
-        b.box(x - .09, -1.55, GELAENDE, x + .09, -1.37, ZE + .22, "eiche")
+        b.box(x - .12, -1.58, .02, x + .12, -1.34, ZE + .22, "eiche")
+        b.box(x - .13, -1.59, GELAENDE - .1, x + .13, -1.33, .04, "stein_grau")
+        s_ = 1 if x < XC else -1
+        b.prism([(x + s_ * .12, ZE - .72), (x + s_ * .12, ZE - .56), (x + s_ * .66, ZE + .03), (x + s_ * .82, ZE + .03)][::s_], [], 1.41, 1.51, front(), "eiche")   # Kopfbänder
     b.box(9.5, -1.58, ZE + .02, 14.5, -1.34, ZE + .24, "eiche")
     b.box(XC - 1.7, -1.6, G, XC + 1.7, 0, -.03, "stein_hell")
     b.box(XC - 1.7, -1.95, G, XC + .4, -1.6, -.165, "stein_hell")

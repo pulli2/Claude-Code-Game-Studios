@@ -15,14 +15,13 @@ uniform float vorhang = 0.6; // Anteil der Fenster mit Vorhang
 uniform float rollo = 0.2; // Anteil mit Rollo
 uniform float lamellen = 0.0; // Rollo als Jalousie
 uniform vec3 glas : source_color = vec3(0.86, 0.90, 0.90);
-uniform float spiegel = 0.03; // Metallanteil: beschichtetes Glas spiegelt stärker
-uniform float abend = 0.0;
+uniform float spiegel = 0.03; // 0 klares Glas, höher = Sonnenschutzbeschichtung
 uniform float an = 0.25; // Anteil der Zimmer mit Licht am Tag
+#include "res://src/shaders/spiegelung.gdshaderinc"
 varying vec3 wp;
 varying vec3 wn;
 varying flat float haus;
 
-float hash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 vec3 weit(vec3 c) { return c / max(vec3(1.0) - c, vec3(0.04)); }
 
 void vertex() {
@@ -90,15 +89,15 @@ void fragment() {
 	vec3 tuch = stoff * mix(0.45, 1.0, falte);
 	innen = mix(innen, tuch * (vec3(1.0, 0.78, 0.52) * licht * mix(0.03, 0.20, abend) + 0.02), deckt * dicht);
 
-	float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float f0 = mix(0.04, 0.8, spiegel), fr = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0);
-	ALBEDO = mix(tuch * deckt * dicht * 0.55 * glas, vec3(0.80, 0.88, 0.92), spiegel);
-	EMISSION = innen * glas * glas * (1.0 - fr);
-	METALLIC = spiegel;
-	SPECULAR = 0.5;
-	ROUGHNESS = 0.045;
 	// Scheiben sind nie ganz plan: leicht verzogene Spiegelungen, je Scheibe anders
 	vec2 kipp = vec2(hash(idf + 31.0), hash(idf + 37.0)) - 0.5;
 	kipp += vec2(sin(wp.y * 1.9 + kipp.x * 40.0), cos((wp.x + wp.z) * 1.7 + kipp.y * 40.0)) * 0.25;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * kipp.x + vec3(0.0, kipp.y, 0.0), 0.0)).xyz * 0.012);
+	vec3 nn = normalize(n + (t * kipp.x + vec3(0.0, kipp.y, 0.0)) * 0.010);
+	float nv = clamp(dot(nn, -r), 0.0, 1.0);
+	float f0 = mix(0.05, 0.75, spiegel), fr = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0);
+	ALBEDO = tuch * deckt * dicht * 0.55 * glas * (1.0 - fr);
+	EMISSION = innen * glas * glas * (1.0 - fr) + spiegelung(wp, reflect(r, nn), n, t) * fr * mix(vec3(1.0), glas, 0.35);
+	METALLIC = 0.0;
+	SPECULAR = 0.0; // die Spiegelung steht schon in EMISSION, schärfer als aus der Himmelskugel
+	ROUGHNESS = 0.05;
 }

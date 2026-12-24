@@ -14,7 +14,6 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import house as h  # noqa: E402
-import hochhaus as ho  # noqa: E402
 import moebel as mo  # noqa: E402
 from kit import *  # noqa: E402,F403
 from laeden import Ort, kitchen_run  # noqa: E402
@@ -79,12 +78,12 @@ def fit(H, o, at, rot, th):
                     continue
                 x = -w / 2 + i * p
                 frame_rect(b, x + .03, .03, x + p + .02, hh - .05, .05, .18, .23, col)
-                b.box(x + .07, .20, .07, x + p - .02, .208, hh - .09, "glas")
+                b.box(x + .07, .20, .07, x + p - .02, .208, hh - .09, "fensterscheibe")
             return b
         def fluegel():
             b, r = MeshBuilder(), MeshBuilder()
             frame_rect(r, 0, .03, p + .02, hh - .05, .05, .115, .165, col)
-            r.box(.04, .137, .07, p - .02, .145, hh - .09, "glas")
+            r.box(.04, .137, .07, p - .02, .145, hh - .09, "fensterscheibe")
             r.box(.055, .085, .95, .085, .115, 1.25, "edelstahl")
             b.add(r, Matrix.Rotation(HALF, 4, "Z"))
             return b
@@ -112,10 +111,12 @@ HALF = math.pi / 2
 def _sill(w):
     b = MeshBuilder()
     b.prism([(-.05, -.05), (-.05, -.015), (.14, .02), (.14, -.05)], [], -w / 2 - .04, w / 2 + .04, side(), "stein_grau")
+    spur(b, -w / 2 - .03, w / 2 + .03, -.05, .72)
     return b
 
 
 def _blumenkasten(w):
+    import hochhaus as ho                                      # erst hier, sonst importieren sich beide Dateien gegenseitig
     b = flowerbox(w)
     r = random.Random(3)
     for x in (-w / 2 + .40, w / 2 - .40):
@@ -134,11 +135,11 @@ def _door_case(w, hh, col):
     frame_rect(b, -w / 2, 0, w / 2, hh, .055, .14, .24, col, .001)
     if hh > 2.3:
         b.box(-w / 2 + .05, .14, 2.12, w / 2 - .05, .24, 2.17, col)
-        b.box(-w / 2 + .05, .19, 2.17, w / 2 - .05, .198, hh - .05, "glas")
+        b.box(-w / 2 + .05, .19, 2.17, w / 2 - .05, .198, hh - .05, "fensterscheibe")
     if w > 1.2:                                               # Seitenlicht
         x = -w / 2 + 1.07
         b.box(x, .14, 0, x + .05, .24, 2.12, col)
-        b.box(x + .05, .19, .05, w / 2 - .05, .198, 2.12, "glas")
+        b.box(x + .05, .19, .05, w / 2 - .05, .198, 2.12, "fensterscheibe")
         b.box(x + .05, .15, 0, w / 2 - .05, .23, .07, col)
     return b
 
@@ -230,6 +231,12 @@ def klinker():
     b = MeshBuilder()
     G = GELAENDE - .3
     b.box(-.03, -.03, G, W + .03, D + .03, -.02, "stein_grau")
+    # Putzsockel mit Tropfkante, an den Türen unterbrochen: (Wandanfang, Richtung, Länge, [(Mitte, Breite)])
+    for p, rot, L, tueren in (((0, 0), 0, W, [(6.0, 1.45)]), ((W, 0), HALF, D, []), ((W, D), math.pi, W, [(W - 6.0, .98), (W - 2.6, 3.2)]), ((0, D), -HALF, D, [])):
+        m, k = MeshBuilder(), [0] + sorted(x + s * w / 2 for x, w in tueren for s in (-1, 1)) + [L]
+        for a, c in zip(k[::2], k[1::2]):
+            m.prism([(.045, G), (.045, .30), (.0, .335), (-.02, .335), (-.02, G)], [], a - (.045 if a == 0 else 0), c + (.045 if c == L else 0), lambda u, v, d: (d, -u, v), "sockelputz")
+        b.add(m, T(p[0], p[1], 0, rot))
     F = lambda u, w=1.5, hh=1.45: op(u, w, .85, hh)
     wall(H, b, (0, 0), (W, 0), -.02, ZE, [F(2.6, 1.7), op(6.0, 1.45, .02, 2.45, "haustuer"), op(8.6, 1.0, 1.25, 1.05)], out)
     y2 = lambda x: ZE + min(x, D - x)
@@ -315,7 +322,7 @@ def klinker():
             fr = lambda x_, y_, z_: to(x_, y_, z_)
             for a0, a1, k0, k1 in ((x0 - .05, x1 + .05, v0 - .05, v0 + .04), (x0 - .05, x1 + .05, v1 - .04, v1 + .05), (x0 - .05, x0 + .04, v0, v1), (x1 - .04, x1 + .05, v0, v1)):
                 b.prism(rect(a0, k0, a1, k1), [], .05, -.10, to, "lack_anthrazit")
-            b.prism(rect(x0 + .03, v0 + .03, x1 - .03, v1 - .03), [], .0, -.008, to, "glas")
+            b.prism(rect(x0 + .03, v0 + .03, x1 - .03, v1 - .03), [], .0, -.008, to, "fensterscheibe")
         ye_ = ey - sy * .06
         pr = [(.07 * math.cos(math.radians(a)), .07 * math.sin(math.radians(a))) for a in range(180, 361, 30)]
         pr += [(.063 * math.cos(math.radians(a)), .063 * math.sin(math.radians(a))) for a in range(360, 179, -30)]
@@ -368,8 +375,14 @@ def klinker():
     # Vordach, Stufen, Terrasse
     b = MeshBuilder()
     b.box(4.9, -1.25, 2.72, 7.1, .02, 2.84, "lack_anthrazit")
+    b.box(4.92, -1.21, 2.56, 7.08, -1.05, 2.72, "eiche")                                   # Balken vorn
+    b.box(4.87, -1.29, 2.84, 7.13, .02, 2.875, "zink")
+    b.box(4.87, -1.29, 2.80, 7.13, -1.27, 2.875, "zink")
     for x in (5.0, 7.0):
-        b.box(x - .05, -1.2, GELAENDE, x + .05, -1.1, 2.72, "eiche")
+        b.box(x - .08, -1.21, .0, x + .08, -1.05, 2.56, "eiche")                          # Pfosten 16 x 16 auf Stahlschuh
+        b.box(x - .09, -1.22, -.03, x + .09, -1.04, .06, "schmiedeeisen")
+        b.box(x - .06, -1.19, 2.56, x + .06, .0, 2.72, "eiche")                              # Sattelholz zur Wand
+        b.prism([(-1.05, 2.10), (-1.05, 2.24), (-.62, 2.56), (-.48, 2.56)][::-1], [], x - .04, x + .04, lambda u, v, d: (d, u, v), "eiche")   # Kopfband
     platten(b, 4.85, -1.35, 7.15, 0, G, -.03, "stein_grau", .56)
     b.box(5.1, -1.68, G, 6.9, -1.35, -.17, "stein_grau")
     b.box(.22, D, G, 7.18, D + 3.18, -.085, "fuge_dunkel")                                        # Terrassendielen einzeln, Fuge 6 mm

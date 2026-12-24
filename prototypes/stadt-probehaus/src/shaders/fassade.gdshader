@@ -17,6 +17,7 @@ uniform vec3 alt_farbe : source_color = vec3(0.80, 0.73, 0.58); // älterer Anst
 uniform vec3 roh_farbe : source_color = vec3(0.72, 0.67, 0.58); // blanker Oberputz
 uniform float tile = 2.2;
 uniform float flatten = 0.8;
+uniform float pflege = 0.0; // 1 = frisch gestrichen, 0 = seit Jahrzehnten nichts gemacht
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) {
@@ -56,6 +57,8 @@ void fragment() {
 	if (mit_maske) {
 		vec2 um = vec2(p.x / breite, 1.0 - (p.y - z0) / hoehe);
 		vec4 m = texture(t_maske, um), r = texture(t_risse, um);
+		m = mix(m, vec4(m.r * 0.35, mix(m.g, 0.5, 0.7), 1.0, m.a * 0.4), pflege);
+		r = mix(r, vec4(0.502, 0.502, 1.0, 0.0), step(0.5, pflege)); // Risse sind verspachtelt
 		float n1 = noise(q * 7.0), n2 = noise(q * 31.0), n3 = noise(q * 118.0);
 		vec3 blank = roh_farbe * rel * 0.60 * (0.92 + 0.12 * n2 + 0.25 * korn);
 
@@ -121,7 +124,7 @@ void fragment() {
 		float a = noise(q * 7.0), b = noise(q * 31.0);
 		float nass = smoothstep(1.2, 0.1, p.y + gross * 0.9 - 0.3 + (a - 0.5) * 0.25);
 		float lauf = noise(vec2(q.x * 7.0 + a * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;
-		float sm = max(nass * (0.45 + 0.45 * a), 0.35 * smoothstep(0.58, 0.88, lauf + (gross - 0.5) * 0.3));
+		float sm = max(nass * (0.45 + 0.45 * a), 0.14 * smoothstep(0.58, 0.88, lauf + (gross - 0.5) * 0.3));
 		col = mix(col, col * vec3(0.46, 0.43, 0.38), sm * (0.8 + 0.3 * b));
 		rauh = mix(rauh, 0.95, sm);
 	}

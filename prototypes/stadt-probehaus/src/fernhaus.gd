@@ -376,3 +376,19 @@ func _flach(fein: bool) -> void:
 		_quader(q[0], q[1], top, q[2], q[3], top + 0.47, BRANDWAND, ZINK)
 	_quader(w * 0.55, D * 0.5, top, w * 0.55 + 2.4, D * 0.5 + 2.6, top + 2.3, BRANDWAND, BITUMEN)
 	_schornstein(w * 0.25, D * 0.55, top, top + 1.6)
+	# Dachtechnik wie bei den nahen Häusern: Lüfter mit Kanal, Entlüftungsrohre, Lichtkuppeln, Antenne
+	var x0 := w * 0.18
+	_quader(x0, D * 0.3, top + 0.2, x0 + 1.5, D * 0.3 + 1.0, top + 1.15, ZINK, ZINK)
+	_quader(x0 + 1.5, D * 0.3 + 0.3, top + 0.35, w * 0.55 + 0.4, D * 0.3 + 0.7, top + 0.75, ZINK, ZINK)
+	_quader(w * 0.55, D * 0.3 + 0.3, top + 0.35, w * 0.55 + 0.4, D * 0.5, top + 0.75, ZINK, ZINK)
+	for q: Array in [[0.4, 0.8], [0.47, 0.8], [0.8, 0.35], [0.12, 0.7]]:
+		_quader(w * q[0] - 0.07, D * q[1] - 0.07, top, w * q[0] + 0.07, D * q[1] + 0.07, top + 0.75, ZINK, ZINK)
+		_quader(w * q[0] - 0.13, D * q[1] - 0.13, top + 0.75, w * q[0] + 0.13, D * q[1] + 0.13, top + 0.83, ZINK, ZINK)
+	for q: Array in [[0.35, 0.62], [0.82, 0.25]]:
+		_quader(w * q[0] - 0.55, D * q[1] - 0.55, top, w * q[0] + 0.55, D * q[1] + 0.55, top + 0.32, STEIN, STEIN)
+		_quader(w * q[0] - 0.45, D * q[1] - 0.45, top + 0.32, w * q[0] + 0.45, D * q[1] + 0.45, top + 0.44, ZINK, ZINK)
+	var ax := w * 0.55 + 0.4
+	var ay := D * 0.5 + 0.4
+	_quader(ax - 0.025, ay - 0.025, top + 2.3, ax + 0.025, ay + 0.025, top + 5.1, ZINK, ZINK)
+	for i in 4:
+		_quader(ax - 0.5 + i * 0.06, ay - 0.015, top + 3.9 + i * 0.3, ax + 0.5 - i * 0.06, ay + 0.015, top + 3.93 + i * 0.3, ZINK, ZINK)

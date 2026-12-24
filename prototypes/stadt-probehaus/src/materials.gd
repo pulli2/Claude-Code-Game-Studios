@@ -4,19 +4,19 @@ extends RefCounted
 ## UVs sind in Metern, `tile` ist die Kantenlänge einer Texturkachel in Metern.
 
 const T := {
-	"putz": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.93, 0.80, 0.58), "wall": true, "flat": 0.8},
-	"putz_eg": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.83, 0.70, 0.51), "wall": true, "flat": 0.8},
-	"putz_b": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.62, 0.69, 0.66), "wall": true, "flat": 0.8},
-	"putz_c": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.80, 0.56, 0.44), "wall": true, "flat": 0.8},
-	"putz_d": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.86, 0.83, 0.76), "wall": true, "flat": 0.8},
-	"stuck": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.90, 0.86, 0.77), "wall": true, "flat": 0.7},
-	"ziegel": {"tex": "eigen_ziegel_brand", "tile": 2.08, "tint": Color(0.80, 0.74, 0.70), "kern": Color(0.55, 0.27, 0.18), "spiel": 0.16, "putzreste": 0.42, "mauer": ""}, # Brandwände und Schornsteine
-	"ziegel_hell": {"tex": "eigen_ziegel_brand", "tile": 2.08, "tint": Color(0.80, 0.70, 0.64), "kern": Color(0.60, 0.32, 0.22), "spiel": 0.14, "mauer": ""},
-	"granit": {"tex": "eigen_beton", "tile": 2.4, "tint": Color(0.62, 0.61, 0.60), "wall": true, "flat": 0.4},
-	"schiefer": {"tex": "eigen_schiefer", "tile": 2.25},
+	"putz": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.93, 0.80, 0.58), "wall": true, "flat": 1.0},
+	"putz_eg": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.83, 0.70, 0.51), "wall": true, "flat": 1.0},
+	"putz_b": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.62, 0.69, 0.66), "wall": true, "flat": 1.0},
+	"putz_c": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.80, 0.56, 0.44), "wall": true, "flat": 1.0},
+	"putz_d": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.86, 0.83, 0.76), "wall": true, "flat": 1.0},
+	"stuck": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.85, 0.81, 0.72), "wall": true, "flat": 0.7},
+	"ziegel": {"tex": "scan_ziegel_brand", "tile": 3.0, "tint": Color(0.91, 0.84, 0.80), "kern": Color(0.55, 0.27, 0.18), "spiel": 0.16, "putzreste": 0.42, "mauer": ""}, # Brandwände und Schornsteine
+	"ziegel_hell": {"tex": "scan_ziegel_brand", "tile": 3.0, "tint": Color(0.91, 0.80, 0.73), "kern": Color(0.60, 0.32, 0.22), "spiel": 0.14, "mauer": ""},
+	"granit": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.51, 0.51, 0.50), "wall": true, "flat": 0.4},
+	"schiefer": {"tex": "scan_schiefer", "tile": 3.0, "tint": Color(1.05, 1.05, 1.05)},
 	"bitumen": {"tex": "bitumen", "tile": 2.0},
 	"zink": {"color": Color(0.42, 0.45, 0.47), "metal": 0.75, "rough": 0.48, "bump": "concrete_wall_008", "tile": 1.4},
-	"terrakotta": {"color": Color(0.44, 0.19, 0.11), "rough": 0.85, "bump": "eigen_beton", "tile": 1.0},
+	"terrakotta": {"color": Color(0.44, 0.19, 0.11), "rough": 0.85, "bump": "scan_beton", "tile": 1.0},
 	"lack_weiss": {"color": Color(0.86, 0.845, 0.79), "rough": 0.38, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.25},
 	"lack_laden": {"color": Color(0.030, 0.105, 0.085), "rough": 0.34, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.3},
 	"lack_kueche": {"color": Color(0.34, 0.42, 0.38), "rough": 0.42, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.2},
@@ -28,7 +28,7 @@ const T := {
 	"heizkoerper": {"color": Color(0.80, 0.79, 0.74), "rough": 0.40},
 	"eiche": {"tex": "oak_veneer_01", "tile": 1.2, "rot": true},
 	"eiche_dunkel": {"tex": "oak_veneer_01", "tile": 1.3, "tint": Color(0.40, 0.27, 0.18), "rough_mul": 0.8},
-	"marmor": {"color": Color(0.84, 0.83, 0.81), "rough": 0.16, "bump": "marble_01", "tile": 3.0, "bumpy": 0.0, "veins": true},
+	"marmor": {"tex": "scan_marmor", "tile": 2.4, "rough_mul": 0.55, "tint": Color(0.94, 0.93, 0.91)},
 	"fliesen": {"tex": "long_white_tiles", "tile": 1.1, "rough_mul": 0.6},
 	"boden_laden": {"tex": "floor_tiles_06", "tile": 1.7, "rough_mul": 0.75, "tint": Color(0.80, 0.77, 0.72)},
 	"boden_flur": {"tex": "interior_tiles", "tile": 1.6},
@@ -49,7 +49,7 @@ const T := {
 	"wand_dunkel": {"color": Color(0.10, 0.09, 0.08), "rough": 0.95},
 	"sand": {"tex": "farm_soil", "tile": 1.2, "tint": Color(1.75, 1.45, 1.02)},
 	"boden_beton": {"tex": "concrete_floor_worn_001", "tile": 2.4, "rough_mul": 0.7, "tint": Color(0.92, 0.91, 0.90)},
-	"marmor_dunkel": {"tex": "granite_tile", "tile": 2.0, "rough_mul": 0.35, "tint": Color(0.42, 0.42, 0.46)},
+	"marmor_dunkel": {"tex": "scan_marmor_dunkel", "tile": 2.4, "rough_mul": 0.5, "tint": Color(1.5, 1.5, 1.55)},
 	"spiegel": {"color": Color(0.56, 0.60, 0.61), "metal": 0.45, "rough": 0.05},
 	"brot": {"color": Color(0.50, 0.26, 0.09), "rough": 0.72, "bump": "plastered_wall", "tile": 0.4, "bumpy": 0.7},
 	"turmglas": {"color": Color(0.16, 0.23, 0.28), "metal": 0.92, "rough": 0.11},
@@ -58,59 +58,59 @@ const T := {
 	"heckenkern": {"color": Color(0.030, 0.062, 0.016), "rough": 0.95},
 	"blatt": {"color": Color(0.10, 0.20, 0.05), "rough": 0.6, "durch": 0.6},
 	# Altbaustraße
-	"sandstein": {"tex": "eigen_quader", "tile": 2.6, "tint": Color(1.10, 1.08, 1.04), "wall": true},
-	"ziegel_rot": {"tex": "eigen_ziegel_rot", "tile": 2.08, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "menge": 0.35, "mauer": ""},
-	"ziegel_gelb": {"tex": "eigen_ziegel_gelb", "tile": 2.08, "tint": Color(0.98, 0.94, 0.88), "wall": true},
-	"ziegel_dunkel": {"tex": "eigen_klinker", "tile": 2.0, "tint": Color(0.92, 0.88, 0.86), "wall": true},
-	"ziegel_bunt": {"tex": "eigen_ziegel_bunt", "tile": 2.2, "tint": Color(0.92, 0.90, 0.88), "wall": true},
-	"putz_blau": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.50, 0.64, 0.76), "wall": true, "flat": 0.85},
-	"putz_rosa": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.93, 0.68, 0.62), "wall": true, "flat": 0.85},
-	"putz_weiss": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(1.12, 1.09, 1.02), "wall": true, "flat": 0.85},
-	"putz_neu_weiss": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(1.16, 1.14, 1.08), "wall": true, "flat": 0.9, "age": 0.5},
-	"putz_neu_ocker": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.9, "age": 0.35},
-	"putz_neu_grau": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 0.9, "age": 0.35},
-	"putz_gruen": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.56, 0.68, 0.52), "wall": true, "flat": 0.85},
+	"sandstein": {"tex": "scan_quader", "tile": 2.7, "tint": Color(0.88, 0.86, 0.83), "wall": true},
+	"ziegel_rot": {"tex": "scan_ziegel_rot", "tile": 2.0, "tint": Color(0.80, 0.75, 0.71), "kern": Color(0.60, 0.27, 0.17), "mauer": ""},
+	"ziegel_gelb": {"tex": "scan_ziegel_gelb", "tile": 2.6, "tint": Color(0.91, 0.92, 0.98), "wall": true},
+	"ziegel_dunkel": {"tex": "scan_klinker", "tile": 2.33, "tint": Color(0.76, 0.73, 0.71), "wall": true},
+	"ziegel_bunt": {"tex": "scan_ziegel_bunt", "tile": 1.33, "tint": Color(0.91, 0.89, 0.87), "wall": true},
+	"putz_blau": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.50, 0.64, 0.76), "wall": true, "flat": 1.0},
+	"putz_rosa": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.93, 0.68, 0.62), "wall": true, "flat": 1.0},
+	"putz_weiss": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(1.12, 1.09, 1.02), "wall": true, "flat": 1.0},
+	"putz_neu_weiss": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(1.16, 1.14, 1.08), "wall": true, "flat": 1.0, "age": 0.5},
+	"putz_neu_ocker": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 1.0, "age": 0.35},
+	"putz_neu_grau": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 1.0, "age": 0.35},
+	"putz_gruen": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.56, 0.68, 0.52), "wall": true, "flat": 1.0},
 	# Straßenputz mit Alterungsmaske; "fassade" und "feld" (Breite, z0, Höhe) gibt blender/strasse.py je Haus aus
-	"putz_weiss_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "fassade": ""},
-	"putz_rosa_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "fassade": ""},
-	"putz_gruen_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "fassade": ""},
-	"putz_ocker_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "fassade": ""},
-	"putz_blau_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "fassade": ""},
-	"putz_grau_a": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "fassade": ""},
-	"fassade_kino": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "kino", "feld": Vector3(11.4, 5.4, 10.0)},
-	"fassade_baeckerei": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "baeckerei", "feld": Vector3(7.5, 3.5, 5.5)},
-	"fassade_blumen": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "alt": Color(0.86, 0.78, 0.62), "fassade": "blumen", "feld": Vector3(6.5, 3.4, 2.8)},
-	"fassade_friseur": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "alt": Color(0.84, 0.76, 0.58), "fassade": "friseur", "feld": Vector3(9.9, 4.0, 12.0)},
-	"fassade_hotel": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "hotel", "feld": Vector3(12, 4.6, 15.6)},
-	"fassade_brasserie": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "alt": Color(0.86, 0.80, 0.68), "fassade": "brasserie", "feld": Vector3(12, 4.3, 9.8)},
-	"fassade_uhren": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "alt": Color(0.82, 0.76, 0.62), "fassade": "uhren", "feld": Vector3(7, 3.7, 8.6)},
-	"fassade_apotheke": {"tex": "eigen_putz", "tile": 2.6, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "alt": Color(0.72, 0.71, 0.68), "fassade": "apotheke", "feld": Vector3(10.5, 3.9, 12.4)},
+	"putz_weiss_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "fassade": ""},
+	"putz_rosa_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "fassade": ""},
+	"putz_gruen_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "fassade": ""},
+	"putz_ocker_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "fassade": ""},
+	"putz_blau_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "fassade": ""},
+	"putz_grau_a": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "fassade": ""},
+	"fassade_kino": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "kino", "feld": Vector3(11.4, 5.4, 10.0), "pflege": 0.15},
+	"fassade_baeckerei": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "baeckerei", "feld": Vector3(7.5, 3.5, 5.5), "pflege": 0.9},
+	"fassade_blumen": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.86, 0.62, 0.56), "flat": 1.0, "alt": Color(0.86, 0.78, 0.62), "fassade": "blumen", "feld": Vector3(6.5, 3.4, 2.8), "pflege": 0.5},
+	"fassade_friseur": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.56, 0.68, 0.52), "flat": 1.0, "alt": Color(0.84, 0.76, 0.58), "fassade": "friseur", "feld": Vector3(9.9, 4.0, 12.0), "pflege": 0.9},
+	"fassade_hotel": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.12, 1.08, 1.00), "flat": 1.0, "alt": Color(0.80, 0.72, 0.58), "fassade": "hotel", "feld": Vector3(12, 4.6, 15.6), "pflege": 0.95},
+	"fassade_brasserie": {"tex": "scan_putz", "tile": 2.2, "tint": Color(1.00, 0.72, 0.34), "flat": 1.0, "alt": Color(0.86, 0.80, 0.68), "fassade": "brasserie", "feld": Vector3(12, 4.3, 9.8), "pflege": 0.25},
+	"fassade_uhren": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.46, 0.62, 0.77), "flat": 1.0, "alt": Color(0.82, 0.76, 0.62), "fassade": "uhren", "feld": Vector3(7, 3.7, 8.6), "pflege": 0.75},
+	"fassade_apotheke": {"tex": "scan_putz", "tile": 2.2, "tint": Color(0.60, 0.60, 0.60), "flat": 1.0, "alt": Color(0.72, 0.71, 0.68), "fassade": "apotheke", "feld": Vector3(10.5, 3.9, 12.4), "pflege": 0.9},
 	# Sicht- und Quadermauerwerk, jeder Stein altert für sich (src/shaders/mauer.gdshader)
-	"ziegel_rot_a": {"tex": "eigen_ziegel_rot", "tile": 2.08, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "mauer": ""},
-	"ziegel_gelb_a": {"tex": "eigen_ziegel_gelb", "tile": 2.08, "tint": Color(0.98, 0.94, 0.88), "kern": Color(0.80, 0.58, 0.32), "mauer": ""},
-	"ziegel_dunkel_a": {"tex": "eigen_klinker", "tile": 2.0, "tint": Color(0.92, 0.88, 0.86), "kern": Color(0.50, 0.22, 0.15), "menge": 0.35, "mauer": ""},
-	"ziegel_bunt_a": {"tex": "eigen_ziegel_bunt", "tile": 2.2, "tint": Color(0.92, 0.90, 0.88), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": ""},
-	"sandstein_a": {"tex": "eigen_quader", "tile": 2.6, "tint": Color(1.10, 1.08, 1.04), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": ""},
-	"fassade_buch": {"tex": "eigen_ziegel_rot", "tile": 2.08, "tint": Color(0.86, 0.80, 0.76), "kern": Color(0.60, 0.27, 0.17), "mauer": "buch", "feld": Vector3(8.7, 4.2, 12.4)},
-	"fassade_gemuese": {"tex": "eigen_ziegel_gelb", "tile": 2.08, "tint": Color(0.98, 0.94, 0.88), "kern": Color(0.80, 0.58, 0.32), "mauer": "gemuese", "feld": Vector3(8.6, 3.9, 8.8)},
-	"fassade_schreiner": {"tex": "eigen_klinker", "tile": 2.0, "tint": Color(0.92, 0.88, 0.86), "kern": Color(0.50, 0.22, 0.15), "mauer": "schreiner", "feld": Vector3(9.5, 4.6, 11.8)},
-	"fassade_spielzeug": {"tex": "eigen_ziegel_bunt", "tile": 2.2, "tint": Color(0.92, 0.90, 0.88), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": "spielzeug", "feld": Vector3(9, 4, 6.3)},
-	"fassade_wein": {"tex": "eigen_quader", "tile": 2.6, "tint": Color(1.10, 1.08, 1.04), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": "wein", "feld": Vector3(10, 4.5, 13.0)},
-	"unterputz": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.98, 0.93, 0.84), "satt": 0.7, "reste": 0.0, "grob": 1.0},
-	"ziegel_alt": {"tex": "eigen_ziegel_brand", "tile": 2.08, "tint": Color(0.96, 0.88, 0.84), "satt": 0.72, "reste": 0.42},
-	"putz_ocker": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 0.85},
-	"putz_grau": {"tex": "eigen_kratzputz", "tile": 2.2, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 0.85},
+	"ziegel_rot_a": {"tex": "scan_ziegel_rot", "tile": 2.0, "tint": Color(0.80, 0.75, 0.71), "kern": Color(0.60, 0.27, 0.17), "mauer": ""},
+	"ziegel_gelb_a": {"tex": "scan_ziegel_gelb", "tile": 2.6, "tint": Color(0.91, 0.92, 0.98), "kern": Color(0.80, 0.58, 0.32), "mauer": ""},
+	"ziegel_dunkel_a": {"tex": "scan_klinker", "tile": 2.33, "tint": Color(0.76, 0.73, 0.71), "kern": Color(0.50, 0.22, 0.15), "mauer": ""},
+	"ziegel_bunt_a": {"tex": "scan_ziegel_bunt", "tile": 1.33, "tint": Color(0.91, 0.89, 0.87), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": ""},
+	"sandstein_a": {"tex": "scan_quader", "tile": 2.7, "tint": Color(0.88, 0.86, 0.83), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": ""},
+	"fassade_buch": {"tex": "scan_ziegel_rot", "tile": 2.0, "tint": Color(0.80, 0.75, 0.71), "kern": Color(0.60, 0.27, 0.17), "mauer": "buch", "feld": Vector3(8.7, 4.2, 12.4), "pflege": 0.3},
+	"fassade_gemuese": {"tex": "scan_ziegel_gelb", "tile": 2.6, "tint": Color(0.96, 0.92, 0.86), "kern": Color(0.80, 0.58, 0.32), "mauer": "gemuese", "feld": Vector3(8.6, 3.9, 8.8), "pflege": 0.85},
+	"fassade_schreiner": {"tex": "scan_klinker", "tile": 2.33, "tint": Color(0.76, 0.73, 0.71), "kern": Color(0.50, 0.22, 0.15), "mauer": "schreiner", "feld": Vector3(9.5, 4.6, 11.8), "pflege": 0.1},
+	"fassade_spielzeug": {"tex": "scan_ziegel_bunt", "tile": 1.33, "tint": Color(0.91, 0.89, 0.87), "kern": Color(0.56, 0.31, 0.21), "spiel": 0.12, "mauer": "spielzeug", "feld": Vector3(9, 4, 6.3), "pflege": 0.85},
+	"fassade_wein": {"tex": "scan_quader", "tile": 2.7, "tint": Color(0.88, 0.86, 0.83), "kern": Color(0.80, 0.66, 0.44), "quader": 1.0, "spiel": 0.13, "mauer": "wein", "feld": Vector3(10, 4.5, 13.0), "pflege": 0.6},
+	"unterputz": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(2.34, 2.22, 2.00), "satt": 0.7, "reste": 0.0, "grob": 1.0},
+	"ziegel_alt": {"tex": "scan_ziegel_brand", "tile": 3.0, "tint": Color(1.09, 1.00, 0.96), "satt": 0.72, "reste": 0.42},
+	"putz_ocker": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.96, 0.70, 0.36), "wall": true, "flat": 1.0},
+	"putz_grau": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.56, 0.57, 0.58), "wall": true, "flat": 1.0},
 	"fliesen_fassade": {"tile_shader": true, "tint": Color(0.13, 0.27, 0.23)}, # Metrofliesen 7,5 x 15 cm
-	"stein_hell": {"tex": "eigen_beton", "tile": 2.4, "tint": Color(1.25, 1.20, 1.08), "wall": true, "flat": 0.5},
-	"stein_grau": {"tex": "eigen_beton", "tile": 2.4, "tint": Color(0.84, 0.83, 0.81), "wall": true, "flat": 0.4},
+	"stein_hell": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.93, 0.87, 0.75), "wall": true, "flat": 0.5},
+	"stein_grau": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.70, 0.69, 0.67), "wall": true, "flat": 0.4},
 	# Gealterter Stuck und Werkstein: Namen setzt blender/abnutzung.py, Vertexfarben steuern die Alterung
 	"stuck_alt": {"alt": 1.0, "haut": Color(0.89, 0.84, 0.72), "darunter": Color(0.74, 0.69, 0.60), "stein": Color(0.78, 0.67, 0.50)},
 	"stein_hell_alt": {"alt": 0.0, "haut": Color(0.80, 0.75, 0.65), "darunter": Color(0.76, 0.71, 0.61), "stein": Color(0.95, 0.86, 0.69)},
 	"stein_grau_alt": {"alt": 0.0, "haut": Color(0.66, 0.65, 0.62), "darunter": Color(0.60, 0.59, 0.57), "stein": Color(0.77, 0.75, 0.70)},
 	"granit_alt": {"alt": 0.0, "haut": Color(0.50, 0.49, 0.48), "darunter": Color(0.46, 0.45, 0.44), "stein": Color(0.60, 0.59, 0.57), "korn": 0.6},
 	"fachwerk": {"tex": "fine_grained_wood", "tile": 1.1, "tint": Color(0.30, 0.22, 0.17)},
-	"ziegel_ton": {"tex": "eigen_biber", "tile": 2.16, "tint": Color(0.78, 0.76, 0.76)},
-	"schiefer_grau": {"tex": "eigen_schiefer", "tile": 2.25, "tint": Color(0.72, 0.74, 0.78)},
+	"ziegel_ton": {"tex": "scan_dachziegel", "tile": 2.6, "tint": Color(0.73, 0.72, 0.72)},
+	"schiefer_grau": {"tex": "scan_schiefer", "tile": 3.0, "tint": Color(0.76, 0.78, 0.82)},
 	"kupfer": {"color": Color(0.22, 0.36, 0.31), "metal": 0.25, "rough": 0.62, "bump": "concrete_wall_008", "tile": 1.4},
 	"lack_petrol": {"color": Color(0.02, 0.13, 0.17), "rough": 0.34, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.3},
 	"lack_wein": {"color": Color(0.20, 0.022, 0.035), "rough": 0.32, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.3},
@@ -137,7 +137,7 @@ const T := {
 	"leuchtschrift": {"glow": Color(1.0, 0.62, 0.26), "energy": 2.6},
 	"leuchtrot": {"glow": Color(1.0, 0.10, 0.07), "energy": 2.4},
 	"leuchtgruen": {"glow": Color(0.10, 0.95, 0.35), "energy": 1.8},
-	"leuchtweiss": {"glow": Color(1.0, 0.93, 0.80), "energy": 1.6},
+	"leuchtweiss": {"glow": Color(1.0, 0.93, 0.80), "energy": 0.95},
 	"wand_familie": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.93, 0.84, 0.68)},
 	"wand_kind": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.60, 0.78, 0.80)},
 	"wand_eltern": {"tex": "white_stucco", "tile": 1.6, "tint": Color(0.66, 0.70, 0.58)},
@@ -184,13 +184,13 @@ const T := {
 	"hofmauer": {"tex": "rough_plaster_brick", "tile": 2.4, "tint": Color(1.12, 1.06, 0.98), "wall": true},
 	"pflaster": {"tex": "cobblestone_floor_04", "tile": 2.6, "tint": Color(0.92, 0.92, 0.96)},
 	"kies": {"tex": "gravel_floor_02", "tile": 1.5, "tint": Color(0.66, 0.60, 0.50)},
-	"kantstein": {"tex": "eigen_beton", "tile": 2.4, "tint": Color(0.66, 0.65, 0.63)},
+	"kantstein": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.47, 0.46, 0.45)},
 	"rasen": {"tex": "leafy_grass", "tile": 2.0, "tint": Color(0.55, 0.70, 0.40)},
 	"erde": {"tex": "farm_soil", "tile": 1.4, "tint": Color(0.62, 0.58, 0.55)},
 	"bretter": {"tex": "brown_planks_03", "tile": 1.26, "tint": Color(0.92, 0.80, 0.66)},
 	"bretter_boden": {"tex": "wood_planks_grey", "tile": 1.2, "tint": Color(1.3, 1.15, 1.0)},
 	"kantholz": {"tex": "fine_grained_wood", "tile": 1.1, "tint": Color(1.15, 1.32, 1.42)},
-	"dachziegel": {"tex": "eigen_pfanne", "tile": 2.15},
+	"dachziegel": {"tex": "scan_dachziegel", "tile": 2.6, "tint": Color(0.90, 0.90, 0.90)},
 	"gusseisen": {"color": Color(0.025, 0.075, 0.055), "metal": 0.3, "rough": 0.42, "bump": "concrete_wall_008", "tile": 0.7, "bumpy": 0.35},
 	"seil": {"color": Color(0.50, 0.40, 0.26), "rough": 0.95, "bump": "rough_linen", "tile": 0.06, "bumpy": 1.0},
 	"gummi": {"color": Color(0.03, 0.03, 0.03), "rough": 0.85},
@@ -208,7 +208,7 @@ const T := {
 	"gummiboden": {"tex": "eigen_granulat", "tile": 1.3, "tint": Color(1.05, 0.95, 0.90)},
 	"hofbelag": {"tex": "asphalt_02", "tile": 3.0, "tint": Color(1.25, 1.22, 1.18)},
 	"gummi_platten": {"tex": "rubber_tiles", "tile": 2.0},
-	"kletterwand": {"tex": "eigen_beton", "tile": 2.4, "tint": Color(0.62, 0.66, 0.70)},
+	"kletterwand": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.44, 0.47, 0.50)},
 	"leder": {"tex": "fabric_leather_01", "tile": 0.9, "rough_mul": 0.8},
 	"kork": {"tex": "linoleum_brown", "tile": 0.7, "tint": Color(0.80, 0.62, 0.44)},
 	"tafel": {"color": Color(0.030, 0.085, 0.060), "rough": 0.85, "bump": "eigen_lack", "tile": 1.0, "bumpy": 0.1},
@@ -283,21 +283,28 @@ const T := {
 	"raum_wohn": {"raum": {"gruppe": 0.0, "breite": 3.25, "fenster": 1.5, "hoehe": 2.7, "sturz": 2.35, "vorhang": 0.62, "rollo": 0.12}},
 	"raum_loggia": {"raum": {"gruppe": 0.0, "breite": 3.25, "fenster": 2.55, "hoehe": 2.7, "sturz": 2.37, "vorhang": 0.7, "rollo": 0.05}},
 	"raum_kontor": {"raum": {"gruppe": 1.0, "breite": 3.6, "felder": 2.0, "fenster": 2.76, "hoehe": 3.25, "tiefe": 6.2, "sturz": 3.23, "vorhang": 0.06, "rollo": 0.42, "lamellen": 1.0, "an": 0.5}},
-	"raum_deco": {"raum": {"gruppe": 1.0, "breite": 3.6, "felder": 2.0, "fenster": 2.5, "hoehe": 3.55, "tiefe": 6.2, "sturz": 3.7, "vorhang": 0.0, "rollo": 0.5, "lamellen": 1.0, "an": 0.5, "spiegel": 0.06}},
-	"raum_glas": {"raum": {"gruppe": 1.0, "breite": 2.45, "felder": 3.0, "fenster": 2.45, "hoehe": 3.4, "tiefe": 7.0, "sturz": 3.5, "vorhang": 0.0, "rollo": 0.28, "lamellen": 1.0, "an": 0.55, "spiegel": 0.16, "glas": Color(0.62, 0.78, 0.82)}},
-	"quader_hell_a": {"tex": "eigen_quader_hell", "tile": 3.0, "tint": Color(1.15, 1.15, 1.13), "kern": Color(0.86, 0.80, 0.68), "quader": 1.0, "spiel": 0.09, "mauer": ""},
-	"quader_grau_a": {"tex": "eigen_quader_hell", "tile": 3.0, "tint": Color(0.86, 0.90, 0.98), "kern": Color(0.66, 0.64, 0.60), "quader": 1.0, "spiel": 0.10, "mauer": ""},
-	"moertel": {"color": Color(0.42, 0.40, 0.36), "rough": 0.95, "bump": "eigen_kratzputz", "tile": 1.1, "bumpy": 0.5},
-	"klinker_a": {"color": Color(0.27, 0.085, 0.055), "rough": 0.72, "bump": "eigen_beton", "tile": 0.7, "bumpy": 0.7},
-	"klinker_b": {"color": Color(0.19, 0.065, 0.055), "rough": 0.68, "bump": "eigen_beton", "tile": 0.7, "bumpy": 0.7},
-	"klinker_c": {"color": Color(0.34, 0.125, 0.075), "rough": 0.75, "bump": "eigen_beton", "tile": 0.7, "bumpy": 0.7},
-	"terrakotta_dunkel": {"color": Color(0.33, 0.15, 0.10), "rough": 0.85, "bump": "eigen_beton", "tile": 1.0, "bumpy": 0.6},
+	"raum_deco": {"raum": {"gruppe": 1.0, "breite": 3.6, "felder": 2.0, "fenster": 2.5, "hoehe": 3.55, "tiefe": 6.2, "sturz": 3.7, "vorhang": 0.0, "rollo": 0.5, "lamellen": 1.0, "an": 0.5, "spiegel": 0.12}},
+	"raum_glas": {"raum": {"gruppe": 1.0, "breite": 2.45, "felder": 3.0, "fenster": 2.45, "hoehe": 3.4, "tiefe": 7.0, "sturz": 3.5, "vorhang": 0.0, "rollo": 0.16, "lamellen": 1.0, "an": 0.35, "spiegel": 0.42, "glas": Color(0.50, 0.66, 0.70)}},
+	"raum_laden": {"raum": {"gruppe": 1.0, "breite": 4.2, "fenster": 4.0, "hoehe": 3.0, "tiefe": 5.0, "sturz": 3.0, "vorhang": 0.0, "rollo": 0.0, "an": 0.9, "spiegel": 0.02}},
+	"quader_hell_a": {"tex": "scan_quader_hell", "tile": 3.6, "tint": Color(1.38, 1.38, 1.36), "kern": Color(0.86, 0.80, 0.68), "quader": 1.0, "spiel": 0.09, "mauer": ""},
+	"quader_grau_a": {"tex": "scan_quader_hell", "tile": 3.6, "tint": Color(1.03, 1.08, 1.18), "kern": Color(0.66, 0.64, 0.60), "quader": 1.0, "spiel": 0.10, "mauer": ""},
+	"moertel": {"color": Color(0.42, 0.40, 0.36), "rough": 0.95, "bump": "scan_kratzputz", "tile": 1.1, "bumpy": 0.5},
+	"klinker_a": {"color": Color(0.27, 0.085, 0.055), "rough": 0.72, "bump": "scan_beton", "tile": 0.7, "bumpy": 0.7},
+	"klinker_b": {"color": Color(0.19, 0.065, 0.055), "rough": 0.68, "bump": "scan_beton", "tile": 0.7, "bumpy": 0.7},
+	"klinker_c": {"color": Color(0.34, 0.125, 0.075), "rough": 0.75, "bump": "scan_beton", "tile": 0.7, "bumpy": 0.7},
+	"terrakotta_dunkel": {"color": Color(0.33, 0.15, 0.10), "rough": 0.85, "bump": "scan_beton", "tile": 1.0, "bumpy": 0.6},
 	"laerche": {"tex": "eigen_holz", "tile": 1.2, "tint": Color(0.98, 0.82, 0.68)},
 	"laerche_hell": {"tex": "eigen_holz", "tile": 1.13, "tint": Color(1.12, 0.98, 0.84)},
 	"laerche_dunkel": {"tex": "eigen_holz", "tile": 1.31, "tint": Color(0.78, 0.68, 0.60)},
 	"fuge_dunkel": {"color": Color(0.11, 0.105, 0.10), "rough": 0.95},
+	"leuchtwarm": {"glow": Color(1.0, 0.80, 0.52), "energy": 2.2},
+	"sockelputz": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.50, 0.49, 0.47), "wall": true, "flat": 1.0},
+	"geraetelack": {"color": Color(0.56, 0.57, 0.55), "rough": 0.55, "metal": 0.1, "bump": "eigen_lack", "tile": 1.2, "bumpy": 0.3},
+	"gehwegplatte": {"tex": "scan_beton", "tile": 2.4, "tint": Color(0.62, 0.61, 0.59)},
+	"laufspur": {"spur": 0.62},
 	"wasser": {"water": true},
 	"glas": {"glass": true},
+	"fensterscheibe": {"scheibe": true},
 }
 
 static var _cache := {}
@@ -324,6 +331,14 @@ static func _make(n: String, c: Dictionary) -> Material:
 		return water(0.0)
 	if c.has("raum"):
 		return _raum(c.raum)
+	if c.has("scheibe"):
+		return _scheibe()
+	if c.has("spur"):
+		var l := ShaderMaterial.new()
+		l.shader = load("res://src/shaders/laufspur.gdshader")
+		l.set_shader_parameter("t_spur", load("res://assets/textures/scan_laufspur/spur.png"))
+		l.set_shader_parameter("staerke", float(c.spur))
+		return l
 	if c.has("fassade"):
 		return _fassade(c)
 	if c.has("mauer"):
@@ -389,8 +404,8 @@ static func _stein(c: Dictionary) -> ShaderMaterial:
 	m.shader = load("res://src/shaders/stein.gdshader")
 	m.set_shader_parameter("t_stein", tex("rough_concrete", "diff"))
 	m.set_shader_parameter("t_stein_n", tex("rough_concrete", "nor"))
-	m.set_shader_parameter("t_haut", tex("eigen_putz", "diff"))
-	m.set_shader_parameter("t_haut_n", tex("eigen_putz", "nor"))
+	m.set_shader_parameter("t_haut", tex("scan_putz", "diff"))
+	m.set_shader_parameter("t_haut_n", tex("scan_putz", "nor"))
 	m.set_shader_parameter("t_orn", load("res://assets/textures/stuck_orn/stuck_orn.png")) # Ornamente aus blender/stuck.py
 	m.set_shader_parameter("anstrich", float(c.alt))
 	m.set_shader_parameter("korn", float(c.get("korn", 0.0)))
@@ -415,6 +430,7 @@ static func _shader(c: Dictionary) -> ShaderMaterial:
 	if kind == "wall":
 		m.set_shader_parameter("flatten", float(c.get("flat", 0.0)))
 		m.set_shader_parameter("age", float(c.get("age", 1.0)))
+		m.set_shader_parameter("t_korn", tex("scan_kratzputz", "nor"))
 	if kind == "sheer":
 		m.set_shader_parameter("alpha", float(c.alpha))
 	return m
@@ -435,6 +451,7 @@ static func _fassade(c: Dictionary) -> ShaderMaterial:
 	var m := _pbr("fassade", c)
 	m.set_shader_parameter("t_korn", tex("white_stucco", "nor"))
 	m.set_shader_parameter("flatten", float(c.get("flat", 0.85)))
+	m.set_shader_parameter("pflege", float(c.get("pflege", 0.0)))
 	if c.fassade == "":
 		return m
 	_maske(m, c.fassade, c.feld)
@@ -459,12 +476,12 @@ static func _mauer(c: Dictionary) -> ShaderMaterial:
 	var m := _pbr("mauer", c)
 	m.set_shader_parameter("t_form", load("res://assets/textures/%s/form.png" % c.tex))
 	m.set_shader_parameter("t_stein", load("res://assets/textures/%s/stein.png" % c.tex))
-	for k: String in ["kern", "spiel", "quader", "menge", "putzreste"]:
+	for k: String in ["kern", "spiel", "quader", "menge", "putzreste", "pflege"]:
 		if c.has(k):
 			m.set_shader_parameter(k, c[k])
 	if c.has("putzreste"):
-		m.set_shader_parameter("t_putz", tex("eigen_kratzputz", "diff"))
-		m.set_shader_parameter("t_putz_n", tex("eigen_kratzputz", "nor"))
+		m.set_shader_parameter("t_putz", tex("scan_kratzputz", "diff"))
+		m.set_shader_parameter("t_putz_n", tex("scan_kratzputz", "nor"))
 	if c.mauer != "":
 		_maske(m, c.mauer, c.feld)
 	return m
@@ -506,16 +523,28 @@ static func _raum(c: Dictionary) -> ShaderMaterial:
 	m.shader = load("res://src/shaders/raum.gdshader")
 	for k: String in ["tag", "lampe"]:
 		m.set_shader_parameter("t_" + k, load("res://assets/textures/fensterraeume/%s.jpg" % k))
+	m.set_shader_parameter("t_himmel", load("res://assets/hdri/sky.hdr"))
 	for k: String in c:
 		m.set_shader_parameter(k, c[k])
+	return m
+
+
+## Fenster und Glastüren mit echtem Raum dahinter: klare Spiegelung je nach Blickwinkel.
+static func _scheibe() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/shaders/scheibe.gdshader")
+	m.set_shader_parameter("t_himmel", load("res://assets/hdri/sky.hdr"))
 	return m
 
 
 ## Abendstimmung für alle Fenster mit Zimmern.
 static func abend(ja: bool) -> void:
 	for n: String in T:
-		if T[n].has("raum"):
-			(get_mat(n) as ShaderMaterial).set_shader_parameter("abend", 1.0 if ja else 0.0)
+		if T[n].has("raum") or T[n].has("scheibe"):
+			var m := get_mat(n) as ShaderMaterial
+			m.set_shader_parameter("abend", 1.0 if ja else 0.0)
+			m.set_shader_parameter("t_himmel", load("res://assets/hdri/%s.hdr" % ("abend" if ja else "sky")))
+			m.set_shader_parameter("himmel_kraft", 0.55 if ja else 1.0)
 	StadtFernhaus.abend(ja)
 
 

@@ -39,6 +39,7 @@ func _go() -> void:
 		quelle[f] = (load("res://assets/haus/%s.glb" % f) as PackedScene).instantiate()
 		vp.add_child(quelle[f])
 	for q: Array in _haeuser():
+		if FileAccess.file_exists("%s/%s_1_1.raw" % [ziel, String(q[1]).trim_prefix("fern_")]): continue # schon gebacken
 		var h: Node3D
 		for f: String in quelle:
 			for c: Node3D in quelle[f].get_children():
@@ -49,7 +50,7 @@ func _go() -> void:
 			for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
 				for i in m.mesh.get_surface_count():
 					var n: String = m.mesh.surface_get_material(i).resource_name
-					var glas := n == "glas"
+					var glas := n in ["glas", "fensterscheibe"]
 					if pass_ == 0:
 						if glas:
 							var leer := StandardMaterial3D.new()

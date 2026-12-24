@@ -21,7 +21,16 @@ uniform float quader = 0.0; // 1 = große Werksteine: Kanten brechen, statt dass
 uniform float putzreste = 0.0; // Brandwände: Anteil, auf dem noch alter Putz hängt
 uniform sampler2D t_putz : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_putz_n : hint_normal, filter_linear_mipmap_anisotropic;
-uniform float menge = 1.0; // Schäden außerhalb der Schadstellen
+uniform float menge = 0.3; // Schäden, Ausblühungen und Läufer außerhalb der Schadstellen
+uniform float pflege = 0.0; // 1 = instand gehalten: die Maske wirkt kaum noch
+varying flat float haus; // Zufall je Haus
+varying float hoch; // Höhe über dem Gelände
+
+void vertex() {
+	vec2 o = floor(MODEL_MATRIX[3].xz * 0.5 + 0.5);
+	haus = fract(sin(dot(o, vec2(12.9898, 78.233))) * 43758.5453);
+	hoch = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+}
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) {
@@ -33,7 +42,7 @@ float grau(vec3 c) { return dot(c, vec3(0.30, 0.55, 0.15)); }
 
 void fragment() {
 	vec2 p = vec2(UV.x, 1.0 - UV.y);
-	vec2 q = p + versatz;
+	vec2 q = p + versatz + haus * vec2(53.0, 31.0);
 	float fw = max(length(fwidth(p)) * 0.7, 1e-5);
 	float nah = 1.0 - smoothstep(0.0015, 0.007, fw);
 	vec4 m = vec4(0.0, 0.5, 1.0, 0.0);
@@ -41,13 +50,14 @@ void fragment() {
 		m = texture(t_maske, vec2(p.x / breite, 1.0 - (p.y - z0) / hoehe));
 		float drin = smoothstep(-0.02, 0.05, p.y - z0);
 		m = mix(vec4(0.0, 0.5, 1.0, 0.0), m, drin);
+		m = mix(m, vec4(m.r * 0.45, 0.5, 1.0, m.a), pflege);
 	}
 	float gross = noise(q * 0.62) * 0.65 + noise(q * 1.7 + 5.0) * 0.35;
 	float n1 = noise(q * 7.0), n2 = noise(q * 31.0), n3 = noise(q * 118.0);
 	float rand_ab = m.b * 0.08; // Abstand zur Schadstelle
 	float zone = 1.0 - smoothstep(0.0, 0.075, rand_ab);
-	float boden = smoothstep(1.15, 0.1, p.y + gross * 0.9 - 0.3);
-	float wasch = clamp(smoothstep(0.52, 0.74, gross + (n1 - 0.5) * 0.12) + zone + boden * 0.5, 0.0, 1.0); // ausgewaschene Fugen
+	float boden = smoothstep(1.0, 0.0, hoch + gross * 0.8 - 0.2) * step(-1.0, hoch);
+	float wasch = clamp(smoothstep(0.52, 0.74, gross + (n1 - 0.5) * 0.12) * menge + zone + boden * 0.4, 0.0, 1.0); // ausgewaschene Fugen
 	float neu = smoothstep(0.18, 0.42, m.a);
 	wasch *= 1.0 - neu;
 	float fugentief = mix(0.003, 0.015, wasch) * (1.0 - 0.8 * neu);
@@ -103,7 +113,7 @@ void fragment() {
 	col = mix(col, moertel * (0.72 + 0.12 * n2 + 0.10 * n3), smoothstep(0.012, -0.002, kante + (n2 - 0.5) * 0.010) * neu * 0.9);
 
 	// Abplatzung: bei Ziegeln bricht der Kopf ab, bei Quadern Kanten und Schalen
-	float chance = menge * (0.010 + 0.05 * wasch) + 0.80 * smoothstep(0.03, 0.0, rand_ab) + 0.16 * zone;
+	float chance = menge * (0.006 + 0.03 * wasch) + 0.80 * smoothstep(0.03, 0.0, rand_ab) + 0.16 * zone;
 	float form = noise(q * vec2(9.0, 13.0) + z3 * 61.0) * 0.6 + noise(q * vec2(27.0, 33.0) + z3 * 17.0) * 0.28 + n3 * 0.12;
 	float weg_ziegel = (z2 < chance ? form - 0.34 : -1.0);
 	float ecke = 0.014 - kante + (noise(q * 14.0 + 7.0) - 0.62) * 0.050 + (n2 - 0.5) * 0.012;
@@ -121,12 +131,15 @@ void fragment() {
 
 	if (putzreste > 0.0) { // Reste des alten Putzes mit gebrochenem Rand, darunter Ruß früherer Kamine
 		float zug = noise(vec2(q.x * 0.55 + 7.0, q.y * 0.03)) + (n1 - 0.5) * 0.10;
-		col *= 1.0 - 0.42 * smoothstep(0.70, 0.86, zug);
+		col *= 1.0 - 0.30 * smoothstep(0.70, 0.86, zug);
+		// Brandwände: gut ein Drittel frisch verputzt, ein Drittel blanker Ziegel, der Rest mit Putzresten
+		float anteil = haus < 0.40 ? 2.0 : (haus < 0.72 ? -1.0 : putzreste);
 		float r = noise(q * 0.21 + 17.0) * 0.52 + noise(q * 0.63 + 3.0) * 0.24 + noise(q * 2.1) * 0.12 + n1 * 0.075 + n2 * 0.045;
-		float k = r - mix(0.80, 0.30, putzreste);
+		float k = r - mix(0.80, 0.30, anteil);
 		float decke = smoothstep(-0.004 - fw * 0.2, 0.004 + fw * 0.2, k);
 		vec3 pd = textureGrad(t_putz, uv * 0.91 + 0.2, gx, gy).rgb;
-		vec3 putz = vec3(0.56, 0.51, 0.43) * (0.35 + 0.65 * grau(pd) / max(grau(textureLod(t_putz, uv, 10.0).rgb), 0.02)) * mix(0.72, 1.12, noise(q * 0.9 + 29.0));
+		vec3 ton_p = mix(vec3(0.56, 0.51, 0.43), mix(vec3(0.60, 0.57, 0.51), vec3(0.50, 0.49, 0.47), fract(haus * 23.0)), step(1.0, anteil));
+		vec3 putz = ton_p * (0.35 + 0.65 * grau(pd) / max(grau(textureLod(t_putz, uv, 10.0).rgb), 0.02)) * mix(mix(0.72, 0.94, step(1.0, anteil)), mix(1.12, 1.04, step(1.0, anteil)), noise(q * 0.9 + 29.0));
 		putz *= 1.0 - 0.35 * smoothstep(0.55, 0.8, noise(vec2(q.x * 5.0, q.y * 0.35)));
 		col *= 1.0 - 0.5 * (1.0 - decke) * smoothstep(-0.020, 0.0, k) * nah; // Schatten unter der Bruchkante
 		putz = mix(putz * 1.18, putz, smoothstep(0.0, 0.012, k));
@@ -144,11 +157,11 @@ void fragment() {
 	col = mix(col, vec3(grau(col)) * vec3(1.05, 1.03, 0.98), clamp(hell * 0.9, 0.0, 0.4));
 	col *= 1.0 + hell * 0.65;
 	float salz = smoothstep(0.60, 0.80, noise(q * vec2(0.55, 0.9) + 41.0) + (n1 - 0.5) * 0.25) * smoothstep(0.35, 0.8, n2 * 0.5 + n1 * 0.5 + fuge * 0.25);
-	col = mix(col, vec3(0.62, 0.60, 0.56), salz * 0.15 * (1.0 - ab) * (1.0 - quader * 0.7));
+	col = mix(col, vec3(0.62, 0.60, 0.56), salz * 0.15 * menge * (1.0 - ab) * (1.0 - quader * 0.7));
 
 	// Ruß, Wasserläufer, nasser Sockel
 	float lauf = noise(vec2(q.x * 7.0 + n1 * 0.4, q.y * 0.5)) * 0.65 + noise(vec2(q.x * 19.0, q.y * 1.1)) * 0.35;
-	float sm = max(m.r * (0.85 + 0.4 * n1), (mit_maske && p.y > z0 ? 0.0 : 0.45) * smoothstep(0.55, 0.85, lauf + (gross - 0.5) * 0.3));
+	float sm = max(m.r * (0.85 + 0.4 * n1), (mit_maske && p.y > z0 ? 0.0 : 0.45 * menge) * smoothstep(0.55, 0.85, lauf + (gross - 0.5) * 0.3));
 	col = mix(col, col * vec3(0.42, 0.40, 0.37) + vec3(0.010, 0.009, 0.008), clamp(sm, 0.0, 1.0) * 0.85);
 	col = mix(col, col * vec3(0.50, 0.48, 0.41), boden * (0.55 + 0.4 * n1) * 0.75);
 

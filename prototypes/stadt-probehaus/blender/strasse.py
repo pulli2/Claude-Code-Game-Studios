@@ -10,6 +10,7 @@ import math
 import os
 import random
 import sys
+import zlib
 
 import bpy
 from mathutils import Matrix, Vector
@@ -61,7 +62,7 @@ def arch_window(w, hh, rise, frame="lack_weiss", bars=2, door=False):
     if door:
         for q in (-1, 1):
             b.box(min(q * .07, q * (w / 2 - .08)), y + .02, .05, max(q * .07, q * (w / 2 - .08)), y + .055, .62, frame)
-    b.prism(arch(0, .03, w - .06, hh - .06, rise - .02), [], -y - .035, -y - .041, front(), "glas")
+    b.prism(arch(0, .03, w - .06, hh - .06, rise - .02), [], -y - .035, -y - .041, front(), "fensterscheibe")
     return b
 
 
@@ -87,7 +88,7 @@ def steel_window(w, hh, nx, nz, frame="lack_schwarz"):
     x0, x1 = -w / 2 + w / nx, w / 2 - w / nx
     z0, z1 = hh * (nz - 2) / nz, hh * (nz - 1) / nz
     frame_rect(b, x0, z0, x1, z1, .03, y - .012, y + .01, frame)
-    b.box(-w / 2 + .04, y + .026, .04, w / 2 - .04, y + .032, hh - .04, "glas")
+    b.box(-w / 2 + .04, y + .026, .04, w / 2 - .04, y + .032, hh - .04, "fensterscheibe")
     return b
 
 
@@ -96,7 +97,7 @@ def modern_window(w, hh, frame="lack_anthrazit", split=.38):
     frame_rect(b, -w / 2, 0, w / 2, hh, .06, y, y + .09, frame)
     x = -w / 2 + w * split
     b.box(x - .035, y + .005, .05, x + .035, y + .085, hh - .05, frame)
-    b.box(-w / 2 + .05, y + .04, .05, w / 2 - .05, y + .05, hh - .05, "glas")
+    b.box(-w / 2 + .05, y + .04, .05, w / 2 - .05, y + .05, hh - .05, "fensterscheibe")
     return b
 
 
@@ -181,7 +182,7 @@ def modern_front(w, hh, frame="lack_anthrazit"):
     for i in range(1, n):
         x = -w / 2 + w * i / n
         b.box(x - .025, y, .1, x + .025, y + .10, hh - .05, frame)
-    b.box(-w / 2 + .05, y + .045, .1, w / 2 - .05, y + .055, hh - .05, "glas")
+    b.box(-w / 2 + .05, y + .045, .1, w / 2 - .05, y + .055, hh - .05, "fensterscheibe")
     return b
 
 
@@ -189,12 +190,12 @@ def modern_door_frame(w, hh, dw, frame="lack_anthrazit"):
     b, y = MeshBuilder(), .12
     frame_rect(b, -w / 2, 0, w / 2, hh, .06, y, y + .10, frame, .001)
     b.box(-w / 2 + .05, y, 2.42, w / 2 - .05, y + .10, 2.48, frame)
-    b.box(-w / 2 + .05, y + .045, 2.48, w / 2 - .05, y + .055, hh - .05, "glas")
+    b.box(-w / 2 + .05, y + .045, 2.48, w / 2 - .05, y + .055, hh - .05, "fensterscheibe")
     for s in (-1, 1):
         x = s * dw / 2
         if w / 2 - abs(x) > .1:
             b.box(min(x, x + s * .05), y, 0, max(x, x + s * .05), y + .10, 2.42, frame)
-            b.box(min(x + s * .05, s * (w / 2 - .05)), y + .045, .05, max(x + s * .05, s * (w / 2 - .05)), y + .055, 2.42, "glas")
+            b.box(min(x + s * .05, s * (w / 2 - .05)), y + .045, .05, max(x + s * .05, s * (w / 2 - .05)), y + .055, 2.42, "fensterscheibe")
     b.box(-w / 2, -.05, -.16, w / 2, T, 0, "granit")
     return b
 
@@ -202,7 +203,7 @@ def modern_door_frame(w, hh, dw, frame="lack_anthrazit"):
 def glass_door(w, frame="lack_anthrazit"):
     b = MeshBuilder()
     frame_rect(b, 0, 0, w, 2.40, .07, 0, .05, frame, .16)
-    b.box(.06, .02, .15, w - .06, .03, 2.34, "glas")
+    b.box(.06, .02, .15, w - .06, .03, 2.34, "fensterscheibe")
     b.tube([(w - .13, 0, .8), (w - .13, -.05, .8), (w - .13, -.05, 1.5), (w - .13, 0, 1.5)], .012, "edelstahl", 8)
     b.tube([(w - .13, .05, .8), (w - .13, .10, .8), (w - .13, .10, 1.5), (w - .13, .05, 1.5)], .012, "edelstahl", 8)
     return b
@@ -330,6 +331,7 @@ def put_upper(H, k, i, x, z, q, y=0.0, rot=0.0):
         def far_sill():
             b, X = MeshBuilder(), w / 2 + .16
             b.sweep([(X, 0), (-X, 0)], [(.0, -.15), (.0, .10), (.055, .12), (.10, .07), (.10, -.15)], front(), trim)
+            spur(b, -X, X, -.10, .85)
             return b
         H.z(piece(f"sohlbank_{w}_{trim}", far_sill, 0), x, y, z, rot)
     if q.get("laden"):
@@ -711,7 +713,7 @@ def _bay_window(w, hh, col):
         b.box(-.03, y - .005, .04, .03, y + .07, hh - .04, col)
         for s in (-1, 1):
             b.box(s * w / 4 - .01, y + .01, hh - .47, s * w / 4 + .01, y + .05, hh - .04, col)
-    b.box(-w / 2 + .04, y + .03, .04, w / 2 - .04, y + .037, hh - .04, "glas")
+    b.box(-w / 2 + .04, y + .03, .04, w / 2 - .04, y + .037, hh - .04, "fensterscheibe")
     return b
 
 
@@ -789,7 +791,7 @@ def roof(H):
             b.prism([(yg - .22, zt - .02), (ye, zt + .36), (ye, zt + .44), (yg - .22, zt + .06)], [], x - w2 - .14, x + w2 + .14, side(), mat)
             frame_rect(b, x - .42, z0 + .1, x + .42, z0 + hh - .12, .05, yg + .04, yg + .09, "lack_weiss")
             b.box(x - .015, yg + .04, z0 + .1, x + .015, yg + .09, z0 + hh - .12, "lack_weiss")
-            b.box(x - .4, yg + .06, z0 + .12, x + .4, yg + .066, z0 + hh - .14, "glas")
+            b.box(x - .4, yg + .06, z0 + .12, x + .4, yg + .066, z0 + hh - .14, "fensterscheibe")
             b.box(x - .55, yg + .5, z0 - .1, x + .55, yg + .52, zt - .05, "wand_dunkel")
         gutter(b, W, top - .06)
         downpipe(b, W - .14, top - .1, -.40, S["F"][1])
@@ -869,6 +871,19 @@ def roof(H):
         b.box(W * .55, D * .5, top, W * .55 + 2.4, D * .5 + 2.6, top + 2.3, S.get("seite", "ziegel"))
         b.box(W * .55 - .1, D * .5 - .1, top + 2.3, W * .55 + 2.5, D * .5 + 2.7, top + 2.4, "bitumen")
         chimney(b, W * .25, D * .55, top, top + 1.6)
+        import detail as de
+        n, z = zlib.crc32(S["name"].replace("fern_", "").encode()), top + .06
+        de.box_tuer(b, W * .55 + .5, D * .5, z)
+        for i, (x, y) in enumerate(((.12, .16), (.42, .20), (.80, .28), (.12, .86), (.46, .88), (.30, .72))):
+            (de.rohr if (n >> i) & 1 or i == 0 else de.pilz)(b, W * x, D * y, z)
+        de.oberlicht(b, W * .30, D * .34, z, 1.2, 1.7) if n % 3 else de.geraet(b, W * .30, D * .34, z, 1.9, .95, 1.0, 2)
+        de.luke(b, W * .62, D * .26, z)
+        de.antenne(b, W * .55 + 1.9, D * .5 + 2.0, top + 2.4, 2.8, n)
+        de.schuessel(b, W * .55 + .7, D * .5 + 1.2, top + 2.4, n % 7 * .3)
+        de.laufsteg(b, W * .55 + .3, D * .5 - .8, W * .28, D * .5 - .8, z)
+        for x in (.5, W - .5):
+            de.gully(b, x, D - .7, z)
+        de.gelaender(b, [(.45, D - .4), (W - .45, D - .4)], z, 1.15, False)
     H.z(to_mesh(b, "dach", 0))
 
 
@@ -1111,6 +1126,7 @@ def curtains(H):
 def _plain_sill(w):
     b, X = MeshBuilder(), w / 2 + .12
     b.box(-X, -.10, -.06, X, .15, 0, "stuck")
+    spur(b, -X, X, -.06, .8)
     return b
 
 
@@ -1173,13 +1189,13 @@ def _arch_entry(w, hh, rise, col):
     k, s = 2.52, hh - rise
     b.sweep(arch(0, 0, w, hh, rise)[1:] + [(-w / 2, 0)], [(0, -y - .08), (0, -y), (.055, -y), (.055, -y - .08)], front(), col)
     b.box(-w / 2 + .04, y - .01, k, w / 2 - .04, y + .08, k + .09, col)
-    b.prism(_clip(arch(0, .03, w - .06, hh - .06, rise - .02), -9, 9, k + .05, 99), [], -y - .035, -y - .041, front(), "glas")
+    b.prism(_clip(arch(0, .03, w - .06, hh - .06, rise - .02), -9, 9, k + .05, 99), [], -y - .035, -y - .041, front(), "fensterscheibe")
     b.box(-.02, y, k, .02, y + .06, hh - .05, col)
     for q in (-1, 1):
         a, c = sorted((q * .56, q * (w / 2 - .05)))
         if c - a > .05:
             b.box(a, y, 0, c, y + .08, .6, col)
-            b.box(a, y + .035, .6, c, y + .041, k, "glas")
+            b.box(a, y + .035, .6, c, y + .041, k, "fensterscheibe")
         b.box(min(q * .56, q * .61), y - .005, 0, max(q * .56, q * .61), y + .08, k, col)
     b.box(-w / 2 - .02, -.12, -.16, w / 2 + .02, T, 0, "granit")
     return b

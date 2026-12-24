@@ -69,9 +69,12 @@ void fragment() {
 		float g = noise(UV * 0.45 + s), k = noise(UV * 1.9 + s.yx);
 		c *= mix(0.72, 1.12, g * 0.65 + k * 0.35);
 		if (UV2.x > 2.5 && UV2.x < 3.5) { // Brandwand: Putzreste und Rußfahnen
-			float p = smoothstep(0.52, 0.66, g * 0.62 + k * 0.38 + (zufall.z - 0.5) * 0.35);
-			c = mix(c, vec3(0.36, 0.31, 0.26) * (0.8 + 0.3 * k), p * 0.7);
-			c *= 1.0 - 0.35 * noise(vec2(UV.x * 1.3 + s.x, UV.y * 0.08));
+			float art = fract(zufall.z * 7.7); // 40 % frisch verputzt, 32 % blanker Ziegel, der Rest mit Putzresten (wie mauer.gdshader)
+			float p = art < 0.40 ? 1.0 : (art < 0.72 ? 0.0 : smoothstep(0.52, 0.60, g * 0.62 + k * 0.38));
+			vec3 putz = texture(t_dach, vec3(UV / 3.0, 4.0)).rgb;
+			putz = mix(vec3(0.56, 0.52, 0.45), vec3(0.50, 0.49, 0.47), fract(zufall.x * 23.0)) * (0.45 + 0.55 * grau(putz) / max(grau(textureLod(t_dach, vec3(UV, 4.0), 9.0).rgb), 0.05));
+			c = mix(c, putz * (0.92 + 0.12 * k), p);
+			c *= 1.0 - (art < 0.40 ? 0.14 : 0.28) * noise(vec2(UV.x * 1.3 + s.x, UV.y * 0.08));
 		}
 		ALBEDO = c;
 		ROUGHNESS = UV2.x > 4.5 && UV2.x < 5.5 ? 0.45 : 0.88;

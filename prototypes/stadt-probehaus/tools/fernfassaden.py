@@ -102,7 +102,7 @@ def main(roh, tex):
             importdatei(f"{ziel}/farbe_{nr:02d}.jpg")
             importdatei(f"{ziel}/form_{nr:02d}.png")
         print("fertig", n, flush=True)
-    for i, d in enumerate(("eigen_biber", "eigen_schiefer", "bitumen", "eigen_ziegel_brand", "eigen_putz", "zink", "eigen_pfanne")):
+    for i, d in enumerate(("scan_dachziegel", "scan_schiefer", "bitumen", "scan_ziegel_brand", "scan_putz", "zink", "scan_dachziegel")):
         p = f"{tex}/{d}/diff.jpg"
         if os.path.exists(p):
             im = Image.open(p).convert("RGB").resize((N, N), Image.BOX)

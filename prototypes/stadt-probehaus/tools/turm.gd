@@ -15,6 +15,8 @@ const BILDER := {
 	"flach_strasse": ["flachdach", [3.0, -9.0, 1.4], [7.5, 0, 2.8], 66, "wohnhaus"], "flach_dicht": ["flachdach", [8.4, -3.6, 1.5], [6.0, 0, 2.2], 64, "wohnhaus"], "flach_garten": ["flachdach", [-3.0, 19.5, 1.7], [7.0, 9.5, 2.0], 66, "wohnhaus"],
 	"kita_gruppe": ["kindergarten", [1.0, 1.0, 1.5], [6.0, 5.5, 0.6], 74, "schule"], "kita_fische": ["kindergarten", [15.4, 9.8, 1.5], [21.0, 5.0, 0.7], 74, "schule"], "kita_dicht": ["kindergarten", [2.6, 2.6, 1.0], [4.4, 4.2, 0.45], 60, "schule"],
 	"kita_vorn": ["kindergarten", [2.0, -10.0, 1.6], [11.0, 0, 2.4], 66, "schule"], "schule_vorn": ["schule", [2.0, -13.0, 1.6], [14.0, 0, 5.0], 72, "schule"], "schule_klasse": ["schule", [1.0, 1.0, 1.6], [7.0, 6.5, 0.7], 74, "schule"],
+	"schule_portal": ["schule", [9.6, -6.2, 1.6], [13.6, 0, 2.7], 62, "schule"], "kita_portal": ["kindergarten", [8.6, -5.6, 1.6], [12.4, 0, 2.2], 64, "schule"],
+	"wohn_eingang": ["wohnturm", [-6.0, -5.5, 1.7], [-.5, 0, 2.3], 66], "kontor_eingang": ["kontor", [-4.5, -5.0, 1.7], [1.5, 0, 2.6], 66], "deco_eingang": ["deco", [-5.0, -6.5, 1.7], [0.5, 0, 3.2], 66], "glas_eingang": ["glas", [-4.0, -9.5, 1.7], [2.0, 0, 2.6], 66],
 	"platz": ["spielplatz", [3.0, 3.0, 1.7], [14.0, 13.0, 1.2], 70, "schule"], "platz_turm": ["spielplatz", [19.0, 9.0, 1.6], [13.0, 16.0, 1.6], 66, "schule"], "platz_b": ["spielplatz", [24.0, 23.0, 1.6], [13.0, 11.0, 1.0], 66, "schule"],
 }
 

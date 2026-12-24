@@ -243,8 +243,8 @@ def shop_window(w, h, m="lack_laden"):
     k = h - .72
     b.box(-x + .18, y - .01, k - .035, x - .18, y + .09, k + .035, m)
     b.box(-x + .18, y - .01, h - .07, x - .18, y + .09, h, m)
-    b.box(-x + .18, y + .035, .66, x - .18, y + .045, k - .03, "glas")
-    b.box(-x + .18, y + .035, k + .03, x - .18, y + .045, h - .06, "glas")
+    b.box(-x + .18, y + .035, .66, x - .18, y + .045, k - .03, "fensterscheibe")
+    b.box(-x + .18, y + .035, k + .03, x - .18, y + .045, h - .06, "fensterscheibe")
     for i in range(1, 2 * n):
         a = -x + .18 + i * p / 2
         b.box(a - .016, y + .01, k + .03, a + .016, y + .07, h - .06, m)
@@ -267,10 +267,10 @@ def shop_door(w, h, m="lack_laden"):
         l, r = sorted((c + s * .05, s * (x - .18)))
         b.box(l, y, 0, r, y + .08, .62, m)
         b.box(l, y - .01, .62, r, y + .09, .69, m)
-        b.box(l, y + .035, .68, r, y + .045, k, "glas")
+        b.box(l, y + .035, .68, r, y + .045, k, "fensterscheibe")
     b.box(-x + .18, y - .01, k - .035, x - .18, y + .09, k + .035, m)
     b.box(-x + .18, y - .01, h - .07, x - .18, y + .09, h, m)
-    b.box(-x + .18, y + .035, k + .03, x - .18, y + .045, h - .06, "glas")
+    b.box(-x + .18, y + .035, k + .03, x - .18, y + .045, h - .06, "fensterscheibe")
     b.box(-x, -.07, -.16, x, T, .0, "granit")
     return b
 
@@ -293,10 +293,11 @@ def awning(w, d=1.15, drop=.55, stripe="markise_b", box="lack_laden"):
     return b
 
 
-def text_mesh(txt, size, mat, depth=.018, font=None, align="CENTER"):
+def text_mesh(txt, size, mat, depth=.018, font=None, align="CENTER", fein=True):
+    """Schriftzug als Netz; fein=False ohne gerundete Kanten (ein Zehntel der Dreiecke), für Fassaden."""
     cu = bpy.data.curves.new("t_" + txt, "FONT")
-    cu.body, cu.size, cu.extrude, cu.bevel_depth = txt, size, depth, .003
-    cu.resolution_u = 4
+    cu.body, cu.size, cu.extrude, cu.bevel_depth = txt, size, depth, .003 if fein else 0
+    cu.resolution_u = 4 if fein else 3
     cu.align_x, cu.align_y = align, "CENTER"
     cu.space_character = 1.12
     font = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schriften", font + ".ttf") if font else "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
@@ -330,7 +331,7 @@ def entrance_frame(w, h, key=True):
     b.box(x - .08, .20, 0, x, .30, h, "eiche_dunkel")
     b.box(-x, .20, h - .08, x, .30, h, "eiche_dunkel")
     b.box(-x, .17, k, x, .32, k + .10, "eiche_dunkel")
-    b.box(-x + .08, .245, k + .1, x - .08, .252, h - .08, "glas")
+    b.box(-x + .08, .245, k + .1, x - .08, .252, h - .08, "fensterscheibe")
     zc = (k + .1 + h - .08) / 2
     R = (h - k - .18) / 2
     for i in range(-3, 4):

@@ -14,6 +14,9 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `blender/strasse.py` | die 13 Häuser der Straße, jedes mit eigener Bauform; dazu die Fernfassaden `fern.glb` |
 | `blender/putz.py`, `blender/abnutzung.py`, `blender/stuck.py` | gealterte Fassaden: Putzausbrüche und Risse mit Maske je Haus, abgenutzte Kanten, Stuckornamente (Schalter `alt` und `schmuck` je Haus in `strasse.py`) |
 | `tools/mauerkarten.py` | zerlegt Ziegel- und Quadertexturen in einzelne Steine für `src/shaders/mauer.gdshader` |
+| `tools/scans.py` | macht aus CC0-Fotoscans kachelbare 4K-Sätze `assets/textures/scan_*` (Fassaden, Dächer, Putz, Stein) |
+| `blender/detail.py` | Dachtechnik, Geländer, Lampen, Klingeltafeln, Ladenfronten und Glasdächer für alle Häuser |
+| `src/shaders/spiegelung.gdshaderinc`, `scheibe.gdshader`, `laufspur.gdshader` | klare Spiegelung für Fensterglas; Wasserspuren unter Fensterbänken |
 | `blender/laeden.py` | Läden, Lager und Wohnungen dieser Häuser mit Möbellisten (`strasse.json`) |
 | `blender/wohnhaus.py` | zwei Einfamilienhäuser: Klinkerhaus mit Schaukel, Flachdachhaus mit Pool und Dachterrasse |
 | `blender/hochhaus.py` | Wohnturm (51 m), Kontorhaus (75 m), Wolkenkratzer im Stil des Art déco (231 m) und aus Glas (274 m) |

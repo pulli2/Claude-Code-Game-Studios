@@ -235,7 +235,7 @@ func _dress(root: Node3D, playable: bool) -> void:
 			var mat := m.mesh.surface_get_material(i)
 			if mat and not mat is ShaderMaterial and StadtMaterials.kennt(mat.resource_name):
 				m.mesh.surface_set_material(i, StadtMaterials.get_mat(mat.resource_name))
-			glass = glass or (mat and mat.resource_name == "glas")
+			glass = glass or (mat and mat.resource_name in ["glas", "fensterscheibe"])
 		var n := String(m.name)
 		if n.contains("gardine") or n.contains("schrift") or n.contains("heizkoerper"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not playable or n.contains("schrift") else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
