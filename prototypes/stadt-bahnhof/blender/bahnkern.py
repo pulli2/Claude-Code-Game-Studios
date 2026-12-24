@@ -183,6 +183,7 @@ class Netz:
         e /= np.linalg.norm(e)
         f = np.cross(n, e)
         q = np.array([[(p - o) @ e, (p - o) @ f] for p in P])
+        g = np.array([o @ e, o @ f])                                # Textur läuft über benachbarte Flächen durch
         if len(poly) == 4 and not holes:
             F = [(0, 1, 2), (0, 2, 3)]
         else:
@@ -197,7 +198,7 @@ class Netz:
             ok = inside(v2[fs].mean(1), [q[l] for l in loops])
             F, P = fs[ok], [o + e * a + f * b for a, b in v2]
             q = v2
-        self.raw(P, np.tile(n, (len(P), 1)), q, F, mat)
+        self.raw(P, np.tile(n, (len(P), 1)), q + g, F, mat)
         return self
 
     def rbox(self, c, s, mat, r=.01, n=2, T=None):
@@ -297,7 +298,7 @@ class Netz:
             self.flat(list(g[-1]), capmat or mat, n=g[-1].mean(0) - g[-2].mean(0))
         return self
 
-    def skin(self, S, us, vs, mat, holes=(), regions=(), outline=None, offset=0.0, flip=False, thick=0.0, scale=1.0, near=.02, wind=False):
+    def skin(self, S, us, vs, mat, holes=(), regions=(), outline=None, offset=0.0, flip=False, thick=0.0, scale=1.0, near=.02, wind=False, hinten=None):
         """Haut über dem Gitter us x vs. holes: Umrisse; regions: [(Umrisse, Material)], spätere gewinnen; outline: nur innerhalb.
 
         S nimmt Arrays (u, v) und liefert Punkte (n, 3). offset verschiebt entlang der Normalen."""
@@ -336,7 +337,7 @@ class Netz:
         P, N = surface(S, q[:, 0], q[:, 1], flip)
         self.raw(P + N * offset, N, q * scale, F, list(m))
         if thick:
-            self.raw(P + N * (offset - thick), -N, q * scale, F, list(m))
+            self.raw(P + N * (offset - thick), -N, q * scale, F, hinten or list(m))
         return self
 
     def rim(self, S, loop, d0, d1, mat, S2=None, loop2=None, flip=False, out=False):

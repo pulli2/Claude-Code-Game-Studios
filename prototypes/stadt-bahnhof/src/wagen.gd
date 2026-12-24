@@ -19,6 +19,8 @@ var gestelle: Array[Node3D] = []
 var raeder: Array = [] ## je Drehgestell eine Liste von [Node3D, Radius]
 var strom: Array = [] ## je Stromabnehmer [Unterarm, Oberarm, Wippe]
 var strom_hub: Array[float] = []
+var weg := 0.0 ## gefahrene Strecke, bestimmt die Stellung des Triebwerks
+var stangen := {} ## Teile des Dampftriebwerks
 
 
 static func v(x: float, y: float, z: float) -> Vector3:
@@ -45,6 +47,12 @@ func setup(n: String) -> void:
 		for k in d.achsen[i][0].size():
 			l.append([teil("rad_%d_%d" % [i, k]), float(d.achsen[i][1])])
 		raeder.append(l)
+	if d.has("treib"):
+		for e: String in ["r", "l"]:
+			stangen[e] = {}
+			for k: String in ["kuppel", "treib", "kreuz", "gegen", "schwing", "schwinge", "schieber"]:
+				stangen[e][k] = teil(k + "_" + e)
+		triebwerk()
 	for i in (d.get("strom", []) as Array).size():
 		strom.append([teil("strom_u_%d" % i), teil("strom_o_%d" % i), teil("strom_w_%d" % i)])
 		strom_hub.append(0.0)
@@ -83,8 +91,36 @@ func buegel(i: int, h: float) -> void:
 	(s[2] as Node3D).transform = Transform3D(b, o + b * v(0, q.x, q.y))
 
 
-## Dreht alle Räder um die gefahrene Strecke weiter.
+## Dreht alle Räder um die gefahrene Strecke weiter und stellt die Stangen einer Dampflok.
 func rollen(strecke: float) -> void:
+	weg += strecke
 	for l: Array in raeder:
 		for r: Array in l:
 			(r[0] as Node3D).rotate_object_local(Vector3.RIGHT, -strecke / float(r[1]))
+	if stangen:
+		triebwerk()
+
+
+func triebwerk() -> void:
+	var r: float = d.rtreib
+	var k: float = d.kurbel
+	var l: float = d.stange
+	for e: String in ["r", "l"]:
+		var s: Dictionary = stangen[e]
+		var t := (PI / 2 if e == "r" else PI) - weg / r
+		var p := Vector2(cos(t), sin(t)) * k
+		(s.kuppel as Node3D).position = v(0, p.x, r + p.y)
+		var y := p.x + sqrt(l * l - p.y * p.y)
+		(s.treib as Node3D).transform = Transform3D(Basis(Vector3.RIGHT, asin(-p.y / l)), v(0, p.x, r + p.y))
+		(s.kreuz as Node3D).position = v(0, y, d.zyl[1])
+		var g := t + 2.716
+		(s.gegen as Node3D).transform = Transform3D(Basis(Vector3.RIGHT, g - PI / 2), v(0, p.x, r + p.y))
+		var q := p + Vector2(cos(g), sin(g)) * 0.22 + Vector2(0, r)
+		var o := Vector2(1.6, 1.42) # Drehpunkt der Schwinge
+		var c := o - q
+		var w := c.angle() - acos(clampf((1.55 * 1.55 + c.length_squared() - 0.52 * 0.52) / (2.0 * 1.55 * c.length()), -1, 1))
+		var f := q + Vector2(cos(w), sin(w)) * 1.55
+		(s.schwing as Node3D).transform = Transform3D(Basis(Vector3.RIGHT, w), v(0, q.x, q.y))
+		var a := (f - o).angle() + PI / 2
+		(s.schwinge as Node3D).rotation = Vector3(a, 0, 0)
+		(s.schieber as Node3D).position = v(0, 1.62 - a * 0.16, 1.45)

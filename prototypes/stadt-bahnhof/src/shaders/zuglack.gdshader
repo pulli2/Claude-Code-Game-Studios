@@ -37,7 +37,8 @@ void fragment() {
 	vec3 dreck = mix(vec3(0.115, 0.088, 0.066), vec3(0.055, 0.052, 0.050), oben);
 	vec3 c = farbe * (0.96 + 0.08 * m2.g);
 	c = mix(c, dreck, d);
-	float r = smoothstep(1.0 - rost, 1.02 - rost * 0.75, 1.0 - m.b * 0.85) * step(0.001, rost);
+	float grenze = mix(0.047, 0.063, rost) + 0.05 * (0.5 - m2.b) + 0.05 * (1.0 - smoothstep(0.5, 1.5, h)); // Rost sitzt eher unten
+	float r = (1.0 - smoothstep(grenze - 0.02, grenze + 0.02, m.b)) * step(0.001, rost);
 	c = mix(c, texture(t_rost, UV * 0.7).rgb * 0.85, r);
 	ALBEDO = c;
 	METALLIC = metall * (1.0 - max(d * 0.85, r));

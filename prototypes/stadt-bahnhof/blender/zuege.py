@@ -127,6 +127,30 @@ def pult(F, y, z, w, e, tief=.62, name="a", h=.80):
     F.sitz(p[0], p[1], p[2], 0 if e > 0 else 180, "fahrer")
 
 
+def fuehrerraum(F, K, e, y0, zf, yp, loch, sloch, n, w=2.44, tief=.95, lz=3.62, wand="zug_innen", geteilt=False, h=.80):
+    """Verkleideter Führerraum von der Rückwand y0 bis zur Stirn, Pult bei yp. geteilt: Durchgang zum Fahrgastraum."""
+    i = F.z("innen")
+    ye = e * (K.kante(e, np.array([zf + .1]))[0] + K.e[e]["t"] * .5)
+    i.rbox((0, (y0 + ye) / 2, zf - .03), (2.72, abs(ye - y0), .06), "zug_boden_kabine", .004)
+    F.wand(-1.42, y0, zf - .25, 1.42, ye, zf)
+    yk = e * K.k[e][1]
+    innenhaut(i, K, wand, .062, zf - .02, min(y0, yk), max(y0, yk), loch)
+    innenstirn(i, K, e, wand, .062, sloch, zf - .1)
+    if not geteilt:
+        i.flat(ring(K, y0, .062, zf - .02), wand, n=(0, e, 0))
+        for x in (-.55, .55):                                           # Schaltschränke an der Rückwand
+            i.rbox((x, y0 + e * .10, zf + .95), (.62, .20, 1.85), "zug_schale_hell", .015)
+            i.rbox((x + .24, y0 + e * .205, zf + 1.0), (.02, .015, .14), "zug_chrom", .005)
+            for k in range(3):
+                i.rbox((x - .12 + k * .11, y0 + e * .204, zf + 1.62), (.07, .012, .05), ("taste_gruen", "taste_gelb", "pult_dunkel")[k], .004)
+        feuerloescher(i, 0, y0 + e * .10, zf + .30)
+        F.wand(-1.45, y0 - e * .1, zf, 1.45, y0 + e * .20, zf + 2.2)
+    pult(F, yp, zf, w, e, tief, n, h)
+    F.wand(-w / 2 - .08, yp - e * .03, zf, w / 2 + .08, yp + e * 1.4, zf + 1.0)
+    i.rbox((0, e * (abs(y0) + .82), lz), (.9, .16, .03), "zug_lichtband", .008)
+    F.lampe(0, e * (abs(y0) + .9), lz - .3, .6, 3.4)
+
+
 # ---- Elektrolok ------------------------------------------------------------------------------------------------------------
 def elok():
     """Vierachsige Schnellzuglok, 19,4 m."""
@@ -173,7 +197,7 @@ def elok():
         win = K.seite(e * 6.28 - .20, 2.18, e * 6.28 + .20, 3.02, .06, sd)
         lo, hi = np.min(g, 0) - .05, np.max(g, 0) + .05
         creme = [(l[:], "lok_creme") for l in (K.band(1.62, 1.86), K.band(1.52, 1.565))]
-        q.skin(K.S, [lo[0], hi[0]], np.linspace(lo[1], hi[1], 14), "lok_rot", outline=[g], holes=[win], regions=creme, offset=-.004, flip=True, thick=.045, near=.004)
+        q.skin(K.S, [lo[0], hi[0]], np.linspace(lo[1], hi[1], 14), "lok_rot", outline=[g], holes=[win], regions=creme, offset=-.004, flip=True, thick=.045, near=.004, hinten="zug_innen")
         q.rim(K.S, g, -.004, -.049, "zug_gummi", flip=True, out=True)
         scheibe(q, K.S, win, True, tief=.025, dick=.05)
         x = s.x_z(2.1) * sd
@@ -213,8 +237,9 @@ def elok():
         for x in (-1.12, 1.12):
             p0, p1 = auf(K, e, x * .92, 1.93), auf(K, e, x * .45, 1.93)
             griff(a, p0, p1, (0, e, 0), .012, .06)
-        T = at(*auf(K, e, 0, 1.335, .003), 0 if e < 0 else math.pi)
-        text(a, "BB 9041", "BebasNeue", .19, "schrift_weiss", T @ at(0, 0, -.06), .0, "c", .012)
+        T = at(*(auf(K, e, 0, 1.335, 0) + (0, e * .025, 0)), 0 if e < 0 else math.pi)
+        a.add(Netz().rbox((0, .012, 0), (.66, .05, .22), "lok_grau", .012, 3), T)
+        text(a, "BB 9041", "BebasNeue", .17, "schrift_weiss", T @ at(0, -.016, -.06), .0, "c", .012)
         u.rbox((0, e * 8.86, .84), (2.62, .20, .28), "lok_grau", .03, 3)
         for x in (-.875, .875):
             puffer(a, x, e * (9.1 - .045), 1.05, e)
@@ -225,22 +250,7 @@ def elok():
     # Führerstand innen
     zf = 1.28
     for e, n in ((1, "a"), (-1, "b")):
-        y0, y1 = e * 5.78, e * 8.86
-        i.rbox((0, (y0 + y1) / 2, zf - .03), (2.72, abs(y1 - y0), .06), "zug_riffel", .004)
-        F.wand(-1.42, y0, zf - .25, 1.42, e * 9.0, zf)
-        innenhaut(i, K, "zug_innen", .062, zf - .02, min(y0, e * 7.9), max(y0, e * 7.9), [l for l in loch])
-        vs = np.array(s.grid())
-        ring = [K.S(np.array([y0]), np.array([v]))[0] for v in vs if abs(v) < s.v_z(zf)]
-        ring = [(p[0] * .957, p[1], zf + (p[2] - zf) * .975) for p in ring]
-        i.flat([(ring[0][0], y0, zf - .02)] + ring + [(ring[-1][0], y0, zf - .02)], "zug_innen", n=(0, e, 0))
-        for x in (-.55, .55):                                           # Schaltschränke an der Rückwand
-            i.rbox((x, y0 + e * .10, zf + .95), (.62, .20, 1.85), "zug_schale_hell", .015)
-            i.rbox((x + .24, y0 + e * .205, zf + 1.0), (.02, .015, .14), "zug_chrom", .005)
-        pult(F, e * 7.45, zf, 2.44, e, .95, n)
-        F.wand(-1.3, e * 7.42, zf, 1.3, e * 8.9, zf + 1.0)
-        F.wand(-1.45, y0 - e * .1, zf, 1.45, y0 + e * .20, zf + 2.2)
-        i.rbox((0, e * 6.6, 3.66), (.9, .16, .03), "zug_lichtband", .008)
-        F.lampe(0, e * 6.7, 3.35, .7, 3.6)
+        fuehrerraum(F, K, e, e * 5.78, zf, e * 7.45, loch, sl[0 if e > 0 else 1], n)
     # Rahmen, Geräte unter dem Kasten
     F.wand(-1.48, -9.1, .9, -1.36, 9.1, 1.28), F.wand(1.36, -9.1, .9, 1.48, 9.1, 1.28)
     u.rbox((0, 0, .90), (2.5, 17.4, .16), "zug_unterflur", .02)
@@ -283,13 +293,18 @@ def dach_geraete(F, d, strom, zd, laenge=(-3.2, 3.2), mat="lok_dach"):
 
 
 def modelle():
-    import zuege_dampf, zuege_gueter, zuege_reise  # noqa: E401
-    return {"elok": elok, **zuege_reise.MODELLE, **zuege_dampf.MODELLE, **zuege_gueter.MODELLE}
+    sys.modules.setdefault("zuege", sys.modules[__name__])
+    import importlib
+    r = {"elok": elok}
+    for n in ("zuege_reise", "zuege_dampf", "zuege_gueter"):
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n + ".py")):
+            r.update(importlib.import_module(n).MODELLE)
+    return r
 
 
 def main(out, names):
     os.makedirs(out, exist_ok=True)
-    alle = {"elok": elok} if names == ["elok"] else modelle()
+    alle = modelle()
     for n in names or alle:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         alle[n]().fertig(out)

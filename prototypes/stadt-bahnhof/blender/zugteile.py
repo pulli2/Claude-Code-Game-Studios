@@ -18,11 +18,12 @@ class Kasten:
 
     def __init__(self, sch, y0, y1, vorn=None, hinten=None):
         self.s, self.Y = sch, {1: y1, -1: -y0}
-        std = dict(r=.06, dom=.0, neig=None, cz=None)
+        std = dict(r=.06, dom=.0, neig=None, cz=None, t=None)          # t: Tiefe der Eckrundung in Längsrichtung
         self.e = {1: {**std, **(vorn or {})}, -1: {**std, **(hinten or {})}}
         for g in self.e.values():
             q = g["neig"]
             g["f"] = pchip([a[0] for a in q], [a[1] for a in q]) if q else (lambda z: np.zeros_like(np.asarray(z, float)))
+            g["t"] = g["r"] if g["t"] is None else g["t"]
             g["cz"] = g["cz"] if g["cz"] is not None else sch.cz
         z = np.linspace(sch.zb, sch.zt, 200)
         self.k = {}
@@ -33,7 +34,7 @@ class Kasten:
     def kante(self, e, z):
         """Abstand von der Wagenmitte, an dem die Seitenwand in die Stirnrundung übergeht."""
         g = self.e[e]
-        return self.Y[e] - g["dom"] - g["r"] - g["f"](z)
+        return self.Y[e] - g["dom"] - g["t"] - g["f"](z)
 
     def S(self, u, v):
         u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
@@ -56,7 +57,7 @@ class Kasten:
             a = np.clip(p - 1, 0, 1.2) * HALF
             q = np.where(p < 1, p * q0, q0 + (1 - q0) * np.sin(a))
             z = g["cz"] + q * (Z - g["cz"])
-            y = self.Y[e] - g["dom"] * q * q - g["r"] * (1 - np.cos(a)) - g["f"](z)
+            y = self.Y[e] - g["dom"] * q * q - g["t"] * (1 - np.cos(a)) - g["f"](z)
             return np.stack([q * X, e * y, z], -1)
         return S
 
@@ -138,6 +139,14 @@ def innenhaut(b, K, mat, d, z0, y0, y1, holes=(), step=2.0, flip=False):
     # Blick von innen: Normalen umkehren
     b.N[-1] = -b.N[-1]
     b.F[-1] = b.F[-1][:, ::-1]
+
+
+def innenstirn(b, K, e, mat, d, holes=(), z0=1.2):
+    """Verkleidung hinter der Stirnwand, von innen sichtbar."""
+    vm = K.s.v_z(z0)
+    q = Netz().skin(K.stirn(e), [.004, .25, .5, .75, 1.0] + [1 + i / 6 for i in range(1, 7)], [v for v in K.s.grid() if abs(v) <= vm + .15], mat, holes=holes, offset=-d, flip=e < 0, near=.012)
+    q.N, q.F = [-n for n in q.N], [f[:, ::-1] for f in q.F]
+    b.add(q)
 
 
 def scheibe(b, S, loop, flip, tief=.022, dick=.07, glas="glas_zug", rand="zug_gummi", breite=.022, uv=1.0, innen=True):
@@ -560,3 +569,202 @@ def fuehrersitz():
     zylinder(b, (0, 0, .05), (0, 0, .40), .055, "zug_dg_hell", 18)
     b.revolve([(.21, 0), (.21, .02), (.07, .06)], "zug_schwarz", 28, "z")
     return b
+
+
+# ---- Reisezugwagen: gemeinsame Bausteine -----------------------------------------------------------------------------------
+def ring(K, y, d=0.0, z0=None):
+    """Umriss des Wagenquerschnitts als Raumpunkte, um d nach innen versetzt; z0 schneidet unten ab."""
+    vs = np.array(K.s.grid())
+    P, N = surface(K.S, np.full(len(vs), float(y)), vs, True)
+    P = P - N * d
+    pts = [(float(a[0]), float(y), float(a[2])) for a in P]
+    if z0 is not None:
+        pts = [p for p in pts if p[2] > z0 + .01]
+        x = K.s.x_z(z0) - d
+        pts = [(-x, float(y), z0)] + pts + [(x, float(y), z0)]
+    return pts
+
+
+def querwand(b, K, y, dicke, mat, zf, loch=None, d=.07, rahmen="zug_dg_hell", glas=None):
+    """Trennwand quer im Wagen; loch: (x0, z0, x1, z1, r) als Durchgang, glas: Liste von Glasfeldern gleicher Form."""
+    hs = [rrect(l[0], l[1], l[2], l[3], l[4]) for l in ([loch] if loch else []) + (glas or [])]
+    for sg in (-1, 1):
+        yy = y + sg * dicke / 2
+        b.flat([(p[0], yy, p[2]) for p in ring(K, y, d, zf)], mat, holes=[[(x, yy, z) for x, z in h] for h in hs], n=(0, sg, 0))
+    for k, h in enumerate(hs):
+        q = Netz().grid([[(x, y - dicke / 2 - .004, z) for x, z in h], [(x, y + dicke / 2 + .004, z) for x, z in h]], rahmen, cv=True)
+        c = np.mean(h, 0)
+        N, P = np.concatenate(q.N), np.concatenate(q.V)
+        if (N[0] * (np.array([c[0], y, c[1]]) - P[0])).sum() < 0:
+            q.N, q.F = [-n for n in q.N], [f[:, ::-1] for f in q.F]
+        b.add(q)
+        g = grow(h, .025)
+        for sg in (-1, 1):
+            yy = y + sg * (dicke / 2 + .004)
+            b.flat([(x, yy, z) for x, z in g], rahmen, holes=[[(x, yy, z) for x, z in h]], n=(0, sg, 0))
+        if k >= (1 if loch else 0):
+            for sg in (-1, 1):
+                b.flat([(x, y + sg * .004, z) for x, z in h], "glas_klar", n=(0, sg, 0))
+
+
+def tuerblatt(F, K, name, y, sd, w, z0, z1, mat, regionen=(), fenster=(.22, 2.0, 3.0), r=.06, art="dreh", raus=.075, weg=0.0, grad=80, text="Tür öffnen", r0=None, griff_mat="zug_chrom", innen="zug_innen", knopf=False, glas="glas_zug", spalt=.012, fr=.07):
+    """Türblatt passend zum Ausschnitt K.seite(y-w/2, z0, y+w/2, z1). Dreh: Band auf der Seite von sign(grad)."""
+    s = K.s
+    t = K.seite(y - w / 2, z0, y + w / 2, z1, r, sd)
+    g = grow(t, -spalt)
+    q = Netz()
+    lo, hi = np.min(g, 0) - .05, np.max(g, 0) + .05
+    fw, fz0, fz1 = fenster
+    win = K.seite(y - fw, fz0, y + fw, fz1, fr, sd)
+    q.skin(K.S, [lo[0], hi[0]], np.linspace(lo[1], hi[1], 16), mat, outline=[g], holes=[win], regions=regionen, offset=-.004, flip=True, thick=.045, near=.004, hinten=innen)
+    q.rim(K.S, g, -.004, -.049, "zug_gummi", flip=True, out=True)
+    scheibe(q, K.S, win, True, tief=.025, dick=.05, glas=glas)
+    if art == "dreh":
+        k = 1 if grad * sd > 0 else -1
+        x = s.x_z(2.1) * sd
+        for dx in (.012, -.075):
+            q.rbox((x + sd * dx, y - k * (w / 2 - .10), 2.08), (.018, .12, .035), griff_mat, .008)
+        yb = y + k * w / 2
+        F.teil(name, Netz().add(q, at(-x, -yb, 0)), at(x, yb, 0), art="dreh", grad=grad, text=text)
+    else:
+        if knopf:
+            x = s.x_z(2.1) * sd
+            zylinder(q, (x - sd * .002, y - math.copysign(w / 2 - .07, weg), 2.05), (x + sd * .012, y - math.copysign(w / 2 - .07, weg), 2.05), .035, "taste_gruen", 18, .003)
+        F.teil(name, q, np.eye(4), art="schieb", raus=round(raus * sd, 3), weg=weg, text=text)
+
+
+def boden(F, K, b, y0, y1, zf, mat, tueren=(), tritt=.98, d=.07, streifen=None, innen=True):
+    """Wagenboden mit Einstiegsmulden an den Türen [(y, Breite, Seite)] und passender Kollision."""
+    x1 = K.s.x_z(zf + .05) - d + .01
+    xt = x1 - .32
+    for sd in (-1, 1):
+        cuts = sorted([(t[0] - t[1] / 2, t[0] + t[1] / 2) for t in tueren if t[2] == sd])
+        y = y0
+        for a, c in cuts + [(y1, y1)]:
+            if a > y:
+                b.flat([(sd * xt, y, zf), (sd * x1, y, zf), (sd * x1, a, zf), (sd * xt, a, zf)], mat, n=(0, 0, 1))
+                F.wand(sd * xt, y, zf - .22, sd * (x1 + .06), a, zf)
+            if c > a:                                                   # Mulde mit Trittkante
+                b.rbox((sd * (xt + x1 + .06) / 2, (a + c) / 2, tritt - .02), (x1 - xt + .06, c - a, .04), "zug_riffel", .003)
+                b.flat([(sd * xt, a, tritt), (sd * xt, c, tritt), (sd * xt, c, zf), (sd * xt, a, zf)], "zug_schale", n=(sd, 0, 0))
+                b.rbox((sd * (xt - .015), (a + c) / 2, zf + .002), (.05, c - a, .006), "zug_warngelb", .002)
+                b.rbox((sd * (x1 + .045), (a + c) / 2, tritt + .002), (.03, c - a, .006), "zug_warngelb", .002)
+                for yy, n in ((a, 1), (c, -1)):
+                    b.flat([(sd * xt, yy, tritt), (sd * (x1 + .06), yy, tritt), (sd * (x1 + .06), yy, zf), (sd * xt, yy, zf)], "zug_schale", n=(0, n, 0))
+                F.wand(sd * xt, a, tritt - .15, sd * (x1 + .07), c, tritt)
+            y = max(y, c)
+    if streifen:
+        b.flat([(-xt, y0, zf), (-streifen[0], y0, zf), (-streifen[0], y1, zf), (-xt, y1, zf)], mat, n=(0, 0, 1))
+        b.flat([(streifen[0], y0, zf), (xt, y0, zf), (xt, y1, zf), (streifen[0], y1, zf)], mat, n=(0, 0, 1))
+        b.flat([(-streifen[0], y0, zf + .001), (streifen[0], y0, zf + .001), (streifen[0], y1, zf + .001), (-streifen[0], y1, zf + .001)], streifen[1], n=(0, 0, 1))
+    else:
+        b.flat([(-xt, y0, zf), (xt, y0, zf), (xt, y1, zf), (-xt, y1, zf)], mat, n=(0, 0, 1))
+    F.wand(-xt, y0, zf - .22, xt, y1, zf)
+
+
+def seitenwaende(F, K, y0, y1, zf, tueren=(), zt=3.3, d=.07):
+    """Kollision der Seitenwände zwischen den Türen."""
+    x = K.s.x_z(2.0)
+    for sd in (-1, 1):
+        y = y0
+        for a, c in sorted([(t[0] - t[1] / 2, t[0] + t[1] / 2) for t in tueren if t[2] == sd]) + [(y1, y1)]:
+            if a > y:
+                F.wand(sd * (x - d), y, .9, sd * (x + .01), a, zt)
+            if c > a:
+                F.wand(sd * (x - d), a, 3.06, sd * (x + .01), c, zt)
+            y = max(y, c)
+
+
+def endwand(F, K, a, i, e, zf, mat, innen="zug_innen", loch=(-.46, 1.02, 2.06), balg=True, y=None, zoben=None):
+    """Flache Wagenstirn mit Übergang: Wandblech, Faltenbalg, Übergangsblech. loch: x halb, y-Tiefe des Balgs, Höhe über Boden."""
+    y = e * K.Y[e] if y is None else y
+    hw = abs(loch[0])
+    zt = zf + loch[2]
+    r = rrect(-hw, zf + .002, hw, zt, .06)
+    a.flat(ring(K, y), mat, holes=[[(x, y, z) for x, z in r]], n=(0, e, 0))
+    yi = y - e * .07
+    i.flat([(p[0], yi, p[2]) for p in ring(K, y - e * .5, .06, zf)], innen, holes=[[(x, yi, z) for x, z in r]], n=(0, -e, 0))
+    q = Netz().grid([[(x, yi - e * .004, z) for x, z in r], [(x, y + e * .02, z) for x, z in r]], "zug_dg_hell", cv=True)
+    N, P = np.concatenate(q.N), np.concatenate(q.V)
+    if N[0] @ (np.array([0, y, zf + 1.0]) - P[0]) < 0:
+        q.N, q.F = [-n for n in q.N], [f[:, ::-1] for f in q.F]
+    i.add(q)
+    l = .40
+    if balg:                                                            # Gummiwulst außen und innen
+        n = 7
+        for tag, g0 in ((1, .15), (-1, .06)):
+            rings = []
+            for k in range(n * 2 + 1):
+                yy = y + e * (.0 + l * k / (n * 2))
+                g1 = g0 + (.035 if k % 2 else 0) * tag
+                rings.append([(x, yy, z) for x, z in rrect(-hw - g1, zf - .05 - g1 * .3, hw + g1, zt + g1, .10)])
+            w = Netz().grid(rings, "zug_balg", cv=True)
+            N, P = np.concatenate(w.N), np.concatenate(w.V)
+            if (N[0] @ (P[0] - np.array([0, P[0][1], zf + 1.0])) < 0) == (tag > 0):
+                w.N, w.F = [-n_ for n_ in w.N], [f[:, ::-1] for f in w.F]
+            a.add(w)
+        yk = y + e * l
+        a.flat([(x, yk, z) for x, z in rrect(-hw - .16, zf - .10, hw + .16, zt + .16, .10)], "zug_balg", holes=[[(x, yk, z) for x, z in rrect(-hw - .06, zf - .05, hw + .06, zt + .06, .08)]], n=(0, e, 0))
+    i.rbox((0, y + e * .22, zf - .012), (hw * 2, .60, .02), "zug_riffel", .003)
+    F.wand(-hw - .1, y - e * .1, zf - .15, hw + .1, y + e * .47, zf)
+    t2 = Netz()                                                         # Schiebetür zum Nachbarwagen
+    h = rrect(-.26, .95, .26, 1.85, .06)
+    t2 = extrude(t2, rrect(-hw - .05, .005, hw + .05, 2.05, .03), -.018, .018, "zug_schale_hell", None, .004, holes=[h])
+    for k in (-1, 1):
+        t2.flat([(xx, k * .004, z) for xx, z in h], "glas_klar", n=(0, k, 0))
+        t2.rbox((hw - .06, k * .035, 1.02), (.035, .03, .28), "zug_chrom", .012)
+    n_ = "gang_v" if e > 0 else "gang_h"
+    F.teil(n_, t2, at(0, yi - e * .030, zf), art="schieb_x", weg=-(hw * 2 - .02), text="Durchgang öffnen")
+    F.A.setdefault("gang", []).append([e, n_, round(yi - e * .03, 3), hw, zf])
+    x = K.s.x_z(2.0)
+    for sg in (-1, 1):
+        F.wand(sg * hw, yi, zf, sg * x, y, zf + 2.2)
+        F.wand(sg * hw, y, zf, sg * (hw + .15), y + e * .42, zf + 2.2)
+    F.wand(-x, yi, zt, x, y, zf + 2.4)
+
+
+def ablage(b, x0, y0, y1, z, sd, d=.42, mat="zug_dg_hell", glas="glas_klar"):
+    """Gepäckablage an der Seitenwand: Träger, Glasböden, vordere Stange."""
+    n = max(2, round((y1 - y0) / 1.5) + 1)
+    for y in np.linspace(y0 + .08, y1 - .08, n):
+        b.add(Netz().rbox((0, 0, 0), (d, .025, .05), mat, .008), at(x0 - sd * d / 2, y, z))
+        b.rbox((x0 - sd * .01, y, z + .04), (.02, .04, .16), mat, .006)
+    b.rbox((x0 - sd * (d / 2 - .01), (y0 + y1) / 2, z + .034), (d - .05, y1 - y0, .010), glas, .003)
+    b.tube([(x0 - sd * d, y0, z + .02), (x0 - sd * d, y1, z + .02)], .017, mat, 10)
+    b.tube([(x0 - sd * d, y0, z + .08), (x0 - sd * d, y1, z + .08)], .010, mat, 8)
+
+
+def tisch(b, x, y, w, t, h, mat, sd, fuss=True):
+    """Klapptisch am Fenster, x Mitte."""
+    b.rbox((x, y, h), (w, t, .030), mat, .012, 3)
+    b.rbox((x, y, h - .022), (w - .06, t - .06, .016), "zug_dg_hell", .004)
+    if fuss:
+        b.tube([(x + sd * (w / 2 - .10), y, h - .02), (x + sd * (w / 2 - .02), y, h - .34)], .022, "zug_dg_hell", 12)
+
+
+def muelleimer(b, x, y, z, sd):
+    b.rbox((x, y, z), (.10, .22, .24), "zug_dg_hell", .02, 3)
+    b.rbox((x - sd * .008, y, z + .125), (.095, .21, .014), "zug_schwarz", .005)
+
+
+def feuerloescher(b, x, y, z):
+    b.revolve([(1e-4, 0), (.05, .004), (.058, .02), (.058, .34), (.045, .385), (.02, .41), (.02, .44)], "taste_rot", 20, "z", (x, y, z))
+    b.rbox((x, y, z + .46), (.03, .12, .03), "zug_schwarz", .006)
+    b.tube([(x, y + .03, z + .44), (x, y + .09, z + .38), (x, y + .075, z + .16)], .010, "zug_schwarz", 8)
+
+
+def haltestange(b, x, y, z0, z1, mat="zug_gelbgriff"):
+    zylinder(b, (x, y, z0), (x, y, z1), .017, mat, 14)
+    for z in (z0, z1 - .015):
+        zylinder(b, (x, y, z), (x, y, z + .015), .036, "zug_dg_hell", 16)
+
+
+def koffer(b, x, y, z, s=(.42, .24, .62), mat="polster_leder", dreh=0.0):
+    q = Netz().rbox((0, 0, s[2] / 2 + .04), s, mat, .045, 4)
+    for k in (-1, 0, 1):
+        q.rbox((k * s[0] * .28, 0, s[2] / 2 + .04), (.02, s[1] + .012, s[2] * .84), mat, .008)
+    q.tube([(-.09, 0, s[2] + .03), (-.09, 0, s[2] + .10), (.09, 0, s[2] + .10), (.09, 0, s[2] + .03)], .010, "zug_schwarz", 8)
+    for a in (-1, 1):
+        for c in (-1, 1):
+            zylinder(q, (a * s[0] * .4 - .012, c * s[1] * .36, .03), (a * s[0] * .4 + .012, c * s[1] * .36, .03), .03, "zug_schwarz", 12)
+    b.add(q, at(x, y, z, dreh))
