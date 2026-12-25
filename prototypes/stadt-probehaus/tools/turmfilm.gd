@@ -3,11 +3,10 @@ extends SceneTree
 ## Aufzug auf die Dachterrasse und schaut über Sunrock City.
 ## godot --fixed-fps 24 -s tools/turmfilm.gd -- <ordner> <breite> <von-bis Bilder> [jedes n-te]      Breite 0: nur Zeitplan für tools/ton.py
 ## Bilder vor "von" laufen ohne Zeichnen durch, ein abgebrochener Film lässt sich so fortsetzen.
-const FPS := 24
-const FIGUR := "m_shirt"
+var FPS := 24.0 ## sechstes Argument; muss zu --fixed-fps passen
 const TX := -30.0 ## Mitte des Turms
 const Z3 := 118.55 ## Höhe der Terrasse
-const EILE := 1.24
+const EILE := 1.0
 ## Ablauf: [Art, ...]  geh: Punkte in Stadtmetern; tu: Bewegung, Sekunden, Blickrichtung (Grad, 180 = Norden)
 const ABLAUF := [
 	["geh", "platz", [[-14.6, -6.1], [-20.0, -5.9], [-24.5, -6.3], [-27.6, -7.4]]],
@@ -27,6 +26,8 @@ var nd: Node3D
 var ap: AnimationPlayer
 var kam := Camera3D.new()
 var brennweite := 60.0
+var seite := false ## fünftes Argument „seite“: nach SEITE_AB Sekunden von der Seite zeigen
+const SEITE_AB := 5.4
 var teile := [] ## {art, name, von, bis, kurve, clip, blick}
 var ruhig := Vector3.ZERO
 var dreh := 0.0
@@ -95,7 +96,7 @@ func _clip(n: String, weich := 0.35) -> void:
 	if letztes != n:
 		letztes = n
 		ap.play(n, weich)
-	ap.speed_scale = EILE if n == "gehen" else (0.8 if n == "umschauen" else 1.0)
+	ap.speed_scale = EILE if n == "gehen" else 1.0
 
 
 func _go() -> void:
@@ -104,6 +105,8 @@ func _go() -> void:
 	var von := int(a[2].get_slice("-", 0))
 	var bis := int(a[2].get_slice("-", 1))
 	var takt := int(a[3]) if a.size() > 3 else 1
+	seite = a.size() > 4 and a[4] == "seite"
+	if a.size() > 5: FPS = float(a[5])
 	s = (load("res://src/zentrum.tscn") as PackedScene).instantiate() as StadtZentrum
 	root.add_child(s)
 	s.zeit.laeuft = false
@@ -118,10 +121,12 @@ func _go() -> void:
 			leute.leute.erase(w)
 			s.platz.verkehr.fussgaenger.erase(w.node)
 			(w.node as Node3D).queue_free()
-	nd = leute.person(FIGUR, "gehen", StadtPassanten.TOENE[1])
+	nd = StadtRemy.figur()
+	leute.add_child(nd)
 	ap = nd.find_children("*", "AnimationPlayer", true, false)[0]
+	ap.play("gehen")
 	letztes = "gehen"
-	var tempo: float = JSON.parse_string(FileAccess.get_file_as_string("res://assets/menschen/menschen.json"))[FIGUR].gehen * EILE
+	var tempo: float = nd.get_meta("tempo") * EILE
 	var dauer := _teile(tempo)
 	var gesamt := int(dauer * FPS)
 	var empfang := leute.steht("f_kostuem", "zuhoeren", s.v(-30.95, 15.3, 0.0), 0.0)
@@ -141,7 +146,8 @@ func _go() -> void:
 		if l.shadow_enabled:
 			l.distance_fade_shadow = 10.0
 			l.distance_fade_length = 5.0
-	s.sun.shadow_enabled = false
+	s.sun.shadow_enabled = seite
+	s.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	var hallentuer: Array[Movable] = []
 	for m: Movable in s.find_children("*", "Movable", true, false):
 		if String(m.target.name).contains("hallentuer") and m.global_position.distance_to(s.v(TX, 2.2, 1.0)) < 4.0: hallentuer.append(m)
@@ -182,6 +188,8 @@ func _go() -> void:
 			var ziel := atan2(r.x, r.z)
 			nd.rotation.y = ziel if schnitt else lerp_angle(nd.rotation.y, ziel, 1.0 - exp(-7.0 / FPS))
 			_clip("stehen" if u < d.warten or w > l - 0.12 else "gehen", 0.3)
+			if letztes == "gehen": # beim Anlaufen und Abbremsen laufen auch die Beine langsamer, sonst rutschen die Füße
+				ap.speed_scale = EILE * clampf((_weg(u - d.warten + 0.5 / FPS, tempo, l) - _weg(u - d.warten - 0.5 / FPS, tempo, l)) * FPS / tempo, 0.3, 1.0)
 		# --- Türen, Empfang, Aufzug
 		einmal.call("tuer_auf", d.name == "eintreten" and nd.position.z < 0.9, func() -> void: for m in hallentuer: m.toggle(1.2))
 		einmal.call("tuer_zu", nd.position.z < -9.5, func() -> void: for m in hallentuer: m.toggle(1.6))
@@ -200,10 +208,11 @@ func _go() -> void:
 		var x := t / dauer
 		for i in UHR.size() - 1:
 			if x >= UHR[i][0]: s.zeit.stunde = remap(x, UHR[i][0], UHR[i + 1][0], UHR[i][1], UHR[i + 1][1])
+		if seite: s.zeit.stunde = 13.5 # bei Tag ist der Gang besser zu beurteilen
 		s.zeit._stellen()
 		s.sun.light_angular_distance = 0.0
-		s.sun.shadow_enabled = false
-		if s.zeit.hoehe > -0.9: s.sun.light_energy *= smoothstep(0.35, 0.72, s.zeit.hoehe) * 0.6
+		if not seite: s.sun.shadow_enabled = false
+		if s.zeit.hoehe > -0.9 and not seite: s.sun.light_energy *= smoothstep(0.35, 0.72, s.zeit.hoehe) * 0.6
 		var innen := smoothstep(1.0, 5.0, -nd.position.z) if d.name in ["eintreten", "reden", "antwort", "zum_aufzug", "kabine"] else 0.0
 		e.tonemap_exposure = s.zeit.belichtung * lerpf(lerpf(1.22, 1.0, smoothstep(18.8, 20.0, s.zeit.stunde)), 0.92, innen)
 		if d.name in ["terrasse", "ausblick"]: e.tonemap_exposure *= 1.45
@@ -244,6 +253,11 @@ func _go() -> void:
 
 ## Verfolgerkamera; beim Umsehen kreist sie einmal um die Figur, am Empfang und am Aufzug steht sie fest, oben fährt sie an der Figur vorbei.
 func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
+	if seite and d.name == "platz" and t > SEITE_AB: # Gangprobe: Kamera fährt auf gleicher Höhe neben der Figur her
+		var q := nd.position + Vector3(sin(nd.rotation.y), 0, cos(nd.rotation.y)) * 0.15
+		kam.look_at_from_position(q + Vector3(cos(nd.rotation.y), 0, -sin(nd.rotation.y)).normalized() * -3.3 + Vector3.UP * 1.05, q + Vector3.UP * 0.92)
+		kam.fov = 42.0
+		return
 	kam.fov = brennweite # der Standort wirkt erst im nächsten Bild, der Bildwinkel sofort: sonst blitzt bei jedem Schnitt ein falsches Bild auf
 	if schnitt:
 		ruhig = nd.position
@@ -330,7 +344,7 @@ func _entruempeln(von: int, bis: int) -> void:
 func _hoere(t: float, plan: Dictionary, innen: float) -> void:
 	var k := nd.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	for i in 2:
-		var y := k.get_bone_global_pose(k.find_bone(["foot_L", "foot_R"][i])).origin.y
+		var y := k.get_bone_global_pose(k.find_bone(["mixamorig_LeftFoot", "mixamorig_RightFoot"][i])).origin.y * 0.49
 		if y > plan.fuss[i] + 0.0005 and plan.sinkt[i] and letztes == "gehen": plan.schritte.append(snappedf(t, 0.001))
 		plan.sinkt[i] = y < plan.fuss[i] - 0.0005 or (plan.sinkt[i] and y <= plan.fuss[i] + 0.0005)
 		plan.fuss[i] = y
