@@ -656,8 +656,9 @@ func _lampen() -> void:
 				var stoff := m.mesh.surface_get_material(i) as BaseMaterial3D
 				if stoff and (stoff.resource_name.ends_with("_bulb") or stoff.resource_name.ends_with("_glass")):
 					m.set_surface_override_material(i, _lampenglas(stoff))
+		var wand := absf(q[0]) < 12.0 # am Becken stehen die Lampen dicht vor hellem Stein
 		var l := OmniLight3D.new()
-		l.position = v(q[0], q[1], 4.55)
+		l.position = v(q[0] - signf(q[0]) * (0.5 if wand else 0.0), q[1], 4.55)
 		l.light_color = Color(1.0, 0.74, 0.44)
 		l.omni_range = 19.0
 		l.omni_attenuation = 1.0
@@ -672,7 +673,7 @@ func _lampen() -> void:
 		l.distance_fade_shadow = 20.0
 		l.distance_fade_length = 20.0
 		o.add_child(l)
-		zeit.lampe(l, 9.0)
+		zeit.lampe(l, 5.0 if wand else 9.0)
 
 
 ## Warmes Licht in der Halle des Glasturms, damit das Erdgeschoss nachts nicht dunkel hinter der Scheibe liegt.

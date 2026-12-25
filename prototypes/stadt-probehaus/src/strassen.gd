@@ -122,7 +122,8 @@ func _haeuser() -> void:
 	var info := {}
 	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strasse.json")):
 		info[d.name] = d
-	var koerper := {}
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
 	for h: Array in plan.haeuser:
 		var n: String = h[0]
 		var t := Transform3D(Basis(Vector3.UP, h[4]), v(h[1], h[2], h[3]))
@@ -142,14 +143,9 @@ func _haeuser() -> void:
 		rueck.visibility_range_end = FERN_HAUS
 		rueck.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		add_child(rueck)
-		if not koerper.has(n):
-			koerper[n] = _mass(n, info[n].W, info[n].top)
-		var f := MeshInstance3D.new()
-		f.mesh = koerper[n]
+		var f := StadtFernhaus.stapel(n, 0, false, [Transform3D.IDENTITY], r, true)
 		f.transform = t
 		f.visibility_range_begin = FERN_HAUS
-		f.custom_aabb = AABB(Vector3(0, 0, -12), Vector3(info[n].W, info[n].top, 12))
-		f.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		add_child(f)
 		var s := BoxShape3D.new()
 		s.size = Vector3(info[n].W, info[n].top, 12.0)

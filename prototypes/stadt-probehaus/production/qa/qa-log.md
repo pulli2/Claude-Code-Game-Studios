@@ -132,3 +132,10 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 110 | Menütafel am Café leer | Kreideschrift auf beiden Seiten |
 | 111 | gleiche Person zweimal nebeneinander | andere Person in der Gruppe |
 | 112 | Passanten streiften Bänke, Plakatsäule, Eimer und Entgegenkommende, ein Auto berührte eine Person | Wege und Möbel versetzt, Ausweichen und Warten am Zebrastreifen |
+| 113 | Leuchtbuchstaben am Brunnen von hinten gestreift | Vorder- und Rückteil durchdrangen sich, stoßen jetzt aneinander |
+| 114 | Rücklichter der Lieferwagen schwebten einen Meter hinter dem Heck | loses Teil im Modell entfernt, Lichter und Fahrzeugmitte neu gesetzt, Länge 6,0 statt 6,8 m |
+| 115 | Eingangshalle des Glasturms nachts dunkel, Plakatsäule zu hell, zwei Hydranten nebeneinander | Hallenlicht ergänzt, Plakatlicht gesenkt, ein Hydrant entfernt |
+| 116 | Passant lief im Film durch die Kamera | Weg versetzt |
+| 117 | Bilder bei sehr tiefer Sonne rechnen ein Vielfaches länger (Software-Zeichner ohne Grafikkarte) | Sonne und Schatten blenden kurz über dem Horizont aus; auf echter Grafikkarte noch zu messen |
+| 118 | Hauswand am Brunnen neben den Laternen überstrahlt | diese sechs Laternen schwächer und Licht von der Wand abgerückt |
+| 119 | Straßennetz-Szene (`src/strassen.tscn`) ließ sich nicht mehr laden, seit die Fernhäuser umgebaut sind | nutzt jetzt dieselben Fernhäuser wie das Zentrum; Straßentest 0 Fehler, 168 Wagen ohne Überschneidung |

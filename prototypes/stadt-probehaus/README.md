@@ -42,6 +42,8 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |
 | `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
 | `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |
+| `tools/spaziergang.gd` | Film hinter der Schulter durch die Musterecke, fortsetzbar: `godot --fixed-fps 24 -s tools/spaziergang.gd -- <ordner> <breite> <von-bis>`, Breite 0 schreibt nur den Zeitplan |
+| `tools/ton.py` | macht aus dem Zeitplan die Tonspur des Films: `python3 tools/ton.py zeitplan.json ton.wav` |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
 | `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd` | backen Fassaden und Bäume der Fernansicht, `tools/fernschau.gd` zeigt sie |

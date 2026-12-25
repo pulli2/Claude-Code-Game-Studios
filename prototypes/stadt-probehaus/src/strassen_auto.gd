@@ -58,7 +58,7 @@ func _teil(netz: Mesh, von: float, bis: float) -> MeshInstance3D:
 
 
 ## Lage der Leuchten je Modell: vorn und hinten [halber Abstand, Höhe, Abstand von der Mitte], Vorderseite bei -z
-const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 3.26], [0.86, 1.05, 2.40]]}
+const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 2.85], [0.86, 1.05, 2.81]]}
 static var _schein := {}
 var _modell := ""
 var _lichter: Node3D
@@ -165,6 +165,8 @@ static func bauteile(modell: String) -> Dictionary:
 	var kasten := []
 	var raeder := [[], []]
 	var alle := []
+	var netze := [] # [Netz, Lage]
+	var maass := AABB()
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null or m.mesh.get_faces().size() < 12:
 			continue
@@ -176,13 +178,19 @@ static func bauteile(modell: String) -> Dictionary:
 		t = null_ * s.transform * t
 		if modell == "mercedes_sprinter": # in der Vorlage schwebt ein loses Teil einen Meter hinter dem Heck
 			m.mesh = _ohne_loses(m.mesh, t, 2.6)
-		var q := t * m.mesh.get_aabb()
+		var h := t * m.mesh.get_aabb()
+		maass = h if netze.is_empty() else maass.merge(h)
+		netze.append([m.mesh, t])
+	var mitten := Transform3D(Basis.IDENTITY, Vector3(0, 0, -maass.get_center().z)) # ohne das lose Teil neu mittig setzen
+	for n: Array in netze:
+		var t: Transform3D = mitten * (n[1] as Transform3D)
+		var q := t * (n[0] as Mesh).get_aabb()
 		var rund := q.size.y > 0.15 and q.size.y < 0.95 and q.size.z < 0.95 and q.end.y < 0.95 and q.get_center().y < 0.5 and absf(q.get_center().z) > 1.0 and (q.size.x < 0.55 or q.size.x > 1.85)
-		(raeder[0 if q.get_center().z < 0 else 1] if rund else kasten).append([m.mesh, t])
+		(raeder[0 if q.get_center().z < 0 else 1] if rund else kasten).append([n[0], t])
 	if modell == "bmw_e30": # dieses Modell steht mit eingeschlagener Vorderachse da: gerade Hinterräder nach vorn übernehmen
 		var weg := Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.415 - 1.18))
 		raeder[0] = raeder[1].map(func(q: Array) -> Array: return [q[0], weg * (q[1] as Transform3D)])
-	var out := {"masse": a.size, "raeder": [], "radius": 0.31}
+	var out := {"masse": maass.size, "raeder": [], "radius": 0.31}
 	out.kasten = _vereint(kasten, true)
 	out.lack = 0
 	for i in (out.kasten as Mesh).get_surface_count():
@@ -266,7 +274,6 @@ static func _fernnetz(teile: Array, lack: String) -> Mesh:
 	return im.get_mesh()
 
 
-## Fasst [Netz, Lage] zu einem Netz mit einer Fläche je Material zusammen, auf Wunsch mit Detailstufen.
 ## Dasselbe Netz ohne Dreiecke, die ganz hinter z liegen.
 static func _ohne_loses(netz: Mesh, t: Transform3D, z: float) -> Mesh:
 	if (t * netz.get_aabb()).end.z <= z:
@@ -292,6 +299,7 @@ static func _ohne_loses(netz: Mesh, t: Transform3D, z: float) -> Mesh:
 	return out
 
 
+## Fasst [Netz, Lage] zu einem Netz mit einer Fläche je Material zusammen, auf Wunsch mit Detailstufen.
 static func _vereint(list: Array, lods: bool) -> ArrayMesh:
 	var by := {}
 	for q: Array in list:
