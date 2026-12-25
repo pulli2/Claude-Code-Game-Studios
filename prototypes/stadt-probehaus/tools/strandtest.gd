@@ -17,7 +17,7 @@ func _go() -> void:
 	var turm := Vector2(StadtKueste.ufer(14.0) + 17.0, 14.0)
 	# [Name, x, y, erwartete Höhe von, bis]
 	for q: Array in [["Platz", -9.0, -31.0, -0.2, 0.1], ["Gehweg", -48.0, -33.6, -0.2, 0.1], ["Allee", -66.0, -30.3, -0.2, 0.1], ["Querstraße", -145.0, -30.3, -0.25, 0.1], ["Strandzeile", -170.0, -30.2, -0.25, 0.1], ["Bordstein", -173.0, -33.5, -0.25, 0.1], ["Zebrastreifen", -181.0, -34.0, -0.25, 0.0],
-			["Promenade", -195.0, -33.0, -0.1, 0.12], ["Durchgang", -203.0, -24.0, -0.1, 0.1], ["Sand", -209.0, -22.0, -0.4, 0.1], ["Liegen", -221.0, -10.8, -0.7, 0.1], ["Wasserlinie", -249.0, -10.0, -1.9, -1.2], ["im Wasser", -290.0, -10.0, -3.4, -1.7],
+			["Promenade", -195.0, -33.0, -0.1, 0.12], ["Durchgang", -203.0, -24.0, -0.1, 0.1], ["Sand", -209.0, -22.0, -0.4, 0.1], ["Liegen", -221.0, -10.8, -0.7, 0.1], ["vor der Bar", -231.0, -40.0, -1.2, -0.2], ["Bardeck", -224.9, -40.0, -0.3, 0.3], ["Theke", -221.8, -40.0, -0.3, 0.3], ["Bar seitlich", -224.6, -44.0, -0.3, 0.3], ["Bar zurück", -224.9, -40.0, -0.3, 0.3], ["Rampe hinab", -232.0, -40.0, -1.2, -0.2], ["Wasserlinie", -249.0, -10.0, -1.9, -1.2], ["im Wasser", -290.0, -10.0, -3.4, -1.7],
 			["zurück", turm.x - 6.0, 4.0, -1.6, -0.4], ["Rampe unten", turm.x - 1.65, 5.6, -1.4, -0.3], ["Plattform", turm.x - 1.65, 13.0, 0.3, 1.4], ["Kabine", turm.x + 0.2, 13.8, 0.3, 1.4]]:
 		var ziel := Vector3(q[1], 0, -q[2])
 		var alt := 1e9
@@ -35,7 +35,7 @@ func _go() -> void:
 			s.player.auto_dir = d.normalized() * (2.6 if d.length() > 4.0 else 1.0)
 			await physics_frame
 		var p: Vector3 = s.player.global_position
-		var gut: bool = p.y >= q[3] and p.y <= q[4] and (steht <= 4 or q[0] == "im Wasser")
+		var gut: bool = p.y >= q[3] and p.y <= q[4] and (steht <= 4 or q[0] in ["im Wasser", "Theke"])
 		fehler += int(not gut)
 		print("%s %-14s bei x %.1f y %.1f Höhe %.2f%s" % ["ok    " if gut else "FEHLER", q[0], p.x, -p.z, p.y, "" if steht <= 4 else " (aufgehalten)"])
 	# Rundgang im Gitter: überall fester Boden zwischen Straße und Grenze im Wasser

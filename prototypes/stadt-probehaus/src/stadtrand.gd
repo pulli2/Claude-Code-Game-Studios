@@ -68,7 +68,10 @@ func wiese(x: float, y: float, halb: float) -> bool:
 	for d: Vector2 in [Vector2.ZERO, Vector2(-halb, -halb), Vector2(halb, -halb), Vector2(-halb, halb), Vector2(halb, halb)]:
 		var c := feld(x + d.x, y + d.y)
 		var typ := art(c)
-		if typ == DICHT or typ == GARTEN or _bebaut.has(Vector2i(c)):
+		if typ == DICHT or typ == GARTEN:
+			return false
+	for r: Rect2 in _bebaut.get(Vector2i(feld(x, y)), []): # Haus mit Garten und Zufahrt
+		if r.grow(halb).has_point(Vector2(x, y)):
 			return false
 	for i in range(-1, 2): # Straßen liegen an den Rändern der Felder
 		var c := feld(x, y + i * 60.0)
@@ -114,7 +117,6 @@ func baue(fake: Dictionary) -> void:
 				# nach außen hin immer seltener
 				if rng.randf() < 0.80 * smoothstep(ENDE[2] + 40.0, ENDE[1] - 60.0, c.distance_to(MITTE)):
 					_einzeln(c, fake)
-					_bebaut[Vector2i(c)] = true
 					einzeln.append(c)
 	_zufahrten(einzeln)
 	_stelle_teile()
@@ -194,12 +196,34 @@ func _einzeln(c: Vector2, fake: Dictionary) -> void:
 		var x := c.x + (-30.0 + i * 34.0 if zahl == 2 else rng.randf_range(-22.0, 8.0))
 		_haus(nr, x, c.y - 9.0 + rng.randf_range(-2.0, 3.0), 1.0)
 		_teil("weg", Transform3D(Basis.IDENTITY, StadtKueste.v(x + 5.0, c.y - 17.5, 0)))
+		_hausgarten(c, x, MASS[FASSUNG[nr][0]].x)
 	for i in rng.randi_range(9, 16):
 		var w := rng.randf() * TAU
 		var p := c + Vector2(cos(w) * 33.0, sin(w) * 21.0) * rng.randf_range(0.8, 1.05)
 		if p.y < c.y - 6.0 and absf(p.x - c.x) < 28.0:
 			continue
 		o._fernbaum(_gartenbaum(p.x), p.x, p.y, fake, rng.randf_range(0.55, 1.0))
+
+
+## Hecke um Rasen und Haus, Sträucher und Kugeln an der Hausfront; innen kurzer Rasen statt hoher Wiese.
+func _hausgarten(c: Vector2, x: float, w: float) -> void:
+	var garten := Rect2(x - 4.2, c.y - 14.4, w + 8.4, 31.0)
+	var k := Vector2i(c)
+	if not _bebaut.has(k):
+		_bebaut[k] = []
+	_bebaut[k].append_array([garten, Rect2(x + 2.5, c.y - 26.0, 5.0, 14.0)])
+	var g := StadtKueste.ebene(x, c.y) - 0.03
+	var y0 := garten.position.y
+	var y1 := garten.end.y
+	var h := rng.randf_range(1.0, 1.5)
+	o.hedge(garten.position.x, y0, x + 2.2, y0, h, g)
+	o.hedge(x + 7.8, y0, garten.end.x, y0, h, g)
+	o.hedge(garten.position.x, y0 + 0.6, garten.position.x, y1, h, g)
+	o.hedge(garten.end.x, y0 + 0.6, garten.end.x, y1, h, g)
+	for i in 5:
+		var u := rng.randf_range(garten.position.x + 1.2, garten.end.x - 1.2)
+		if absf(u - x - 5.0) > 2.2:
+			o.pflanze(["buchskugel", "lorbeer", "hartriegel", "buchskugel", "hasel"][rng.randi() % 5], u, y0 + rng.randf_range(1.0, 1.6), g, rng.randf() * 360.0, rng.randf_range(0.6, 0.95))
 
 
 # --- Straßen ------------------------------------------------------------------------------------------

@@ -50,9 +50,8 @@ static func stoff(n: String, ton := Color.WHITE) -> Material:
 		m.albedo_color = Color(0.93, 0.87, 0.84)
 		m.roughness = 0.52
 		m.metallic_specular = 0.40
-		m.subsurf_scatter_enabled = true
-		m.subsurf_scatter_strength = 0.12
-		m.subsurf_scatter_skin_mode = true
+		# Ohne Hautstreuung (subsurf_scatter): Schon ein einziges solches Material lässt Godot alle Materialien der Stadt neu übersetzen.
+		# Das kostet beim ersten Bild Gigabytes und blieb mit wenigen Threads ganz stehen (qa-log 140).
 		m.rim_enabled = true
 		m.rim = 0.10
 		m.rim_tint = 0.7

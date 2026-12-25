@@ -159,3 +159,10 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 131 | Alle Passanten mit neuem Gang: 29 Personen eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung |
 | 132 | Bei Rock und Kostüm stachen beim Gehen die Knie durch den Saum | Saum unten etwas weiter geschnitten; Rock, Kostüm und Kleid von vorn und schräg in mehreren Schrittphasen geprüft |
 | 133 | Langer Film: im Rundumblick verdeckt bei 30 Bildern je Sekunde kurz ein Passant das Bild (etwa Bild 420) | offen, vor dem neuen langen Film beheben |
+| 134 | Badeanzug: Ausschnitt gezackt, Träger verdeckt, Stoff folgte jeder Hautfalte | Hülle spannt sich über den Rumpf und fällt glatt, runder hoher Ausschnitt, kurze Beine; alle 8 Badegäste von vorn, hinten, im Gehen, Sitzen, Liegen und Schwimmen geprüft |
+| 135 | Haare stachen durch den Strohhut | Haar unter dem Hut anliegend, Hut etwas größer |
+| 136 | Ebene vor den Bergen kahl und braun | hohes Gras, Blumen und Sträucher rund um die Kamera (`src/wiesenring.gd`), Schotterränder an den Straßen, Gebüsch dichter |
+| 137 | Weißer Fleck mit schwarzem Punkt auf dem Meer | Glanz im Meer-Shader begrenzt, im Bild der Uferstraße weg |
+| 138 | Eckhaus der Strandzeile: Regenrohr und Hoftür ragten über den Giebel | an der Ecke steht jetzt ein anderes Haus |
+| 139 | Strandbar: Schild vom Palmdach verdeckt, Dach fleckig | Schild als Tor über der Rampe, Büschel schmaler, Farbtöne näher beieinander |
+| 140 | Mit Menschen in der ganzen Stadt blieb das erste Bild stehen oder der Speicher lief voll | Ursache Hautstreuung (`subsurf_scatter`) der Hautmaterialien: Sie löst eine zweite Übersetzung aller Materialien aus. Abgeschaltet, Gegenprobe läuft durch |

@@ -613,7 +613,7 @@ func _strandleben() -> void:
 		_stelle("handtuch", {"stoff_a": c[1], "stoff_b": c[0]}, lage, 90.0)
 		if leute and i % 5 != 4:
 			leute.auf_tuch(lage, i % 3)
-	if leute:
+	if leute and not "badende" in StadtPlatz.ohne:
 		_badende(leute)
 
 
@@ -664,7 +664,7 @@ func _strandbar(leute: StadtStrandleute) -> void:
 	var rampe := BoxShape3D.new()
 	rampe.size = Vector3(2.0, 0.06, 2.95)
 	o._static(rampe, lage * Vector3(0, -0.285, 4.72), lage.basis * Basis(Vector3.RIGHT, atan2(0.52, 2.75)))
-	if leute == null:
+	if leute == null or "bargaeste" in StadtPlatz.ohne:
 		return
 	var grad := rad_to_deg(lage.basis.get_euler().y)
 	for q: Array in [["m_hemd", "reden", 0.35, 0.55, 0.0, 0.0, 0], ["f_kleid", "sitzen", 0.38, -1.36, 0.315, 180.0, 0], ["m_shirt", "sitzen", 1.22, -1.40, 0.315, 172.0, 3], ["f_jeans", "sitzen_handy", -2.05, -1.40, 0.315, 185.0, 5], ["m_pulli", "sitzen", 3.20, 0.7, 0.315, -90.0, 1]]:

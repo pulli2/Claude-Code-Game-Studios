@@ -54,6 +54,19 @@ func _go() -> void:
 	StadtNah.je_bild = 2000
 	var s := (load("res://src/zentrum.tscn") as PackedScene).instantiate() as StadtZentrum
 	root.add_child(s)
+	if OS.get_environment("NUR") == "strand": # Innenstadt weglassen, sonst reicht der Speicher der Prüfumgebung mit Badegästen nicht
+		var weg := 0
+		var liste: Array[Node] = s.get_children()
+		for n: Node in s.get_children():
+			if n.get_script() == null and n.get_child_count() > 0 and not n is VisualInstance3D and not n is CollisionObject3D:
+				liste.append_array(n.get_children())
+		for n: Node in liste:
+			if n is MeshInstance3D and n.mesh:
+				var b := (n as MeshInstance3D).global_transform * (n as MeshInstance3D).mesh.get_aabb()
+				if b.position.x > -140.0 and b.size.y < 45.0:
+					n.free()
+					weg += 1
+		print("ohne Innenstadt: ", weg, " Teile weniger, ", OS.get_static_memory_usage() / 1000000, " MB")
 	print("aufgebaut ", Time.get_ticks_msec(), " ms")
 	s.zeit.laeuft = false
 	s.env.environment.sky.process_mode = Sky.PROCESS_MODE_QUALITY # Himmelslicht sofort vollständig, nicht über viele Bilder verteilt

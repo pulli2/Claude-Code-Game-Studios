@@ -452,3 +452,8 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/platz/plakat_1 bis plakat_4 | eigene Entwürfe mit erfundenen Veranstaltungen, `tools/plakate.py`, Schriften siehe oben (SIL OFL) | eigen |
 | Himmel, Wolken, Mond, Sterne | eigene Arbeit, errechnet in `src/shaders/himmel.gdshader` | eigen |
 | Granitpflaster des Platzes | eigener Shader `src/shaders/platz.gdshader`, Körnung aus textures/concrete_wall_008 (siehe oben) | eigen / CC0 |
+| menschen/: Badegäste `sm_*`, `sf_*`, Badekleidung und Strohhut | Körper, Haut, Haare und Hutform von MakeHuman (CC0, Paket `ara3d-data` 1.4.0, siehe oben); Badeanzug und Shorts aus der Körperform geschnitten, Stoffmuster und Bewegungen (Liegen, Sitzen, Schwimmen, Kraulen, Ballspiel) errechnet in `tools/strandleute.py` | CC0 / eigen |
+| haus/strand.glb (Liege, Sonnenschirm, Handtuch, Rettungsturm) | eigene Arbeit, `blender/strandmoebel.py` | eigen |
+| haus/strandbar.glb | eigene Arbeit, `blender/strandbar.py`, Schriftzug Barlow Semi Condensed (SIL OFL, siehe oben) | eigen |
+| haus/fernvilla.glb | eigene Arbeit, `blender/fernvilla.py`, abgeleitet aus dem eigenen `wohnhaus.glb` | eigen |
+| Volleyball | eigener Shader `src/shaders/strandball.gdshader` | eigen |
