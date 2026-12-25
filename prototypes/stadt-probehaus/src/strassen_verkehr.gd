@@ -26,6 +26,8 @@ func _init(daten: Array, ziel: Node3D) -> void:
 		for i in range(1, p.size()):
 			l.append(l[i - 1] + p[i].distance_to(p[i - 1]))
 		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "halt": d.halt[0] if d.halt.size() else -1.0, "vorrang": d.halt[1] if d.halt.size() else ""}
+		if d.get("kurven", false):
+			w.grenze = _grenzen(p, l)
 		wege.append(w)
 		var s := r.randf() * 60.0
 		while s < l[-1] - 20.0:
@@ -47,6 +49,20 @@ func _init(daten: Array, ziel: Node3D) -> void:
 		_koerper.append(b)
 	for w: Dictionary in wagen:
 		_stelle(w)
+
+
+## Höchsttempo je Punkt: in Kurven nach dem Radius, davor so, dass sanftes Bremsen reicht.
+static func _grenzen(p: PackedVector3Array, l: PackedFloat32Array) -> PackedFloat32Array:
+	var g := PackedFloat32Array()
+	g.resize(p.size())
+	g.fill(1000.0)
+	for i in range(1, p.size() - 1):
+		var w := (p[i] - p[i - 1]).angle_to(p[i + 1] - p[i])
+		if w > 0.02:
+			g[i] = sqrt(2.4 * minf(l[i] - l[i - 1], l[i + 1] - l[i]) / w)
+	for i in range(p.size() - 2, -1, -1):
+		g[i] = minf(g[i], sqrt(g[i + 1] * g[i + 1] + 3.2 * (l[i + 1] - l[i])))
+	return g
 
 
 ## Punkt auf einem Fahrweg; w.i merkt sich das letzte Stück.
@@ -113,7 +129,12 @@ func _physics_process(dt: float) -> void:
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)
-		var b := 1.6 * (1.0 - pow(v / float(w.ziel), 4.0) - pow(soll / maxf(vorn, 0.3), 2.0))
+		var ziel: float = w.ziel
+		if w.weg.has("grenze"):
+			var naechster: int = mini(int(w.i) + 1, w.weg.laenge.size() - 1)
+			var g: float = w.weg.grenze[naechster]
+			ziel = minf(ziel, sqrt(g * g + 3.2 * maxf(float(w.weg.laenge[naechster]) - float(w.s), 0.0)))
+		var b := 1.6 * (1.0 - pow(v / ziel, 4.0) - pow(soll / maxf(vorn, 0.3), 2.0))
 		v = maxf(0.0, v + clampf(b, -8.0, 1.6) * dt)
 		w.v = v
 		w.frei += (vv - v) * dt if vv != INF else 0.0

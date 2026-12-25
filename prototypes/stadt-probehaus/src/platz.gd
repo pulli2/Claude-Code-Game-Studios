@@ -650,31 +650,36 @@ func _lampen() -> void:
 		orte.append([x, -28.9])
 	for q: Array in orte:
 		var fern := absf(q[0]) > 60.0
-		var h := o.put("street_lamp_01", q[0], q[1], -0.06 if fern else G, 0, {"scale": 1.35, "far": true})
-		for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
-			m.layers = 1 << 9 # eigene Ebene: das Lampenlicht wirft keinen Schatten der Laterne selbst
-			for i in m.mesh.get_surface_count():
-				var stoff := m.mesh.surface_get_material(i) as BaseMaterial3D
-				if stoff and (stoff.resource_name.ends_with("_bulb") or stoff.resource_name.ends_with("_glass")):
-					m.set_surface_override_material(i, _lampenglas(stoff))
 		var wand := absf(q[0]) < 12.0 # am Becken stehen die Lampen dicht vor hellem Stein
-		var l := OmniLight3D.new()
-		l.position = v(q[0] - signf(q[0]) * (0.5 if wand else 0.0), q[1], 4.55)
-		l.light_color = Color(1.0, 0.74, 0.44)
-		l.omni_range = 19.0
-		l.omni_attenuation = 1.0
-		l.light_size = 0.10
-		l.shadow_enabled = not fern
-		l.shadow_bias = 0.10
-		l.shadow_normal_bias = 2.5
-		l.shadow_caster_mask = 0xFFFFFFFF & ~(1 << 9)
-		l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-		l.distance_fade_enabled = true
-		l.distance_fade_begin = 130.0
-		l.distance_fade_shadow = 20.0
-		l.distance_fade_length = 20.0
-		o.add_child(l)
-		zeit.lampe(l, 5.0 if wand else 9.0)
+		laterne(q[0], q[1], -0.06 if fern else G, not fern, -signf(q[0]) * 0.5 if wand else 0.0, 5.0 if wand else 9.0)
+
+
+## Straßenlaterne mit Licht; versatz schiebt die Lichtquelle in x-Richtung von einer nahen Wand weg.
+func laterne(x: float, y: float, z: float, schatten: bool, versatz: float, watt := 9.0) -> void:
+	var h := o.put("street_lamp_01", x, y, z, 0, {"scale": 1.35, "far": true})
+	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+		m.layers = 1 << 9 # eigene Ebene: das Lampenlicht wirft keinen Schatten der Laterne selbst
+		for i in m.mesh.get_surface_count():
+			var stoff := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if stoff and (stoff.resource_name.ends_with("_bulb") or stoff.resource_name.ends_with("_glass")):
+				m.set_surface_override_material(i, _lampenglas(stoff))
+	var l := OmniLight3D.new()
+	l.position = v(x + versatz, y, 4.55)
+	l.light_color = Color(1.0, 0.74, 0.44)
+	l.omni_range = 19.0
+	l.omni_attenuation = 1.0
+	l.light_size = 0.10
+	l.shadow_enabled = schatten
+	l.shadow_bias = 0.10
+	l.shadow_normal_bias = 2.5
+	l.shadow_caster_mask = 0xFFFFFFFF & ~(1 << 9)
+	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 130.0
+	l.distance_fade_shadow = 20.0
+	l.distance_fade_length = 20.0
+	o.add_child(l)
+	zeit.lampe(l, watt)
 
 
 ## Warmes Licht in den Hallen von Glasturm und Tour Étoile, damit das Erdgeschoss nachts nicht dunkel hinter der Scheibe liegt.
@@ -807,13 +812,7 @@ func _autos() -> void:
 				_parkt(x * s, -17.15, 1.0, o.rng.randi() % 3, o.rng.randi() % 11)
 			if o.rng.randf() < 0.62:
 				_parkt(x * s, -26.85, -1.0, o.rng.randi() % 3, o.rng.randi() % 11)
-	var wege := []
-	for q: Array in [["ost", -24.9, 1.0], ["west", -21.1, -1.0]]:
-		var p := []
-		for k in 29:
-			p.append_array([(-700.0 + k * 50.0) * q[2], q[1], FAHRBAHN])
-		wege.append({"name": q[0], "punkte": p, "tempo": 11.5, "halt": [], "abstand": 58.0})
-	verkehr = StadtStrassenVerkehr.new(wege, o.player)
+	verkehr = StadtStrassenVerkehr.new(StadtKueste.fahrwege(), o.player)
 	o.add_child(verkehr)
 	for w: Dictionary in verkehr.wagen:
 		var a := w.node as StadtStrassenAuto

@@ -1,0 +1,306 @@
+class_name StadtRand
+extends RefCounted
+## Stadtrand von Sunrock City: Um das dichte Zentrum liegen Häuser mit Gärten, weiter draußen einzelne Häuser zwischen Bäumen,
+## dann Wiese und Wald bis zu Strand und Bergen. Maße in Stadtmetern (x zu den Bergen, y = -z). Lage der Orte:
+## Karte und lage.md im Projektordner stadt/karte.
+
+enum {DICHT, GARTEN, EINZELN, WIESE, FREI}
+
+const MITTE := Vector2(330, 0)
+const ENDE := [600.0, 850.0, 1200.0] ## Halbmesser: geschlossene Blöcke, Gärten, letzte Häuser
+## Plätze für Bauten aus anderen Szenen [x0, y0, x1, y1, Bäume erlaubt]
+const PLAETZE := {
+	"hauptbahnhof": [930, -400, 1200, 360, false], "krankenhaus": [625, 159, 785, 279, false], "polizei": [465, -383, 545, -323, false],
+	"feuerwehr": [225, 279, 305, 339, false], "wohnviertel": [490, 1270, 710, 1400, false], "schulviertel": [480, -680, 690, -510, false],
+	"altbaustrasse": [445, 429, 565, 549, false], "militaer": [230, 1510, 590, 2030, false], "flughafen_berg": [1600, -1360, 2190, 2160, false],
+	"flughafen_strand": [-420, -3180, 150, -1310, false], "strassennetz": [100, -3200, 2800, -1540, true],
+}
+## Farbfassungen wie im Wohnviertel: [Vorlage, Ersatzmaterialien, Wand, Dach, Holz] mit linearen Mitteltönen für das Fernmodell
+const FASSUNG := [
+	["klinker", {"ziegel_dunkel_a": "putz_weiss"}, Color(0.66, 0.63, 0.57), Color(0.158, 0.054, 0.023), Color(0.62, 0.27, 0.08)],
+	["klinker", {"ziegel_dunkel_a": "putz_ocker", "kiefer": "lack_weiss"}, Color(0.55, 0.30, 0.075), Color(0.158, 0.054, 0.023), Color(0.71, 0.68, 0.59)],
+	["klinker", {"ziegel_dunkel_a": "putz_rosa", "kiefer": "lack_creme"}, Color(0.53, 0.26, 0.21), Color(0.158, 0.054, 0.023), Color(0.60, 0.49, 0.30)],
+	["klinker", {"ziegel_dunkel_a": "putz_weiss", "ziegel_ton": "schiefer_grau", "kiefer": "lack_anthrazit"}, Color(0.66, 0.63, 0.57), Color(0.087, 0.089, 0.087), Color(0.006, 0.006, 0.007)],
+	["klinker", {"ziegel_dunkel_a": "ziegel_gelb_a"}, Color(0.38, 0.24, 0.13), Color(0.158, 0.054, 0.023), Color(0.62, 0.27, 0.08)],
+	["klinker", {"ziegel_dunkel_a": "putz_blau", "kiefer": "lack_weiss"}, Color(0.13, 0.23, 0.33), Color(0.158, 0.054, 0.023), Color(0.71, 0.68, 0.59)],
+	["flachdach", {}, Color(0.68, 0.66, 0.60), Color(0.1, 0.1, 0.1), Color(0.35, 0.13, 0.04)],
+	["flachdach", {"putz_neu_weiss": "putz_rosa", "kiefer": "lack_creme", "laerche": "lack_creme", "laerche_hell": "lack_creme", "laerche_dunkel": "lack_creme"}, Color(0.53, 0.26, 0.21), Color(0.1, 0.1, 0.1), Color(0.60, 0.49, 0.30)],
+	["flachdach", {"putz_neu_weiss": "putz_ocker"}, Color(0.55, 0.30, 0.075), Color(0.1, 0.1, 0.1), Color(0.35, 0.13, 0.04)],
+	["flachdach", {"putz_neu_weiss": "putz_grau", "kiefer": "lack_weiss", "laerche": "lack_weiss", "laerche_hell": "lack_weiss", "laerche_dunkel": "lack_weiss"}, Color(0.17, 0.175, 0.18), Color(0.1, 0.1, 0.1), Color(0.71, 0.68, 0.59)],
+]
+const MASS := {"klinker": Vector2(10.4, 9.2), "flachdach": Vector2(14.0, 10.0)}
+const BODEN := 0.24 ## Fußboden über dem Rasen der Gärten
+const STRASSE := -0.15
+
+static var _stoff: ShaderMaterial
+
+var o: StadtZentrum
+var rng := RandomNumberGenerator.new()
+var felder := {} # Vector2i Ecke -> [Mitte, Art]
+var _haeuser := {} # "Vorlage|Sektor" -> [[Lage, Fassung]]
+var _teile := {} # "Name|Sektor" -> [Lage]
+var _vorlage: Node3D
+
+
+## Was auf dem Baufeld mit der Mitte c steht.
+static func art(c: Vector2) -> int:
+	for n: String in PLAETZE:
+		var p: Array = PLAETZE[n]
+		if c.x > p[0] and c.x < p[2] and c.y > p[1] and c.y < p[3]:
+			return FREI
+	if StadtKueste.huegel(c.x - 36, c.y) > 0.5 or StadtKueste.huegel(c.x + 36, c.y) > 0.5:
+		return WIESE
+	var r := c.distance_to(MITTE) + 75.0 * StadtKueste.rausch(c.x, c.y, 0.07)
+	return DICHT if r < ENDE[0] else GARTEN if r < ENDE[1] else EINZELN if r < ENDE[2] else WIESE
+
+
+## Mitte des Baufeldes, in dem der Punkt liegt.
+static func feld(x: float, y: float) -> Vector2:
+	var j := roundf((y - 9.0) / 60.0) if y > -22.0 else roundf((y + 53.0) / 60.0)
+	return Vector2(105.0 + 80.0 * roundf((x - 105.0) / 80.0), (9.0 if y > -22.0 else -53.0) + j * 60.0)
+
+
+## Steht hier ein Bauplatz oder eine Straße, auf der keine Bäume wachsen dürfen?
+static func frei(x: float, y: float) -> bool:
+	for n: String in PLAETZE:
+		var p: Array = PLAETZE[n]
+		if not p[4] and x > p[0] - 8.0 and x < p[2] + 8.0 and y > p[1] - 8.0 and y < p[3] + 8.0:
+			return false
+	return true
+
+
+func _init(ort: StadtZentrum) -> void:
+	o = ort
+	rng.seed = 77
+	_vorlage = (load("res://assets/haus/wohnhaus.glb") as PackedScene).instantiate() as Node3D
+	o._dress(_vorlage, false)
+	o.tree_exiting.connect(_vorlage.free)
+
+
+func merke(c: Vector2, typ: int) -> void:
+	felder[Vector2i(c)] = [c, typ]
+
+
+## Baut alle gemerkten Felder. fake: Sammler des Zentrums für Fernbäume.
+func baue(fake: Dictionary) -> void:
+	var einzeln: Array[Vector2] = []
+	for k: Vector2i in felder:
+		var c: Vector2 = felder[k][0]
+		match felder[k][1]:
+			GARTEN:
+				_garten(c, fake)
+				_strassen(c)
+			EINZELN:
+				# nach außen hin immer seltener
+				if rng.randf() < 0.80 * smoothstep(ENDE[2] + 40.0, ENDE[1] - 60.0, c.distance_to(MITTE)):
+					_einzeln(c, fake)
+					einzeln.append(c)
+	_zufahrten(einzeln)
+	_stelle_teile()
+	_stelle_haeuser()
+
+
+func _teil(name: String, lage: Transform3D) -> void:
+	var k := "%s|%d,%d" % [name, floori(lage.origin.x / 400.0), floori(lage.origin.z / 400.0)]
+	if not _teile.has(k):
+		_teile[k] = []
+	_teile[k].append(lage)
+
+
+## Haus mit der Front zur Straße; vorn = 1: Straße bei kleinerem y, -1: bei größerem. x, y linke vordere Ecke in Stadtmetern.
+func _haus(nr: int, x: float, y: float, vorn: float) -> void:
+	var f: Array = FASSUNG[nr]
+	var w: float = MASS[f[0]].x
+	var lage := Transform3D(Basis.IDENTITY, StadtKueste.v(x, y, BODEN)) if vorn > 0 else Transform3D(Basis(Vector3.UP, PI), StadtKueste.v(x + w, y, BODEN))
+	if rng.randf() < 0.5:
+		lage = lage * Transform3D(Basis.IDENTITY, Vector3(w, 0, 0)) * Transform3D(Basis.from_scale(Vector3(-1, 1, 1)))
+	var k := "%s|%d,%d" % [f[0], floori(x / 400.0), floori(y / 400.0)]
+	if not _haeuser.has(k):
+		_haeuser[k] = []
+	_haeuser[k].append([lage, nr])
+	var s := BoxShape3D.new()
+	s.size = Vector3(w, 6.0, MASS[f[0]].y)
+	o._static(s, StadtKueste.v(x + w / 2.0, y + vorn * s.size.z / 2.0, 3.0))
+
+
+## Grundstücke zu beiden Seiten des Feldes: Vorgarten mit Mauer und Einfahrt, Haus, Garten mit Bäumen.
+func _garten(c: Vector2, fake: Dictionary) -> void:
+	_teil("gehweg", Transform3D(Basis.IDENTITY, StadtKueste.v(c.x, c.y, 0)))
+	_teil("rasen", Transform3D(Basis.IDENTITY, StadtKueste.v(c.x, c.y, 0)))
+	for vorn: float in [1.0, -1.0]:
+		var x := c.x - 34.0
+		for i in 3:
+			var breit := 22.6
+			var y := c.y - vorn * 15.6
+			var leer := rng.randf() < 0.10
+			var zufahrt := x + (3.2 if rng.randf() < 0.5 else breit - 3.2)
+			if not leer:
+				var nr := rng.randi() % FASSUNG.size()
+				var w: float = MASS[FASSUNG[nr][0]].x
+				_haus(nr, clampf(x + (breit - w) * 0.5 + rng.randf_range(-1.5, 1.5), x + 1.0, x + breit - w - 1.0), y + vorn * rng.randf_range(0.0, 1.2), vorn)
+				_teil("zufahrt", Transform3D(Basis.IDENTITY, StadtKueste.v(zufahrt, c.y - vorn * 19.7, 0)))
+			var u := x + 0.1
+			while u < x + breit - 1.0: # Mauer zur Straße, an der Einfahrt offen
+				if leer or absf(u + 1.4 - zufahrt) > 3.0:
+					_teil("mauer", Transform3D(Basis.IDENTITY, StadtKueste.v(u + 1.4, c.y - vorn * 22.6, 0)))
+				u += 2.8
+			for t in rng.randi_range(2, 4): # Garten hinten
+				o._fernbaum(_gartenbaum(c.x), x + rng.randf_range(2.0, breit - 2.0), c.y - vorn * rng.randf_range(0.8, 3.4), fake, rng.randf_range(0.42, 0.75))
+			if rng.randf() < 0.55:
+				o._fernbaum(_gartenbaum(c.x), x + (1.8 if zufahrt > x + 11.0 else breit - 1.8), c.y - vorn * 19.6, fake, rng.randf_range(0.4, 0.65))
+			x += breit
+		for i in 4: # Straßenbäume auf dem Gehweg
+			if rng.randf() < 0.6:
+				o._fernbaum(o._baumart(c.x), c.x - 29.0 + i * 19.0 + rng.randf_range(-1.5, 1.5), c.y - vorn * 23.7, fake, rng.randf_range(0.6, 0.85))
+	for i in 24: # Mauer zwischen den hinteren Gärten
+		_teil("mauer", Transform3D(Basis.IDENTITY, StadtKueste.v(c.x - 32.6 + i * 2.8, c.y, 0)))
+	var s := BoxShape3D.new()
+	s.size = Vector3(68.0, 1.3, 0.22)
+	o._static(s, StadtKueste.v(c.x, c.y, 0.6))
+
+
+func _gartenbaum(x: float) -> int:
+	if rng.randf() < 0.75 * smoothstep(260.0, -60.0, x):
+		return 3 + rng.randi() % 2
+	return [0, 1, 5, 5, 2][rng.randi() % 5]
+
+
+## Ein bis zwei Häuser auf einer Wiese, umgeben von Baumgruppen.
+func _einzeln(c: Vector2, fake: Dictionary) -> void:
+	var zahl := 2 if rng.randf() < 0.35 else 1
+	for i in zahl:
+		var nr := rng.randi() % FASSUNG.size()
+		var x := c.x + (-30.0 + i * 34.0 if zahl == 2 else rng.randf_range(-22.0, 8.0))
+		_haus(nr, x, c.y - 9.0 + rng.randf_range(-2.0, 3.0), 1.0)
+		_teil("weg", Transform3D(Basis.IDENTITY, StadtKueste.v(x + 5.0, c.y - 17.5, 0)))
+	for i in rng.randi_range(9, 16):
+		var w := rng.randf() * TAU
+		var p := c + Vector2(cos(w) * 33.0, sin(w) * 21.0) * rng.randf_range(0.8, 1.05)
+		if p.y < c.y - 6.0 and absf(p.x - c.x) < 28.0:
+			continue
+		o._fernbaum(_gartenbaum(p.x), p.x, p.y, fake, rng.randf_range(0.55, 1.0))
+
+
+# --- Straßen ------------------------------------------------------------------------------------------
+## Straßen an allen vier Seiten eines Gartenfeldes; doppelte Kanten zählen einmal.
+func _strassen(c: Vector2) -> void:
+	for d: float in [-30.0, 30.0]:
+		_kante("laengs", c.x, c.y + d)
+	for d: float in [-40.0, 40.0]:
+		_kante("quer", c.x + d, c.y)
+
+
+var _kanten := {}
+
+
+func _kante(name: String, x: float, y: float) -> void:
+	var k := "%s|%d,%d" % [name, roundi(x), roundi(y)]
+	if _kanten.has(k):
+		return
+	_kanten[k] = true
+	_teil(name, Transform3D(Basis.IDENTITY, StadtKueste.v(x, y, 0)))
+
+
+## Einzelne Häuser hängen an der Längsstraße unterhalb ihres Feldes, die bis zur Stadt durchläuft.
+func _zufahrten(einzeln: Array[Vector2]) -> void:
+	for c in einzeln:
+		var x := c.x
+		while absf(x - MITTE.x) > 60.0:
+			var f: Array = felder.get(Vector2i(int(x), int(c.y)), [])
+			if f.is_empty() or f[1] == GARTEN or f[1] == FREI:
+				break
+			_kante("laengs", x, c.y - 30.0)
+			x -= signf(x - MITTE.x) * 80.0
+		if absf(c.y) > 900.0: # oberhalb und unterhalb der Stadt führt eine Querstraße zurück
+			var y := c.y
+			while absf(y) > 300.0:
+				var f: Array = felder.get(Vector2i(int(c.x), int(y)), [])
+				if f.is_empty() or f[1] == GARTEN or f[1] == FREI:
+					break
+				_kante("quer", c.x - 40.0, y - 30.0 * signf(y))
+				y -= signf(y) * 60.0
+
+
+# --- Aufstellen ---------------------------------------------------------------------------------------
+func _stelle_teile() -> void:
+	var formen := {
+		"gehweg": [[-36, -25, -0.4, 36, 25, -0.06, "gehweg"]],
+		"rasen": [[-34, -23, -0.3, 34, 23, -0.03, "rasen"]],
+		"zufahrt": [[-1.6, -4.3, -0.2, 1.6, 4.3, -0.015, "pflaster"]],
+		"weg": [[-1.6, -7.6, -0.5, 1.6, 8.0, -0.12, "kies"]],
+		"mauer": [[-1.4, -0.10, -0.2, 1.4, 0.10, 0.92, "stuck"], [-1.4, -0.15, 0.92, 1.4, 0.15, 0.99, "stein_hell"]],
+		"laengs": [[-40, -5, -0.6, 40, 5, STRASSE, "asphalt"]],
+		"quer": [[-4, -25, -0.6, 4, 25, STRASSE - 0.004, "asphalt"]],
+	}
+	var into_was := o.into
+	for name: String in formen:
+		var netze: Array[Mesh] = []
+		o.into = Node3D.new()
+		for q: Array in formen[name]:
+			o.box(q[0], q[1], q[2], q[3], q[4], q[5], q[6], false)
+		for m: MeshInstance3D in o.into.get_children():
+			m.mesh.surface_set_material(0, _wiese() if name == "rasen" else m.material_override)
+			netze.append(m.mesh)
+		o.into.free()
+		for k: String in _teile:
+			if k.get_slice("|", 0) == name:
+				for netz in netze:
+					o._instances(netz, _teile[k], Transform3D.IDENTITY, 1.0, name == "mauer")
+				if name == "mauer":
+					o.get_child(-1).visibility_range_end = 700.0
+					o.get_child(-2).visibility_range_end = 700.0
+	o.into = into_was
+
+
+static func _wiese() -> ShaderMaterial:
+	var g := StadtGelaende.boden(Rect2(0, 0, 1, 1), 1.0, func(_x: float, _z: float) -> float: return 0.0, ["wiese", "erde"], [1.8, 1.8], [Vector3(0.30, 0.46, 0.20), Vector3(0.40, 0.42, 0.42)])
+	var m := g.material_override as ShaderMaterial
+	g.free()
+	return m
+
+
+static func stoff() -> ShaderMaterial:
+	if _stoff == null:
+		_stoff = ShaderMaterial.new()
+		_stoff.shader = load("res://src/shaders/fernvilla.gdshader")
+		for i in 3:
+			var toene := PackedVector3Array()
+			for f: Array in FASSUNG:
+				toene.append(Vector3(f[2 + i].r, f[2 + i].g, f[2 + i].b))
+			_stoff.set_shader_parameter(["wand", "dach", "holz"][i], toene)
+	return _stoff
+
+
+## Beleuchtete Fenster am Abend, 0 bis 1.
+static func daemmerung(wert: float) -> void:
+	if _stoff:
+		_stoff.set_shader_parameter("abend", wert)
+
+
+func _stelle_haeuser() -> void:
+	var fern := (load("res://assets/haus/fernvilla.glb") as PackedScene).instantiate() as Node3D
+	for k: String in _haeuser:
+		var name := k.get_slice("|", 0)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = (fern.find_child("fern_" + name, true, false) as MeshInstance3D).mesh
+		mm.mesh.surface_set_material(0, stoff())
+		mm.instance_count = _haeuser[k].size()
+		for i in mm.instance_count:
+			var h: Array = _haeuser[k][i]
+			mm.set_instance_transform(i, h[0])
+			mm.set_instance_custom_data(i, Color((h[1] + 0.5) / 10.0, rng.randf(), rng.randf(), 0.0))
+			StadtNah.melde(mm, i, h[0], 125.0, "villa%d" % h[1], _echt.bind(h[1]))
+		var g := MultiMeshInstance3D.new()
+		g.multimesh = mm
+		g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		o.add_child(g)
+	fern.free()
+
+
+## Echtes Haus in der Farbfassung nr für die Nähe; die Kollision steht schon in _haus.
+func _echt(nr: int) -> Node3D:
+	var h := o.copy_house(_vorlage.find_child(FASSUNG[nr][0], true, false), Transform3D.IDENTITY, FASSUNG[nr][1])
+	o.remove_child(h)
+	return h

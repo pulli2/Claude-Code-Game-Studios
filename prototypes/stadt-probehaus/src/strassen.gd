@@ -156,14 +156,20 @@ func _haeuser() -> void:
 func _gruen() -> void:
 	wald = StadtStrassenWald.new()
 	add_child(wald)
+	for i in plan.baeume.size(): # an der Landstraße Pinien, dazwischen einzelne Laubbäume und Kiefern
+		var b: Array = plan.baeume[i]
+		if (i * 7) % 10 < 7:
+			b[0] = ["pinie_a", "pinie_b", "pinie_a", "kiefer_a"][i % 4]
 	wald.dazu(plan.baeume)
 	wald.dazu(plan.strassenbaeume)
 	wald.dazu(plan.straeucher)
-	var arten := ["linde_strasse_b", "buche_park_a", "ahorn_strasse_a", "ahorn_strasse_b"]
-	var w := []
+	var w := [] # Nadelwald mit Inseln aus Laubbäumen, am Rand und in tiefen Lagen Pinien
 	for b: Array in plan.wald:
-		w.append([arten[int(b[0])], b[1], b[2], b[3], rad_to_deg(b[4]), b[5]])
-	wald.dazu(w, 1.2)
+		var lage := StadtKueste.rausch(b[1], b[2], 0.10) + smoothstep(4.0, 34.0, b[3]) * 0.30
+		var art := int(b[0])
+		var liste: Array = ["fichte_a", "fichte_b", "fichte_a", "kiefer_b"] if lage > 0.10 else ["pinie_a", "kiefer_a", "pinie_b", "kiefer_b"] if lage > -0.16 else ["linde_strasse_b", "buche_park_a", "ahorn_strasse_a", "pinie_a"]
+		w.append([liste[art], b[1], b[2], b[3] - 0.1, rad_to_deg(b[4]), b[5]])
+	wald.dazu(w, 1.1)
 	wald.fertig()
 	for liste: Array in [plan.baeume, plan.strassenbaeume]:
 		for b: Array in liste:

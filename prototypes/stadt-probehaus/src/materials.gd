@@ -556,6 +556,7 @@ static func daemmerung(wert: float, ton: Color) -> void:
 			m.set_shader_parameter("abend", wert)
 			m.set_shader_parameter("himmel_ton", Vector3(ton.r, ton.g, ton.b))
 	StadtFernhaus.daemmerung(wert)
+	StadtRand.daemmerung(wert)
 
 
 ## Unterputz und Ziegel in den Bruchstellen.

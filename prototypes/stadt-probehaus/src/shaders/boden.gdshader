@@ -13,10 +13,16 @@ uniform vec3 b_ton = vec3(1.0);
 uniform vec2 satt = vec2(1.0); // Farbsättigung beider Beläge
 uniform float a_mass = 2.0;
 uniform float b_mass = 2.0;
+uniform float schnee_ab = 100000.0; // Höhe der Schneegrenze in m, steile Hänge zeigen darunter und darin Fels
 varying vec2 w;
+varying float hoch;
+varying float flach;
 
 void vertex() {
-	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	w = q.xz;
+	hoch = q.y;
+	flach = NORMAL.y;
 }
 
 // zweite, gedrehte Lage gegen sichtbare Wiederholung
@@ -40,4 +46,13 @@ void fragment() {
 	ROUGHNESS = clamp(arm.g, 0.6, 1.0);
 	AO = arm.r;
 	SPECULAR = 0.25;
+	if (schnee_ab < 10000.0) {
+		float unruhe = texture(flecken, w * 0.0031).r + (texture(flecken, w * 0.013).r - 0.5) * 0.5;
+		float fels = smoothstep(schnee_ab - 330.0, schnee_ab - 60.0, hoch + (unruhe - 0.5) * 260.0);
+		fels = max(fels * 0.75, smoothstep(0.84, 0.72, flach) * smoothstep(120.0, 260.0, hoch));
+		ALBEDO = mix(ALBEDO, vec3(0.235, 0.222, 0.205) * mix(0.65, 1.25, unruhe) * mix(0.8, 1.15, gross), fels);
+		float schnee = smoothstep(schnee_ab - 40.0, schnee_ab + 90.0, hoch + (unruhe - 0.5) * 300.0) * smoothstep(0.56, 0.74, flach + (gross - 0.5) * 0.12);
+		ALBEDO = mix(ALBEDO, vec3(0.86, 0.89, 0.94), schnee);
+		ROUGHNESS = mix(ROUGHNESS, 0.62, schnee);
+	}
 }
