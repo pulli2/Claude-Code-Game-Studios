@@ -409,12 +409,13 @@ class Strasse:
 
 # --- Fahrbahnfläche ---------------------------------------------------------------------------------------
 class Gruppe:
-    """Alle Straßen einer Ebene als eine Fläche. ecke: Radius der Ausrundung an Einmündungen."""
+    """Alle Straßen einer Ebene als eine Fläche. ecke: Radius der Ausrundung an Einmündungen, ohne: ausgesparte Inseln."""
 
-    def __init__(self, strassen, ecke=0.5, zusatz=()):
+    def __init__(self, strassen, ecke=0.5, zusatz=(), ohne=None):
         self.strassen = sorted(strassen, key=lambda q: q.rang)
         p = unary_union([q.streifen() for q in strassen] + list(zusatz))
         p = p.buffer(ecke, quad_segs=10).buffer(-ecke, quad_segs=10) if ecke else p
+        p = p.difference(ohne) if ohne is not None else p
         self.flaeche = shapely.segmentize(shapely.simplify(p, 0.004), 4.0)  # Randpunkte, damit die Kante der Höhe folgt
         self.v = None
 
