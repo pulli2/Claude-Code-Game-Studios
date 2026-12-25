@@ -33,3 +33,11 @@ Effekte (`.efkefc`) kommen aus dem kostenlosen Editor von Effekseer und laufen i
 
 ## Material Maker
 Export ohne Bedienung: `material_maker.x86_64 --export-material --target "Godot/Godot 4 Standard" -o <ordner> --size 2048 <datei.ptex>`. Danach beendet es sich nicht von selbst. Die mitgelieferten Beispiele wirken gemalt und reichen für uns nicht; für echte Oberflächen bleiben Fotoscans erste Wahl.
+
+### Probe mit Fassaden
+Bild: `production/qa/evidence/material_maker_fassaden.jpg`. Links jeweils die jetzige Textur der Stadt mit ihrem Shader (`ziegel_rot`, `putz`), rechts eine eigene aus Material Maker, 2K, 2 m Kachel, gleiches Licht, aus 1,1 m und 7 m.
+- **Ziegel:** Aus der Nähe wirkt der Fotoscan echter. Beim gebauten Ziegel sind alle Steine gleich lang und die Kanten gewellt, aus 7 m ist das Muster unruhiger. Er lief mit einfachem Godot-Material, der Scan mit `mauer.gdshader`.
+- **Putz:** Gleicher Shader auf beiden Seiten. Der gebaute Putz ist gröber und fleckig, der Scan ruhiger und glaubwürdiger.
+- **Schluss:** Die Fotoscans bleiben. Material Maker lohnt sich eher als Ergänzung, etwa für Schmutz- und Rissmasken oder Muster ohne passenden Scan. Das ist noch nicht erprobt.
+
+Graphen: `quellen/material_maker/*.ptex`, erzeugt von `tools/material_maker_fassaden.py`. Kein Haus benutzt sie.

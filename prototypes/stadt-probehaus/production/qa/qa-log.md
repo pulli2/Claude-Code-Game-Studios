@@ -137,3 +137,6 @@ Prüfbilder: `evidence/terrain3d_*.jpg`, Kamerapunkte in `tools/terrain3d_probe.
 | B5 | Gehtest meldet bis 0,87 m Abstand zum Boden | Messfehler: Höhe wurde gerundet abgefragt; jetzt höchstens 0,03 m auf vier Strecken |
 
 Offen: Wiese am Bergfuß ohne Gras, Bildrate auf echter Grafikkarte nicht gemessen, unter Windows nicht gestartet.
+
+## Material Maker gegen Fassadenscans (25.12.2026)
+Prüfbild: `evidence/material_maker_fassaden.jpg`. Drei Fassungen gebaut (erst zu dunkel und verzogen, dann zu grob, dann angeglichen). Die Scans bleiben überzeugender, an den Häusern wurde nichts geändert. Nebenbefund: Der jetzige rote Ziegel wiederholt sich auf großen Flächen sichtbar, dieselben dunklen Steine kehren alle 2 m wieder. Offen.
