@@ -40,6 +40,7 @@ var felder := {} # Vector2i Ecke -> [Mitte, Art]
 var _haeuser := {} # "Vorlage|Sektor" -> [[Lage, Fassung]]
 var _teile := {} # "Name|Sektor" -> [Lage]
 var _vorlage: Node3D
+var _bebaut := {} # Felder mit einzelnen Häusern
 
 
 ## Was auf dem Baufeld mit der Mitte c steht.
@@ -58,6 +59,25 @@ static func art(c: Vector2) -> int:
 static func feld(x: float, y: float) -> Vector2:
 	var j := roundf((y - 9.0) / 60.0) if y > -22.0 else roundf((y + 53.0) / 60.0)
 	return Vector2(105.0 + 80.0 * roundf((x - 105.0) / 80.0), (9.0 if y > -22.0 else -53.0) + j * 60.0)
+
+
+## Freie Wiese rund um den Punkt, halb = halbe Kantenlänge der Fläche. Straßen, Gärten, Häuser und Bauplätze bleiben ausgespart.
+func wiese(x: float, y: float, halb: float) -> bool:
+	if x < -128.0 or x > 2170.0 or not frei(x, y) or StadtKueste.huegel(x, y) > 0.3:
+		return false
+	for d: Vector2 in [Vector2.ZERO, Vector2(-halb, -halb), Vector2(halb, -halb), Vector2(-halb, halb), Vector2(halb, halb)]:
+		var c := feld(x + d.x, y + d.y)
+		var typ := art(c)
+		if typ == DICHT or typ == GARTEN or _bebaut.has(Vector2i(c)):
+			return false
+	for i in range(-1, 2): # Straßen liegen an den Rändern der Felder
+		var c := feld(x, y + i * 60.0)
+		for s: float in [-1.0, 1.0]:
+			if absf(y - c.y - s * 30.0) < halb + 6.4 and absf(x - c.x) < 46.0 and _kanten.has("laengs|%d,%d" % [roundi(c.x), roundi(c.y + s * 30.0)]):
+				return false
+			if absf(x - c.x - s * 40.0) < halb + 5.4 and absf(y - c.y) < 34.0 and _kanten.has("quer|%d,%d" % [roundi(c.x + s * 40.0), roundi(c.y)]):
+				return false
+	return true
 
 
 ## Steht hier ein Bauplatz oder eine Straße, auf der keine Bäume wachsen dürfen?
@@ -94,6 +114,7 @@ func baue(fake: Dictionary) -> void:
 				# nach außen hin immer seltener
 				if rng.randf() < 0.80 * smoothstep(ENDE[2] + 40.0, ENDE[1] - 60.0, c.distance_to(MITTE)):
 					_einzeln(c, fake)
+					_bebaut[Vector2i(c)] = true
 					einzeln.append(c)
 	_zufahrten(einzeln)
 	_stelle_teile()
@@ -229,8 +250,8 @@ func _stelle_teile() -> void:
 		"zufahrt": [[-1.6, -4.3, -0.2, 1.6, 4.3, -0.015, "pflaster"]],
 		"weg": [[-1.6, -7.6, -0.5, 1.6, 8.0, -0.12, "kies"]],
 		"mauer": [[-1.4, -0.10, -0.2, 1.4, 0.10, 0.92, "stuck"], [-1.4, -0.15, 0.92, 1.4, 0.15, 0.99, "stein_hell"]],
-		"laengs": [[-40, -5, -0.6, 40, 5, STRASSE, "asphalt"]],
-		"quer": [[-4, -25, -0.6, 4, 25, STRASSE - 0.004, "asphalt"]],
+		"laengs": [[-40, -5, -0.6, 40, 5, STRASSE, "asphalt"], [-40, -6.0, -0.6, 40, 6.0, STRASSE - 0.018, "kies"]],
+		"quer": [[-4, -25, -0.6, 4, 25, STRASSE - 0.004, "asphalt"], [-4.9, -25, -0.6, 4.9, 25, STRASSE - 0.022, "kies"]],
 	}
 	var into_was := o.into
 	for name: String in formen:
@@ -253,7 +274,7 @@ func _stelle_teile() -> void:
 
 
 static func _wiese() -> ShaderMaterial:
-	var g := StadtGelaende.boden(Rect2(0, 0, 1, 1), 1.0, func(_x: float, _z: float) -> float: return 0.0, ["wiese", "erde"], [1.8, 1.8], [Vector3(0.30, 0.46, 0.20), Vector3(0.40, 0.42, 0.42)])
+	var g := StadtGelaende.boden(Rect2(0, 0, 1, 1), 1.0, func(_x: float, _z: float) -> float: return 0.0, ["wiese", "erde"], [1.8, 1.8], [Vector3(0.27, 0.50, 0.20), Vector3(0.40, 0.46, 0.36)])
 	var m := g.material_override as ShaderMaterial
 	g.free()
 	return m

@@ -79,6 +79,10 @@ static func huegel(x: float, y: float) -> float:
 		var r := Vector2((x - q[0]) / q[2], (y - q[1]) / q[3]).length()
 		if r < 1.0:
 			h = maxf(h, q[4] * pow(1.0 - r * r, 1.6))
+	# Bewaldete Hügel schließen die Karte im Osten (y klein) und Westen ab
+	var ost := smoothstep(lerpf(2690.0, 3010.0, smoothstep(300.0, 0.0, x)), 3300.0, -y + 90.0 * rausch(x, 5.0, 0.05))
+	var west := smoothstep(2360.0, 2950.0, y + 90.0 * rausch(x, 15.0, 0.05))
+	h = maxf(h, maxf(ost, west) * 130.0 * smoothstep(bucht(y) + 60.0, bucht(y) + 420.0, x))
 	if h <= 0.0:
 		return 0.0
 	var grat := 1.0 - absf(rausch(x, y, 0.045)) * 1.7 # Kämme und Täler
@@ -207,9 +211,9 @@ func _bewuchs(ton_a: Vector3, ton_b: Vector3, zweiter: String, mass: float) -> S
 
 ## Ebene bis zu den Bergen: Wiesen, Baumgruppen und lichte Wälder; zur Küste Pinien, landeinwärts Laub- und Nadelbäume.
 func _land() -> void:
-	var stoff := _bewuchs(Vector3(0.36, 0.46, 0.22), Vector3(0.30, 0.34, 0.18), "waldboden", 7.0)
+	var stoff := _bewuchs(Vector3(0.27, 0.50, 0.19), Vector3(0.24, 0.36, 0.15), "waldboden", 7.0)
 	stoff.set_shader_parameter("a_mass", 5.0)
-	var misch := func(x: float, y: float) -> Color: return Color(clampf(0.12 + smoothstep(-0.05, 0.30, _dicht(x, y)) * 0.75 + rausch(x, y, 0.4) * 0.3, 0.0, 1.0), 0, 0)
+	var misch := func(x: float, y: float) -> Color: return Color(clampf(smoothstep(0.02, 0.25, _dicht(x, y)) * 0.8 + rausch(x, y, 0.4) * 0.22, 0.0, 1.0), 0, 0)
 	for i in 8: # in Streifen, damit nur Sichtbares gezeichnet wird
 		var a := lerpf(-LAND_ENDE, LAND_ENDE, i / 8.0)
 		var ort := func(q: float, l: float) -> Vector3:
@@ -225,10 +229,10 @@ func _land() -> void:
 		if not orte.has(k):
 			orte[k] = []
 		orte[k].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.15), s)), v(x, y, h - 0.15 * s)))
-	for i in 34000:
+	for i in 95000:
 		var x := rng.randf_range(-130.0, 2180.0)
 		var y := rng.randf_range(-LAND_ENDE, LAND_ENDE)
-		if rng.randf() > 0.045 + smoothstep(0.08, 0.35, _dicht(x, y)) * 0.95 or not StadtRand.frei(x, y):
+		if rng.randf() > 0.035 + smoothstep(0.02, 0.22, _dicht(x, y) + smoothstep(2.0, 30.0, huegel(x, y)) * 0.4) * 0.75 or not StadtRand.frei(x, y):
 			continue
 		if StadtRand.art(StadtRand.feld(x, y)) in [StadtRand.DICHT, StadtRand.GARTEN, StadtRand.EINZELN]:
 			continue

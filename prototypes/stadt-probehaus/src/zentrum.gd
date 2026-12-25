@@ -29,6 +29,8 @@ func _ready() -> void:
 	platz = StadtPlatz.new(self, zeit)
 	StadtKueste.new(self, platz)
 	add_child(StadtNah.new())
+	if not "gruen" in StadtPlatz.ohne:
+		add_child(StadtWiesenring.new(rand))
 	row._flush()
 	zeit.stelle(zeit.stunde)
 	player.eye.far = 4500.0

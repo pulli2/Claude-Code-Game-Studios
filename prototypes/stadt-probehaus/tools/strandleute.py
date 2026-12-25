@@ -77,15 +77,47 @@ def schnitt(v, art, h, frau):
         f = np.minimum(bund - y, y - saum)
         t = np.clip((bund - y) / (bund - saum), 0, 1)
         return np.minimum(f, 0.3 - 1.2 * arm), 0.006 + 0.022 * t ** 0.8
-    brust = 0.5 * (schulter[1] + huefte[1]) + 0.115 * h # unterster Punkt des Ausschnitts
-    traeger = schulter[0] * 0.60
+    brust = 0.5 * (schulter[1] + huefte[1]) + 0.150 * h # unterster Punkt des Ausschnitts
+    traeger = schulter[0] * 0.52
     vorn = z > M.gelenk(v, "spine01")[2] - 0.01
     aus = np.where(vorn, brust, brust - 0.02 * h) + (np.minimum(x, traeger) / traeger) ** 2.4 * (hals[1] - brust + 0.10 * h)
     f = aus - y
-    f = np.minimum(f, schulter[0] * 0.80 - x + np.clip((hals[1] - 0.14 * h) - y, 0, 1) * 1.4) # Armausschnitt
-    f = np.minimum(f, (0.22 - arm) * 0.25)
-    bein = y - (schritt + np.maximum(x - 0.022, 0) * np.where(z > huefte[2], 0.62, 0.36)) # sportlicher Beinausschnitt, hinten weiter unten
-    return np.minimum(f, bein), np.full(len(v), 0.0032)
+    f = np.minimum(f, schulter[0] * 0.95 - x + np.clip((hals[1] - 0.14 * h) - y, 0, 1) * 1.4) # Armausschnitt
+    f = np.minimum(f, (0.45 - arm) * 0.25)
+    bein = y - (schritt - 0.050 * h) # kurzes Bein wie beim Schwimmanzug für Sportler
+    f = np.minimum(f, hals[1] + 0.02 * h - y)
+    return np.minimum(f, bein), np.full(len(v), 0.0042)
+
+
+def fall(v, mit, oben, unten):
+    """Hülle für locker sitzenden Badestoff: überspannt den Rumpf waagerecht und fällt von der weitesten Stelle glatt nach unten.
+    Liefert je Punkt den Abstand von der Körperachse in m (nur zwischen unten und oben gültig)."""
+    from scipy.ndimage import gaussian_filter, maximum_filter
+    nw, dy = 72, 0.01
+    achse = np.array([0.0, 0.5 * (v[mit][:, 2].min() + v[mit][:, 2].max())])
+    q = v[:, [0, 2]] - achse
+    winkel, radius = np.arctan2(q[:, 1], q[:, 0]), np.hypot(q[:, 0], q[:, 1])
+    zeilen = int((oben - unten) / dy) + 1
+    phi = np.arange(nw) * 2 * np.pi / nw
+    huelle = np.zeros((zeilen, nw))
+    rel = np.cos(phi[:, None] - phi[None])
+    for k in range(zeilen):
+        nah = mit & (abs(v[:, 1] - unten - k * dy) < 0.016)
+        if nah.sum() < 8:
+            huelle[k] = huelle[k - 1]
+            continue
+        stuetz = (radius[nah] * np.cos(phi[:, None] - winkel[nah])).max(1) # Stützfunktion der konvexen Hülle
+        huelle[k] = np.where(rel > 0.05, stuetz[None] / np.maximum(rel, 0.05), 9.0).min(1)
+    for k in range(zeilen - 2, -1, -1):
+        huelle[k] = np.maximum(huelle[k], huelle[k + 1] - 0.22 * dy)
+    huelle = gaussian_filter(maximum_filter(huelle, (5, 3), mode=("nearest", "wrap")), (2.5, 2.0), mode=("nearest", "wrap"))
+    y = np.clip((v[:, 1] - unten) / dy, 0, zeilen - 1.001)
+    w = (winkel / (2 * np.pi) * nw) % nw
+    a, b = y.astype(int), w.astype(int) % nw
+    s, t = y - a, w - np.floor(w)
+    d = lambda i, j: huelle[i, j % nw]
+    weit = (d(a, b) * (1 - s) + d(a + 1, b) * s) * (1 - t) + (d(a, b + 1) * (1 - s) + d(a + 1, b + 1) * s) * t
+    return achse, radius, np.maximum(weit, radius)
 
 
 def kleidung(netz, v, art, name, h, frau, hoch, weg):
@@ -93,7 +125,20 @@ def kleidung(netz, v, art, name, h, frau, hoch, weg):
     f = glaetten(f, 2)
     n = glaetten(normalen(v), 14 if art == "shorts" else 3)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-    p = glaetten(v, 5) if art == "shorts" else glaetten(v, 1)
+    if art == "shorts":
+        p = glaetten(v, 5)
+        innen = ((v - p) * n).sum(1)
+        p = p + n * glaetten(np.maximum(innen, 0), 3)[:, None]
+    else:
+        p = v + n * glaetten(np.maximum(((glaetten(v, 40) - v) * n).sum(1), 0), 6)[:, None]
+        schulter, huefte = M.gelenk(v, "upperarm01.L"), M.gelenk(v, "upperleg01.L")
+        unten, oben = huefte[1] - 0.03 * h, schulter[1] + 0.01
+        achse, radius, weit = fall(v, (f > 0.004) & (np.arange(len(v)) <= M.BA["faceVerts"].max()), oben, unten)
+        anteil = np.clip((v[:, 1] - unten) / 0.07, 0, 1) * np.clip((oben - v[:, 1]) / 0.07, 0, 1) * np.clip((schulter[0] * 1.02 - abs(v[:, 0])) / 0.03, 0, 1)
+        anteil = glaetten(anteil, 3)[:, None]
+        ziel = v.copy()
+        ziel[:, [0, 2]] = achse + (v[:, [0, 2]] - achse) * (weit / np.maximum(radius, 0.02))[:, None]
+        p = p * (1 - anteil) + ziel * anteil
     p = p + n * ab[:, None]
     if art == "shorts": # an der Innenseite der Beine nicht über die Körpermitte
         links = v[:, 0] >= 0
@@ -134,7 +179,11 @@ def kleidung(netz, v, art, name, h, frau, hoch, weg):
             k = q.index(o[0])
             tri += r if q[(k + 1) % len(q)] == o[1] else [(x3, x2, x1) for x1, x2, x3 in r]
     ecken, gew, tri = np.array(ecken), np.array(gew), np.array(tri)
-    u, hoehe = ecken[:, 0] + 0.8 * ecken[:, 2] * np.sign(ecken[:, 0]), ecken[:, 1] - ecken[:, 1].min()
+    if art == "shorts":
+        u = ecken[:, 0] + 0.8 * ecken[:, 2] * np.sign(ecken[:, 0])
+    else: # um den Rumpf herum, vorn und hinten ohne Naht
+        u = np.arctan2(ecken[:, 0], abs(ecken[:, 2] - M.gelenk(v, "spine01")[2]) + 0.02) * 0.17
+    hoehe = ecken[:, 1] - ecken[:, 1].min()
     uv = np.stack([0.5 + u / 0.95, 0.04 + hoehe / 0.95], 1) # das Bild deckt 0,95 m und wird nicht wiederholt
     netz.dazu("kleid_" + name + ("_s" if art == "shorts" else ""), ecken + [0, hoch, 0], gew, np.full(len(tri), 3), tri.ravel(), tri.ravel(), uv, None, True)
     weg |= f > 0.016
@@ -430,6 +479,20 @@ def bauen(name, p, tempo):
     fig.haut, fig.nh = v[:nh], nh
     n0 = M.BM["faceCount"]
     netz.dazu("haut_" + p["haut"], v2, KURZ, np.full(n0, 4), M.BA["faceVerts"].astype(np.int64), M.BA["faceUVs"].astype(np.int64), M.BA["uvs"].reshape(-1, 2), weg)
+    krempe = [0.0]
+    def hut(q, g): # etwas größer, damit er auf dem Haar sitzt
+        q = q * 0.1
+        m = np.array([q[:, 0].mean(), q[:, 1].min(), q[:, 2].mean()])
+        krempe[0] = m[1] + 0.02
+        return m + (q - m) * [1.09, 1.06, 1.09]
+    def haar(q, g): # unter dem Hut anliegend
+        q = q * 0.1
+        m = np.median(q, 0)
+        t = np.clip((q[:, 1] - krempe[0]) / 0.03, 0, 1)[:, None]
+        return q + (np.array([m[0], krempe[0], v[:nh][v[:nh][:, 1] > krempe[0]][:, 2].mean()]) - q) * t * 0.09
+    if p.get("hut"):
+        fertig.pop()(hut)
+        fertig.pop()(haar)
     for f in fertig:
         f(lambda q, g: q * 0.1)
     clips = bewegungen(fig, frau)
