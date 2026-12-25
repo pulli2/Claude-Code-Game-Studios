@@ -38,6 +38,15 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/shaders/gebraucht.gdshader` | abgegriffene Kanten, Kratzer und Lackschäden an Möbeln und Spielgeräten |
 | `tools/turm.gd` | schnelle Prüfbilder einzelner Häuser ohne den Rest der Stadt |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
+| `src/platz.gd`, `src/passanten.gd` | Musterecke im Zentrum: Platz, Allee mit Verkehr, Café, Laternen, Menschen |
+| `src/tageszeit.gd`, `src/shaders/himmel.gdshader` | Uhr, Sonne, Mond, Himmel und Lampen; im Zentrum Taste T = Uhr anhalten, Bild auf/ab = halbe Stunde vor/zurück |
+| `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |
+| `tools/mixamo_lesen.gd` | liest Mixamo-FBX in JSON; danach `tools/menschen.py ... alle <json-Ordner>` überträgt die Aufnahmen auf die Personen |
+| `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
+| `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |
+| `tools/spaziergang.gd` | Film hinter der Schulter durch die Musterecke, fortsetzbar: `godot --fixed-fps 24 -s tools/spaziergang.gd -- <ordner> <breite> <von-bis>`, Breite 0 schreibt nur den Zeitplan |
+| `tools/turmfilm.gd` | Film vom Platz durch die Halle der Tour Étoile auf die Dachterrasse; Aufruf wie `spaziergang.gd`. Bild 0 weglassen, dort steht die Kamera noch falsch |
+| `tools/ton.py` | macht aus dem Zeitplan die Tonspur des Films: `python3 tools/ton.py zeitplan.json ton.wav` |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
 | `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd` | backen Fassaden und Bäume der Fernansicht, `tools/fernschau.gd` zeigt sie |
@@ -51,9 +60,11 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `blender/stockwerke.py`, `blender/stock_a.py` bis `stock_e.py`, `blender/stockmoebel.py` | Obergeschosse der Straßenhäuser ab dem 2. OG: 27 Etagen mit Räumen, Möbeln und Bedienbarem (Anleitung `docs/stockwerke.md`) |
 | `src/stockwerke.gd` | lädt diese Etagen beim Näherkommen: Kollision, Licht, Schalter, Wasser, Fernseher, Klänge |
 | `tools/bild.sh`, `tools/etagentest.gd`, `tools/wendeltest.gd`, `tools/last_oben.gd` | Bilder einzelner Etagen, Prüfung von Laufwegen und losen Teilen, Wendeltreppe, Zeichenlast |
+| `tools/strassen*.py`, `src/strassen*.gd` | Straßennetz mit Autobahn, Landstraße, Stadtstraßen, Brücken, Unterführung und Verkehr (Anleitung `docs/strassen.md`) |
+| `tools/strassentest.gd`, `tools/strassenbild.gd` | Laufwege und Verkehr prüfen, Prüfbilder aus festen Kameras |
 | `tools/gemaelde.py`, `tools/tapeten.py`, `tools/klaenge.py` | Ölgemälde, Tapeten und Geräusche der Obergeschosse |
 
 Begehbar: Grundschule mit zwei Geschossen und Turnhalle, Kindergarten, Spielplatz; das Probehaus mit Café, vier Wohngeschossen, Hof und Garten; 13 Häuser der Straße mit Laden oder Werkstatt, Lager und einer Wohnung; zwei Einfamilienhäuser; in den vier Türmen Halle, Aufzug und einzelne Geschosse.
-Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum), `src/schule.tscn` (Schulviertel).
+Szenen einzeln öffnen und mit F6 starten: `src/main.tscn` (Straße), `src/vorort.tscn` (Wohnviertel), `src/zentrum.tscn` (Zentrum), `src/schule.tscn` (Schulviertel), `src/strassen.tscn` (Straßennetz).
 
 Bewegliche Teile erkennt Godot am Objektnamen aus Blender: `dreh_p88_…` (Hochachse, Grad), `kipp_m105_…` (Querachse), `zug_p34_…` (cm nach vorn), `pendel_…` (Schaukel), `schirm_…` (Stoff falten), `feder_…`, `wippe_…`, `kreisel_…` (Spielgeräte; mit `_sitz` im Namen zum Aufsitzen).

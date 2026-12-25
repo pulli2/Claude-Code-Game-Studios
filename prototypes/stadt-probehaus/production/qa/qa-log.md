@@ -124,3 +124,29 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier Orte 0 unerreichbare Räume, `spieltest.gd` FEHLER 0, `walk_test.gd` 0 durchgefallen, keine Fehler in der Konsole. Bilder: `evidence/scan_*.jpg`.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
+
+## Musterecke im Zentrum mit Tag-Nacht-Wechsel (24.12.2026)
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| 104 | Schatten fast schwarz, Hauswände im Schatten ohne Zeichnung | indirekte Beleuchtung (SDFGI) rechnete Türme als massive Blöcke, im Zentrum aus; Himmelslicht verstärkt |
+| 105 | Pflaster zu gelb und zu grob | Platten kleiner und grauer |
+| 106 | Laternen warfen ihren eigenen Schatten als dunkle Balken, gepunktete Schatten | Laterne auf eigener Lichtebene, Schattenabstand erhöht |
+| 107 | Laternen, Brunnen und Autolichter brannten am Tag | Anfangszustand beim Anmelden und beim Zeitsprung gesetzt |
+| 108 | Nachts Hauswand neben Laternen und Schriftzug überstrahlt | Leuchtstärken gesenkt |
+| 109 | 43 Mio. Dreiecke je Bild | Pflanzen mit kürzeren Sichtweiten und grobem Schattennetz, Buchskugeln ausgedünnt, Lampenschatten nur bis 20 m: 8 bis 16 Mio. |
+| 110 | Menütafel am Café leer | Kreideschrift auf beiden Seiten |
+| 111 | gleiche Person zweimal nebeneinander | andere Person in der Gruppe |
+| 112 | Passanten streiften Bänke, Plakatsäule, Eimer und Entgegenkommende, ein Auto berührte eine Person | Wege und Möbel versetzt, Ausweichen und Warten am Zebrastreifen |
+| 113 | Leuchtbuchstaben am Brunnen von hinten gestreift | Vorder- und Rückteil durchdrangen sich, stoßen jetzt aneinander |
+| 114 | Rücklichter der Lieferwagen schwebten einen Meter hinter dem Heck | loses Teil im Modell entfernt, Lichter und Fahrzeugmitte neu gesetzt, Länge 6,0 statt 6,8 m |
+| 115 | Eingangshalle des Glasturms nachts dunkel, Plakatsäule zu hell, zwei Hydranten nebeneinander | Hallenlicht ergänzt, Plakatlicht gesenkt, ein Hydrant entfernt |
+| 116 | Passant lief im Film durch die Kamera | Weg versetzt |
+| 117 | Bilder bei sehr tiefer Sonne rechnen ein Vielfaches länger (Software-Zeichner ohne Grafikkarte) | Sonne und Schatten blenden kurz über dem Horizont aus; auf echter Grafikkarte noch zu messen |
+| 118 | Hauswand am Brunnen neben den Laternen überstrahlt | diese sechs Laternen schwächer und Licht von der Wand abgerückt |
+| 119 | Straßennetz-Szene (`src/strassen.tscn`) ließ sich nicht mehr laden, seit die Fernhäuser umgebaut sind | nutzt jetzt dieselben Fernhäuser wie das Zentrum; Straßentest 0 Fehler, 168 Wagen ohne Überschneidung |
+| 120 | Nach der Übertragung der Mixamo-Bewegungen standen die Beine breit | Beinrichtung wird von Gelenk zu Gelenk gemessen statt am Knochenende; an Einzelbildern aller Personen nachgesehen |
+| 121 | Linker Arm in der Aufnahme dauernd angewinkelt | aus dem rechten Arm gespiegelt, halber Schritt versetzt |
+| 122 | Kronleuchter in den hohen Hallen gingen nie an, Halle der Tour Étoile abends dunkel | hohe Leuchten zählen jetzt mit (`cull_lamps`), sechs warme Hallenlichter ohne Glanzpunkte im Marmor |
+| 123 | Dachterrasse der Tour Étoile nachts dunkel | Lichterkette an fünf Masten |
+| 124 | Film: Figur lief übers Beet, Hallentür schlug durch die Kamera, Figur berührte den Empfangstisch, Kamera flog am Ende durch einen Zinnenpfeiler | Wege und Kamera versetzt; Kollisionslauf über den ganzen Film ohne Berührung |

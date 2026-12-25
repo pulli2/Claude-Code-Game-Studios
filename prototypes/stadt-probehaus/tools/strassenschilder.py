@@ -1,0 +1,218 @@
+"""Bilder der Verkehrszeichen und Wegweiser (Pillow): python strassenschilder.py ../assets. Schrift: Barlow Semi Condensed (OFL)."""
+import math
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+ASSETS = sys.argv[1]
+ZIEL = os.path.join(ASSETS, "bilder/strassen")
+BLAU, GELB, ROT, WEISS, SCHWARZ, GRUEN = (0, 72, 148), (250, 196, 0), (190, 16, 26), (244, 244, 240), (16, 16, 18), (0, 110, 70)
+SS = 2
+
+
+class Bild:
+    """Zeichenfläche in Schildmaßen (Meter), Ursprung oben links."""
+
+    def __init__(self, name, w, h, grund, px=1024):
+        self.k = px * SS / max(w, h)
+        self.name, self.w, self.h = name, w, h
+        self.im = Image.new("RGB", (round(w * self.k), round(h * self.k)), grund)
+        self.d = ImageDraw.Draw(self.im)
+
+    def _(self, *p):
+        return [q * self.k for q in p]
+
+    def rahmen(self, farbe, rand, dick, ecke, innen=None):
+        k = self.k
+        self.d.rounded_rectangle(self._(rand, rand, self.w - rand, self.h - rand), ecke * k, fill=innen, outline=farbe, width=max(round(dick * k), 1))
+
+    def feld(self, x0, y0, x1, y1, farbe, ecke=.05, rand=None, dick=.02):
+        self.d.rounded_rectangle(self._(x0, y0, x1, y1), ecke * self.k, fill=farbe, outline=rand, width=max(round(dick * self.k), 1))
+
+    def text(self, x, y, t, hoehe, farbe, anker="lm", fett=False):
+        f = ImageFont.truetype(os.path.join(ASSETS, "schrift/BarlowSemiCondensed-%s.ttf" % ("SemiBold" if fett else "Medium")), round(hoehe * self.k / .70))
+        x0, y0, x1, y1 = self.d.textbbox((0, 0), "H", font=f, anchor="ls")
+        self.d.text((x * self.k, y * self.k + (y1 - y0) / 2), t, font=f, fill=farbe, anchor=anker[0] + "s")
+
+    def poly(self, pts, farbe):
+        self.d.polygon([q * self.k for p in pts for q in p], fill=farbe)
+
+    def linie(self, pts, farbe, dick):
+        k = self.k
+        self.d.line([(x * k, y * k) for x, y in pts], fill=farbe, width=round(dick * k), joint="curve")
+
+    def kreis(self, x, y, r, farbe):
+        self.d.ellipse(self._(x - r, y - r, x + r, y + r), fill=farbe)
+
+    def pfeil(self, x, y, l, winkel, farbe, dick=None):
+        """Wegweiserpfeil, Spitze bei (x, y) + l/2 in Richtung winkel (0 = oben, im Uhrzeigersinn)."""
+        c, s = math.cos(math.radians(winkel)), math.sin(math.radians(winkel))
+        w = (dick or l * .15) / 2
+        p = [(-w, l * .5), (w, l * .5), (w, -l * .22), (l * .24, l * .03), (l * .24 + w * .4, -l * .14), (0, -l * .5), (-l * .24 - w * .4, -l * .14), (-l * .24, l * .03), (-w, -l * .22)]
+        self.poly([(x + a * c - b * s, y + a * s + b * c) for a, b in p], farbe)
+
+    def flugzeug(self, x, y, g, farbe, winkel=45):
+        c, s = math.cos(math.radians(winkel)), math.sin(math.radians(winkel))
+        h = [(0, -.5), (.05, -.42), (.055, -.16), (.5, .10), (.5, .19), (.055, .06), (.045, .33), (.17, .43), (.17, .50), (0, .45)]
+        p = h + [(-a, b) for a, b in h[::-1]]
+        self.poly([(x + g * (a * c - b * s), y + g * (a * s + b * c)) for a, b in p], farbe)
+
+    def zug(self, x, y, g, farbe, grund):
+        self.d.rounded_rectangle(self._(x - .30 * g, y - .5 * g, x + .30 * g, y + .28 * g), .12 * g * self.k, fill=farbe)
+        self.d.rounded_rectangle(self._(x - .21 * g, y - .33 * g, x + .21 * g, y - .06 * g), .04 * g * self.k, fill=grund)
+        for q in (-1, 1):
+            self.kreis(x + q * .17 * g, y + .13 * g, .055 * g, grund)
+            self.linie([(x + q * .16 * g, y + .30 * g), (x + q * .32 * g, y + .5 * g)], farbe, .07 * g)
+
+    def autobahn(self, x, y, g, farbe):
+        """Autobahnzeichen: zwei Fahrbahnen mit Brücke."""
+        for q in (-1, 1):
+            self.poly([(x + q * .035 * g, y - .5 * g), (x + q * .13 * g, y - .5 * g), (x + q * .40 * g, y + .5 * g), (x + q * .07 * g, y + .5 * g)], farbe)
+        self.poly([(x - .5 * g, y - .16 * g), (x + .5 * g, y - .16 * g), (x + .5 * g, y - .05 * g), (x + .36 * g, y - .05 * g), (x + .30 * g, y + .02 * g), (x - .30 * g, y + .02 * g), (x - .36 * g, y - .05 * g), (x - .5 * g, y - .05 * g)], farbe)
+
+    def nummer(self, x, y, t, h, grund=BLAU, schrift=WEISS):
+        b = h * (.75 + .5 * len(t))
+        self.feld(x, y - h / 2, x + b, y + h / 2, grund, h * .2, schrift, h * .06)
+        self.text(x + b / 2, y, t, h * .58, schrift, "mm", True)
+        return b
+
+    def fertig(self):
+        im = self.im.resize((self.im.width // SS, self.im.height // SS), Image.LANCZOS)
+        im.save(os.path.join(ZIEL, self.name + ".png"))
+
+
+def tafel(name, w, h, grund, rand):
+    b = Bild(name, w, h, grund, 1536 if w > 3 else 1024)
+    b.rahmen(rand, .05 if w > 3 else .03, .045 if w > 3 else .025, .12 if w > 3 else .06)
+    return b
+
+
+def main():
+    os.makedirs(ZIEL, exist_ok=True)
+    for k, o1, o2 in (("o", "Flughafen", "Bergdorf"), ("w", "Seehafen", "Waldsee")):
+        b = tafel("a_gerade_" + k, 6.6, 3.0, BLAU, WEISS)
+        b.nummer(.35, .55, "A 8", .55)
+        if k == "o":
+            b.flugzeug(.72, 1.45, .55, WEISS)
+        b.text(1.2 if k == "o" else .4, 1.45, o1, .38, WEISS)
+        b.text(1.2 if k == "o" else .4, 2.25, o2, .38, WEISS)
+        for x in (4.45, 5.22, 5.99):
+            b.pfeil(x, 1.55, 1.0, 0, WEISS)
+        b.fertig()
+    b = tafel("a_ausfahrt", 6.2, 3.0, BLAU, WEISS)
+    b.nummer(.35, .55, "12", .5)
+    b.text(.4, 1.40, "Zentrum", .40, WEISS)
+    b.zug(.75, 2.22, .55, WEISS, BLAU)
+    b.text(1.3, 2.22, "Bahnhof", .40, WEISS)
+    b.pfeil(5.0, 1.6, 2.0, 45, WEISS)
+    b.fertig()
+    b = tafel("a_vorweg", 4.2, 3.4, BLAU, WEISS)
+    b.autobahn(.65, .62, .62, WEISS)
+    b.text(1.15, .62, "12", .36, WEISS, fett=True)
+    b.text(.38, 1.40, "Zentrum", .34, WEISS)
+    b.text(.38, 1.95, "Wohnviertel", .34, WEISS)
+    b.linie([(3.0, 3.0), (3.0, .5)], WEISS, .16)
+    b.linie([(3.0, 2.35), (3.62, 1.55)], WEISS, .12)
+    b.text(.38, 2.85, "1000 m", .32, WEISS)
+    b.fertig()
+    for k, z in (("o", (("Flughafen", "9"), ("Bergdorf", "24"), ("Lindau", "61"))), ("w", (("Waldsee", "7"), ("Seehafen", "18"), ("Neustadt", "52")))):
+        b = tafel("a_entfernung_" + k, 3.6, 3.0, BLAU, WEISS)
+        b.nummer(.3, .52, "A 8", .46)
+        for i, (t, km) in enumerate(z):
+            b.text(.32, 1.18 + i * .62, t, .32, WEISS)
+            b.text(3.28, 1.18 + i * .62, km, .32, WEISS, "rm")
+        b.fertig()
+    b = tafel("ausfahrt", 2.6, 1.15, BLAU, WEISS)
+    b.text(.18, .58, "Ausfahrt", .30, WEISS)
+    b.pfeil(2.18, .58, .72, 45, WEISS)
+    b.fertig()
+    for n in (1, 2, 3):
+        b = Bild("bake%d" % n, .32, 1.05, BLAU)
+        for i in range(n):
+            y = .80 - i * .27
+            b.poly([(.03, y), (.29, y - .17), (.29, y - .06), (.03, y + .11)], WEISS)
+        b.fertig()
+    for k in "ns":  # Wegweiser an der Landstraße: n/s = Fahrtrichtung, r/l = Auffahrt rechts oder links
+        for r in "rl":
+            b = tafel("l_wegweiser_%s_%s" % (k, r), 2.5, 1.9, GELB, SCHWARZ)
+            b.pfeil(.32, .42, .42, 0, SCHWARZ)
+            b.text(.62, .42, "Zentrum" if k == "s" else "Waldsee", .22, SCHWARZ)
+            b.feld(.10, .78, 2.40, 1.80, BLAU, .05)
+            x = .68 if r == "r" else .25
+            b.nummer(x, 1.05, "A 8", .30)
+            b.text(x, 1.48, "Flughafen" if (k == "n") == (r == "r") else "Seehafen", .20, WEISS)
+            b.pfeil(.38 if r == "r" else 2.12, 1.28, .42, 90 if r == "r" else -90, WEISS)
+            b.fertig()
+    for k, x, w in (("rechts", 2.18, 90), ("links", .32, -90)):
+        b = tafel("l_stadt_" + k, 2.5, 1.3, GELB, SCHWARZ)
+        x0 = .16 if k == "rechts" else .66
+        b.text(x0, .40, "Zentrum", .22, SCHWARZ)
+        b.zug(x0 + .16, .90, .32, SCHWARZ, GELB)
+        b.text(x0 + .46, .90, "Bahnhof", .20, SCHWARZ)
+        b.pfeil(x, .64, .46, w, SCHWARZ)
+        b.fertig()
+    b = tafel("l_autobahn", 2.2, .8, BLAU, WEISS)
+    b.nummer(.62, .40, "A 8", .34)
+    b.pfeil(.32, .40, .46, 0, WEISS)
+    b.autobahn(1.80, .40, .42, WEISS)
+    b.fertig()
+
+    def rund(n, w=.6, innen=WEISS, ring=.13):
+        b = Bild(n, w, w, WEISS, 512)
+        b.kreis(w / 2, w / 2, w / 2 - .008, ROT)
+        b.kreis(w / 2, w / 2, w / 2 - w * ring, innen)
+        return b
+    for t in (30, 50, 60, 80):
+        b = rund("tempo%d" % t)
+        b.text(.3, .3, str(t), .215, SCHWARZ, "mm", True)
+        b.fertig()
+    b = rund("tempo130", .9)
+    b.text(.45, .45, "130", .29, SCHWARZ, "mm", True)
+    b.fertig()
+    b = rund("hoehe")
+    b.text(.3, .3, "4,5 m", .115, SCHWARZ, "mm", True)
+    b.poly([(.3, .175), (.245, .10), (.355, .10)], SCHWARZ)
+    b.poly([(.3, .425), (.245, .50), (.355, .50)], SCHWARZ)
+    b.fertig()
+    b = Bild("einfahrt_verboten", .6, .6, WEISS, 512)
+    b.kreis(.3, .3, .292, ROT)
+    b.feld(.09, .245, .51, .355, WEISS, .004)
+    b.fertig()
+
+    def formen(n, w, h, pts, farben):
+        b = Bild(n, w, h, farben[0], 512)
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        for f, k in farben[1:]:
+            b.poly([(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in pts], f)
+        return b
+    formen("vorfahrt_achten", .9, .78, [(0, 0), (.9, 0), (.45, .78)], [ROT, (WEISS, .64)]).fertig()
+    formen("vorfahrtstrasse", .84, .84, [(.42, 0), (.84, .42), (.42, .84), (0, .42)], [WEISS, (SCHWARZ, .955), (WEISS, .925), (SCHWARZ, .67), (GELB, .64)]).fertig()
+    b = Bild("fussgaenger", .6, .6, BLAU, 512)
+    b.poly([(.3, .06), (.55, .53), (.05, .53)], WEISS)
+    b.kreis(.315, .175, .028, SCHWARZ)
+    b.linie([(.31, .21), (.295, .33)], SCHWARZ, .055)
+    b.linie([(.295, .33), (.345, .39), (.36, .47)], SCHWARZ, .030)
+    b.linie([(.295, .33), (.265, .40), (.215, .46)], SCHWARZ, .030)
+    b.linie([(.31, .23), (.36, .275), (.385, .31)], SCHWARZ, .022)
+    b.linie([(.305, .23), (.262, .28), (.255, .325)], SCHWARZ, .022)
+    for i in range(5):
+        x = .115 + i * .085
+        b.poly([(x, .485), (x + .045, .485), (x + .035, .515), (x - .012, .515)], SCHWARZ)
+    b.fertig()
+    b = Bild("einbahn", .9, .32, BLAU, 512)
+    b.rahmen(WEISS, .015, .012, .03)
+    b.poly([(.06, .09), (.68, .09), (.68, .045), (.85, .16), (.68, .275), (.68, .23), (.06, .23)], WEISS)
+    b.text(.37, .16, "Einbahnstraße", .062, SCHWARZ, "mm", True)
+    b.fertig()
+    b = Bild("autobahn", .9, .9, BLAU, 512)
+    b.rahmen(WEISS, .02, .018, .05)
+    b.autobahn(.45, .45, .66, WEISS)
+    b.fertig()
+    b = Bild("parken", .6, .6, BLAU, 512)
+    b.rahmen(WEISS, .015, .012, .04)
+    b.text(.3, .3, "P", .34, WEISS, "mm", True)
+    b.fertig()
+
+
+main()

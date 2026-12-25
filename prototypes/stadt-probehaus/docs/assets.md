@@ -315,6 +315,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/karte, globus | Umrisse aus Natural Earth 110m, https://www.naturalearthdata.com, Zeichnung eigene Arbeit | Public Domain |
 | bilder/tafel_*, alphabet, einmaleins, klang/schulglocke.wav | eigene Arbeit (Skripte in tools/) | eigene Arbeit |
 | schrift/BebasNeue.ttf | https://fonts.google.com/specimen/Bebas+Neue | SIL OFL 1.1 |
+| schrift/PatrickHand.woff2 (Menütafel am Café) | https://fonts.google.com/specimen/Patrick+Hand, bezogen aus dem npm-Paket `@fontsource/patrick-hand` 5.3.1 | SIL OFL 1.1 |
 | textures/rough_concrete (2K) | https://polyhaven.com/a/rough_concrete | CC0 |
 | blender/scans/lion_head (Löwenmaske an der Fassade) | https://polyhaven.com/a/lion_head | CC0 |
 | blender/scans/marble_bust_01 (Frauenkopf an der Fassade) | https://polyhaven.com/a/marble_bust_01 | CC0 |
@@ -425,3 +426,28 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/fernhaus (Fassaden, Dächer, Bäume der Fernansicht) | aus den eigenen Häusern und Pflanzen des Projekts gebacken: `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd`; Vorlagen siehe dort | eigen / CC0 |
 | textures/fensterraeume | eigene Bilder aus `blender/fensterraeume.py`, gerendert mit den oben aufgeführten Modellen (Poly Haven, CC0) und eigenen Möbeln | eigen / CC0 |
 | decals/reklame_1 bis reklame_3 (4K) | eigene Entwürfe mit erfundenen Marken, `tools/werbung.py`, Schriften siehe oben (SIL OFL) | eigen |
+
+## Straßennetz
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/asphalt_pit_lane (4K) | https://polyhaven.com/a/asphalt_pit_lane | CC0 |
+| textures/asphalt_04 (4K) | https://polyhaven.com/a/asphalt_04 | CC0 |
+| textures/concrete_layers_02 (2K) | https://polyhaven.com/a/concrete_layers_02 | CC0 |
+| textures/withered_grass (2K) | https://polyhaven.com/a/withered_grass | CC0 |
+| schrift/BarlowSemiCondensed-Medium.ttf, -SemiBold.ttf | https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed | SIL Open Font License 1.1 |
+| haus/strassen.glb, strassen.json, strassen_halme.bin | eigene Arbeit (`tools/strassennetz.py`) | eigen |
+| bilder/strassen/ (Schilder) | eigene Arbeit (`tools/strassenschilder.py`) | eigen |
+| bilder/fernbaum/ | aus den eigenen Baummodellen gerendert (`tools/fernbaumbild.gd`) | wie docs/pflanzen.md |
+
+## Musterecke im Zentrum: Menschen, Platz, Tag-Nacht-Wechsel
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| menschen/ (Körper, Haut, Augen, Kleidung, Haare, Schuhe) | MakeHuman (http://www.makehumancommunity.org), CC0 freigegeben von Data Collection AB, Joel Palmius und Jonas Hauquier; bezogen aus dem npm-Paket `ara3d-data` 1.4.0 (https://www.npmjs.com/package/ara3d-data). Geformt, eingekleidet, umgefärbt und mit eigenen Bewegungen versehen durch `tools/menschen.py` | CC0 |
+| menschen/: Kostüm, Hosenanzug, Kleid und Bob-Frisuren | MakeHuman-Pakete suits01, dress01, hair01 (http://static.makehumancommunity.org/assets/assetpacks.html), Margaret Toigo, culturalibre | CC0 |
+| menschen/: Gehen (acht Gangarten), Gehen mit Telefon, Reden, Sitzen | Bewegungsaufnahmen von Adobe Mixamo (https://www.mixamo.com): „Walk In Circle“, „Talking“, „Talking (1)“, „Sitting Idle“; übertragen mit `tools/mixamo_lesen.gd` und `tools/menschen.py` | Adobe Mixamo: im Spiel frei nutzbar, auch kommerziell; die Bewegungsdateien selbst dürfen nicht einzeln weitergegeben werden, deshalb nicht im Repository |
+| menschen/: Stehen, Zuhören, Umschauen, Telefon im Stehen und Sitzen | eigene Arbeit, errechnet in `tools/menschen.py` | eigen |
+| bilder/platz/plakat_1 bis plakat_4 | eigene Entwürfe mit erfundenen Veranstaltungen, `tools/plakate.py`, Schriften siehe oben (SIL OFL) | eigen |
+| Himmel, Wolken, Mond, Sterne | eigene Arbeit, errechnet in `src/shaders/himmel.gdshader` | eigen |
+| Granitpflaster des Platzes | eigener Shader `src/shaders/platz.gdshader`, Körnung aus textures/concrete_wall_008 (siehe oben) | eigen / CC0 |
