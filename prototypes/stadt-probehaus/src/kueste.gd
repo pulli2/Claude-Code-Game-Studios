@@ -18,6 +18,7 @@ const BAHNHOF := [Vector2i(-105, 309), Vector2i(-105, -353)] ## frei gehaltene B
 const BODEN := -0.06 ## Höhe des Rasens neben dem Weg
 const WEG_X := -195.1
 const ZUGANG := [[-22.0, 13.0], [99.0, 5.0], [219.0, 5.0], [339.0, 5.0], [459.0, 5.0], [-143.0, 5.0], [-263.0, 5.0], [-383.0, 5.0], [-503.0, 5.0]] ## Durchgänge zum Strand: Mitte y, Breite
+const TUERME := [14.0, 170.0, -200.0, -360.0, 370.0] ## Rettungstürme
 const BAR := Vector2(-222.0, -40.0) ## Strandbar, 10,7 m längs der Küste, Front zum Meer
 const HAEUSER := ["hotel", "brasserie", "wein", "apotheke", "uhren", "hotel", "friseur", "brasserie", "buch", "kino", "spielzeug", "wein", "blumen"]
 
@@ -608,6 +609,13 @@ func _strandleben() -> void:
 	for i in 34:
 		var y := rng.randf_range(-130.0, 100.0)
 		var x := ufer(y) + rng.randf_range(10.0, 15.5)
+		if absf(y - 1.0) < 5.0: # hier wird Ball gespielt
+			continue
+		var am_turm := false
+		for t: float in TUERME: # Turm und seine Rampe frei halten
+			am_turm = am_turm or (y > t - 11.0 and y < t + 4.0 and x > ufer(y) + 11.0)
+		if am_turm:
+			continue
 		var c: Array = TUCH[rng.randi() % TUCH.size()]
 		var lage := Transform3D(Basis(Vector3.UP, -PI / 2.0 + rng.randf_range(-0.5, 0.5)), v(x, y, land(x, y) + 0.004)) # Kopf zum Land
 		_stelle("handtuch", {"stoff_a": c[1], "stoff_b": c[0]}, lage, 90.0)

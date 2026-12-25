@@ -3,14 +3,14 @@ extends Node3D
 ## Hohes Gras, Blumen und Sträucher rund um die Kamera auf der freien Ebene. Einige fertige Kacheln werden gedreht wiederverwendet;
 ## Kacheln, die eine Straße, ein Grundstück oder einen Bauplatz berühren, bleiben leer.
 
-const MASS := 12.0
-const REICH := 4 ## Kacheln in jede Richtung
-const VORLAGEN := 4
+const MASS := 4.0
+const REICH := 11 ## Kacheln in jede Richtung
+const VORLAGEN := 11
 
 var rand: StadtRand
 var _vorlagen: Array[Node3D] = []
 var _belegt := {} # Vector2i -> Node3D
-var _frei: Array[Array] = [[], [], [], []]
+var _frei: Array[Array] = []
 var _mitte := Vector2i(9999, 9999)
 
 
@@ -26,12 +26,13 @@ func _ready() -> void:
 		var hoehe := func(_x: float, _z: float) -> float: return 0.0
 		var dichte := func(x: float, z: float) -> float: return clampf(0.55 + StadtKueste.rausch(x + k * 90.0, z, 2.4) * 0.9, 0.08, 1.0)
 		var n := StadtWiese.neu(Rect2(-MASS / 2.0, -MASS / 2.0, MASS, MASS), hoehe, dichte, "wiese", 40 + k)
-		for i in 26: # Blumen und Kräuter
+		for i in 3: # Blumen und Kräuter
 			var art: String = ["loewenzahn_a", "loewenzahn_b", "ampfer", "scharbockskraut_a", "loewenzahn_b"][rng.randi() % 5]
 			_pflanze(n, art, rng, rng.randf_range(0.7, 1.2), 6.0, 16.0, 46.0)
-		for i in [1, 0, 2, 0][k] as int: # Sträucher
+		if k == 0: # Sträucher
 			_pflanze(n, ["hartriegel", "hasel", "lorbeer"][rng.randi() % 3], rng, rng.randf_range(0.55, 0.95), 8.0, 22.0, 0.0)
 		_vorlagen.append(n)
+		_frei.append([])
 
 
 func _exit_tree() -> void:
@@ -42,7 +43,7 @@ func _exit_tree() -> void:
 
 func _pflanze(n: Node3D, art: String, rng: RandomNumberGenerator, s: float, nah: float, mittel: float, ende: float) -> void:
 	var p := StadtPflanzen.sparsam(StadtPflanzen.neu(art), art, nah, mittel, ende)
-	p.position = Vector3(rng.randf_range(-5.6, 5.6), -0.02, rng.randf_range(-5.6, 5.6))
+	p.position = Vector3(rng.randf_range(-1.8, 1.8), -0.02, rng.randf_range(-1.8, 1.8))
 	p.rotation.y = rng.randf() * TAU
 	p.scale = Vector3.ONE * s
 	n.add_child(p)

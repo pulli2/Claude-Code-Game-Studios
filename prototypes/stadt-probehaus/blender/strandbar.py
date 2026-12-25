@@ -44,19 +44,19 @@ while y < Y1:
     s = [-DX] + sorted(R(-DX + 1.5, DX - 1.5) for _ in range(n - 1)) + [DX]
     for a, b in zip(s, s[1:]):
         if b - a > 0.02:
-            t.klotz(((a + b) / 2, y, -0.016), (b - a - 0.006, 0.136, 0.032), "laerche_hell" if random.random() < 0.5 else "laerche")
+            t.klotz(((a + b) / 2, y, -0.016), (b - a - 0.006, 0.136, 0.032), "strandholz_hell" if random.random() < 0.5 else "strandholz")
     y += 0.143
 for x in (-DX + 0.05, -2.6, 0, 2.6, DX - 0.05):
     t.klotz((x, (Y0 + Y1) / 2, -0.12), (0.08, Y1 - Y0 - 0.06, 0.17), "laerche_dunkel")
     for y in (Y0 + 0.12, -0.4, Y1 - 0.12):
         t.klotz((x, y, -0.75), (0.15, 0.15, 1.2), "laerche_dunkel", fase=0.01)
 for y in (Y0 - 0.012, Y1 + 0.012):
-    t.klotz((0, y, -0.12), (2 * DX, 0.03, 0.20), "laerche")
+    t.klotz((0, y, -0.12), (2 * DX, 0.03, 0.20), "strandholz")
 for x in (-DX - 0.012, DX + 0.012):
-    t.klotz((x, (Y0 + Y1) / 2, -0.12), (0.03, Y1 - Y0, 0.20), "laerche")
+    t.klotz((x, (Y0 + Y1) / 2, -0.12), (0.03, Y1 - Y0, 0.20), "strandholz")
 for q in range(20): # Rampe, läuft in den Sand
     a = q / 20
-    t.klotz((0, Y0 - 0.08 - a * 2.75, -0.02 - a * 0.52), (2.0, 0.134, 0.032), "laerche", Matrix.Rotation(math.atan2(0.52, 2.75), 3, 'X'))
+    t.klotz((0, Y0 - 0.08 - a * 2.75, -0.02 - a * 0.52), (2.0, 0.134, 0.032), "strandholz", Matrix.Rotation(math.atan2(0.52, 2.75), 3, 'X'))
 for x in (-0.95, 0.95):
     t.balken((x, Y0, -0.10), (x, Y0 - 2.78, -0.62), 0.05, 0.12, "laerche_dunkel")
 for x0, x1 in ((-DX, -1.15), (1.15, DX)): # Seilgeländer vorn
@@ -114,7 +114,7 @@ for e in ((A[0], A[1], F[1], F[0]), (A[2], A[3], F[0], F[1]), (A[1], A[2], F[1],
             m, br = R(0.45, 0.75) * (1.12 if k == 0 else 1), R(0.018, 0.036)
             hub = R(0.035, 0.085)
             weg = []
-            for j, (s, h, bb) in enumerate(((-0.12, 0.0, 0.6), (0.35, hub * 0.8, 1.0), (0.72, hub, 0.85), (1.0, hub * 0.9 if k else 0.0, 0.25))):
+            for j, (s, h, bb) in enumerate(((-0.12, 0.0, 0.6), (0.35, hub * 0.8, 1.0), (0.72, hub, 0.70), (1.0, hub * 0.9 if k else 0.0, 0.06))):
                 q = p + ab * (m * s) + nn * (0.03 + h) + (Vector((0, 0, -0.10 * s * s)) if k == 0 else Vector())
                 weg.append([q - u * br * bb, q + u * br * bb])
             mat = "palmdach_dunkel" if random.random() < 0.28 else ("palmdach_hell" if random.random() < 0.3 else "palmdach")
