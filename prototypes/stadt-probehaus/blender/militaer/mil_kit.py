@@ -363,8 +363,9 @@ class Modell:
                     bmesh.ops.reverse_faces(bm, faces=bm.faces)
                 self.add(bm, 'gummi', m=q, klein=True, glatt=False)
         # Felge: Schüssel, Nabe, Radmuttern, Löcher
-        self.dreh_([(felge + .012, h * .80), (felge + .016, h * .70), (felge - .015, h * .66), (felge - .03, h * .30), (felge * .72, h * .16), (felge * .60, h * .22), (felge * .52, h * .36), (felge * .30, h * .40), (felge * .28, h * .62), (felge * .22, h * .70), (0, h * .72)], mat_felge, n=40, m=m, zu=False)
-        self.dreh_([(felge + .012, -h * .80), (felge - .02, -h * .6), (felge - .03, -h * .1), (0, -h * .1)], mat_felge, n=32, m=m, zu=False)
+        # Vorder- und Rückseite sind ein geschlossener Körper, sonst zeigen die Flächen nach innen
+        vorn = [(felge + .012, h * .80), (felge + .016, h * .70), (felge - .015, h * .66), (felge - .03, h * .30), (felge * .72, h * .16), (felge * .60, h * .22), (felge * .52, h * .36), (felge * .30, h * .40), (felge * .28, h * .62), (felge * .22, h * .70), (0, h * .72)]
+        self.dreh_([(0, -h * .1), (felge - .03, -h * .1), (felge - .02, -h * .6), (felge + .012, -h * .8)] + vorn, mat_felge, n=40, m=m, zu=False)
         for i in range(10):
             a = TAU * i / 10
             self.bolzen(m @ V(felge * .42 * math.cos(a), felge * .42 * math.sin(a), h * .38), (1, 0, 0), .015, .022, mat='stahl')
@@ -379,8 +380,7 @@ class Modell:
         for s in (-1, 1):
             a, e = s * h * .28, s * h
             self.dreh_([(r - .045, a), (r - .006, a), (r, a + s * .01), (r, e - s * .012), (r - .008, e), (r - .045, e)], 'gummi', n=40, m=m, zu=False)
-            self.dreh_([(r - .045, e), (r - .05, e - s * .004), (r - .062, e - s * .03), (r * .62, e - s * .055), (r * .50, e - s * .045), (r * .40, e - s * .01), (r * .24, e), (r * .22, e + s * .03 * (s > 0)), (0, e + s * .035 * (s > 0))], mat, n=40, m=m, zu=False)
-            self.dreh_([(r - .045, a), (r * .55, a + s * .02), (r * .2, a), (0, a)], mat, n=32, m=m, zu=False)
+            self.dreh_([(0, a), (r * .2, a), (r * .55, a + s * .02), (r - .045, a), (r - .045, e), (r - .05, e - s * .004), (r - .062, e - s * .03), (r * .62, e - s * .055), (r * .50, e - s * .045), (r * .40, e - s * .01), (r * .24, e), (r * .22, e + s * .03 * (s > 0)), (0, e + s * .035 * (s > 0))], mat, n=40, m=m, zu=False)
         for i in range(10):
             w = TAU * i / 10
             self.bolzen(m @ V(r * .45 * math.cos(w), r * .45 * math.sin(w), h - .028), (1, 0, 0), .013, .018)
@@ -416,7 +416,7 @@ class Modell:
             for i in range(zaehne):
                 a = TAU * (i + .1) / zaehne
                 self.bolzen(m @ V(r * .84 * math.cos(a), r * .84 * math.sin(a), z0 + s * .02), (s, 0, 0), .014, .016)
-        self.dreh_([(r * .5, -h * .7), (r * .74, -h * .7), (r * .74, -h * .55), (r * .45, -h * .4), (r * .45, h * .4), (r * .74, h * .55), (r * .74, h * .70), (r * .55, h * .72), (r * .50, h * .55), (r * .34, h * .52), (r * .30, h * .80), (0, h * .84)], mat, n=36, m=m, zu=False)
+        self.dreh_([(0, -h * .7), (r * .5, -h * .7), (r * .74, -h * .7), (r * .74, -h * .55), (r * .45, -h * .4), (r * .45, h * .4), (r * .74, h * .55), (r * .74, h * .70), (r * .55, h * .72), (r * .50, h * .55), (r * .34, h * .52), (r * .30, h * .80), (0, h * .84)], mat, n=36, m=m, zu=False)
 
     def leitrad(self, r, b, mat='lack', speichen=8):
         m = rot(0, 90, 0)
@@ -427,7 +427,7 @@ class Modell:
             for i in range(speichen):
                 q = m @ rot(0, 0, 360 * i / speichen)
                 self.box(r * .22, -.03, min(a, e) + .03, r - .04, .03, max(a, e) - .03, mat, .008, m=q)
-        self.dreh_([(r * .28, -h * .9), (r * .28, h * .95), (r * .2, h * 1.02), (0, h * 1.03)], mat, n=28, m=m, zu=False)
+        self.dreh_([(0, -h * .9), (r * .28, -h * .9), (r * .28, h * .95), (r * .2, h * 1.02), (0, h * 1.03)], mat, n=28, m=m, zu=False)
 
     def kettenglied(self, b, teilung, dick=.05, polster=True):
         """Ein Kettenglied im Ursprung: Laufrichtung y, außen (Boden) -z, Führungszahn +z."""

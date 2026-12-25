@@ -1,21 +1,19 @@
 extends SceneTree
-## Prüfstand für Militärfahrzeuge: godot -s tools/milschau.gd -- <ausgabeordner> <modell> [breite] "x,y,z,zx,zy,zz,fov" …
+## Prüfstand für Militärfahrzeuge: godot -s tools/milschau.gd -- <ausgabeordner> <modell> "x,y,z,zx,zy,zz,fov" …
 ## Rohmodell ohne Fahrwerkslogik; Räder und Ketten legt MilLaufwerk an.
 var bild := 0
 var out := ""
 var cams: Array = []
 var cam: Camera3D
-var warte := 14
+var warte := 5
 
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	out = a[0]
 	var name_ := a[1]
-	var br := int(a[2])
-	for s: String in a.slice(3):
+	for s: String in a.slice(2):
 		cams.append(s.split_floats(","))
-	root.size = Vector2i(br, br * 9 / 16)
 	var w := Node3D.new()
 	root.add_child(w)
 	var e := Environment.new()
@@ -39,7 +37,7 @@ func _initialize() -> void:
 	sun.light_energy = 2.6
 	sun.light_color = Color(1, 0.93, 0.82)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 40
+	sun.directional_shadow_max_distance = 60
 	w.add_child(sun)
 	sun.look_at_from_position(Vector3(-20, 34, -26), Vector3.ZERO)
 	var b := MeshInstance3D.new()
@@ -57,20 +55,29 @@ func _initialize() -> void:
 	w.add_child(b)
 	cam = Camera3D.new()
 	w.add_child(cam)
-	var f := MilFahrzeug.new()
-	f.laden(name_)
-	f.freeze = true
-	w.add_child(f)
+	var i := 0
+	for n: String in name_.split(","): # mehrere Fahrzeuge stehen alle 12 m nebeneinander
+		var f := MilFahrzeug.new()
+		f.laden(n)
+		f.position.x = i * 12.0
+		w.add_child(f)
+		for k: String in OS.get_environment("AUF").split(",", false):
+			if f.info.get("luken", {}).has(k):
+				f.luke_sofort(k, 1.0)
+		i += 1
 
 
 func _process(_d: float) -> bool:
 	bild += 1
-	var i := (bild - 1) / warte
+	if bild < 6:
+		cam.look_at_from_position(Vector3(cams[0][0], cams[0][1], cams[0][2]), Vector3(cams[0][3], cams[0][4], cams[0][5]))
+		return false
+	var i := (bild - 6) / warte
 	if i >= cams.size():
 		return true
 	var c: PackedFloat64Array = cams[i]
 	cam.fov = c[6]
 	cam.look_at_from_position(Vector3(c[0], c[1], c[2]), Vector3(c[3], c[4], c[5]))
-	if bild % warte == 0:
+	if (bild - 5) % warte == 0:
 		root.get_texture().get_image().save_jpg("%s_%d.jpg" % [out, i], 0.9)
 	return false

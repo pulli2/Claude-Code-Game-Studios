@@ -2,9 +2,9 @@ class_name MilMaterial
 extends RefCounted
 ## Materialien der Militärfahrzeuge und des Stützpunkts. Die Blender-Modelle bringen nur Namen mit.
 
-const GRUEN := Color(0.142, 0.158, 0.082)
-const BRAUN := Color(0.118, 0.070, 0.042)
-const SCHWARZ := Color(0.024, 0.026, 0.024)
+const GRUEN := Color(0.172, 0.192, 0.098)
+const BRAUN := Color(0.150, 0.092, 0.054)
+const SCHWARZ := Color(0.032, 0.034, 0.030)
 
 ## Name -> Werte für src/shaders/militaer.gdshader
 const LACK := {
@@ -24,6 +24,8 @@ const LACK := {
 	"innen": {"grund": Color(0.36, 0.42, 0.36), "rauh": 0.55, "staub": 0.35, "abrieb": 0.7},
 	"innen_dunkel": {"grund": Color(0.060, 0.064, 0.060), "rauh": 0.72, "staub": 0.3, "abrieb": 0.4},
 	"boden": {"grund": Color(0.13, 0.13, 0.125), "metall": 0.6, "rauh": 0.55, "bump": "rubber_tiles", "fein": 2.0, "tiefe": 1.2, "staub": 0.8},
+	"bank": {"grund": Color(0.24, 0.165, 0.095), "rauh": 0.8, "abrieb": 0.6, "blank": Color(0.36, 0.27, 0.17)},
+	"bretter_boden_m": {"grund": Color(0.15, 0.115, 0.075), "rauh": 0.88, "abrieb": 0.3, "bump": "rubber_tiles", "fein": 1.5, "tiefe": 0.6},
 	"holz": {"grund": Color(0.36, 0.23, 0.115), "rauh": 0.72, "abrieb": 0.4, "blank": Color(0.45, 0.33, 0.2)},
 	"messing": {"grund": Color(0.62, 0.43, 0.16), "metall": 1.0, "rauh": 0.32, "staub": 0.3},
 	"schrift": {"grund": Color(0.66, 0.65, 0.58), "rauh": 0.78, "abrieb": 0.0},
@@ -32,7 +34,7 @@ const LACK := {
 	"gelb": {"grund": Color(0.70, 0.42, 0.03), "rauh": 0.5},
 }
 
-const LICHT := {"licht_weiss": Color(1.0, 0.94, 0.82), "licht_rot": Color(0.85, 0.03, 0.02), "licht_orange": Color(1.0, 0.36, 0.03), "display": Color(0.25, 0.9, 0.45)}
+const LICHT := {"licht_weiss": Color(1.0, 0.94, 0.82), "licht_rot": Color(0.85, 0.03, 0.02), "licht_orange": Color(1.0, 0.36, 0.03), "display_bild": Color(0.16, 0.55, 0.30), "innenlicht": Color(1.0, 0.95, 0.82)}
 
 static var _cache := {}
 static var _fleck: Texture3D
@@ -62,7 +64,7 @@ static func hole(n: String, ao := "") -> Material:
 	if LACK.has(n):
 		m = _lack(LACK[n], ao)
 	elif LICHT.has(n):
-		m = _licht(LICHT[n], n == "display")
+		m = _licht(LICHT[n], n in ["display_bild", "innenlicht"])
 	elif n == "optik" or n == "spiegel":
 		var s := StandardMaterial3D.new()
 		s.albedo_color = Color(0.045, 0.035, 0.060) if n == "optik" else Color(0.55, 0.58, 0.6)
@@ -96,7 +98,7 @@ static func _lack(c: Dictionary, ao: String) -> ShaderMaterial:
 	m.set_shader_parameter("fleck_a", BRAUN)
 	m.set_shader_parameter("fleck_b", SCHWARZ)
 	m.set_shader_parameter("t_nor", StadtMaterials.tex(c.get("bump", "rough_concrete"), "nor"))
-	m.set_shader_parameter("t_grob", StadtMaterials.tex("concrete_wall_008", "diff"))
+	m.set_shader_parameter("t_grob", load("res://assets/militaer/abnutzung.png"))
 	m.set_shader_parameter("t_fleck", _rauschen())
 	if ao != "":
 		m.set_shader_parameter("t_ao", load(ao))
