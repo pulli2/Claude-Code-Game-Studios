@@ -26,6 +26,7 @@ var s: StadtZentrum
 var nd: Node3D
 var ap: AnimationPlayer
 var kam := Camera3D.new()
+var brennweite := 60.0
 var teile := [] ## {art, name, von, bis, kurve, clip, blick}
 var ruhig := Vector3.ZERO
 var dreh := 0.0
@@ -243,6 +244,7 @@ func _go() -> void:
 
 ## Verfolgerkamera; beim Umsehen kreist sie einmal um die Figur, am Empfang und am Aufzug steht sie fest, oben fährt sie an der Figur vorbei.
 func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
+	kam.fov = brennweite # der Standort wirkt erst im nächsten Bild, der Bildwinkel sofort: sonst blitzt bei jedem Schnitt ein falsches Bild auf
 	if schnitt:
 		ruhig = nd.position
 		dreh = nd.rotation.y
@@ -251,19 +253,19 @@ func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
 		"antwort": # über die Schulter der Empfangsdame
 			var z := smoothstep(0.0, 4.8, u)
 			kam.look_at_from_position(s.v(-32.0, 16.45 - 0.2 * z, 1.74), s.v(-31.15, 13.0, 1.44))
-			kam.fov = 34.0
+			brennweite = 34.0
 			dreh = PI
 			return
 		"zum_aufzug":
 			if u < 0.05: dreh = PI
 		"kabine": # von der Halle in die Kabine
 			kam.look_at_from_position(s.v(-31.55, 16.0 + 0.15 * u, 1.62), s.v(-31.8, 20.0, 1.40))
-			kam.fov = 50.0
+			brennweite = 50.0
 			return
 		"terrasse":
 			var z := smoothstep(0.0, d.bis - d.von, u)
-			kam.look_at_from_position(s.v(lerpf(-26.0, -25.7, z), lerpf(6.75, 7.3, z), Z3 + 1.65), nd.position + Vector3.UP * 1.35 if u > d.warten else s.v(-31.2, 7.84, Z3 + 1.35))
-			kam.fov = 60.0
+			kam.look_at_from_position(s.v(lerpf(-26.0, -25.7, z), lerpf(6.75, 7.3, z), Z3 + 1.65), s.v(-31.2, 7.84, Z3 + 1.35).lerp(nd.position + Vector3.UP * 1.35, smoothstep(d.warten, d.warten + 1.2, u)))
+			brennweite = 60.0
 			return
 		"ausblick":
 			var z := smoothstep(-2.0, 6.0, u) # hinter ihm, dann durch die Lücke in der Brüstung hinaus und hinunter auf den Platz schauen
@@ -274,7 +276,7 @@ func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
 			o = o.lerp(h + Vector3(0.05, 3.25, 0.7), smoothstep(6.0, 10.5, u)).lerp(h + Vector3(2.5, 7.0, 14.0), smoothstep(9.0, 17.0, u))
 			b = b.lerp(s.v(-17.0, -70.0, 0.0), y)
 			kam.look_at_from_position(o, b)
-			kam.fov = 60.0
+			brennweite = 60.0
 			return
 	var folgen := 1.7 if d.art == "geh" else 0.6
 	dreh = lerp_angle(dreh, nd.rotation.y, 1.0 - exp(-folgen / FPS))
@@ -283,9 +285,9 @@ func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
 	if d.name == "umsehen":
 		kreis = TAU * smoothstep(0.02, 0.98, u / (d.bis - d.von))
 		kipp = 1.0 - absf(cos(kreis * 0.5))
-	var blick := dreh + kreis + deg_to_rad(7.0 * sin(t * 0.21) - 3.0) * (1.0 if d.name != "reden" else 0.0)
+	var blick := dreh + kreis + deg_to_rad(7.0 * sin(t * 0.21) - 3.0) * (1.0 if d.name != "reden" else 1.0 - smoothstep(0.0, 1.5, u))
 	if d.name == "reden":
-		blick = dreh + deg_to_rad(16.0) * smoothstep(0.0, 1.5, u)
+		blick += deg_to_rad(16.0) * smoothstep(0.0, 1.5, u)
 	var f := Vector3(sin(blick), 0, cos(blick))
 	var rechts := Vector3(-f.z, 0, f.x)
 	var schulter := ruhig + Vector3.UP * 1.62 + rechts * lerpf(0.50, 0.62, kipp)
@@ -297,7 +299,7 @@ func _kamera(d: Dictionary, u: float, t: float, schnitt: bool) -> void:
 	if hit and not s.platz.leute.is_ancestor_of(hit.collider): frei = maxf(0.6, schulter.distance_to(hit.position) - 0.15)
 	nah = minf(frei, lerpf(nah, frei, 1.0 - exp(-3.0 / FPS))) # schnell heran, weich zurück
 	kam.look_at_from_position(schulter + (ziel - schulter).normalized() * nah, schulter + f * 6.0 - Vector3.UP * 0.25 + Vector3.UP * 2.6 * kipp)
-	kam.fov = 60.0
+	brennweite = 60.0
 
 
 ## Räumt weg, was in diesem Abschnitt nie zu sehen ist: spart Gigabytes an Schattiererprogrammen.
