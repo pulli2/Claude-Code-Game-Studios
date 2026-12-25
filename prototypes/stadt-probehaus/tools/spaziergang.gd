@@ -41,6 +41,11 @@ func _go() -> void:
 	root.size = Vector2i(384, 216)
 	# Der Film entsteht ohne Grafikkarte: feine Netze und Schatten nur dort, wo man sie bei Gehtempo sieht
 	root.mesh_lod_threshold = 3.0
+	for l: OmniLight3D in s.find_children("*", "OmniLight3D", true, false):
+		l.light_size = 0.0
+		if l.shadow_enabled:
+			l.distance_fade_shadow = 10.0
+			l.distance_fade_length = 5.0
 	s.sun.directional_shadow_max_distance = 65.0
 	s.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	for m: MeshInstance3D in s.find_children("LOD?", "MeshInstance3D", true, false):
@@ -48,7 +53,7 @@ func _go() -> void:
 		if (m.get_parent().get_node("LOD0") as MeshInstance3D).get_aabb().size.y > 5.0:
 			m.visibility_range_begin = [0.0, 8.0, 28.0][stufe]
 			m.visibility_range_end = [8.0, 28.0, 0.0][stufe]
-	_entruempeln(s, p)
+	_entruempeln(s, p, von)
 	var plan := {"dauer": gesamt / float(FPS), "brunnen": [], "schritte": [], "autos": {}, "fuss": [9.0, 9.0], "sinkt": [false, false]}
 	var warm := false
 	for n in mini(bis, gesamt):
@@ -68,6 +73,10 @@ func _go() -> void:
 		kam.look_at_from_position(ziel, schulter + f * 6.0 - Vector3.UP * 0.25)
 		s.zeit.stunde = lerpf(UHR[0], UHR[1], smoothstep(0.0, 1.0, t / 52.0))
 		s.zeit._stellen()
+		s.sun.light_angular_distance = 0.0 # weiche Schattenränder nach Abstand kosten ohne Grafikkarte zwölf Sekunden je Bild
+		if s.zeit.hoehe < 0.72: # die letzten Strahlen und das schwache Mondlicht ohne Schatten
+			s.sun.shadow_enabled = false
+			if s.zeit.hoehe > -0.9: s.sun.light_energy *= smoothstep(0.35, 0.72, s.zeit.hoehe) * 0.6
 		e.tonemap_exposure = s.zeit.belichtung * lerpf(1.22, 1.0, smoothstep(18.8, 20.0, s.zeit.stunde))
 		if breite == 0:
 			for o: Dictionary in leute.leute:
@@ -79,7 +88,7 @@ func _go() -> void:
 		if n < von or (n - von) % takt: continue
 		if not warm:
 			warm = true
-			for i in 12: RenderingServer.force_draw(false)
+			for i in 4: RenderingServer.force_draw(false)
 			root.size = Vector2i(breite, breite * 9 / 16)
 			RenderingServer.force_draw(false)
 		var t0 := Time.get_ticks_msec()
@@ -94,7 +103,11 @@ func _go() -> void:
 
 
 ## Nimmt vor dem ersten Bild alles heraus, was vom Weg aus nie zu sehen ist: spart Gigabytes an Schattiererprogrammen.
-func _entruempeln(s: StadtZentrum, weg: PackedVector3Array) -> void:
+func _entruempeln(s: StadtZentrum, weg: PackedVector3Array, von: int) -> void:
+	# Wo die Kamera bei Bild "von" steht (Norden = +y): was dann hinter ihr liegt, kommt nicht mehr ins Bild
+	var norden := INF
+	for q: Vector2 in [Vector2(340, 4.5), Vector2(480, -4.0), Vector2(620, -12.6), Vector2(860, -22.0)]:
+		if von >= q.x: norden = q.y + 4.0
 	var orte := PackedVector3Array()
 	for i in weg.size() - 1:
 		for k in 8: orte.append(weg[i].lerp(weg[i + 1], k / 8.0))
@@ -106,7 +119,7 @@ func _entruempeln(s: StadtZentrum, weg: PackedVector3Array) -> void:
 		for q in orte:
 			weit = minf(weit, q.distance_to(q.clamp(a.position, a.end)))
 		var groesse := a.size.length()
-		if not g.is_visible_in_tree() and not g is Label3D and weit > 60.0 or g.visibility_range_end > 0.0 and weit > g.visibility_range_end + 4.0 or groesse < 2.5 and weit > 70.0:
+		if not g.is_visible_in_tree() and not g is Label3D and weit > 60.0 or g.visibility_range_end > 0.0 and weit > g.visibility_range_end + 4.0 or groesse < 2.5 and weit > 70.0 or (-a.end.z > norden and a.position.x > -40.0):
 			if g.get_child_count() == 0 and not s.platz.leute.is_ancestor_of(g) and not s.platz.verkehr.is_ancestor_of(g):
 				g.free()
 				weg_n += 1

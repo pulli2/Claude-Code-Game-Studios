@@ -140,6 +140,7 @@ func _stellen() -> void:
 		_richte(sun, s)
 	else:
 		sun.light_color = Color(0.62, 0.74, 1.0)
+		sun.light_angular_distance = 0.0 # Mondschatten sind zu schwach für teure weiche Ränder
 		sun.light_energy = 0.085 * smoothstep(-5.0, -11.0, hoehe) * smoothstep(0.02, 0.2, mond.y)
 		_richte(sun, mond)
 	sun.visible = sun.light_energy > 0.001

@@ -58,7 +58,7 @@ func _teil(netz: Mesh, von: float, bis: float) -> MeshInstance3D:
 
 
 ## Lage der Leuchten je Modell: vorn und hinten [halber Abstand, Höhe, Abstand von der Mitte], Vorderseite bei -z
-const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 3.26], [0.86, 1.05, 3.43]]}
+const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 3.26], [0.86, 1.05, 2.40]]}
 static var _schein := {}
 var _modell := ""
 var _lichter: Node3D
@@ -174,6 +174,8 @@ static func bauteile(modell: String) -> Dictionary:
 			t = (p as Node3D).transform * t
 			p = p.get_parent()
 		t = null_ * s.transform * t
+		if modell == "mercedes_sprinter": # in der Vorlage schwebt ein loses Teil einen Meter hinter dem Heck
+			m.mesh = _ohne_loses(m.mesh, t, 2.6)
 		var q := t * m.mesh.get_aabb()
 		var rund := q.size.y > 0.15 and q.size.y < 0.95 and q.size.z < 0.95 and q.end.y < 0.95 and q.get_center().y < 0.5 and absf(q.get_center().z) > 1.0 and (q.size.x < 0.55 or q.size.x > 1.85)
 		(raeder[0 if q.get_center().z < 0 else 1] if rund else kasten).append([m.mesh, t])
@@ -265,6 +267,31 @@ static func _fernnetz(teile: Array, lack: String) -> Mesh:
 
 
 ## Fasst [Netz, Lage] zu einem Netz mit einer Fläche je Material zusammen, auf Wunsch mit Detailstufen.
+## Dasselbe Netz ohne Dreiecke, die ganz hinter z liegen.
+static func _ohne_loses(netz: Mesh, t: Transform3D, z: float) -> Mesh:
+	if (t * netz.get_aabb()).end.z <= z:
+		return netz
+	var out := ArrayMesh.new()
+	for i in netz.get_surface_count():
+		var a := netz.surface_get_arrays(i)
+		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var neu_ix := PackedInt32Array()
+		for k in range(0, ix.size(), 3):
+			if minf((t * p[ix[k]]).z, minf((t * p[ix[k + 1]]).z, (t * p[ix[k + 2]]).z)) <= z:
+				neu_ix.append_array([ix[k], ix[k + 1], ix[k + 2]])
+		var nutzt := PackedInt32Array() # lose Punkte auf einen benutzten legen, sonst bleibt die Hülle zu lang
+		nutzt.resize(p.size())
+		for k in neu_ix: nutzt[k] = 1
+		for k in p.size():
+			if nutzt[k] == 0: p[k] = p[neu_ix[0]]
+		a[Mesh.ARRAY_VERTEX] = p
+		a[Mesh.ARRAY_INDEX] = neu_ix
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(i, netz.surface_get_material(i))
+	return out
+
+
 static func _vereint(list: Array, lods: bool) -> ArrayMesh:
 	var by := {}
 	for q: Array in list:
