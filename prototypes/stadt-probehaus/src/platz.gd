@@ -617,7 +617,7 @@ func saeule(x: float, y: float, ab: int) -> void:
 		m.emission_texture = m.albedo_texture
 		m.emission = Color.BLACK
 		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-		zeit.gluehen(m, 0.0, 1.9)
+		zeit.gluehen(m, 0.0, 1.05)
 		var g := MeshInstance3D.new()
 		g.mesh = st.commit()
 		g.material_override = m
@@ -632,7 +632,7 @@ func saeule(x: float, y: float, ab: int) -> void:
 	l.light_color = Color(1.0, 0.92, 0.80)
 	l.omni_range = 5.0
 	o.add_child(l)
-	zeit.lampe(l, 1.3)
+	zeit.lampe(l, 0.8)
 
 
 ## Straßenlampen der Allee und des Platzes; Glas und Birne glühen, das Licht wirft in der Nähe Schatten.
@@ -718,8 +718,10 @@ func _schriftzug() -> void:
 	o.add_child(g)
 	var kern := g.duplicate() as MeshInstance3D # dunkler Rücken und Kante
 	kern.material_override = StadtMaterials.get_mat("lack_anthrazit")
-	kern.scale = Vector3(1.0, 1.0, 0.92)
+	kern.scale = Vector3(1.0, 1.0, 0.70) # Rücken und Leuchtfront stoßen aneinander, ohne sich zu durchdringen
 	kern.position += Vector3(0, 0, -0.03)
+	g.scale = Vector3(1.0, 1.0, 0.30)
+	g.position += Vector3(0, 0, 0.0702)
 	o.add_child(kern)
 	klotz(0.5 - a.size.x / 2.0 - 0.3, 5.9, -0.2, 0.5 + a.size.x / 2.0 + 0.3, 6.5, G + 0.16, pflaster("dunkel"))
 	var s := BoxShape3D.new()
@@ -795,7 +797,7 @@ func _menschen() -> void:
 			["f_kleid", quer, 0.30, 0.45, 1, false], ["m_pulli", quer, 0.52, -0.45, 5, false], ["f_sport", quer, 0.80, 0.4, 3, false],
 			["m_hemd", quer2, 0.20, 0.5, 5, false], ["f_rock", quer2, 0.45, -0.5, 5, false], ["m_sakko", deco, 0.35, 0.3, 4, false], ["m_anzug", deco, 0.75, -0.4, 0, false]]:
 		leute.geht(q[0], q[1], q[2], false, q[3], q[4], q[5])
-	for q: Array in [["f_jeans", 0.05, 0.0, 1, false], ["m_shirt", 0.055, -0.75, 3, false], ["m_hemd", 0.45, 0.2, 0, false], ["f_alt", 0.46, -0.6, 0, false], ["f_sport", 0.76, 0.0, 4, true]]: # Runde um das Becken, zwei Paare
+	for q: Array in [["f_jeans", 0.05, 0.95, 1, false], ["m_shirt", 0.055, 0.15, 3, false], ["m_hemd", 0.45, 0.2, 0, false], ["f_alt", 0.46, -0.6, 0, false], ["f_sport", 0.76, 0.0, 4, true]]: # Runde um das Becken, zwei Paare
 		leute.geht(q[0], hain, q[1], true, q[2], q[3], q[4])
 	# Gruppen im Gespräch, Leute auf Bänken, am Café und mit Telefon
 	var steht := [["m_blau", "reden", 2.4, -7.4, 60, 3], ["f_kostuem", "zuhoeren", 3.7, -7.0, -100, 0], ["m_sakko", "stehen", 3.1, -8.5, 10, 0],
