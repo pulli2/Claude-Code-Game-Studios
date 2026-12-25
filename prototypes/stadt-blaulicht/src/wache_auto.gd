@@ -20,7 +20,9 @@ var blitze: Array[MeshInstance3D] = []
 
 
 ## Ein Fahrzeug nach Artnamen; unbekannte Namen sind Zivilwagen.
-static func neu(art: String) -> StadtStrassenAuto:
+static func neu(art: String) -> Node3D:
+	if WacheLkw.MASSE.has(art):
+		return WacheLkw.new(art)
 	if ARTEN.has(art):
 		return WacheAuto.new(art)
 	return StadtStrassenAuto.new("bmw_e30" if art == "zivil_rot" else "skoda_octavia", ZIVIL.get(art, 0))

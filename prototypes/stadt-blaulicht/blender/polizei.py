@@ -278,7 +278,7 @@ def halle(H):
         for e in (-1, 1):
             H.viel("bau_lamelle_halle", lambda: Netz().rbox((0, -.03, 0), (.045, .06, 7.3), "eiche", .004, 1), T @ at(e * (2.75 + k * .031 * 1.0) if k < 62 else 0, -.045, 3.65)) if k % 3 == 0 else None
     emblem(b, T @ at(0, -.055, 4.55), 1.9)
-    stadtname(H, "POLIZEI {name}", "Barlow-Bold", .30, "schrift_weiss", T @ at(0, -.056, 2.72), .02, breite=4.9, space=.02)
+    stadtname(H, "POLIZEI {NAME}", "Barlow-Bold", .30, "schrift_weiss", T @ at(0, -.056, 2.72), .02, breite=4.9, space=.02)
     # Wachtresen
     M = at(0, -12.9, 0)
     q = Netz()
@@ -315,14 +315,12 @@ def halle(H):
     H.ding("potted_plant_02", 6.3, -17.05, 0, 200, scale=1.1)
     H.ding("potted_plant_04", 6.45, -12.6, 0, 100)
     tafelbild(H, at(-7.12, -12.4, 1.65, HALF), .70, 1.0, "plakat_notruf", "alu_hell", ablage=False)
-    tafelbild(H, at(-7.12, -13.4, 3.05, HALF), 0.70, 1.0, "plakat_schutz", "alu_hell", ablage=False) if False else None
     tafelbild(H, at(7.12, -12.75, 1.65, -HALF), 1.5, 1.0, "tafel_pinnwand", "eiche", ablage=False)
     monitorwand(H, at(7.10, -15.0, 2.05, -HALF), ["mon_warte"], 1, 1.45, .82)
     fluchtschild(H, at(5.9, F1, 2.55))
     fluchtschild(H, at(-5.9, F1, 2.55))
     wanduhr(H, 5.9, F1 - .004, 3.2, 0, .22)
     b.add(Netz().rbox((0, 0, .008), (3.4, 2.2, .016), "fussmatte", .004, 1), at(0, -16.4, 0))
-    abfalltrio(H, -4.4, F1 - .34, 0, 0) if False else None
 
 
 def zentrale(H):
@@ -375,7 +373,6 @@ def besprechung(H):
     b.add(Netz().rbox((0, 0, .55), (.62, .42, 1.08), "eiche", .01, 1).add(Netz().rbox((0, 0, 0), (.68, .50, .03), "platte_nacht", .006, 1), at(0, -.0, 1.13, 0, .18)), at(-23.2, -12.3, 0, HALF - .2))
     H.wand(-23.5, -12.7, 0, -22.9, -11.9, 1.1)
     papier(H, at(-23.2, -12.3, 1.15, HALF - .2, .18))
-    stuhlreihe(H, -21.4, -16.5, 7, 4, .66, 1.25, 0) if False else None
     for j in range(4):
         for i in range(6):
             if (i, j) not in ((3, 2), (5, 0)):
@@ -396,7 +393,6 @@ def buero(H):
         for e in (-1, 1):
             T = at(x + e * .42, -14.9, 0, e * HALF)
             arbeitsplatz(H, T, (("mon_akte", "mon_karte"), ("mon_akte",), ("mon_login",), ("mon_einsatz", "mon_akte"), ("mon_kamera", "mon_akte"), ("mon_finger",))[k], seed=k + 3)
-            rollcontainer(H, T @ at(.52, .02, 0)) if False else None
             k += 1
         b.rbox((x, -14.9, .98), (.035, 1.7, .52), "stellwand_blau", .008, 1)
         for y in (-15.72, -14.08):
@@ -424,7 +420,6 @@ def leitung(H):
     b.rbox((21.0, -14.6, .006), (4.6, 3.4, .012), "teppich_blau", .004, 1)
     for i, y in enumerate((-16.6, -15.58)):
         regal(H, at(18.16, y, 0, HALF) @ at(0, -.38, 0), 1.0, 2.05, seed=20 + i, mat="eiche_dunkel")
-    H.ding("sofa_02", 22.6, -11.35, 0, 180) if False else None
     H.ding("potted_plant_01", 24.2, -17.0, 0, 70, scale=1.1)
     # Fahne, Urkunden, Vitrine mit Pokal
     tafelbild(H, at(22.2, F1, 1.70), .55, .70, "urkunde", "eiche_dunkel", ablage=False), tafelbild(H, at(22.95, F1, 1.70), .55, .70, "urkunde", "eiche_dunkel", ablage=False)
@@ -488,7 +483,6 @@ def gewahrsam(H):
     D = at(-13.35, y0 + .62, 0, -HALF)
     schreibtisch(H, D, 1.1, .7), bildschirm(H, D @ at(.12, .15, .741), "mon_finger"), tastatur(H, D @ at(.05, -.18, .741))
     b.add(Netz().rbox((0, 0, .06), (.24, .26, .12), "geraet_schwarz", .015, 2).rbox((0, -.02, .121), (.16, .14, .004), "leuchtblau", .001, 1), D @ at(-.42, 0, .741))
-    b.rbox((-17.0, y0 + .02, 1.3), (1.2, .03, .05), "stahl_gebuerstet", .006) if False else None
     tafelbild(H, at(-19.6, y0, 1.6, math.pi), .7, 1.0, "plakat_rechte", "alu_hell", ablage=False)
     umkleidebank(H, at(-17.4, y0 + .22, 0, math.pi), 1.6)
 
@@ -552,7 +546,6 @@ def vernehmung(H):
     q.tube([(-.10, .16, .75), (-.10, .16, .80), (.10, .16, .80), (.10, .16, .75)], .010, "stahl_gebuerstet", 10)
     b.add(q, T)
     H.wand(-6.7, -5.6, .6, -5.2, -4.8, .76)
-    H.wand(-6.65, -5.55, 0, -5.25, -4.85, .5) if False else None
     schalenstuhl(H, at(-5.95, -4.35, 0, 0 + .1), "stuhl_schwarz")
     for x in (-6.35, -5.45):
         schalenstuhl(H, at(x, -6.05, 0, math.pi + .1 * (x + 5.9)), "stuhl_schwarz")
@@ -592,7 +585,6 @@ def aufenthalt(H):
                     schalenstuhl(H, at(c[0] - .72 + i * .72, c[1] + e * .72, 0, 0 if e > 0 else math.pi), "sitz_senf")
         becher(H, at(-1.9, -4.75, .745), "becher_blau"), becher(H, at(-.9, -5.1, .745), "becher_rot")
         H.ding("food_apple_01", -1.35, -4.85, .745, 0, solid=False)
-    H.ding("sofa_03", -2.75, -7.35, 0, 0, scale=1.0) if False else None
     tafelbild(H, at(x0, -5.0, 1.6, HALF), 1.5, 1.0, "tafel_pinnwand", "eiche", ablage=False)
     H.ding("potted_plant_01", -3.0, -2.85, 0, 120), H.ding("potted_plant_04", -3.05, -7.7, 0, 0)
     wanduhr(H, -2.2, y0 + .004, 2.5, math.pi, .17)
@@ -686,7 +678,6 @@ def ausruestung(H):
         H.viel("funkgeraet", funkgeraet, R @ at(-.62 + i * .17, -.18, .138, .05 * (i % 3)))
     for i in range(3):
         H.viel("schild_einsatz", einsatzschild, at(x0 + .02, -7.7 + i * .62, .05, HALF, -.12))
-    D = at(17.35, -7.35, 0, -HALF) if False else None
 
 
 def gewehr():
@@ -763,7 +754,6 @@ def spuren(H):
     for x in (20.6, 22.0):
         H.viel("laborhocker", laborhocker, at(x, y1 - 1.25, 0))
         H.wand(x - .2, y1 - 1.45, 0, x + .2, y1 - 1.05, .66)
-    tafelbild(H, at(19.2, y0, 1.55, math.pi), 1.0, .75, "tafel_dienst") if False else None
     H.ding("cardboard_box_01", 23.9, -4.4, 0, 20)
 
 
@@ -823,23 +813,29 @@ def aussen(H):
     # Einfahrt mit Schiebetor
     streifen(H, -34.0, -23.4, -25.5, -23.1)
     text(H.z("bau_mark"), "NUR EINSATZFAHRZEUGE", FETT, .62, "farbe_weiss", at(-29.7, -22.2, .012, 0, -HALF), 0, space=.04)
-    schiebetor(H, -29.7, -12.0, 8.6)
+    hoftor(H, -29.7, -12.0, 8.6)
     # Zaun um den Hof
     pfostenzaun(H, (-34, -12), (-34, 23)), pfostenzaun(H, (-34, 23), (34, 23)), pfostenzaun(H, (34, 23), (34, -4)), pfostenzaun(H, (34, -4), (25.3, -4))
     # Stellplätze und Carport an der Nordseite
-    stellplaetze(H, -22.2, 17.2, 8, zeichen="POLIZEI" if False else None)
+    stellplaetze(H, -22.2, 17.2, 8, zeichen=None)
     carport(H, -22.2, 16.6, 5 * 2.6, 6.4)
     for i, x in enumerate((0, 1, 3, 4)):
         fahrzeug(H, "polizei", -22.2 + (x + .5) * 2.6, 20.0, 0 if i != 2 else 180, nr=11 + i * 3)
     stellplaetze(H, 4.0, 17.2, 9)
     for i, (k, c) in enumerate(((0, "zivil_grau"), (2, "zivil_schwarz"), (5, "zivil_blau"), (8, "zivil_weiss"))):
         fahrzeug(H, c, 4.0 + (k + .5) * 2.6, 20.0, 180 if i % 2 else 0)
-    fahrzeug(H, "polizei_bus", -17.2, 3.2, 90, nr=41)
-    fahrzeug(H, "polizei", -6.4, 2.6, 90, nr=17)
-    for x, y, r in ((-24.3, 14, HALF), (0, 17.4, math.pi), (28.8, 22.4, 0), (33.2, 2.0, -HALF)):
+    fahrzeug(H, "polizei_bus", -17.2, -.5, 90, nr=41)
+    fahrzeug(H, "polizei", -6.4, -.7, 90, nr=17)
+    for x, y, r in ((-23.4, 15.4, HALF), (0, 17.4, math.pi), (28.8, 22.4, 0), (33.2, 2.0, -HALF)):
         mastleuchte(H, x, y, r, 6.5)
+    # Fahrwege im Hof: Pfeile und gesperrter Streifen vor der Hoftür
+    m = H.z("bau_mark")
+    for x, y, r in ((-29.6, 4.0, math.pi), (-29.6, 12.0, math.pi), (-6.0, 9.5, HALF), (12.0, 9.5, HALF)):
+        m.add(Netz().flat([(a, c, .012) for a, c in ((-.10, .9), (.10, .9), (.10, -.3), (.38, -.3), (0, -1.2), (-.38, -.3), (-.10, -.3))], "farbe_weiss", n=(0, 0, 1)), at(x, y, 0, r))
+    for k in range(5):
+        x = -12.9 + k * .5
+        m.flat([(x, YN + .15, .012), (x + .14, YN + .15, .012), (x + .64, YN + 1.7, .012), (x + .50, YN + 1.7, .012)], "farbe_gelb", n=(0, 0, 1))
     # Containerplatz und Technik
-    b2 = H.z("bau_hof")
     for i, m in enumerate(("tonne_blau", "tonne_gruen", "tonne_schwarz")):
         H.viel("muellcontainer_" + m, lambda m=m: container(m), at(20.6 + i * 1.6, YN + .75, 0, math.pi))
         H.wand(20.6 + i * 1.6 - .7, YN + .2, 0, 20.6 + i * 1.6 + .7, YN + 1.3, 1.3)
@@ -905,20 +901,26 @@ def schild_besucher(H, x, y):
     b.rbox((x, y - .072, 1.46), (1.24, .004, .008), "leuchtblau", .001, 1)
 
 
-def schiebetor(H, x, y, w):
+def hoftor(H, x, y, w, txt="POLIZEI", mat="schild_nacht"):
+    """Zweiflügeliges Hoftor, fährt von selbst nach innen auf."""
     b = H.z("bau_zauntor")
+    L = w / 2 - .14
     for e in (-1, 1):
-        b.rbox((x + e * (w / 2 + .02) if e < 0 else x + w / 2 - .05, y, 1.2), (.16, .16, 2.4), "zaun_anthrazit", .01, 1)
-    q = Netz()
-    L = w - .3
-    for z in (.12, 1.95):
-        q.rbox((0, 0, z), (L, .06, .10), "zaun_anthrazit", .008, 1)
-    for k in range(int(L / .11)):
-        q.rbox((-L / 2 + .06 + k * .11, 0, 1.03), (.025, .025, 1.75), "zaun_anthrazit", .003, 1)
-    q.rbox((0, -.035, 1.2), (1.9, .01, .5), "schild_nacht", .004, 1)
-    text(q, "POLIZEI", FETT, .30, "schrift_weiss", at(0, -.042, 1.10), 0, space=.02)
-    H.teil("hoftor", q, at(x, y, 0), art="auto", weg=[0, .0, 0], gruppe="tor_0", mitte=[x, y, 0])
-    H.teile[-1]["weg"] = [L - .6, 0, 0] if False else [-0.0, 0, 0]
+        b.rbox((x + e * (w / 2 - .02), y, 1.2), (.18, .18, 2.4), "zaun_anthrazit", .01, 1)
+        H.wand(x + e * (w / 2 - .02) - .09, y - .09, 0, x + e * (w / 2 - .02) + .09, y + .09, 2.4)
+        q = Netz()
+        for z in (.14, 1.95):
+            q.rbox((-e * L / 2, 0, z), (L, .06, .09), "zaun_anthrazit", .008, 1)
+        for k in (.03, L - .03):
+            q.rbox((-e * k, 0, 1.045), (.06, .06, 1.9), "zaun_anthrazit", .008, 1)
+        n = round((L - .06) / .11)
+        for k in range(1, n):
+            q.rbox((-e * (.03 + k * (L - .06) / n), 0, 1.045), (.025, .025, 1.75), "zaun_anthrazit", .003, 1)
+        q.rbox((-e * L / 2, -.035, 1.2), (1.9, .01, .5), mat, .004, 1)
+        text(q, txt, FETT, .30 if len(txt) < 9 else .24, "schrift_weiss", at(-e * L / 2, -.042, 1.10), 0, space=.02)
+        for z in (.3, 1.8):
+            q.revolve([(.0005, -.08), (.03, -.08), (.03, .08), (.0005, .08)], "gestell_schwarz", 12, "z", (e * .02, 0, z))
+        H.teil("hoftor_" + ("w" if e < 0 else "o"), q, at(x + e * (w / 2 - .13), y, 0), art="auto", grad=-e * 88, gruppe="tor_0", mitte=[x, y, 0], weit=9.0, zeit=2.6)
 
 
 def carport(H, x0, y0, w, d):

@@ -6,6 +6,8 @@ extends StadtZentrum
 @export var felder := Vector2i(1, 1) ## Größe des Grundstücks in Baufeldern (80 x 60 m)
 @export var start_bei := Vector3(0.0, -30.0, 0.0) ## Bauplan x, y und Drehung in Grad
 
+@export var nur_haus := false ## ohne Nachbarschaft, für schnelle Prüfbilder der Innenräume
+
 var wache: StadtWache
 
 
@@ -13,7 +15,8 @@ func _ready() -> void:
 	baumart = "ahorn"
 	base()
 	room_probes = false
-	_umgebung()
+	if not nur_haus:
+		_umgebung()
 	wache = StadtWache.new()
 	add_child(wache)
 	wache.aufstellen(self, bau)

@@ -9,7 +9,7 @@ const LICHT_AUSSEN := Color(1.0, 0.90, 0.76)
 
 var autos: Array[Node3D] = []
 var aussenlampen: Array[Light3D] = []
-var einsatz: WacheAuto ## Fahrzeug, dessen Blaulicht gerade läuft
+var einsatz: Node3D ## Fahrzeug, dessen Blaulicht gerade läuft
 var _tore: Array[Dictionary] = []
 var _uhren: Array[Dictionary] = []
 var _t := 0.0
@@ -108,7 +108,7 @@ func _sonde(r: Array) -> void:
 	p.interior = true
 	p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	p.ambient_color = Color(1.0, 0.97, 0.92)
-	p.ambient_color_energy = float(r[6])
+	p.ambient_color_energy = float(r[6]) * 1.7
 	p.max_distance = 40.0
 	p.blend_distance = 0.25
 	add_child(p)
@@ -130,7 +130,7 @@ func _fahrzeuge() -> void:
 		c.shape = s
 		c.transform = a.transform * Transform3D(Basis.IDENTITY, Vector3(0, h.y / 2.0, 0))
 		body.add_child(c)
-		if o.get("blaulicht", false) and a is WacheAuto:
+		if o.get("blaulicht", false) and a.has_method("blaulicht"):
 			einsatz = a
 
 

@@ -31,4 +31,9 @@ if __name__ == "__main__":
     for n, w in (("balken_pkw", 1.12), ("balken_bus", 1.45)):
         q, bl = balken_blaulicht(w)
         H.B.put(n, q), H.B.put(n + "_blitz", bl)
+    from loeschfahrzeuge import dlk, hlf
+    for n, f in (("hlf", hlf), ("hlf_offen", lambda: hlf(True)), ("dlk", dlk)):
+        q, bl = f()
+        H.B.put(n, q), H.B.put(n + "_blitz", bl)
+        print(n, q.tris() if callable(getattr(q, "tris", None)) else "")
     H.fertig(sys.argv[1], "blaufahrzeuge")

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prüfbilder einer Wache: godot -s tools/wachbild.gd -- <bau> <ordner> <breite> <punkt> …
-## Punkt: name:x:y:z:zielx:ziely:zielz[:öffnung] in Bauplan-Metern (y nach hinten). „auf“ als erster Punkt öffnet alle Drehtüren.
+## Punkt: name:x:y:z:zielx:ziely:zielz[:öffnung] in Bauplan-Metern (y nach hinten). „auf“ als erster Punkt öffnet alle Drehtüren, „leer“ lässt die Nachbarschaft weg.
 
 
 func _init() -> void:
@@ -13,6 +13,7 @@ func _go() -> void:
 	root.size = Vector2i(w, w * 9 / 16)
 	var t0 := Time.get_ticks_msec()
 	var s := (load("res://src/%s.tscn" % a[0]) as PackedScene).instantiate() as StadtWacheOrt
+	s.nur_haus = "leer" in a
 	root.add_child(s)
 	print("aufgebaut in ", Time.get_ticks_msec() - t0, " ms")
 	var cam := Camera3D.new()
@@ -25,6 +26,8 @@ func _go() -> void:
 	for i in 4:
 		await process_frame
 	for p in a.slice(3):
+		if p == "leer":
+			continue
 		if p == "auf":
 			for n: String in s.wache.teile:
 				if s.wache.teile[n].get_meta("teil").art == "dreh":
@@ -40,5 +43,5 @@ func _go() -> void:
 		for i in 7:
 			await process_frame
 		root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[1], q[0]])
-		print(q[0], " ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " Dreiecke")
-	quit()
+		print(q[0], " ", Time.get_ticks_msec() - t0, " ms ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " Dreiecke")
+	OS.kill(OS.get_process_id()) # quit() hängt unter lavapipe beim Abräumen der großen Szene minutenlang

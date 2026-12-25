@@ -25,7 +25,7 @@ var kran: BahnKran
 var punkte: Array[Dictionary] = [] ## Sitzplätze und Tastenfelder zum Anvisieren
 var gesperrt := {} ## Gleise, deren Signale das Stellwerk auf Halt gelegt hat
 var karte := 0 ## Gleis der gezogenen Fahrkarte
-var zeit := 0.0 ## Spielzeit in Sekunden seit Mitternacht
+var tageszeit := 0.0 ## Spielzeit in Sekunden seit Mitternacht
 var _gitter := {} ## Raster der festen Punkte
 var _tore := {}
 var _treppen: Array[Dictionary] = []
@@ -40,7 +40,7 @@ func _ready() -> void:
 	base()
 	room_probes = false
 	var t := Time.get_time_dict_from_system()
-	zeit = t.hour * 3600.0 + t.minute * 60.0 + t.second
+	tageszeit = t.hour * 3600.0 + t.minute * 60.0 + t.second
 	for n: String in ["bahnhof_haus", "bahnhof_gleise", "bahnhof_gelaende"]:
 		var b := BahnhofBau.new()
 		add_child(b)
@@ -153,8 +153,8 @@ func auge() -> Vector3:
 	return c.global_position if c else Vector3.ZERO
 
 
-func uhr() -> float:
-	return zeit
+func spielzeit() -> float:
+	return tageszeit
 
 
 static func zeit_text(s: float) -> String:
@@ -178,8 +178,8 @@ func _fuhrpark() -> void:
 		z.set_meta("ziele", q[6])
 		z.set_meta("nr", 0)
 		_ziel(z)
-		z.plan = (floorf(zeit / 60.0) + q[3]) * 60.0
-		z.warte = z.plan - zeit
+		z.plan = (floorf(tageszeit / 60.0) + q[3]) * 60.0
+		z.warte = z.plan - tageszeit
 		z.faellig = false
 		if z.haelt:
 			z.tueren(true)
@@ -233,11 +233,11 @@ func neue_fahrt(z: BahnZug) -> void:
 	z.set_meta("nr", int(z.get_meta("nr")) + 1)
 	_ziel(z)
 	z.faellig = z.haelt
-	z.plan = (ceilf((zeit + z.fern + 75.0) / 60.0) + 1.0) * 60.0
+	z.plan = (ceilf((tageszeit + z.fern + 75.0) / 60.0) + 1.0) * 60.0
 
 
 func standzeit(z: BahnZug) -> float:
-	return maxf(25.0, z.plan - zeit)
+	return maxf(25.0, z.plan - tageszeit)
 
 
 func zug_auf(g: int) -> BahnZug:
@@ -309,9 +309,9 @@ func _am_bahnhof() -> bool:
 
 
 func durchsage(t: String) -> void:
-	if zeit < _ansage:
+	if tageszeit < _ansage:
 		return
-	_ansage = zeit + 12.0
+	_ansage = tageszeit + 12.0
 	BahnKlang.play(spieler.eye, "ansage", -13.0, 60.0)
 	say(t, 8)
 
@@ -350,8 +350,8 @@ func uebergeben(z: BahnZug) -> void:
 		z.stand = BahnZug.Lage.FAEHRT
 	else:
 		z.stand = BahnZug.Lage.STEHT
-		z.plan = (ceilf(zeit / 60.0) + 1.0) * 60.0
-		z.warte = z.plan - zeit
+		z.plan = (ceilf(tageszeit / 60.0) + 1.0) * 60.0
+		z.warte = z.plan - tageszeit
 	z.faellig = z.haelt and z.s * z.richtung < -1.0
 
 
@@ -368,8 +368,8 @@ func _gefahr() -> void:
 		var q := t.affine_inverse() * p
 		var vorn := -q.z * r
 		if absf(q.x) < 1.75 and q.y < 1.5 and q.y > -1.0:
-			if vorn > 0.0 and vorn < 90.0 and zeit > float(z.get_meta("horn", 0.0)):
-				z.set_meta("horn", zeit + 6.0)
+			if vorn > 0.0 and vorn < 90.0 and tageszeit > float(z.get_meta("horn", 0.0)):
+				z.set_meta("horn", tageszeit + 6.0)
 				z.pfiff()
 			if vorn > -2.0 and vorn < 0.9 + absf(z.v) * 0.12:
 				var x := clampf(p.x, -72.0, 72.0)
@@ -509,7 +509,7 @@ func _uhren_finden() -> void:
 
 
 func _uhren_stellen() -> void:
-	var s := zeit
+	var s := tageszeit
 	for u: Array in _uhren:
 		var a := 0.0
 		match u[1]:
@@ -683,7 +683,7 @@ func _lose(m: Mesh, p: Vector3, kg: float) -> RigidBody3D:
 
 # --- Ablauf ---------------------------------------------------------------------------------------------------------------------------------------
 func _physics_process(dt: float) -> void:
-	zeit += dt
+	tageszeit += dt
 	_treppen_laufen(dt)
 	_tore_laufen(dt)
 	_gefahr()

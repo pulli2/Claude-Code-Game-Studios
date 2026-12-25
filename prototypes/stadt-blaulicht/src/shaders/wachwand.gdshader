@@ -10,6 +10,8 @@ uniform float tiefe = 0.2;
 uniform float rau = 0.6;
 uniform float metall = 0.0;
 uniform float schmutz = 1.0;
+uniform float fuge = 0.004; // halbe Fugenbreite in Metern
+uniform float fugenton = 0.28;
 uniform float geschoss = 100.0;
 instance uniform vec3 ursprung = vec3(0.0);
 varying vec3 world;
@@ -43,8 +45,8 @@ void fragment() {
 		c *= mix(0.94, 1.04, hash(cell + 1.3));
 		vec2 rand_ = (0.5 - abs(fract(p / platte) - 0.5)) * platte;
 		vec2 w = fwidth(p);
-		line = max(1.0 - smoothstep(0.004, 0.004 + w.x, rand_.x), 1.0 - smoothstep(0.004, 0.004 + w.y, rand_.y));
-		line *= clamp(0.010 / max(w.x, w.y), 0.12, 1.0);
+		line = max(1.0 - smoothstep(fuge, fuge + w.x, rand_.x), 1.0 - smoothstep(fuge, fuge + w.y, rand_.y));
+		line *= clamp(fuge * 2.5 / max(w.x, w.y), 0.12, 1.0);
 	}
 	float n = noise(p * 0.7) * 0.6 + noise(p * 3.1) * 0.4;
 	c *= mix(0.93, 1.03, n);
@@ -56,7 +58,7 @@ void fragment() {
 		c = mix(c, c * vec3(0.52, 0.49, 0.45), schmutz * clamp(low * (0.25 + 0.5 * n) + 0.5 * scuff + 0.10 * drip * n, 0.0, 0.7));
 		r += 0.15 * low * schmutz;
 	}
-	ALBEDO = c * mix(1.0, 0.28, line);
+	ALBEDO = c * mix(1.0, fugenton, line);
 	ROUGHNESS = clamp(r, 0.1, 1.0);
 	METALLIC = metall * (1.0 - line);
 	vec3 t = texture(t_nor, p / tile).rgb * 2.0 - 1.0; // Struktur ohne UV: Achsen aus der Wandrichtung

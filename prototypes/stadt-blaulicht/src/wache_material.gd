@@ -13,8 +13,9 @@ const T := {
 	"alu_hell": {"color": Color(0.62, 0.63, 0.64), "metal": 0.9, "rough": 0.38},
 	"attika_innen": {"color": Color(0.30, 0.30, 0.30), "rough": 0.9, "bump": "concrete_wall_008", "tile": 1.6, "bumpy": 0.4},
 	"dach_kies": {"tex": "gravel_stones", "tile": 1.6, "tint": Color(0.80, 0.79, 0.76)},
-	"sichtbeton_hell": {"tex": "concrete_wall_008", "tile": 2.6, "tint": Color(1.12, 1.11, 1.08)},
-	"kantstein_hell": {"tex": "concrete_wall_008", "tile": 1.2, "tint": Color(0.95, 0.94, 0.90)},
+	"sichtbeton_hell": {"tex": "concrete_wall_008", "tile": 2.6, "tint": Color(1.00, 1.04, 1.10)},
+	"kantstein_hell": {"tex": "concrete_wall_008", "tile": 1.2, "tint": Color(0.84, 0.87, 0.91)},
+	"stabmatte": {"shader": "stabmatte"},
 	"zaun_anthrazit": {"color": Color(0.040, 0.044, 0.048), "metal": 0.3, "rough": 0.5},
 	"farbe_weiss": {"aussen": "asphalt_02", "tint": Color(2.3, 2.3, 2.25), "tile": 3.0},
 	"farbe_rot": {"aussen": "asphalt_02", "tint": Color(1.5, 0.16, 0.12), "tile": 3.0},
@@ -44,14 +45,14 @@ const T := {
 	"akustikdecke": {"wand": Color(0.80, 0.80, 0.785), "platte": Vector2(0.6, 0.6), "bump": "concrete_floor_worn_001", "tile": 0.5, "tiefe": 0.25, "rau": 0.92, "schmutz": 0.0},
 	"wand_wache": {"wand": Color(0.74, 0.735, 0.71), "bump": "painted_plaster_wall", "tile": 1.6, "tiefe": 0.14, "rau": 0.72, "schmutz": 0.35},
 	"wand_wache_blau": {"wand": Color(0.17, 0.27, 0.36), "bump": "painted_plaster_wall", "tile": 1.6, "tiefe": 0.14, "rau": 0.70, "schmutz": 0.25},
-	"wand_zelle": {"wand": Color(0.60, 0.625, 0.60), "platte": Vector2(0.4, 0.2), "bump": "concrete_wall_008", "tile": 1.4, "tiefe": 0.22, "rau": 0.45, "schmutz": 0.7},
+	"wand_zelle": {"wand": Color(0.60, 0.625, 0.60), "platte": Vector2(0.4, 0.2), "fuge": 0.002, "fugenton": 0.62, "bump": "concrete_wall_008", "tile": 1.4, "tiefe": 0.22, "rau": 0.45, "schmutz": 0.7},
 	"wand_dunkelgrau": {"wand": Color(0.085, 0.09, 0.10), "bump": "painted_plaster_wall", "tile": 1.6, "tiefe": 0.12, "rau": 0.8, "schmutz": 0.2},
 	"wand_akustik": {"wand": Color(0.29, 0.315, 0.34), "platte": Vector2(1.15, 1.1), "bump": "rough_linen", "tile": 0.45, "tiefe": 0.45, "rau": 0.95, "schmutz": 0.1},
 	"fliesen_wc": {"tex": "long_white_tiles", "tile": 1.2, "tint": Color(0.88, 0.93, 0.95), "rough_mul": 0.6},
 	"boden_wc": {"tex": "interior_tiles", "tile": 1.4, "tint": Color(0.56, 0.60, 0.63)},
-	"boden_wache": {"tex": "terrazzo_tiles", "tile": 1.8, "tint": Color(0.70, 0.73, 0.76), "rough_mul": 0.62},
+	"boden_wache": {"stein": Color(0.50, 0.535, 0.56), "platte": Vector2(0.6, 0.6)},
 	"boden_halle": {"stein": Color(0.72, 0.74, 0.76), "platte": Vector2(1.2, 1.2)},
-	"boden_eiche": {"tex": "plank_flooring_04", "tile": 2.0, "tint": Color(1.0, 0.94, 0.84), "rough_mul": 0.8},
+	"boden_eiche": {"tex": "laminate_floor_03", "tile": 2.0, "tint": Color(1.02, 0.92, 0.78), "rough_mul": 0.8},
 	"epoxid_grau": {"tex": "concrete_floor_worn_001", "tile": 3.4, "tint": Color(0.66, 0.69, 0.72), "rough_mul": 0.55, "coat": 0.35},
 	"teppich_grau": {"tex": "poly_wool_herringbone", "tile": 0.5, "tint": Color(0.40, 0.43, 0.48)},
 	"teppich_nacht": {"tex": "poly_wool_herringbone", "tile": 0.5, "tint": Color(0.14, 0.17, 0.23)},
@@ -103,6 +104,50 @@ const T := {
 	"visier": {"scheibe": Color(0.55, 0.62, 0.66, 0.22)},
 	"folie_klar": {"scheibe": Color(0.75, 0.80, 0.82, 0.35)},
 	# Fahrzeuge
+	"feuerrot": {"color": Color(0.46, 0.008, 0.006), "rough": 0.24, "coat": 1.0},
+	"reflex_gelb": {"color": Color(0.80, 0.72, 0.02), "rough": 0.38},
+	"handlauf_gelb": {"color": Color(0.78, 0.50, 0.02), "rough": 0.42},
+	"warn_rotweiss": {"streifen": [Color(0.62, 0.012, 0.010), Color(0.86, 0.78, 0.05), 0.42]},
+	"kabine_innen": {"color": Color(0.16, 0.165, 0.175), "rough": 0.7},
+	"chrom": {"color": Color(0.82, 0.83, 0.84), "metal": 1.0, "rough": 0.08},
+	"messing": {"color": Color(0.72, 0.50, 0.20), "metal": 1.0, "rough": 0.22},
+	"kupfer": {"color": Color(0.70, 0.36, 0.22), "metal": 1.0, "rough": 0.26},
+	"platte_rot": {"color": Color(0.33, 0.016, 0.014), "metal": 0.35, "rough": 0.36, "bump": "painted_plaster_wall", "tile": 1.4, "bumpy": 0.06},
+	"schild_rot": {"color": Color(0.42, 0.014, 0.012), "rough": 0.40},
+	"leitlinie_rot": {"color": Color(0.46, 0.03, 0.024), "rough": 0.42},
+	"leitlinie_gelb": {"color": Color(0.74, 0.50, 0.03), "rough": 0.5},
+	"laminat_hell": {"tex": "laminate_floor_03", "tile": 2.0, "tint": Color(1.0, 0.95, 0.88), "rough_mul": 0.8},
+	"teppich_rot": {"tex": "poly_wool_herringbone", "tile": 0.5, "tint": Color(0.42, 0.07, 0.055)},
+	"stoff_rot": {"tex": "rough_linen", "tile": 0.12, "tint": Color(0.50, 0.03, 0.03)},
+	"container_rot": {"color": Color(0.30, 0.045, 0.030), "rough": 0.6, "bump": "painted_plaster_wall", "tile": 1.2, "bumpy": 0.3},
+	"container_sand": {"color": Color(0.46, 0.38, 0.26), "rough": 0.6, "bump": "painted_plaster_wall", "tile": 1.2, "bumpy": 0.3},
+	"riffelblech": {"tex": "metal_plate", "tile": 0.8, "tint": Color(1.25, 1.27, 1.30), "metal": 0.8},
+	"felge_silber": {"color": Color(0.66, 0.67, 0.68), "metal": 0.75, "rough": 0.36},
+	"gummi": {"color": Color(0.020, 0.020, 0.021), "rough": 0.82},
+	"leucht_scheinwerfer": {"glow": Color(1.0, 0.97, 0.90), "energy": 0.7},
+	"leuchte_aus": {"color": Color(0.72, 0.74, 0.75), "rough": 0.12, "metal": 0.4},
+	"blinker_orange": {"glow": Color(1.0, 0.30, 0.01), "energy": 0.35},
+	"ruecklicht_rot": {"glow": Color(0.75, 0.01, 0.008), "energy": 0.40},
+	"schirm_dunkel": {"color": Color(0.010, 0.013, 0.018), "rough": 0.10},
+	"schlauch_weiss": {"tex": "rough_linen", "tile": 0.10, "tint": Color(0.88, 0.86, 0.78)},
+	"schlauch_rot": {"tex": "rough_linen", "tile": 0.10, "tint": Color(0.62, 0.07, 0.05)},
+	"helm_leucht": {"color": Color(0.80, 0.78, 0.10), "rough": 0.25, "coat": 0.6},
+	"helm_rot": {"color": Color(0.55, 0.015, 0.012), "rough": 0.25, "coat": 0.6},
+	"visier_gold": {"scheibe": Color(0.75, 0.55, 0.20, 0.45)},
+	"kegel_orange": {"color": Color(0.85, 0.16, 0.015), "rough": 0.5},
+	"kiste_rot": {"color": Color(0.46, 0.030, 0.022), "rough": 0.5, "bump": "fabric_leather_01", "tile": 0.2, "bumpy": 0.10},
+	"kiste_grau": {"color": Color(0.27, 0.285, 0.30), "rough": 0.5, "bump": "fabric_leather_01", "tile": 0.2, "bumpy": 0.10},
+	"kiste_blau": {"color": Color(0.030, 0.12, 0.30), "rough": 0.5, "bump": "fabric_leather_01", "tile": 0.2, "bumpy": 0.10},
+	# Feuerwache
+	"klinker_wache": {"tex": "scan_ziegel_rot", "tile": 2.0, "tint": Color(0.80, 0.70, 0.66)},
+	"tor_rot": {"color": Color(0.42, 0.012, 0.010), "rough": 0.34, "coat": 0.4},
+	"wand_halle": {"wand": Color(0.70, 0.70, 0.68), "platte": Vector2(1.2, 0.6), "bump": "concrete_wall_008", "tile": 1.8, "tiefe": 0.20, "rau": 0.6, "schmutz": 0.7},
+	"wand_rot": {"wand": Color(0.36, 0.030, 0.024), "bump": "painted_plaster_wall", "tile": 1.6, "tiefe": 0.14, "rau": 0.6, "schmutz": 0.25},
+	"wand_warm": {"wand": Color(0.72, 0.665, 0.57), "bump": "painted_plaster_wall", "tile": 1.6, "tiefe": 0.14, "rau": 0.72, "schmutz": 0.3},
+	"hallenboden": {"tex": "concrete_floor_worn_001", "tile": 4.0, "tint": Color(0.60, 0.62, 0.64), "rough_mul": 0.42, "coat": 0.5},
+	"sitz_rot": {"color": Color(0.36, 0.020, 0.016), "rough": 0.45, "bump": "fabric_leather_01", "tile": 0.18, "bumpy": 0.15},
+	"jacke_sand": {"tex": "rough_linen", "tile": 0.16, "tint": Color(0.58, 0.44, 0.24)},
+	"reflex_silber": {"color": Color(0.70, 0.71, 0.72), "metal": 0.4, "rough": 0.35},
 	"blaulicht_glas": {"glas": Color(0.006, 0.035, 0.42, 0.90)},
 	"blitz_blau": {"glow": Color(0.05, 0.20, 1.0), "energy": 14.0},
 }
@@ -149,6 +194,11 @@ static func _tafel(n: String) -> Material:
 
 
 static func _make(n: String, c: Dictionary) -> Material:
+	if c.has("shader"):
+		var z := ShaderMaterial.new()
+		z.resource_name = n
+		z.shader = load("res://src/shaders/%s.gdshader" % c.shader)
+		return z
 	if c.has("wand"):
 		var g := ShaderMaterial.new()
 		g.resource_name = n
@@ -156,12 +206,31 @@ static func _make(n: String, c: Dictionary) -> Material:
 		g.set_shader_parameter("t_nor", StadtMaterials.tex(c.bump, "nor"))
 		g.set_shader_parameter("t_arm", StadtMaterials.tex(c.bump, "arm"))
 		g.set_shader_parameter("farbe", c.wand)
-		for k: String in ["platte", "tile", "tiefe", "rau", "metall", "schmutz"]:
+		for k: String in ["platte", "tile", "tiefe", "rau", "metall", "schmutz", "fuge", "fugenton"]:
 			if c.has(k):
 				g.set_shader_parameter(k, c[k])
 		return g
+	if c.has("streifen"):
+		return _streifen(n, c.streifen)
 	var m := BahnMaterial._make(n, c)
 	m.resource_name = n
+	return m
+
+
+## Warnschraffur aus zwei Farben, Kachelgröße in Metern.
+static func _streifen(n: String, c: Array) -> Material:
+	var bild := Image.create(128, 128, false, Image.FORMAT_RGB8)
+	for y in 128:
+		for x in 128:
+			var k := fposmod((x + y) / 128.0, 1.0)
+			bild.set_pixel(x, y, ((c[0] if k < 0.5 else c[1]) as Color).linear_to_srgb())
+	bild.generate_mipmaps()
+	var m := StandardMaterial3D.new()
+	m.resource_name = n
+	m.albedo_texture = ImageTexture.create_from_image(bild)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.uv1_scale = Vector3.ONE / float(c[2])
+	m.roughness = 0.35
 	return m
 
 

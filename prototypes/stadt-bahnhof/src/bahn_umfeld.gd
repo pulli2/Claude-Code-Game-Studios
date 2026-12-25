@@ -307,7 +307,7 @@ func _haeuser() -> void:
 			ort.add_child(o)
 	var bloecke := {} ## Blockmitte -> [Netz, Lage] der schlichten Baukörper
 	for n: String in names:
-		var schlicht := ort._mass(n, info[n].W, info[n].top)
+		var schlicht: Array = ort._mass(n, info[n].W, info[n].top)
 		var k := BoxMesh.new()
 		k.size = Vector3(info[n].W, float(info[n].top) + 1.0, 11.5)
 		for q: Array in real[n]:
