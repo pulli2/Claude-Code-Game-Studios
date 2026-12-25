@@ -45,7 +45,7 @@ void fragment() {
 	vec3 arm = mix(lage(a_arm, w / a_mass, k), lage(b_arm, w / b_mass, k), m).rgb;
 	ROUGHNESS = clamp(arm.g, 0.6, 1.0);
 	AO = arm.r;
-	SPECULAR = 0.25;
+	SPECULAR = 0.12;
 	if (schnee_ab < 10000.0) {
 		float unruhe = texture(flecken, w * 0.0031).r + (texture(flecken, w * 0.013).r - 0.5) * 0.5;
 		float fels = smoothstep(schnee_ab - 330.0, schnee_ab - 60.0, hoch + (unruhe - 0.5) * 260.0);

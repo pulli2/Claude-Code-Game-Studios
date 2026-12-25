@@ -30,6 +30,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/himmel_kappen.py` | begrenzt die Sonnenscheibe im Himmelsbild |
 | `tools/bilder_kita.py` | Straßenteppich und Bilderbücher |
 | `tools/bilder_schule.py`, `tools/klang.py` | Landkarte, Globus, Tafelbilder, Kinderbilder; Klang der Schulglocke |
+| `blender/strandbar.py`, `blender/strandmoebel.py`, `tools/strandleute.py` | Strandbar, Rettungsturm, Liegen, Schirme und Badegäste; aufgestellt von `src/kueste.gd` und `src/strandleute.gd`, Stadtrand in `src/stadtrand.gd` |
 | `tools/pflanzen_strand.py`, `tools/felsen.py` | Palmen, Dünengras, Agaven und Felsen für Strand bis Wald, Liste in `docs/pflanzen.md` |
 | `tools/pflanzen.py`, `src/pflanzen.gd` | Bäume, Sträucher, Hecken: Netze und Texturen erzeugen (numpy, scipy, Pillow), laden, Detailstufen |
 | `src/haeuser.gd` | stellt Häuser auf, richtet sie ein, entfernte Straßenstücke und Skyline |

@@ -575,6 +575,7 @@ func _strandleben() -> void:
 	if not "leute" in StadtPlatz.ohne:
 		leute = StadtStrandleute.new(p.leute)
 		o.add_child(leute)
+		p.zeit.lampen_geschaltet.connect(leute.feierabend)
 	for q: Array in [[14.0, "emaille_mint", "lack_creme"], [170.0, "lack_ocker", "lack_petrol"], [-200.0, "lack_rosa", "lack_petrol"], [-360.0, "lack_gelb", "lack_petrol"], [370.0, "lack_taube", "lack_rosa"]]:
 		var x := ufer(q[0]) + 17.0
 		var t := _stelle("rettungsturm", {"anstrich": q[1], "dach": q[2]}, Transform3D(Basis(Vector3.UP, -PI / 2.0), v(x, q[0], land(x, q[0]))), 700.0)
@@ -639,7 +640,7 @@ func _badende(leute: StadtStrandleute) -> void:
 		var y := -150.0 + i * 6.0
 		saum.append(v(ufer(y) + 3.4, y, land(ufer(y) + 3.4, y)))
 	for q: Array in [["sf_marine", 0.40, 0.5], ["sm_blau", 0.403, -0.3], ["sf_alt", 0.55, -0.5], ["sm_alt", 0.553, 0.4], ["sf_koralle", 0.66, 0.6], ["sm_gelb", 0.30, -0.6], ["sf_gruen", 0.80, 0.2]]:
-		p.leute.geht(q[0], saum, q[1], false, q[2])
+		leute.spaziert(p.leute.geht(q[0], saum, q[1], false, q[2]).node)
 
 
 static func _an_bar(x: float, y: float, rand: float) -> bool:
@@ -672,6 +673,16 @@ func _strandbar(leute: StadtStrandleute) -> void:
 	var rampe := BoxShape3D.new()
 	rampe.size = Vector3(2.0, 0.06, 2.95)
 	o._static(rampe, lage * Vector3(0, -0.285, 4.72), lage.basis * Basis(Vector3.RIGHT, atan2(0.52, 2.75)))
+	# Korblampen über der Theke und Lichterketten über dem Deck
+	for q: Array in [[-1.6, -0.75, 1.92, 2.2, 5.0], [1.6, -0.75, 1.92, 2.2, 5.0], [-4.3, -1.6, 2.3, 1.5, 4.5], [4.3, -1.6, 2.3, 1.5, 4.5], [0.0, -2.9, 2.9, 1.5, 5.0]]:
+		var l := OmniLight3D.new()
+		l.position = lage * Vector3(q[0], q[2], -q[1])
+		l.light_color = Color(1.0, 0.74, 0.44)
+		l.omni_range = q[4]
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 90.0
+		o.add_child(l)
+		p.zeit.lampe(l, q[3])
 	if leute == null or "bargaeste" in StadtPlatz.ohne:
 		return
 	var grad := rad_to_deg(lage.basis.get_euler().y)

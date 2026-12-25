@@ -170,3 +170,6 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 142 | Straßen am Stadtrand: Risse wiederholten sich wie Plattenfugen, Schotterrand lag als glatter Streifen daneben | gleiche Fahrbahn wie im Zentrum mit Rollspuren und Mittellinie, Schotterrand franst in die Wiese aus (`src/shaders/bankett.gdshader`) |
 | 143 | Bäume am Stadtrand wuchsen ineinander, leere Grundstücke kahl | Mindestabstand 5 m, leere Grundstücke mit Obstbäumen, Sträucher hinter den Gartenmauern |
 | 144 | Laufweg Allee, Promenade, Sand, Liegen, Deck der Strandbar bis zur Theke | kein Hindernis, 0 Löcher im Boden |
+| 145 | Seitenstraßen im Zentrum mit anderem Asphalt als Allee und Uferstraße, Kante sichtbar | gleiche Fahrbahn überall, ab 330 m vom Platz trocken; Naht an der Uferstraße weg |
+| 146 | Abends war die Strandbar dunkel, Badegäste lagen nachts auf den Liegen | fünf Leuchten an Theke und Deck, Strandgäste gehen mit dem Einschalten der Straßenlampen (`StadtStrandleute.feierabend`), Bargäste bleiben |
+| 147 | Laufweg mit Wasser, Rettungsturm und Bar 0 Fehler; `pruefung.gd` Zentrum 0 unerreichbare Räume; `passantentest.gd` 49 Personen, 0 Befunde | in Ordnung. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/strand_*.jpg` |

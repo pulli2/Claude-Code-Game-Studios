@@ -33,6 +33,7 @@ const BODEN := 0.24 ## Fußboden über dem Rasen der Gärten
 const STRASSE := -0.15
 
 static var _stoff: ShaderMaterial
+static var _belag: ShaderMaterial
 
 var o: StadtZentrum
 var rng := RandomNumberGenerator.new()
@@ -112,7 +113,7 @@ func baue(fake: Dictionary) -> void:
 		match felder[k][1]:
 			GARTEN:
 				_garten(c, fake)
-				_strassen(c)
+				strassen(c)
 			EINZELN:
 				# nach außen hin immer seltener
 				if rng.randf() < 0.80 * smoothstep(ENDE[2] + 40.0, ENDE[1] - 60.0, c.distance_to(MITTE)):
@@ -238,8 +239,8 @@ func _hausgarten(c: Vector2, x: float, w: float) -> void:
 
 
 # --- Straßen ------------------------------------------------------------------------------------------
-## Straßen an allen vier Seiten eines Gartenfeldes; doppelte Kanten zählen einmal.
-func _strassen(c: Vector2) -> void:
+## Straßen an allen vier Seiten eines Feldes; doppelte Kanten zählen einmal.
+func strassen(c: Vector2) -> void:
 	for d: float in [-30.0, 30.0]:
 		_kante("laengs", c.x, c.y + d)
 	for d: float in [-40.0, 40.0]:
@@ -254,6 +255,13 @@ func _kante(name: String, x: float, y: float) -> void:
 	if _kanten.has(k):
 		return
 	_kanten[k] = true
+	if name == "laengs" and absf(y + 22.0) < 2.0: # die Allee ist breiter und gehört zu den Feldern auf beiden Seiten
+		_kanten["laengs|%d,-21" % roundi(x)] = true
+		_kanten["laengs|%d,-23" % roundi(x)] = true
+		if absf(x) < 110.0: # im Zentrum baut sie src/platz.gd
+			return
+		name = "allee"
+		y = -22.0
 	_teil(name, Transform3D(Basis.IDENTITY, StadtKueste.v(x, y, 0)))
 
 
@@ -286,6 +294,8 @@ func _stelle_teile() -> void:
 		"weg": [[-1.6, -7.6, -0.5, 1.6, 8.0, -0.12, "kies"]],
 		"mauer": [[-1.4, -0.10, -0.2, 1.4, 0.10, 0.92, "stuck"], [-1.4, -0.15, 0.92, 1.4, 0.15, 0.99, "stein_hell"]],
 		"laengs": [[-40, -6.6, -0.6, 40, 6.6, STRASSE - 0.018, "bankett"]],
+		"allee": [[-40, -7.6, -0.6, 40, 7.6, STRASSE - 0.018, "bankett"]],
+		"stich": [],
 		"quer": [[-5.6, -25, -0.6, 5.6, 25, STRASSE - 0.022, "bankett"]],
 	}
 	var into_was := o.into
@@ -295,13 +305,17 @@ func _stelle_teile() -> void:
 		for q: Array in formen[name]:
 			o.box(q[0], q[1], q[2], q[3], q[4], q[5], "kies" if q[6] == "bankett" else q[6], false)
 			if q[6] == "bankett":
-				(o.into.get_child(-1) as MeshInstance3D).material_override = _bankett(q[4] if name == "laengs" else q[3], name == "laengs")
+				(o.into.get_child(-1) as MeshInstance3D).material_override = _bankett(q[3] if name == "quer" else q[4], name != "quer")
 		for m: MeshInstance3D in o.into.get_children():
 			m.mesh.surface_set_material(0, _wiese() if name == "rasen" else m.material_override)
 			netze.append(m.mesh)
 		o.into.free()
 		if name == "laengs":
 			netze.append_array(_strassennetze(40.0, 5.0, STRASSE, true, 33.0))
+		elif name == "allee":
+			netze.append_array(_strassennetze(40.0, 6.0, STRASSE + 0.004, true, 33.0))
+		elif name == "stich": # von der Querstraße zur Uferstraße
+			netze.append_array(_strassennetze(13.25, 5.0, StadtKueste.FAHRBAHN - 0.001, true, 9.0))
 		elif name == "quer":
 			netze.append_array(_strassennetze(25.0, 4.0, STRASSE - 0.004, false, 18.0))
 		for k: String in _teile:
@@ -312,6 +326,23 @@ func _stelle_teile() -> void:
 					o.get_child(-1).visibility_range_end = 700.0
 					o.get_child(-2).visibility_range_end = 700.0
 	o.into = into_was
+
+
+## Gemeinsamer Asphalt aller Nebenstraßen, rund um den Platz so feucht wie Allee und Uferstraße, nach außen trocken.
+static func belag() -> ShaderMaterial:
+	if _belag == null:
+		_belag = (StadtStrassenMaterial.get_mat("fahrbahn") as ShaderMaterial).duplicate() as ShaderMaterial
+		_belag.set_shader_parameter("naesse", StadtPlatz.NAESSE + 0.17)
+		_belag.set_shader_parameter("trocken", Vector3(0.0, 0.0, 330.0))
+	return _belag
+
+
+## Seitenstraßen der Strandzeile zwischen Querstraße und Uferstraße.
+func stiche() -> void:
+	for j in range(-24, 25):
+		var y := 39.0 + j * 60.0 if j >= 0 else -23.0 + j * 60.0
+		if y > StadtKueste.SUED + 5.0 and y < StadtKueste.NORD - 5.0:
+			_kante("stich", -162.25, y)
 
 
 ## Fahrbahn mit Rollspuren und staubigen Rändern und dazu die gestrichelte Mittellinie, die vor Kreuzungen endet.
@@ -337,7 +368,7 @@ static func _strassennetze(lang: float, halb: float, hoehe: float, laengs: bool,
 			for k: int in ([a, a + breite + 1, a + 1, a + 1, a + breite + 1, a + breite + 2]):
 				st.add_index(k)
 	var decke := st.commit()
-	decke.surface_set_material(0, StadtStrassenMaterial.get_mat("fahrbahn"))
+	decke.surface_set_material(0, belag())
 	st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)

@@ -66,7 +66,7 @@ func _far_towers(src: Node3D) -> void:
 func _ground_plan() -> void:
 	# Platz, Gehwege und Allee baut src/platz.gd
 	# Die Fahrbahn liegt unter den dichten Feldern (_blocks), am Rand baut src/stadtrand.gd die Straßen, das Land src/kueste.gd
-	box(-188, StadtKueste.SUED, -1.0, -141, StadtKueste.NORD, -0.15, "asphalt")
+	box(-188, StadtKueste.SUED, -1.0, -141, StadtKueste.NORD, -0.19, "asphalt")
 	var s := BoxShape3D.new()
 	s.size = Vector3(2400, 2.0, 6800)
 	_static(s, v(1059, 0, -1.15))
@@ -104,6 +104,7 @@ func _blocks() -> void:
 			var c := Vector2(x0, y0 + 0.0)
 			var typ := StadtRand.art(c)
 			if typ == StadtRand.DICHT or (typ == StadtRand.FREI and c.distance_to(StadtRand.MITTE) < 620.0):
+				rand.strassen(c)
 				plates[3].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 			else:
 				rand.merke(c, typ)
@@ -148,6 +149,7 @@ func _blocks() -> void:
 		if not fake.has(key):
 			fake[key] = []
 		fake[key].append(f), rng)
+	rand.stiche()
 	rand.baue(fake)
 	for n: String in names:
 		if not real[n].is_empty():
@@ -172,7 +174,7 @@ func _blocks() -> void:
 	box(-36, -25, -0.4, 36, 25, -0.06, "gehweg", false)
 	box(-34, -23, -0.3, 34, 23, 0.02, "rasen", false)
 	box(-32, -7, -0.3, 32, 7, -0.02, "rasen", false)
-	box(-41, -35, -1.0, 41, 35, -0.15, "asphalt", false)
+	box(-41, -35, -1.0, 41, 35, -0.19, "asphalt", false)
 	for i in 4:
 		var m := into.get_child(i) as MeshInstance3D
 		m.mesh.surface_set_material(0, m.material_override)

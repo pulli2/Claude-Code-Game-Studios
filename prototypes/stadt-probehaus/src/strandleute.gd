@@ -15,6 +15,7 @@ var _alle: Array[Array] = [] ## [Figur, Spieler]
 var _bahnen: Array[Dictionary] = []
 var _runde: Array[Dictionary] = []
 var _ball: Node3D
+var _spaziergaenger: Array[Node3D] = []
 var _t := 0.0
 var _von := 0
 var _nach := 1
@@ -27,6 +28,24 @@ func _init(passanten: StadtPassanten) -> void:
 	p = passanten
 	name = "Strandleute"
 	rng.seed = 77
+
+
+## Spaziergänger am Wasser gehören zu StadtPassanten, verlassen den Strand aber mit den anderen.
+func spaziert(s: Node3D) -> void:
+	_spaziergaenger.append(s)
+
+
+## Wenn die Straßenlampen angehen, ist der Strand leer; morgens kommen die Gäste zurück. Nur die Bar bleibt besucht.
+func feierabend(lampen: bool) -> void:
+	set_process(not lampen)
+	if _ball:
+		_ball.visible = not lampen
+	var gaeste: Array[Node3D] = _spaziergaenger.duplicate()
+	for q in _alle:
+		gaeste.append(q[0])
+	for s in gaeste:
+		s.visible = not lampen
+		s.process_mode = Node.PROCESS_MODE_DISABLED if lampen else Node.PROCESS_MODE_INHERIT # nimmt auch die Körper aus der Physik
 
 
 func _gast(clip: String, art := "") -> Node3D:
