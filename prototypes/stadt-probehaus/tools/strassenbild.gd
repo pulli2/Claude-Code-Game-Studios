@@ -58,7 +58,10 @@ func _go() -> void:
 				ziel.y += p.y
 		cam.look_at_from_position(p, ziel)
 		root.size = Vector2i(160, 90)
-		for i in 45: await process_frame # Belichtung einpendeln
+		var belichtung: CameraAttributesPractical = cam.attributes
+		belichtung.auto_exposure_speed = 0.4 # langsame Bilder (Softwaregrafik) lassen die Belichtung sonst aufschaukeln
+		for i in 30: await process_frame
+		belichtung.auto_exposure_speed = 0.001
 		for w: Dictionary in s.verkehr.wagen: # kein Auto mitten in der Kamera
 			w.node.visible = w.node.global_position.distance_to(p) > 7.0
 		root.size = Vector2i(breite, breite * 9 / 16)

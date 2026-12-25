@@ -32,7 +32,9 @@ func _ready() -> void:
 	_licht_unten()
 	start(406.4, 214.0, 0.2, 200.0)
 	player.eye.far = 6000.0
-	(player.eye.attributes as CameraAttributesPractical).auto_exposure_scale = 0.46
+	var belichtung := player.eye.attributes as CameraAttributesPractical
+	belichtung.auto_exposure_scale = 0.41
+	belichtung.auto_exposure_min_sensitivity = 130.0 # untere Grenze der gemessenen Helligkeit: sonst überstrahlt die offene Landschaft
 	_gras()
 	verkehr = StadtStrassenVerkehr.new(plan.wege, player)
 	add_child(verkehr)
