@@ -197,6 +197,8 @@ def zimmerflaeche(H, x0, y0, x1, y1, h, bo, de="akustikdecke", licht=(), sockel=
     b.flat([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], bo, n=(0, 0, 1))
     if de:
         b.flat([(x0, y0, z + h), (x1, y0, z + h), (x1, y1, z + h), (x0, y1, z + h)], de, n=(0, 0, -1))
+    if de:                                                       # Raumsonde: x0, y0, z0, x1, y1, z1, Helligkeit
+        H.extra.setdefault("raeume", []).append([round(float(v), 2) for v in (x0, y0, z + .02, x1, y1, z + h - .02, min(.55, .16 + .22 * e * bool(licht)))])
     for l in licht:
         ledfeld(H, l[0], l[1], z + h, *(l[2:4] if len(l) > 3 else (e, r)))
     if not sockel:
@@ -459,7 +461,8 @@ def tafelbild(H, T, w, h, bild, rahmen="alu_hell", ablage=True):
 def wanduhr(H, x, y, z, rz, r=.17):
     q = zifferblatt(r)
     H.z("uhren").add(q, at(x, y, z, rz))
-    zeiger(H, f"uhr{len(H.teile)}", at(x, y, z, rz), r)
+    H.uhren = getattr(H, "uhren", 0) + 1
+    zeiger(H, f"w{H.uhren}", at(x, y, z, rz), r)
 
 
 def feuerloescher_wand(H, T):
@@ -608,6 +611,23 @@ def bordstein(H, p0, p1, z=0.0, h=.12, w=.14):
     L = np.linalg.norm(p1 - p0)
     rz = math.atan2(*(p1 - p0)[::-1])
     H.z("bau_bord").add(Netz().rbox((L / 2, 0, z + h / 2 - .10), (L, w, h + .20), "kantstein_hell", .015, 2), at(*p0, 0, rz))
+
+
+def rand(H, a, b, absenkung=(), t=.15):
+    """Bordstein um das ganze Grundstück (Halbmaße a, b) zur 15 cm tieferen Straße. absenkung: Einfahrten an der Front [(x0, x1)]."""
+    q = H.z("bau_bord")
+    for x0, y0, x1, y1 in ((-a, b - .16, a, b), (-a, -b, -a + .16, b), (a - .16, -b, a, b)):
+        q.rbox(((x0 + x1) / 2, (y0 + y1) / 2, -.17), (x1 - x0, y1 - y0, .35), "kantstein_hell", .012, 1)
+    k = -a
+    for u, v in list(absenkung) + [(a, a)]:
+        if u - k > .1:
+            q.rbox(((k + u) / 2, -b + .08, -.17), (u - k, .16, .35), "kantstein_hell", .012, 1)
+        if v > u:
+            q.flat([(u, -b - .55, -t + .004), (v, -b - .55, -t + .004), (v, -b, .001), (u, -b, .001)], "kantstein_hell", n=(0, 0, 1))
+            for x in (u, v):
+                q.flat([(x, -b - .55, -t), (x, -b, -t), (x, -b, .001)], "kantstein_hell", n=(-1 if x == u else 1, 0, 0))
+            merke(H, "rampen", p=((u + v) / 2, -b - .55, -t), q=((u + v) / 2, -b, 0), b=v - u)
+        k = v
 
 
 def streifen(H, x0, y0, x1, y1, z=.012, mat="farbe_weiss"):

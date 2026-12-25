@@ -800,10 +800,12 @@ def schluesselkasten(H, T):
 def aussen(H):
     b = H.z("bau_boden")
     F = lambda x0, y0, x1, y1, m, z=0.0: flaeche(H, x0, y0, x1, y1, z, m)
-    F(-25.2, -25, 36, YS, "platz_stein"), F(-36, -25, -25.2, 25, "hof_asphalt"), F(-25.2, YN, 25.2, 25, "hof_asphalt")
-    F(25.2, YS, 36, -4, "rasen_flaeche"), F(25.2, -4, 36, 25, "hof_asphalt")
+    F(-25.2, -25, 36, YS, "platz_stein"), F(-34.2, -25, -25.2, 23.2, "hof_asphalt"), F(-25.2, YN, 25.2, 23.2, "hof_asphalt")
+    F(25.2, YS, 34, -4, "rasen_flaeche"), F(25.2, -4, 34.2, 23.2, "hof_asphalt")
+    F(-36, 23.2, 36, 25, "platz_stein"), F(-36, -25, -34.2, 23.2, "platz_stein"), F(34, YS, 36, 23.2, "platz_stein")
+    rand(H, 36, 25, [(-34.0, -25.4)])
     H.wand(-36, -25, -.5, 36, 25, 0)
-    merke(H, "rasen", r=[25.4, YS + .1, 35.8, -4.2])
+    merke(H, "rasen", r=[25.4, YS + .1, 33.8, -4.2])
     # Vorplatz
     for a, c in ((-24, -15.2), (-13.6, -8.4), (10.4, 15.6), (17.2, 24)):
         beet_modern(H, a, -21.2, c, -19.6, art=("lorbeer", "buchskugel"), s=.8, seed=int(a + 40))
@@ -817,24 +819,24 @@ def aussen(H):
     for x in (-23.5, 11.3, 24.4):
         mastleuchte(H, x, -24.2, math.pi, 5.0)
     schild_besucher(H, -9.0, -24.3)
-    fahrzeug(H, "polizei", -29.4, -20.6, 0)
+    fahrzeug(H, "polizei", -29.4, -17.4, 0, blaulicht=True)
     # Einfahrt mit Schiebetor
-    streifen(H, -35.6, -24.9, -25.5, -24.5)
-    text(H.z("bau_mark"), "NUR EINSATZFAHRZEUGE", FETT, .62, "farbe_weiss", at(-30.6, -23.7, .012, 0, -HALF), 0, space=.04)
-    schiebetor(H, -30.6, -12.0, 10.2)
+    streifen(H, -34.0, -23.4, -25.5, -23.1)
+    text(H.z("bau_mark"), "NUR EINSATZFAHRZEUGE", FETT, .62, "farbe_weiss", at(-29.7, -22.2, .012, 0, -HALF), 0, space=.04)
+    schiebetor(H, -29.7, -12.0, 8.6)
     # Zaun um den Hof
-    pfostenzaun(H, (-35.8, -12), (-35.8, 24.8)), pfostenzaun(H, (-35.8, 24.8), (35.8, 24.8)), pfostenzaun(H, (35.8, 24.8), (35.8, -4)), pfostenzaun(H, (35.8, -4), (25.3, -4))
+    pfostenzaun(H, (-34, -12), (-34, 23)), pfostenzaun(H, (-34, 23), (34, 23)), pfostenzaun(H, (34, 23), (34, -4)), pfostenzaun(H, (34, -4), (25.3, -4))
     # Stellplätze und Carport an der Nordseite
-    stellplaetze(H, -22.2, 18.6, 8, zeichen="POLIZEI" if False else None)
-    carport(H, -22.2, 18.0, 5 * 2.6, 6.4)
+    stellplaetze(H, -22.2, 17.2, 8, zeichen="POLIZEI" if False else None)
+    carport(H, -22.2, 16.6, 5 * 2.6, 6.4)
     for i, x in enumerate((0, 1, 3, 4)):
-        fahrzeug(H, "polizei", -22.2 + (x + .5) * 2.6, 21.3, 0 if i != 2 else 180, nr=11 + i * 3)
-    stellplaetze(H, 4.0, 18.6, 9)
+        fahrzeug(H, "polizei", -22.2 + (x + .5) * 2.6, 20.0, 0 if i != 2 else 180, nr=11 + i * 3)
+    stellplaetze(H, 4.0, 17.2, 9)
     for i, (k, c) in enumerate(((0, "zivil_grau"), (2, "zivil_schwarz"), (5, "zivil_blau"), (8, "zivil_weiss"))):
-        fahrzeug(H, c, 4.0 + (k + .5) * 2.6, 21.3, 180 if i % 2 else 0)
+        fahrzeug(H, c, 4.0 + (k + .5) * 2.6, 20.0, 180 if i % 2 else 0)
     fahrzeug(H, "polizei_bus", -17.2, 3.2, 90, nr=41)
     fahrzeug(H, "polizei", -6.4, 2.6, 90, nr=17)
-    for x, y, r in ((-24.3, 14, HALF), (0, 17.4, math.pi), (28.8, 24.2, 0), (33.0, 2.0, -HALF)):
+    for x, y, r in ((-24.3, 14, HALF), (0, 17.4, math.pi), (28.8, 22.4, 0), (33.2, 2.0, -HALF)):
         mastleuchte(H, x, y, r, 6.5)
     # Containerplatz und Technik
     b2 = H.z("bau_hof")
@@ -846,7 +848,6 @@ def aussen(H):
     lampe_aussenwand(H, at(-11.71, YN, 2.65, math.pi))
     for x, y, r in ((-24.9, YN, math.pi), (24.6, YN, math.pi), (-XA, -16.5, -HALF), (XA, -16.5, HALF), (-10.2, YS, 0), (10.0, YS, 0)):
         kamera(H, at(x, y, 3.65, r))
-    H.wand(-36.1, -25, 0, -36, 25, 3), H.wand(35.95, -4, 0, 36.05, 25, 3)
     pflanze(H, "ahorn_strasse_a", 30.5, -13.0, 0, 1.0), pflanze(H, "linde_strasse_a", 32.6, -7.4, 0, .9)
     for i in range(5):
         pflanze(H, ("hartriegel", "hasel")[i % 2], 27.0 + i * 1.9, -5.0 - (i % 2) * .5, 0, .8)
