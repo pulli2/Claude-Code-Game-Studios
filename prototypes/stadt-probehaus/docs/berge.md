@@ -14,6 +14,10 @@ Schnee: einzelne Flecken ab 42 m, geschlossen ab 76 m. Dorf 62 m, Bergstation de
 
 **Absprachen:** Alles Gelände ab Welt x 2170 kommt von hier, südlich davon liegt flaches Land aus `claude/project-thread-m8bejb` auf y -0,10. Die Bergstation der Bahn, Gleis und Tunnelportal baut der Bahnhof-Thread; Bahnhofsfläche 118 x 42 m, Mitte Welt (2698, -745), y 61,3. Autobahn A 8: flaches Tal bis Welt x 2850 bei z 2430.
 
-**Noch einzuplanen laut Karte 3** (`stadt/karte/lage.md`): Serpentinenstraße vom Bergflughafen am Bahnhof vorbei, Passstraße ab Welt (2400, -560) nach Osten, Bahnstrecke statt der Kehre über (2560, -713) nach Osten, bewaldete Hügel als Abschluss im Osten und Westen.
+**Noch einzuplanen laut Karte 4** (`stadt/karte/lage.md`, von Chris noch nicht bestätigt, vor dem Weitermachen neu lesen), Weltkoordinaten (x, z):
+- Serpentinenstraße vom Bergflughafen an der Bergstation vorbei, ab (2400, -560) Passstraße nach Osten
+- Bergbahn von der Bergstation über (2560, -713) und (2480, 100) zurück, ersetzt die Kehre im jetzigen Gelände
+- Aussichtspunkt (2455, 690), Dorf ab (2170, 1560), Steinbruch (1850, 2800)
+- bewaldete Hügel als Kartenabschluss: im Osten ab z 2690 (Kartenrand z 3170), im Westen ab z -2360
 
 **Texturen, alle Poly Haven, CC0, 2K:** `snow_01`, `snow_02`, `rock_face_04` (je diff und nor) sowie Himmel `kloofendal_43d_clear_puresky` (4K), nach `assets/berge/`. Sie liegen nicht im Git.
