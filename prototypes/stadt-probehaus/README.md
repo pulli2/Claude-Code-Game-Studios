@@ -41,10 +41,12 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/tageszeit.gd`, `src/shaders/himmel.gdshader` | Uhr, Sonne, Mond, Himmel und Lampen; im Zentrum Taste T = Uhr anhalten, Bild auf/ab = halbe Stunde vor/zurück |
 | `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |
 | `tools/mixamo_lesen.gd` | liest Mixamo-FBX in JSON; danach `tools/menschen.py ... alle <json-Ordner>` überträgt die Aufnahmen auf die Personen |
+| `tools/gang.py` | gerader Gang aus einer Mixamo-Aufnahme: Beine übernommen, Arme frei schwingend, Füße rutschfrei aufgesetzt |
+| `src/remy.gd`, `tools/remy.py`, `tools/remy_bauen.gd` | Hauptfigur Remy: `remy.py <json-Ordner> <remy.json>` rechnet die Bewegungen, `remy_bauen.gd -- <remy.json>` speichert sie für Godot |
 | `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
 | `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |
 | `tools/spaziergang.gd` | Film hinter der Schulter durch die Musterecke, fortsetzbar: `godot --fixed-fps 24 -s tools/spaziergang.gd -- <ordner> <breite> <von-bis>`, Breite 0 schreibt nur den Zeitplan |
-| `tools/turmfilm.gd` | Film vom Platz durch die Halle der Tour Étoile auf die Dachterrasse; Aufruf wie `spaziergang.gd`. Bild 0 weglassen, dort steht die Kamera noch falsch |
+| `tools/turmfilm.gd` | Film vom Platz durch die Halle der Tour Étoile auf die Dachterrasse; Aufruf wie `spaziergang.gd`. Bild 0 weglassen, dort steht die Kamera noch falsch. Fünftes Argument `seite` zeigt den Gang bei Tag von der Seite, das sechste sind die Bilder je Sekunde |
 | `tools/ton.py` | macht aus dem Zeitplan die Tonspur des Films: `python3 tools/ton.py zeitplan.json ton.wav` |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |

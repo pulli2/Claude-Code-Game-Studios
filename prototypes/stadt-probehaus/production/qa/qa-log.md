@@ -146,3 +146,10 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 124 | Film: Figur lief übers Beet, Hallentür schlug durch die Kamera, Figur berührte den Empfangstisch, Kamera flog am Ende durch einen Zinnenpfeiler | Wege und Kamera versetzt; Kollisionslauf über den ganzen Film ohne Berührung |
 | 125 | Film: bei jedem Schnitt blitzte ein Bild mit falschem Bildwinkel auf, am Empfang und auf der Terrasse sprang die Kamera leicht | Bildwinkel wechselt jetzt zusammen mit dem Standort, Übergänge weich; Bildunterschiede über alle 1.933 Bilder geprüft |
 | 126 | Schlusslauf nach den neuen Lichtern: 29 Passanten eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung; Bildrate auf echter Grafikkarte noch nicht gemessen |
+| 127 | Figur trippelte und lief dauernd leicht im Kreis | „Walk In Circle“ ersetzt: Beine aus „Pistol Walk“, Aufnahme nicht mehr 1,7-fach beschleunigt, Tempo passt zur Schrittlänge |
+| 128 | Mit „Pistol Walk“: Arme in Schusshaltung, Hände verdreht und gekrallt, Gang geduckt | Arme und Oberkörper frei schwingend gerechnet, Hände eingedreht, Hüfte aufgerichtet |
+| 129 | Vorderer Fuß schwebte beim Auftreten, Füße rutschten | Füße werden aufgesetzt und das Knie nachgerechnet; Schlupf höchstens 5 mm je Bild, Seitenansicht aller zwölf Personen und von Remy geprüft |
+| 130 | Hauptfigur ist jetzt Remy (Mixamo) | Clip bei Tag von hinten und von der Seite, 318 Bilder, Sprung nur am gewollten Schnitt; „Look Around“ aus Level 4 ist geduckt und deshalb nicht verwendet |
+| 131 | Alle Passanten mit neuem Gang: 29 Personen eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung |
+| 132 | Dunkelblauer Rock (f_rock) hat beim Gehen mit Telefon vorn am Saum eine Kerbe | offen |
+| 133 | Langer Film: im Rundumblick verdeckt bei 30 Bildern je Sekunde kurz ein Passant das Bild (etwa Bild 420) | offen, vor dem neuen langen Film beheben |

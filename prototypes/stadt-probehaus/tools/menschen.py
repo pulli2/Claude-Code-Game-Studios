@@ -7,6 +7,9 @@ import gzip, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gang import aufsetzen, gang
+
 QUELLE, ZIEL = sys.argv[1] + "/", sys.argv[2] + "/"
 NUR = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] != "alle" else None
 MIXAMO = sys.argv[4] + "/" if len(sys.argv) > 4 else None
@@ -126,6 +129,10 @@ def finger_locker(v):
             spitze = gelenk(v, n, "tail") - k
             zur_huefte = np.array([0.0, 1.0, 0.0]) - k
             q = max((dreh(quer, grad), dreh(quer, -grad)), key=lambda q: (q @ spitze) @ zur_huefte)
+            if n[-3] == "1" and n[6] != "3": # die Daten haben gespreizte Finger: Daumen und Finger an den Mittelfinger legen
+                hin = gelenk(v, "finger3-2" + s) - gelenk(v, "finger3-1" + s)
+                q = q @ von_nach(spitze, spitze / np.linalg.norm(spitze) * (1 - 0.62) + hin / np.linalg.norm(hin) * 0.62) if n[6] == "1" else \
+                    q @ von_nach(spitze, spitze / np.linalg.norm(spitze) * 0.45 + hin / np.linalg.norm(hin) * 0.55)
             R, t = R @ q, R @ (k - q @ k) + t
         G[n] = (R, t)
     out = np.zeros_like(v)
@@ -424,6 +431,11 @@ GAENGE = {"m_anzug": (219, 39, False), "m_sakko": (457, 43, True), "m_shirt": (1
     "f_jeans": (14, 40, True), "f_kostuem": (219, 39, False), "f_kleid": (219, 39, True), "f_rock": (14, 40, False), "f_sport": (477, 42, True), "f_alt": (457, 43, True)}
 
 
+# Eigenheiten je Person: Armschwung, Oberkörper nach vorn (Grad), Fußspitzen nach außen (Grad), Dauer des Doppelschritts (s)
+GANGART = {"m_shirt": {"dauer": 1.07}, "m_anzug": {"arm": 0.85, "vor": 1.0, "dauer": 1.02}, "m_sakko": {"arm": 0.75, "vor": 0.0, "dauer": 1.10}, "m_pulli": {"arm": 1.15, "aussen": 10.0, "dauer": 1.08},
+    "m_hemd": {"arm": 0.6, "vor": 6.0, "dauer": 1.12}, "m_blau": {"arm": 1.1, "vor": 4.0, "dauer": 0.99}, "f_alt": {"arm": 0.6, "vor": 6.0, "dauer": 1.10}, "f_sport": {"arm": 1.15, "dauer": 0.98}}
+
+
 def arme_locker(f, g):
     """Schultern tief, Arme näher an den Körper, Daumen nach vorn statt nach innen."""
     for q, m in ((".L", 1), (".R", -1)):
@@ -466,6 +478,42 @@ def gehen_mx(f, p, handy=False):
             g["wrist.R"] = g["lowerarm01.R"]
         globs.append((g, float(o[0]) * f.ruhe[0][1]))
     return laufen(f, globs[:-1], n / 30.0 / 1.35 * p.get("dauer", 1.08) / 1.08) # etwas zügiger als aufgenommen
+
+
+EINDREHEN = 24.0
+
+
+def gehen_gerade(f, p, handy=False):
+    """Gehen aus „Pistol Walk“ (tools/gang.py): gerade Strecke, volle Schritte, ruhiger Oberkörper."""
+    a = aufnahme("Pistol Walk")
+    st, weib = p.get("schritt", 1.0) * (0.92 if handy else 1.0), p["g"] == "female"
+    st = min(st * (1.16 if p["rock"] else 1.0), 1.0)
+    eigen = GANGART.get(p["name"], {})
+    b = gang(MIXAMO + "Pistol Walk.json", schritt=0.72 * st, arm=eigen.get("arm", 1.0) * min(1.0, st) * (0.85 if weib else 1.0), vor=eigen.get("vor", 2.0),
+        breite=-1.5 if weib else 0.0, aussen=3.0 if weib else eigen.get("aussen", 7.0))
+    globs = []
+    for e, seit in b:
+        g = anlegen(f, a, {k: e[m] for k, m in MX.items()})
+        for q, m in ((".L", 1), (".R", -1)): # Unterarm eindrehen: Handrücken nach außen, Daumen vorn
+            for teil, w in (("upperarm01", 0.15), ("lowerarm01", 0.6), ("wrist", 1.0)):
+                fuer = "lowerarm01" if teil == "wrist" else teil
+                kind = "wrist" if fuer == "lowerarm01" else "lowerarm01"
+                achse = g[teil + q] @ (f.ruhe[BLEIBT.index(kind + q)] - f.ruhe[BLEIBT.index(fuer + q)])
+                g[teil + q] = dreh(achse, EINDREHEN * m * w) @ g[teil + q]
+        if handy:
+            g["head"] = dreh(X, 22) @ g["head"]
+            g["neck01"] = dreh(X, 8) @ g["neck01"]
+            ruhe = misch(np.eye(3), g["spine01"], 0.5)
+            g.update({q: ruhe @ m for q, m in f.arm(".R", (0.10, -1, 0.22), (-0.30, 0.42, 1.0), 0, -70).items()})
+            g["wrist.R"] = g["lowerarm01.R"]
+        globs.append((g, seit * f.ruhe[0][1]))
+    ort = lambda k: f.ruhe[BLEIBT.index(k)]
+    aufsetzen([g for g, _ in globs], [("upperleg01" + q, "lowerleg01" + q, ort("lowerleg01" + q) - ort("upperleg01" + q), ort("foot" + q) - ort("lowerleg01" + q)) for q in (".L", ".R")],
+        lambda i: f.stelle(globs[i][0], {}, 0.0, globs[i][1])[2], f.ruhe[0][1])
+    bilder, dauer, tempo = laufen(f, globs, eigen.get("dauer", 1.06))
+    lang = tempo * dauer # Doppelschritt in m; wer kürzere Schritte macht, geht auch ruhiger
+    dauer *= max(1.0, 1.5 / lang) ** (0.12 if p["rock"] else 0.4)
+    return bilder, dauer, lang / dauer
 
 
 def mittel(ms):
@@ -781,6 +829,8 @@ def bauen(name, p):
         clips[a] = stehen(fig, p, a)
     if aufnahme("Walk In Circle"):
         clips["gehen"], clips["gehen_handy"] = gehen_mx(fig, p), gehen_mx(fig, p, True)
+    if aufnahme("Pistol Walk"):
+        clips["gehen"], clips["gehen_handy"] = gehen_gerade(fig, p), gehen_gerade(fig, p, True)
     if aufnahme("Talking"):
         clips["reden"] = stehen_mx(fig, p, "Talking" if p["g"] == "male" else "Talking(1)")
         clips["reden_2"] = stehen_mx(fig, p, "Talking(1)" if p["g"] == "male" else "Talking")
