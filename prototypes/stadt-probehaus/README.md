@@ -38,6 +38,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/shaders/gebraucht.gdshader` | abgegriffene Kanten, Kratzer und Lackschäden an Möbeln und Spielgeräten |
 | `tools/turm.gd` | schnelle Prüfbilder einzelner Häuser ohne den Rest der Stadt |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
+| `src/bergland.gd`, `src/bergland.tscn` | Berge als Terrain3D-Gelände, zum Begehen mit F6 starten; vorher `tools/erweiterungen_holen.sh` (`docs/werkzeuge.md`) |
 | `src/aufzug.gd` | Aufzüge: Ruftaste, Tafel in der Kabine, Fahrt |
 | `tools/pruefung.gd` | prüft je Ort, ob jeder Raum zu Fuß erreichbar ist und nichts umfällt: `-- main`, `-- vorort`, `-- zentrum` oder `-- schule` |
 | `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd` | backen Fassaden und Bäume der Fernansicht, `tools/fernschau.gd` zeigt sie |

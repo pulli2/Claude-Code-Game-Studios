@@ -33,3 +33,6 @@ textures/default_filters/anisotropic_filtering_level=4
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/screen_space_aa=2
 reflections/reflection_atlas/reflection_size=512
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/effekseer/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")

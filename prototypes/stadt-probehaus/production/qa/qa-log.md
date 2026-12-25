@@ -124,3 +124,16 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier Orte 0 unerreichbare Räume, `spieltest.gd` FEHLER 0, `walk_test.gd` 0 durchgefallen, keine Fehler in der Konsole. Bilder: `evidence/scan_*.jpg`.
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
+
+## Bergland mit Terrain3D (25.12.2026)
+Prüfbilder: `evidence/terrain3d_*.jpg`, Kamerapunkte in `tools/terrain3d_probe.gd`.
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| B1 | Absturz beim ersten Bild im Software-Treiber | Shader las neben die Felder, Zugriffe begrenzt |
+| B2 | Karomuster auf Schnee und Fels in der Ferne | `detiling` je Rasterfeld abgeschaltet |
+| B3 | Punktraster aus Schnee und Fels an fernen Hängen | 8-m-Raster geglättet, feines Rauschen verringert |
+| B4 | Wiese oliv, Waldboden orange | Farbsättigung gesenkt |
+| B5 | Gehtest meldet bis 0,87 m Abstand zum Boden | Messfehler: Höhe wurde gerundet abgefragt; jetzt höchstens 0,03 m auf vier Strecken |
+
+Offen: Wiese am Bergfuß ohne Gras, Bildrate auf echter Grafikkarte nicht gemessen, unter Windows nicht gestartet.

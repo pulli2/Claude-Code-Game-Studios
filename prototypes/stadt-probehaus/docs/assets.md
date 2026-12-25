@@ -425,3 +425,15 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/fernhaus (Fassaden, Dächer, Bäume der Fernansicht) | aus den eigenen Häusern und Pflanzen des Projekts gebacken: `tools/fernbacken.gd`, `tools/fernfassaden.py`, `tools/baumbacken.gd`; Vorlagen siehe dort | eigen / CC0 |
 | textures/fensterraeume | eigene Bilder aus `blender/fensterraeume.py`, gerendert mit den oben aufgeführten Modellen (Poly Haven, CC0) und eigenen Möbeln | eigen / CC0 |
 | decals/reklame_1 bis reklame_3 (4K) | eigene Entwürfe mit erfundenen Marken, `tools/werbung.py`, Schriften siehe oben (SIL OFL) | eigen |
+
+## Erweiterungen, Bergland und Bewegungen (25.12.2026)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| addons/terrain_3d 1.1.0, src/shaders/bergland.gdshader (daraus abgeleitet) | https://github.com/TokisanGames/Terrain3D, Cory Petkovsek, Roope Palmroos und Mitwirkende | MIT |
+| addons/effekseer 1.80.5.1 | https://github.com/effekseer/EffekseerForGodot4, Effekseer | MIT |
+| menschen/mesh2motion.res | Bewegungen aus https://github.com/Mesh2Motion/mesh2motion-app, übertragen mit `tools/bewegung_umsetzen.gd` | CC0 |
+| berge/terrain3d/fels, schnee, tritt (2K) | Poly Haven rock_face_04, snow_01, snow_02, gepackt mit `tools/terrain3d_daten.py` | CC0 |
+| berge/terrain3d/wiese, nadelstreu (2K) | Poly Haven leafy_grass, forest_leaves_04, gepackt mit `tools/terrain3d_daten.py` | CC0 |
+| berge/kloofendal_43d_clear_puresky_4k.hdr | Poly Haven https://polyhaven.com/a/kloofendal_43d_clear_puresky | CC0 |
+| berge/terrain3d/*.scn, gebiete/ | eigene Bäume aus `tools/pflanzen.py` und eigenes Gelände aus `tools/berge_gelaende.py` | eigen |
