@@ -640,6 +640,9 @@ def anziehen(netz, datei, v, stoff, weg, weich=False):
         for _ in range(20):
             m2 = np.stack([np.bincount(i, g[j, q], minlength=len(g)) if g[:, q].any() else g[:, q] for q in range(g.shape[1])], 1) / np.maximum(zahl, 1)
             g = g + (m2 - g) * 0.8 * unten
+        saum = np.clip(1.5 - (p[:, 1] - p[:, 1].min()) / 1.2, 0, 1) # Saum etwas weiter, sonst stechen beim Gehen die Knie durch
+        mitte = p[saum > 0].mean(0)
+        p[:, [0, 2]] += (p[:, [0, 2]] - mitte[[0, 2]]) * saum[:, None] * [0.07, 0.24]
     aus = a["deleteVerts"].astype(np.int64)
     if stoff.startswith("schuh"): # Socken weglassen: sie stechen durch enge Hosen und passen nicht zu Rock und Kleid
         oben = p[:, 1] * 0.1 > v[:, 1].min() * 0.1 + SOCKE

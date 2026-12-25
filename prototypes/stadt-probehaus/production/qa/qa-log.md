@@ -151,5 +151,5 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 129 | Vorderer Fuß schwebte beim Auftreten, Füße rutschten | Füße werden aufgesetzt und das Knie nachgerechnet; Schlupf höchstens 5 mm je Bild, Seitenansicht aller zwölf Personen und von Remy geprüft |
 | 130 | Hauptfigur ist jetzt Remy (Mixamo) | Clip bei Tag von hinten und von der Seite, 318 Bilder, Sprung nur am gewollten Schnitt; „Look Around“ aus Level 4 ist geduckt und deshalb nicht verwendet |
 | 131 | Alle Passanten mit neuem Gang: 29 Personen eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung |
-| 132 | Dunkelblauer Rock (f_rock) hat beim Gehen mit Telefon vorn am Saum eine Kerbe | offen |
+| 132 | Bei Rock und Kostüm stachen beim Gehen die Knie durch den Saum | Saum unten etwas weiter geschnitten; Rock, Kostüm und Kleid von vorn und schräg in mehreren Schrittphasen geprüft |
 | 133 | Langer Film: im Rundumblick verdeckt bei 30 Bildern je Sekunde kurz ein Passant das Bild (etwa Bild 420) | offen, vor dem neuen langen Film beheben |
