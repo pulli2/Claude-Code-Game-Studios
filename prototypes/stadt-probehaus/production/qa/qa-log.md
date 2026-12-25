@@ -144,3 +144,5 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 122 | Kronleuchter in den hohen Hallen gingen nie an, Halle der Tour Étoile abends dunkel | hohe Leuchten zählen jetzt mit (`cull_lamps`), sechs warme Hallenlichter ohne Glanzpunkte im Marmor |
 | 123 | Dachterrasse der Tour Étoile nachts dunkel | Lichterkette an fünf Masten |
 | 124 | Film: Figur lief übers Beet, Hallentür schlug durch die Kamera, Figur berührte den Empfangstisch, Kamera flog am Ende durch einen Zinnenpfeiler | Wege und Kamera versetzt; Kollisionslauf über den ganzen Film ohne Berührung |
+| 125 | Film: bei jedem Schnitt blitzte ein Bild mit falschem Bildwinkel auf, am Empfang und auf der Terrasse sprang die Kamera leicht | Bildwinkel wechselt jetzt zusammen mit dem Standort, Übergänge weich; Bildunterschiede über alle 1.933 Bilder geprüft |
+| 126 | Schlusslauf nach den neuen Lichtern: 29 Passanten eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung; Bildrate auf echter Grafikkarte noch nicht gemessen |
