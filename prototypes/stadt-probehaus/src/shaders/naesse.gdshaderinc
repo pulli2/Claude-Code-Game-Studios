@@ -13,7 +13,7 @@ float n_rauschen(vec2 p) {
 vec3 n_pfuetze(vec2 p, float nass, float senke, float hang) {
 	float a = n_rauschen(p * 0.13 + 7.3) * 0.55 + n_rauschen(p * 0.47 + 2.1) * 0.30 + n_rauschen(p * 1.9 + 5.0) * 0.12 + n_rauschen(p * 7.0) * 0.03;
 	float grenze = mix(1.05, 0.50, nass) - senke * 0.10 + hang * 0.25;
-	float wasser = smoothstep(grenze, grenze + 0.035, a) * step(0.01, nass);
+	float wasser = smoothstep(grenze, grenze + 0.07, a) * step(0.01, nass);
 	float feucht = smoothstep(grenze - 0.26, grenze - 0.02, a) * smoothstep(0.0, 0.25, nass);
 	return vec3(max(feucht, wasser), wasser, a);
 }

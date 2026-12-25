@@ -218,10 +218,10 @@ func _process(dt: float) -> void:
 		elif w.ist >= 0.06:
 			if a.current_animation != w.clip:
 				a.play(w.clip, 0.3)
-			a.speed_scale = 0.35 + 0.65 * w.ist
+			a.speed_scale = (0.35 + 0.65 * w.ist) * float(w.get("eile", 1.0))
 		if a.current_animation == "stehen":
 			a.speed_scale = 1.0
-		w.s += w.tempo * w.ist * dt * (-1.0 if w.rueck else 1.0)
+		w.s += w.tempo * float(w.get("eile", 1.0)) * w.ist * dt * (-1.0 if w.rueck else 1.0)
 		if w.kreis:
 			w.s = fposmod(w.s, w.laenge)
 		elif w.s > w.laenge or w.s < 0.0:

@@ -31,6 +31,7 @@ func _init(ort: StadtOrt, uhr: StadtTageszeit) -> void:
 	_moebel()
 	if not "lampen" in ohne:
 		_lampen()
+	_hallenlicht()
 	_schriftzug()
 	if not "autos" in ohne:
 		_autos()
@@ -454,7 +455,8 @@ func _moebel() -> void:
 		o.put("outdoor_table_chair_set_01", q[0], q[1], G, q[2])
 		schirm(q[0] + 0.95, q[1] + 0.75)
 	o.put("korean_public_payphone_01", 13.4, -13.8, G, 180)
-	o.put("fire_hydrant", -13.6, -15.3, G, 0)
+	for m: Node in o.put("fire_hydrant", -13.6, -15.3, G, 0).find_children("*_aged*", "MeshInstance3D", true, false):
+		m.free() # die Vorlage enthält zwei Hydranten nebeneinander
 	o.put("utility_box_01", 17.0, -34.4, G, 0)
 	for x: float in [-11.6, -6.4, 6.4, 11.6]: # Poller sichern die Übergänge
 		for y: float in [-15.2, -30.8]:
@@ -671,6 +673,19 @@ func _lampen() -> void:
 		l.distance_fade_length = 20.0
 		o.add_child(l)
 		zeit.lampe(l, 9.0)
+
+
+## Warmes Licht in der Halle des Glasturms, damit das Erdgeschoss nachts nicht dunkel hinter der Scheibe liegt.
+func _hallenlicht() -> void:
+	for q: Vector2 in [Vector2(20.5, -5.0), Vector2(30.0, -9.5), Vector2(39.5, -5.0), Vector2(22.0, 7.0), Vector2(38.0, 7.0)]:
+		var l := OmniLight3D.new()
+		l.position = v(q.x, q.y, 3.9)
+		l.light_color = Color(1.0, 0.82, 0.60)
+		l.omni_range = 12.0
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 140.0
+		o.add_child(l)
+		zeit.lampe(l, 2.6)
 
 
 var _glaeser := {}
