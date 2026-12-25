@@ -167,6 +167,13 @@ func _garten(c: Vector2, fake: Dictionary) -> void:
 				if leer or absf(u + 1.4 - zufahrt) > 3.0:
 					_teil("mauer", Transform3D(Basis.IDENTITY, StadtKueste.v(u + 1.4, c.y - vorn * 22.6, 0)))
 				u += 2.8
+			if leer: # kleiner Obstgarten statt nackter Fläche
+				for t in 5:
+					o._fernbaum([0, 1, 2, 5][rng.randi() % 4], x + 2.6 + t * 4.3 + rng.randf_range(-0.8, 0.8), c.y - vorn * (9.0 + 7.0 * (t % 2) + rng.randf_range(-1.0, 1.0)), fake, rng.randf_range(0.4, 0.6))
+			for t in 5: # Sträucher hinter der Mauer, vor dem Haus bleibt die Einfahrt frei
+				var u2 := x + 2.0 + t * 4.6 + rng.randf_range(-0.9, 0.9)
+				if absf(u2 - zufahrt) > 2.8:
+					o.pflanze(["buchskugel", "lorbeer", "hartriegel", "hasel", "agave_blau"][rng.randi() % 5], u2, c.y - vorn * rng.randf_range(20.8, 21.6), -0.04, rng.randf() * 360.0, rng.randf_range(0.6, 0.95))
 			for t in rng.randi_range(2, 4): # Garten hinten
 				o._fernbaum(_gartenbaum(c.x), x + rng.randf_range(2.0, breit - 2.0), c.y - vorn * rng.randf_range(0.8, 3.4), fake, rng.randf_range(0.42, 0.75))
 			if rng.randf() < 0.55:
@@ -197,11 +204,15 @@ func _einzeln(c: Vector2, fake: Dictionary) -> void:
 		_haus(nr, x, c.y - 9.0 + rng.randf_range(-2.0, 3.0), 1.0)
 		_teil("weg", Transform3D(Basis.IDENTITY, StadtKueste.v(x + 5.0, c.y - 17.5, 0)))
 		_hausgarten(c, x, MASS[FASSUNG[nr][0]].x)
+	var stehen: Array[Vector2] = []
 	for i in rng.randi_range(9, 16):
 		var w := rng.randf() * TAU
 		var p := c + Vector2(cos(w) * 33.0, sin(w) * 21.0) * rng.randf_range(0.8, 1.05)
 		if p.y < c.y - 6.0 and absf(p.x - c.x) < 28.0:
 			continue
+		if stehen.any(func(q: Vector2) -> bool: return q.distance_to(p) < 5.0): # Kronen wachsen nicht ineinander
+			continue
+		stehen.append(p)
 		o._fernbaum(_gartenbaum(p.x), p.x, p.y, fake, rng.randf_range(0.55, 1.0))
 
 
@@ -274,19 +285,25 @@ func _stelle_teile() -> void:
 		"zufahrt": [[-1.6, -4.3, -0.2, 1.6, 4.3, -0.015, "pflaster"]],
 		"weg": [[-1.6, -7.6, -0.5, 1.6, 8.0, -0.12, "kies"]],
 		"mauer": [[-1.4, -0.10, -0.2, 1.4, 0.10, 0.92, "stuck"], [-1.4, -0.15, 0.92, 1.4, 0.15, 0.99, "stein_hell"]],
-		"laengs": [[-40, -5, -0.6, 40, 5, STRASSE, "asphalt"], [-40, -6.0, -0.6, 40, 6.0, STRASSE - 0.018, "kies"]],
-		"quer": [[-4, -25, -0.6, 4, 25, STRASSE - 0.004, "asphalt"], [-4.9, -25, -0.6, 4.9, 25, STRASSE - 0.022, "kies"]],
+		"laengs": [[-40, -6.6, -0.6, 40, 6.6, STRASSE - 0.018, "bankett"]],
+		"quer": [[-5.6, -25, -0.6, 5.6, 25, STRASSE - 0.022, "bankett"]],
 	}
 	var into_was := o.into
 	for name: String in formen:
 		var netze: Array[Mesh] = []
 		o.into = Node3D.new()
 		for q: Array in formen[name]:
-			o.box(q[0], q[1], q[2], q[3], q[4], q[5], q[6], false)
+			o.box(q[0], q[1], q[2], q[3], q[4], q[5], "kies" if q[6] == "bankett" else q[6], false)
+			if q[6] == "bankett":
+				(o.into.get_child(-1) as MeshInstance3D).material_override = _bankett(q[4] if name == "laengs" else q[3], name == "laengs")
 		for m: MeshInstance3D in o.into.get_children():
 			m.mesh.surface_set_material(0, _wiese() if name == "rasen" else m.material_override)
 			netze.append(m.mesh)
 		o.into.free()
+		if name == "laengs":
+			netze.append_array(_strassennetze(40.0, 5.0, STRASSE, true, 33.0))
+		elif name == "quer":
+			netze.append_array(_strassennetze(25.0, 4.0, STRASSE - 0.004, false, 18.0))
 		for k: String in _teile:
 			if k.get_slice("|", 0) == name:
 				for netz in netze:
@@ -297,8 +314,58 @@ func _stelle_teile() -> void:
 	o.into = into_was
 
 
+## Fahrbahn mit Rollspuren und staubigen Rändern und dazu die gestrichelte Mittellinie, die vor Kreuzungen endet.
+static func _strassennetze(lang: float, halb: float, hoehe: float, laengs: bool, linie: float) -> Array[Mesh]:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var punkt := func(u: float, q: float, h: float) -> Vector3: return Vector3(u, h, q) if laengs else Vector3(q, h, -u)
+	var teile := roundi(lang / 5.0)
+	var breite := 24
+	for i in teile + 1:
+		var u := lerpf(-lang, lang, i / float(teile))
+		for j in breite + 1:
+			var q := lerpf(-halb, halb, j / float(breite))
+			var spur := maxf(1.0 - smoothstep(0.12, 0.62, absf(absf(q) - halb * 0.5 - 0.76)), 1.0 - smoothstep(0.12, 0.62, absf(absf(q) - halb * 0.5 + 0.76)))
+			# zu den Kreuzungen hin laufen Spur und Randstaub aus
+			var innen := 1.0 - smoothstep(linie, linie + 3.0, absf(u))
+			st.set_color(Color(spur * innen, 0.62, (1.0 - smoothstep(0.0, 1.0, halb - absf(q))) * innen))
+			st.add_vertex(punkt.call(u, q, hoehe))
+	for i in teile:
+		for j in breite:
+			var a := i * (breite + 1) + j
+			for k: int in ([a, a + breite + 1, a + 1, a + 1, a + breite + 1, a + breite + 2]):
+				st.add_index(k)
+	var decke := st.commit()
+	decke.surface_set_material(0, StadtStrassenMaterial.get_mat("fahrbahn"))
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var x := -linie
+	while x + 3.0 <= linie:
+		for e: Array in [[x, -0.06], [x + 3.0, -0.06], [x, 0.06], [x, 0.06], [x + 3.0, -0.06], [x + 3.0, 0.06]]:
+			st.add_vertex(punkt.call(e[0], e[1], hoehe + 0.004))
+		x += 6.0
+	var strich := st.commit()
+	strich.surface_set_material(0, StadtStrassenMaterial.get_mat("markierung"))
+	return [decke, strich]
+
+
+## Schotterrand der Landstraße, der unregelmäßig in die Wiese ausläuft. halb: Abstand der Außenkante von der Straßenmitte.
+static func _bankett(halb: float, laengs: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/shaders/bankett.gdshader")
+	m.set_shader_parameter("halb", halb)
+	m.set_shader_parameter("laengs", laengs)
+	var kies := StadtMaterials.get_mat("kies") as BaseMaterial3D
+	m.set_shader_parameter("farbe", kies.albedo_texture)
+	m.set_shader_parameter("normale", kies.normal_texture)
+	m.set_shader_parameter("flecken", StadtWiese.flecken())
+	return m
+
+
 static func _wiese() -> ShaderMaterial:
-	var g := StadtGelaende.boden(Rect2(0, 0, 1, 1), 1.0, func(_x: float, _z: float) -> float: return 0.0, ["wiese", "erde"], [1.8, 1.8], [Vector3(0.27, 0.50, 0.20), Vector3(0.40, 0.46, 0.36)])
+	var g := StadtGelaende.boden(Rect2(0, 0, 1, 1), 1.0, func(_x: float, _z: float) -> float: return 0.0, ["erde", "wiese"], [1.8, 1.8], [Vector3(0.40, 0.46, 0.36), Vector3(0.27, 0.50, 0.20)]) # ohne Eckfarben gilt überall der zweite Belag
 	var m := g.material_override as ShaderMaterial
 	g.free()
 	return m

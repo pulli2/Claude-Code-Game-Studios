@@ -162,7 +162,11 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 134 | Badeanzug: Ausschnitt gezackt, Träger verdeckt, Stoff folgte jeder Hautfalte | Hülle spannt sich über den Rumpf und fällt glatt, runder hoher Ausschnitt, kurze Beine; alle 8 Badegäste von vorn, hinten, im Gehen, Sitzen, Liegen und Schwimmen geprüft |
 | 135 | Haare stachen durch den Strohhut | Haar unter dem Hut anliegend, Hut etwas größer |
 | 136 | Ebene vor den Bergen kahl und braun | hohes Gras, Blumen und Sträucher rund um die Kamera (`src/wiesenring.gd`), Schotterränder an den Straßen, Gebüsch dichter |
-| 137 | Weißer Fleck mit schwarzem Punkt auf dem Meer | Glanz im Meer-Shader begrenzt, im Bild der Uferstraße weg |
+| 137 | Weißer Fleck mit schwarzem Punkt auf dem Meer | Kantenglättung rechnet Tiefe und Wellenkamm am Horizont über das Dreieck hinaus hoch, die Tiefenfarbe wurde dadurch unendlich. Beide Werte begrenzt; Gegenprobe über 3 mal 60 Bilder ohne Fehlpixel |
 | 138 | Eckhaus der Strandzeile: Regenrohr und Hoftür ragten über den Giebel | an der Ecke steht jetzt ein anderes Haus |
 | 139 | Strandbar: Schild vom Palmdach verdeckt, Dach fleckig | Schild als Tor über der Rampe, Büschel schmaler, Farbtöne näher beieinander |
 | 140 | Mit Menschen in der ganzen Stadt blieb das erste Bild stehen oder der Speicher lief voll | Ursache Hautstreuung (`subsurf_scatter`) der Hautmaterialien: Sie löst eine zweite Übersetzung aller Materialien aus. Abgeschaltet, Gegenprobe läuft durch |
+| 141 | Gärten im Wohngürtel hatten braune Erde statt Rasen | Fläche ohne Eckfarben zeigte den zweiten Belag; Reihenfolge getauscht, jetzt Rasen |
+| 142 | Straßen am Stadtrand: Risse wiederholten sich wie Plattenfugen, Schotterrand lag als glatter Streifen daneben | gleiche Fahrbahn wie im Zentrum mit Rollspuren und Mittellinie, Schotterrand franst in die Wiese aus (`src/shaders/bankett.gdshader`) |
+| 143 | Bäume am Stadtrand wuchsen ineinander, leere Grundstücke kahl | Mindestabstand 5 m, leere Grundstücke mit Obstbäumen, Sträucher hinter den Gartenmauern |
+| 144 | Laufweg Allee, Promenade, Sand, Liegen, Deck der Strandbar bis zur Theke | kein Hindernis, 0 Löcher im Boden |
