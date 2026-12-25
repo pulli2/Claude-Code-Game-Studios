@@ -34,6 +34,7 @@ Offen: Bildrate auf echter Grafikkarte. Während des Tests erschien einmal die W
 | 19 | 15 cm Stufe am Übergang der Küstenstraße | Höhe am Anschluss auf die andere Straße gezogen |
 | 20 | Vorwegweiser der Ausfahrten 2 und 3 Richtung Strand hatten keinen Platz | Tafel „500 m“ statt „1000 m“ |
 | 21 | Autos stießen in Kreisverkehr und Kreuzung zusammen, danach Dauerstau an der Stadtkreuzung | Zeitlücke je Kreuzung berechnet, Wagen hinter der Haltlinie gelten als unterwegs, weniger Verkehr auf der Stadtstraße |
+| 22 | Flusstal schnitt in den Bergen mit senkrechten Wänden ein | flache Talhänge, Tal auch in `strassen_hoehen.npz` |
 
 `tools/strassentest.gd`: 7 Laufwege in Ordnung; alle Fahrspuren (114 km, 58.000 Strahlen) ohne Loch, Stufe oder Hindernis; 254 Autos vier Minuten ohne Überschneidung, längste Wartezeit 61 s; 2 ms Verkehrsrechnung je Schritt, wenn alle Autos genau gerechnet werden; 0 Fehler.
 

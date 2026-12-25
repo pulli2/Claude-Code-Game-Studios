@@ -568,7 +568,7 @@ def grund(P):
     z = landhoehe(P)
     f = flussufer(P)
     bett = np.interp(f, [0, 9, 13, 16, 27, 36], [-3.7, -3.3, -2.3, -1.2, -.30, FLACH])
-    tal = np.where(f < 160, np.interp(f, [36, 160], [FLACH, 40]), 1e4)  # wo Hügel an den Fluss reichen, bleibt ein Tal
+    tal = FLACH + .33 * np.maximum(f - 36, 0) + .25 * np.maximum(f - 160, 0)  # wo Hügel an den Fluss reichen, bleibt ein Tal
     return np.where(f < 36, np.minimum(z, bett + .15 * rauschen(P / 3.0, 6)), np.minimum(z, tal))
 
 
@@ -1475,11 +1475,12 @@ def hoehen_fuer_bergland(pfad, x0=2048.0, x1=2700.0, z0=-2600.0, z1=3000.0, a=2.
     P = np.c_[X.ravel() - UX, UZ - Z.ravel()]
     alles = unary_union([GA.flaeche, FB_FL, trog] + list(portale))
     d = shapely.distance(alles, shapely.points(P))
-    nah = d < 90
+    nah = (d < 90) | (flussufer(P) < 700)
+    natur = landhoehe(P)
     h, g = np.zeros(len(P)), np.zeros(len(P))
     g[nah] = grund(P[nah])
     h[nah] = G.hoehe(P[nah])
-    eigen = nah & ((np.abs(h - g) > .06) | (d < 5))  # hier hat die Straße das Gelände verändert
+    eigen = nah & ((np.abs(h - g) > .06) | (d < 5) | (np.abs(g - natur) > .3))  # hier haben Straße oder Flusstal das Gelände verändert
     weit = distance_transform_edt(~eigen.reshape(X.shape)) * a
     maske = np.where(nah, 1 - stufe(2, 14, weit.ravel()), 0)
     fahrbahn = shapely.contains_xy(alles.buffer(-.9), P[:, 0], P[:, 1])

@@ -19,7 +19,7 @@ func _init() -> void:
 
 func _go() -> void:
 	var a := OS.get_cmdline_user_args()
-	var w := int(a[2]) if a.size() > 2 else 960
+	var breite := int(a[2]) if a.size() > 2 else 960
 	root.size = Vector2i(160, 90)
 	var s := (load("res://src/strassen.tscn") as PackedScene).instantiate() as StadtStrassen
 	root.add_child(s)
@@ -58,8 +58,10 @@ func _go() -> void:
 				ziel.y += p.y
 		cam.look_at_from_position(p, ziel)
 		root.size = Vector2i(160, 90)
-		for i in 8: await process_frame # Belichtung einpendeln
-		root.size = Vector2i(w, w * 9 / 16)
+		for i in 45: await process_frame # Belichtung einpendeln
+		for w: Dictionary in s.verkehr.wagen: # kein Auto mitten in der Kamera
+			w.node.visible = w.node.global_position.distance_to(p) > 7.0
+		root.size = Vector2i(breite, breite * 9 / 16)
 		for i in 2: await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/s_%s.jpg" % [a[0], n], 0.93)
