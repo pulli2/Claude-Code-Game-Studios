@@ -91,7 +91,7 @@ def schnitt(v, art, h, frau):
 
 def fall(v, mit, oben, unten):
     """Hülle für locker sitzenden Badestoff: überspannt den Rumpf waagerecht und fällt von der weitesten Stelle glatt nach unten.
-    Liefert je Punkt den Abstand von der Körperachse in m (nur zwischen unten und oben gültig)."""
+    Liefert die Punkte auf der Hülle (nur zwischen unten und oben gültig)."""
     from scipy.ndimage import gaussian_filter, maximum_filter
     nw, dy = 72, 0.01
     achse = np.array([0.0, 0.5 * (v[mit][:, 2].min() + v[mit][:, 2].max())])
@@ -111,19 +111,23 @@ def fall(v, mit, oben, unten):
     for k in range(zeilen - 2, -1, -1):
         huelle[k] = np.maximum(huelle[k], huelle[k + 1] - 0.22 * dy)
     huelle = gaussian_filter(maximum_filter(huelle, (5, 3), mode=("nearest", "wrap")), (2.5, 2.0), mode=("nearest", "wrap"))
+    v = glaetten(v, 14) # die Hülle wird an geglätteten Punkten abgelesen, sonst zeichnet sich das Netz der Haut ab
+    q = v[:, [0, 2]] - achse
+    winkel, radius = np.arctan2(q[:, 1], q[:, 0]), np.hypot(q[:, 0], q[:, 1])
     y = np.clip((v[:, 1] - unten) / dy, 0, zeilen - 1.001)
     w = (winkel / (2 * np.pi) * nw) % nw
     a, b = y.astype(int), w.astype(int) % nw
     s, t = y - a, w - np.floor(w)
     d = lambda i, j: huelle[i, j % nw]
     weit = (d(a, b) * (1 - s) + d(a + 1, b) * s) * (1 - t) + (d(a, b + 1) * (1 - s) + d(a + 1, b + 1) * s) * t
-    return achse, radius, np.maximum(weit, radius)
+    v[:, [0, 2]] = achse + q * (np.maximum(weit, radius) / np.maximum(radius, 0.02))[:, None]
+    return v
 
 
 def kleidung(netz, v, art, name, h, frau, hoch, weg):
     f, ab = schnitt(v, art, h, frau)
     f = glaetten(f, 2)
-    n = glaetten(normalen(v), 14 if art == "shorts" else 3)
+    n = glaetten(normalen(v), 14)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     if art == "shorts":
         p = glaetten(v, 5)
@@ -133,11 +137,9 @@ def kleidung(netz, v, art, name, h, frau, hoch, weg):
         p = v + n * glaetten(np.maximum(((glaetten(v, 40) - v) * n).sum(1), 0), 6)[:, None]
         schulter, huefte = M.gelenk(v, "upperarm01.L"), M.gelenk(v, "upperleg01.L")
         unten, oben = huefte[1] - 0.03 * h, schulter[1] + 0.01
-        achse, radius, weit = fall(v, (f > 0.004) & (np.arange(len(v)) <= M.BA["faceVerts"].max()), oben, unten)
+        ziel = fall(v, (f > 0.004) & (np.arange(len(v)) <= M.BA["faceVerts"].max()), oben, unten)
         anteil = np.clip((v[:, 1] - unten) / 0.07, 0, 1) * np.clip((oben - v[:, 1]) / 0.07, 0, 1) * np.clip((schulter[0] * 1.02 - abs(v[:, 0])) / 0.03, 0, 1)
         anteil = glaetten(anteil, 3)[:, None]
-        ziel = v.copy()
-        ziel[:, [0, 2]] = achse + (v[:, [0, 2]] - achse) * (weit / np.maximum(radius, 0.02))[:, None]
         p = p * (1 - anteil) + ziel * anteil
     p = p + n * ab[:, None]
     if art == "shorts": # an der Innenseite der Beine nicht über die Körpermitte

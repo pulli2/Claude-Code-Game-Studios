@@ -18,6 +18,7 @@ const BAHNHOF := [Vector2i(-105, 309), Vector2i(-105, -353)] ## frei gehaltene B
 const BODEN := -0.06 ## Höhe des Rasens neben dem Weg
 const WEG_X := -195.1
 const ZUGANG := [[-22.0, 13.0], [99.0, 5.0], [219.0, 5.0], [339.0, 5.0], [459.0, 5.0], [-143.0, 5.0], [-263.0, 5.0], [-383.0, 5.0], [-503.0, 5.0]] ## Durchgänge zum Strand: Mitte y, Breite
+const BAR := Vector2(-222.0, -40.0) ## Strandbar, 10,7 m längs der Küste, Front zum Meer
 const HAEUSER := ["hotel", "brasserie", "wein", "apotheke", "uhren", "hotel", "friseur", "brasserie", "buch", "kino", "spielzeug", "wein", "blumen"]
 
 static var _rausch: FastNoiseLite
@@ -45,7 +46,7 @@ func _init(ort: StadtOrt, platz: StadtPlatz) -> void:
 		_moebel()
 	if not "autos" in StadtPlatz.ohne:
 		_parker()
-	if not "leute" in StadtPlatz.ohne:
+	if not "leute" in StadtPlatz.ohne and not "passanten" in StadtPlatz.ohne:
 		_leute()
 
 
@@ -115,6 +116,7 @@ static func _duene(y: float) -> float:
 	var frei := 1.0
 	for q: Array in ZUGANG:
 		frei = minf(frei, smoothstep(q[1] * 0.5 + 0.5, q[1] * 0.5 + 8.0, absf(y - q[0])))
+	frei = minf(frei, smoothstep(6.0, 13.0, absf(y - BAR.y)))
 	return frei * smoothstep(-0.25, 0.15, rausch(y, 40.0, 0.25) + 0.12) * smoothstep(640.0, 560.0, absf(y))
 
 
@@ -501,7 +503,11 @@ func _palmen() -> void:
 		for i in q[1]:
 			var y: float = q[0] + rng.randf_range(-5.0, 5.0)
 			var x := rng.randf_range(-221.0, -209.0)
-			pflanze("kokospalme_" + ["a", "b", "c"][rng.randi() % 3], x, y, land(x, y) - 0.10, rng.randf_range(0.85, 1.12))
+			var s := rng.randf_range(0.85, 1.12)
+			var art: String = "kokospalme_" + ["a", "b", "c"][rng.randi() % 3]
+			if _an_bar(x, y, 1.5):
+				continue
+			pflanze(art, x, y, land(x, y) - 0.10, s)
 			_stamm(x, y, 0.0)
 
 
@@ -533,11 +539,11 @@ const TUCH := [["stoff_weiss", "stoff_blau"], ["stoff_weiss", "stoff_ziegel"], [
 static var _moebelnetze := {}
 
 
-## Netz aus assets/haus/strand.glb (blender/strandmoebel.py), farben ersetzt die Platzhalter stoff_a, stoff_b, anstrich und dach.
+## Netz aus assets/haus/strand.glb (blender/strandmoebel.py) oder strandbar.glb (blender/strandbar.py), farben ersetzt die Platzhalter stoff_a, stoff_b, anstrich und dach.
 static func moebel(name: String, farben: Dictionary) -> ArrayMesh:
 	var key := name + str(farben)
 	if not _moebelnetze.has(key):
-		var s := (load("res://assets/haus/strand.glb") as PackedScene).instantiate()
+		var s := (load("res://assets/haus/strandbar.glb" if name == "strandbar" else "res://assets/haus/strand.glb") as PackedScene).instantiate()
 		var m := (s.find_child(name, true, false) as MeshInstance3D).mesh.duplicate() as ArrayMesh
 		s.free()
 		for i in m.get_surface_count():
@@ -564,6 +570,10 @@ func _stelle(name: String, farben: Dictionary, lage: Transform3D, weit: float) -
 
 ## Rettungsturm nördlich der Allee, Liegen mit Schirmen in lockeren Reihen, Handtücher näher am Wasser.
 func _strandleben() -> void:
+	var leute: StadtStrandleute = null
+	if not "leute" in StadtPlatz.ohne:
+		leute = StadtStrandleute.new(p.leute)
+		o.add_child(leute)
 	for q: Array in [[14.0, "emaille_mint", "lack_creme"], [170.0, "lack_ocker", "lack_petrol"], [-200.0, "lack_rosa", "lack_petrol"], [-360.0, "lack_gelb", "lack_petrol"], [370.0, "lack_taube", "lack_rosa"]]:
 		var x := ufer(q[0]) + 17.0
 		var t := _stelle("rettungsturm", {"anstrich": q[1], "dach": q[2]}, Transform3D(Basis(Vector3.UP, -PI / 2.0), v(x, q[0], land(x, q[0]))), 700.0)
@@ -576,7 +586,7 @@ func _strandleben() -> void:
 			for reihe in 2:
 				var y: float = q[0] - i * 4.4 + rng.randf_range(-0.2, 0.2)
 				var x := ufer(y) + 21.5 + reihe * 4.6 + rng.randf_range(-0.15, 0.15)
-				if rng.randf() < 0.12:
+				if rng.randf() < 0.12 or _an_bar(x, y, 2.4):
 					continue
 				var kipp := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(0.0, 0.05))
 				_stelle("sonnenschirm", f, Transform3D(kipp, v(x, y, land(x, y))), 420.0)
@@ -589,14 +599,76 @@ func _strandleben() -> void:
 					var h := land(xx, yy)
 					var lage := Transform3D(Basis(Vector3.UP, PI / 2.0 + PI + rng.randf_range(-0.07, 0.07)), v(xx, yy, h - 0.025))
 					_stelle("liege", f, lage, 200.0)
+					if leute and rng.randf() < 0.42 and absf(y) < 130.0:
+						leute.liegt(lage)
 					var form := BoxShape3D.new()
 					form.size = Vector3(0.68, 0.40, 1.95)
 					o._static(form, lage.origin + Vector3(0, 0.2, 0), lage.basis)
+	_strandbar(leute)
 	for i in 34:
 		var y := rng.randf_range(-130.0, 100.0)
 		var x := ufer(y) + rng.randf_range(10.0, 15.5)
 		var c: Array = TUCH[rng.randi() % TUCH.size()]
-		_stelle("handtuch", {"stoff_a": c[1], "stoff_b": c[0]}, Transform3D(Basis(Vector3.UP, PI / 2.0 + rng.randf_range(-0.5, 0.5)), v(x, y, land(x, y) + 0.004)), 90.0)
+		var lage := Transform3D(Basis(Vector3.UP, -PI / 2.0 + rng.randf_range(-0.5, 0.5)), v(x, y, land(x, y) + 0.004)) # Kopf zum Land
+		_stelle("handtuch", {"stoff_a": c[1], "stoff_b": c[0]}, lage, 90.0)
+		if leute and i % 5 != 4:
+			leute.auf_tuch(lage, i % 3)
+	if leute:
+		_badende(leute)
+
+
+## Schwimmer, Leute im Wasser, Ballspiel und Spaziergänger am Wassersaum.
+func _badende(leute: StadtStrandleute) -> void:
+	for q: Array in [["sm_blau", -22.0, -8.0, 4.0, 16.0, true, 0.1, false], ["sf_marine", -17.0, -34.0, 3.0, 9.0, false, 0.3, true], ["sm_gelb", -19.0, 22.0, 4.0, 11.0, false, 0.7, false],
+			["sf_koralle", -24.0, -62.0, 4.0, 20.0, true, 0.5, true], ["sf_gruen", -16.5, 48.0, 2.5, 7.0, false, 0.2, false], ["sm_rot", -30.0, 6.0, 5.0, 30.0, true, 0.8, true], ["sf_marine", -18.0, 84.0, 3.0, 9.0, false, 0.4, false]]:
+		leute.schwimmt(q[0], ufer(q[2]) + q[1], q[2], q[3], q[4], q[5], q[6], q[7])
+	for q: Array in [["reden", -9.0, -21.0, -8.0, -22.4, "sm_gelb"], ["zuhoeren", -8.2, -22.6, -9.2, -21.0, "sf_gruen"], ["umschauen", -6.0, 11.0, -60.0, 4.0, "sm_rot"], ["stehen", -11.0, -47.0, -60.0, -52.0, "sm_blau"],
+			["reden", -7.4, 35.0, -8.4, 36.2, "sf_koralle"], ["stehen", -8.6, 36.4, -7.4, 35.0, "sm_blau"], ["umschauen", -2.0, -3.0, -50.0, -6.0, "sf_marine"], ["reden", 7.2, -28.0, 8.2, -28.9, "sf_alt"], ["zuhoeren", 8.3, -29.0, 7.2, -28.0, "sm_alt"]]:
+		leute.steht(q[0], ufer(q[2]) + q[1], q[2], Vector2(ufer(q[2]) + q[3], q[4]), q[5])
+	leute.ballspiel(ufer(0.0) + 9.5, 1.0, 2.9)
+	var saum := PackedVector3Array()
+	for i in 45:
+		var y := -150.0 + i * 6.0
+		saum.append(v(ufer(y) + 3.4, y, land(ufer(y) + 3.4, y)))
+	for q: Array in [["sf_marine", 0.40, 0.5], ["sm_blau", 0.403, -0.3], ["sf_alt", 0.55, -0.5], ["sm_alt", 0.553, 0.4], ["sf_koralle", 0.66, 0.6], ["sm_gelb", 0.30, -0.6], ["sf_gruen", 0.80, 0.2]]:
+		p.leute.geht(q[0], saum, q[1], false, q[2])
+
+
+static func _an_bar(x: float, y: float, rand: float) -> bool:
+	return absf(y - BAR.y) < 5.4 + rand and x > BAR.x - 6.4 - rand and x < BAR.x + 3.2 + rand
+
+
+## Bar aus blender/strandbar.py mit einfachen Kollisionskörpern, Wirt und Gästen.
+func _strandbar(leute: StadtStrandleute) -> void:
+	var lage := Transform3D(Basis(Vector3.UP, -PI / 2.0), v(BAR.x, BAR.y, land(BAR.x, BAR.y) + 0.36))
+	_stelle("strandbar", {"anstrich": "lack_petrol"}, lage, 900.0)
+	var klotz := func(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> void: # Achsen wie im Blender-Skript
+		var q := BoxShape3D.new()
+		q.size = Vector3(x1 - x0, z1 - z0, y1 - y0)
+		o._static(q, lage * Vector3((x0 + x1) / 2.0, (z0 + z1) / 2.0, -(y0 + y1) / 2.0), lage.basis)
+	klotz.call(-5.3, -3.3, -0.5, 5.3, 2.9, 0.0)
+	klotz.call(-2.75, -0.95, 0.0, 2.75, -0.15, 1.12)
+	klotz.call(-2.75, -0.15, 0.0, -2.2, 1.25, 1.12)
+	klotz.call(2.2, -0.15, 0.0, 2.75, 1.25, 1.12)
+	klotz.call(-3.2, 2.40, 0.0, 3.2, 2.52, 2.5)
+	klotz.call(-2.5, 1.82, 0.0, 2.98, 2.4, 0.92)
+	klotz.call(-5.3, -3.28, 0.0, -1.15, -3.16, 0.95)
+	klotz.call(1.15, -3.28, 0.0, 5.3, -3.16, 0.95)
+	klotz.call(1.65, -2.75, 0.0, 2.35, -2.1, 1.1)
+	for x: float in [-3.25, 3.25]:
+		for y: float in [-1.95, 2.45]:
+			klotz.call(x - 0.08, y - 0.08, 0.0, x + 0.08, y + 0.08, 2.5)
+	for x: float in [-4.25, 4.25]:
+		for y: float in [-1.75, 0.75]:
+			klotz.call(x - 0.36, y - 0.36, 0.0, x + 0.36, y + 0.36, 0.74)
+	var rampe := BoxShape3D.new()
+	rampe.size = Vector3(2.0, 0.06, 2.95)
+	o._static(rampe, lage * Vector3(0, -0.285, 4.72), lage.basis * Basis(Vector3.RIGHT, atan2(0.52, 2.75)))
+	if leute == null:
+		return
+	var grad := rad_to_deg(lage.basis.get_euler().y)
+	for q: Array in [["m_hemd", "reden", 0.35, 0.55, 0.0, 0.0, 0], ["f_kleid", "sitzen", 0.38, -1.36, 0.315, 180.0, 0], ["m_shirt", "sitzen", 1.22, -1.40, 0.315, 172.0, 3], ["f_jeans", "sitzen_handy", -2.05, -1.40, 0.315, 185.0, 5], ["m_pulli", "sitzen", 3.20, 0.7, 0.315, -90.0, 1]]:
+		p.leute.steht(q[0], q[1], lage * Vector3(q[2], q[4], -q[3]), grad + q[5], q[6])
 
 
 func _felsen() -> void:
@@ -692,6 +764,8 @@ static func zeile(ort: StadtOrt, info: Dictionary, echt: Callable, fern: Callabl
 		var y := oben
 		while true:
 			var n: String = HAEUSER[nr % HAEUSER.size()]
+			if n == "wein" and y == oben: # dessen Regenrohr und Hoftür ragen 0,6 m über den Giebel hinaus, passt nicht an die Ecke
+				n = "uhren"
 			var w: float = info[n].W if nah else StadtFernhaus.HAUS[n].W
 			if y - w < unten:
 				var passt := ""

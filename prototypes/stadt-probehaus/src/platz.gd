@@ -833,6 +833,8 @@ func _parkt(x: float, y: float, west: float, art: int, farbe: int) -> void:
 func _menschen() -> void:
 	leute = StadtPassanten.new()
 	o.add_child(leute)
+	if "passanten" in ohne: # nur die Badegäste, spart Speicher in Prüfbildern
+		return
 	var L := func(p: Array) -> PackedVector3Array:
 		var r := PackedVector3Array()
 		for q: Array in p:
