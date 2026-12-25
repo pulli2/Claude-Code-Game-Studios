@@ -1,14 +1,18 @@
 class_name StadtStrassenVerkehr
 extends Node3D
-## Verkehr auf den Fahrwegen aus strassen.json: Autos halten Abstand, bremsen vor der Spielfigur und warten an der Einmündung.
+## Verkehr auf den Fahrwegen aus strassen.json: Autos halten Abstand, bremsen vor der Spielfigur und gewähren Vorfahrt.
+## Rundkurse (rund) haben kein Ende. Ihre Haltepunkte: [Station, [[Weg, von, bis, Mindestabstand, Höchstabstand, Zeitlücke], …]], dort wird gewartet, bis die Wege frei sind.
 
 const SICHT := 70.0 ## so weit schaut ein Fahrer voraus
 const LUECKE := 2.5 ## Abstand im Stand
+const NAH := 450.0 ## weiter weg rechnet jeder Wagen nur jeden vierten Schritt
 
 var wege := [] ## {punkte, laenge (aufsummiert), tempo, halt, vorrang}
 var wagen := [] ## {node, weg, s, v, ziel, frei}
 var spieler: Node3D
+var fussgaenger: Array[Node3D] = [] ## auch vor diesen Figuren wird gebremst
 var _koerper: Array[AnimatableBody3D] = []
+var genau := false ## alle Wagen in jedem Schritt rechnen, für Prüfläufe
 var _takt := 0
 var _knoten := {} ## Feld -> Wagen, für die Suche nach dem Vordermann
 
@@ -24,7 +28,14 @@ func _init(daten: Array, ziel: Node3D) -> void:
 		var l := PackedFloat32Array([0.0])
 		for i in range(1, p.size()):
 			l.append(l[i - 1] + p[i].distance_to(p[i - 1]))
-		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "halt": d.halt[0] if d.halt.size() else -1.0, "vorrang": d.halt[1] if d.halt.size() else ""}
+		var rund: bool = d.get("rund", false)
+		if rund: # letztes Stück zurück zum Anfang
+			l.append(l[-1] + p[0].distance_to(p[-1]))
+			p.append(p[0])
+		var alt: bool = d.halt.size() > 0 and not rund
+		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "rund": rund, "halte": d.halt if rund else [], "halt": d.halt[0] if alt else -1.0, "vorrang": d.halt[1] if alt else "", "wagen": []}
+		if rund or d.get("kurven", false):
+			w.grenze = _grenzen(p, l)
 		wege.append(w)
 		var s := r.randf() * 60.0
 		while s < l[-1] - 20.0:
@@ -33,7 +44,8 @@ func _init(daten: Array, ziel: Node3D) -> void:
 				art = "mercedes_sprinter"
 			var a := StadtStrassenAuto.new(art, r.randi() % 11, true)
 			add_child(a)
-			wagen.append({"node": a, "weg": w, "s": s, "v": w.tempo, "ziel": w.tempo * r.randf_range(0.90, 1.06), "frei": 1000.0, "vv": 0.0, "i": 0})
+			wagen.append({"node": a, "weg": w, "s": s, "v": w.tempo, "ziel": w.tempo * r.randf_range(0.90, 1.06), "frei": 1000.0, "vv": 0.0, "i": 0, "wartet": 0.0})
+			w.wagen.append(wagen[-1])
 			s += float(d.abstand) * r.randf_range(0.45, 1.55)
 	for i in 10:
 		var b := AnimatableBody3D.new()
@@ -48,11 +60,25 @@ func _init(daten: Array, ziel: Node3D) -> void:
 		_stelle(w)
 
 
+## Höchsttempo je Punkt: in Kurven nach dem Radius, davor so, dass sanftes Bremsen reicht.
+static func _grenzen(p: PackedVector3Array, l: PackedFloat32Array) -> PackedFloat32Array:
+	var g := PackedFloat32Array()
+	g.resize(p.size())
+	g.fill(1000.0)
+	for i in range(1, p.size() - 1):
+		var w := (p[i] - p[i - 1]).angle_to(p[i + 1] - p[i])
+		if w > 0.02:
+			g[i] = sqrt(2.4 * minf(l[i] - l[i - 1], l[i + 1] - l[i]) / w)
+	for i in range(p.size() - 2, -1, -1):
+		g[i] = minf(g[i], sqrt(g[i + 1] * g[i + 1] + 3.2 * (l[i + 1] - l[i])))
+	return g
+
+
 ## Punkt auf einem Fahrweg; w.i merkt sich das letzte Stück.
 func _punkt(weg: Dictionary, s: float, ab: int) -> Array:
 	var l: PackedFloat32Array = weg.laenge
 	var p: PackedVector3Array = weg.punkte
-	s = clampf(s, 0.0, l[-1] - 0.01)
+	s = fposmod(s, l[-1]) if weg.rund else clampf(s, 0.0, l[-1] - 0.01)
 	var i := ab
 	if i >= l.size() - 1 or l[i] > s:
 		i = maxi(l.bsearch(s) - 1, 0)
@@ -87,7 +113,15 @@ func _physics_process(dt: float) -> void:
 	for n in wagen.size():
 		var w: Dictionary = wagen[n]
 		var a := w.node as StadtStrassenAuto
-		if (n + _takt) % 6 == 0:
+		var schritt := dt
+		var fern := ich - a.position
+		if not genau and fern.x * fern.x + fern.z * fern.z > NAH * NAH:
+			if (n + _takt) % 4 != 0:
+				continue
+			schritt = dt * 4.0
+			if (n + _takt) % 8 == 0:
+				_schau(w)
+		elif (n + _takt) % 6 == 0:
 			_schau(w)
 		var vorn: float = w.frei
 		var vv: float = w.vv
@@ -99,15 +133,34 @@ func _physics_process(dt: float) -> void:
 				vorn = voraus - a.laenge * 0.5 - 0.6
 				vv = 0.0
 			da.append([d.length_squared(), a])
+		if (n + _takt) % 3 == 0:
+			w.mensch = 1000.0
+			for m in fussgaenger:
+				var e := m.position - a.position
+				var weit := e.dot(-a.basis.z) - a.laenge * 0.5
+				if weit > 0.0 and weit < 35.0 and absf(e.dot(a.basis.x)) < a.breite * 0.5 + 1.9:
+					w.mensch = minf(w.mensch, weit - 1.6)
+		if w.get("mensch", 1000.0) < vorn:
+			vorn = maxf(w.mensch, 0.1)
+			vv = 0.0
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)
-		var b := 1.6 * (1.0 - pow(v / float(w.ziel), 4.0) - pow(soll / maxf(vorn, 0.3), 2.0))
-		v = maxf(0.0, v + clampf(b, -8.0, 1.6) * dt)
+		var ziel: float = w.ziel
+		if w.weg.has("grenze"):
+			var naechster: int = mini(int(w.i) + 1, w.weg.laenge.size() - 1)
+			var g: float = w.weg.grenze[naechster]
+			ziel = minf(ziel, sqrt(g * g + 3.2 * maxf(float(w.weg.laenge[naechster]) - float(w.s), 0.0)))
+		var b := 1.6 * (1.0 - pow(v / ziel, 4.0) - pow(soll / maxf(vorn, 0.3), 2.0))
+		v = maxf(0.0, v + clampf(b, -8.0, 1.6) * schritt)
 		w.v = v
-		w.frei += (vv - v) * dt if vv != INF else 0.0
-		w.s += v * dt
-		if w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
+		w.wartet = w.wartet + schritt if v < 0.5 else 0.0
+		w.frei += (vv - v) * schritt if vv != INF else 0.0
+		w.s += v * schritt
+		if w.weg.rund and w.s >= w.weg.laenge[-1]:
+			w.s -= w.weg.laenge[-1]
+			w.i = 0
+		if not w.weg.rund and w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
 			w.s = w.weg.laenge[-1] - 2.0
 			var anfang: Vector3 = w.weg.punkte[1]
 			var platz := true
@@ -125,7 +178,7 @@ func _physics_process(dt: float) -> void:
 			w.v = w.ziel
 			w.frei = 1000.0
 		_stelle(w)
-		a.rollen(v * dt)
+		a.rollen(v * schritt)
 	da.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for i in _koerper.size():
 		var b := _koerper[i]
@@ -171,5 +224,31 @@ func _schau(w: Dictionary) -> void:
 					best = maxf(h - w.s - 0.5, 0.1)
 					vv = 0.0
 				break
+	if w.weg.rund:
+		var lang: float = w.weg.laenge[-1]
+		for o: Dictionary in w.weg.wagen: # Vordermann auf demselben Weg, auch um die Kurve herum
+			if o != w:
+				var l := fposmod(o.s - w.s, lang) - (a.laenge + (o.node as StadtStrassenAuto).laenge) * 0.5
+				if l < best and l < SICHT:
+					best = maxf(l, 0.1)
+					vv = o.v
+		for g: Array in w.weg.halte:
+			var bis := fposmod(float(g[0]) - w.s, lang)
+			if bis < 60.0 and bis < best and w.v * w.v < 12.0 * bis + 1.0 and _belegt(g[1], w):
+				best = maxf(bis - 0.5, 0.1)
+				vv = 0.0
 	w.frei = best
 	w.vv = vv
+
+
+## Kommt auf einem der Wege mit Vorfahrt ein Wagen, oder steht dort noch einer? auf: [[Weg, von, bis, Mindestabstand], …]
+func _belegt(auf: Array, wer: Dictionary) -> bool:
+	var mut := clampf(1.15 - float(wer.wartet) / 60.0, 0.75, 1.0) # wer lange steht, nimmt auch eine kleinere Lücke
+	for k: Array in auf:
+		var weg: Dictionary = wege[int(k[0])]
+		var lang: float = weg.laenge[-1]
+		var g: float = minf(weg.grenze[_punkt(weg, float(k[1]), 0)[1]], weg.tempo) * 1.1 # so schnell sind sie dort höchstens
+		for o: Dictionary in weg.wagen:
+			if fposmod(float(k[1]) - o.s, lang) < minf(maxf(minf(o.v, maxf(g, o.v * 0.65)) * float(k[5]) * mut, float(k[3])), float(k[4])) or fposmod(o.s - float(k[1]), lang) < float(k[2]) - float(k[1]) + 4.0:
+				return true
+	return false

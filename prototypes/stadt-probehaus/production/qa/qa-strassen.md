@@ -23,3 +23,18 @@ Feste Kameras: `tools/strassenbild.gd`. Bilder: `production/qa/evidence/strassen
 `tools/strassentest.gd` nach allen Korrekturen: 6 Laufwege ohne Hänger oder Durchfallen, 168 Autos zwei Minuten lang ohne Überschneidung, keines bleibt stehen, 0,8 ms Verkehrsrechnung je Schritt, 0 Fehler.
 
 Offen: Bildrate auf echter Grafikkarte. Während des Tests erschien einmal die Warnung "Jolt Physics job system exceeded the maximum number of jobs"; Godot wartet dann kurz, die Laufwege blieben fehlerfrei.
+
+## Netz nach Karte 4 (25.12.2026)
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| 16 | Autos lagen an Brücken auf der falschen Fahrbahn (unter oder über der eigenen) | es gilt die Fläche, deren Höhe zur Straßenachse passt |
+| 17 | Leitpfosten stand in der Trogwand der Unterführung und auf der Bahntrasse unter der Rampe | Bereiche ausgenommen |
+| 18 | Tunnelwände wirkten wie blankes Blech | Fliesen bis 3 m Höhe, darüber Beton |
+| 19 | 15 cm Stufe am Übergang der Küstenstraße | Höhe am Anschluss auf die andere Straße gezogen |
+| 20 | Vorwegweiser der Ausfahrten 2 und 3 Richtung Strand hatten keinen Platz | Tafel „500 m“ statt „1000 m“ |
+| 21 | Autos stießen in Kreisverkehr und Kreuzung zusammen, danach Dauerstau an der Stadtkreuzung | Zeitlücke je Kreuzung berechnet, Wagen hinter der Haltlinie gelten als unterwegs, weniger Verkehr auf der Stadtstraße |
+
+`tools/strassentest.gd`: 7 Laufwege in Ordnung; alle Fahrspuren (114 km, 58.000 Strahlen) ohne Loch, Stufe oder Hindernis; 254 Autos vier Minuten ohne Überschneidung, längste Wartezeit 61 s; 2 ms Verkehrsrechnung je Schritt, wenn alle Autos genau gerechnet werden; 0 Fehler.
+
+Offen: Bildrate auf echter Grafikkarte.

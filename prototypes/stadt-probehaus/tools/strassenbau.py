@@ -560,6 +560,7 @@ class Gelaende:
     def __init__(self, umriss, grund):
         self.umriss, self.grund = umriss, grund
         self.loecher, self.halt = [], []
+        self.ueber = None  # Fläche über einem Tunnel: hier zählt nur der Grund, nicht die Straße darunter
 
     def loch(self, poly):
         self.loecher.append(poly)
@@ -597,6 +598,9 @@ class Gelaende:
             hi = (h[None, :, 2] - fl + neigung * np.maximum(0, d - bankett - 0.9)).min(1)
             t = np.exp(-np.abs(z[i0] - lo) / 0.35) * 0.18  # Kronen und Füße der Böschungen ausrunden
             z[i0] = np.minimum(np.maximum(z[i0], lo) + t * stufe(2, 6, d.min(1)), hi)
+        if self.ueber is not None:
+            k = shapely.intersects_xy(self.ueber, P[:, 0], P[:, 1])
+            z[k] = self.grund(P[k])
         return z
 
     def netz(self, stufen=((14, 2.0), (38, 4.0), (140, 10.0), (1e9, 30.0)), linien=(), seed=3):

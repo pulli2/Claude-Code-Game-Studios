@@ -1,10 +1,11 @@
 class_name StadtStrassen
 extends StadtZentrum
-## Straßennetz der Stadt: Autobahn mit 2 x 3 Spuren und Anschlussstelle, Landstraße, Stadtstraßen mit zwei Spuren und eine
-## Einbahnstraße, drei Brücken und eine Unterführung. Geometrie und Lage stammen aus tools/strassennetz.py.
+## Straßennetz nach Karte 4: Autobahn mit 2 x 3 Spuren und sechs Ausfahrten, Ringstraße ohne Ende, Stadt- und Landstraßen,
+## Brücken, Unterführungen und Tunnel. Geometrie und Lage stammen aus tools/strassennetz.py.
 
 const KOLLISION := 170.0 ## feste Körper nur für Bauteile in diesem Umkreis
 const FERN_HAUS := 170.0
+const LAGE_TUNNEL := 1 << 9 ## Lichtebene ohne Sonne
 
 var netz: Node3D
 var plan := {}
@@ -28,7 +29,7 @@ func _ready() -> void:
 	_gruen()
 	_ausstattung()
 	row._flush()
-	_unterfuehrung()
+	_licht_unten()
 	start(406.4, 214.0, 0.2, 200.0)
 	player.eye.far = 6000.0
 	(player.eye.attributes as CameraAttributesPractical).auto_exposure_scale = 0.46
@@ -56,6 +57,7 @@ func _stimmung() -> void:
 	e.adjustment_saturation = 1.08
 	sun.light_color = Color(1.0, 0.91, 0.78)
 	sun.light_energy = 3.5
+	sun.light_cull_mask &= ~LAGE_TUNNEL
 	sun.directional_shadow_max_distance = 190.0
 	var up := deg_to_rad(33)
 	sun.look_at_from_position(Vector3(-0.74 * cos(up), sin(up), 0.673 * cos(up)) * 50.0, Vector3.ZERO)
@@ -73,9 +75,11 @@ func _bauteile() -> void:
 			m.visible = false
 			continue
 		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		if art in ["fahrbahn", "markierung", "gelaende", "stadt"]:
+		if art in ["fahrbahn", "markierung", "gelaende", "stadt", "tunnel", "tunnelmarke"]:
 			m.lod_bias = 64.0 # vereinfachte Netze würden sich am Rand der Fahrbahn lösen
-		if art == "markierung":
+		if art.begins_with("tunnel"): # im Tunnel scheint keine Sonne, auch wenn die Schatten in der Ferne enden
+			m.layers = LAGE_TUNNEL
+		if art in ["markierung", "tunnelmarke"]:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			m.visibility_range_end = 1500.0
 		else:
@@ -213,8 +217,8 @@ func _ausstattung() -> void:
 		add_child(g)
 
 
-## Licht unter der Autobahn: Leuchten an der Decke und eine Sonde, die das Himmelslicht dort dämpft.
-func _unterfuehrung() -> void:
+## Licht in Unterführungen und im Tunnel: Leuchten an der Decke und Sonden, die das Himmelslicht dort dämpfen.
+func _licht_unten() -> void:
 	for p: Array in plan.muster.tunnelleuchte:
 		var l := OmniLight3D.new()
 		l.position = v(p[0], p[1], p[2] - 0.25)
@@ -226,16 +230,17 @@ func _unterfuehrung() -> void:
 		l.distance_fade_length = 40.0
 		add_child(l)
 		_leuchten.append(l)
-	for q: Array in [[Vector3(400, 0, 0), Vector3(16, 6.2, 34), 0.5, 0.42], [Vector3(-180, 3.0, 0), Vector3(15, 6.2, 50), 3.0, 0.75]]: # Mitte, Maße, Überblendung, Himmelsanteil
+	for q: Array in plan.sonden: # Mitte, Maße, Drehung, Überblendung, Himmelsanteil
 		var s := ReflectionProbe.new()
-		s.position = q[0]
-		s.size = q[1]
-		s.blend_distance = q[2]
+		s.position = v(q[0][0], q[0][1], q[0][2])
+		s.rotation.y = q[2]
+		s.size = Vector3(q[1][0], q[1][2], q[1][1])
+		s.blend_distance = q[3]
 		s.interior = true
 		s.box_projection = true
 		s.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 		s.ambient_color = Color(0.72, 0.76, 0.80)
-		s.ambient_color_energy = q[3] * 0.5
+		s.ambient_color_energy = float(q[4]) * 0.5
 		s.update_mode = ReflectionProbe.UPDATE_ONCE
 		s.max_distance = 120.0
 		s.intensity = 0.35

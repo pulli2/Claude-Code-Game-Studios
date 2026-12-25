@@ -10,6 +10,8 @@ ASSETS = sys.argv[1]
 ZIEL = os.path.join(ASSETS, "bilder/strassen")
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/stadt.json"), encoding="utf-8") as datei:
     STADT = json.load(datei)["name"]  # einzige Stelle für den Stadtnamen
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "strassenverlauf.json"), encoding="utf-8") as datei:
+    TEXTE = json.load(datei)["schilder"]  # Ziele aller Wegweiser
 BLAU, GELB, ROT, WEISS, SCHWARZ, GRUEN = (0, 72, 148), (250, 196, 0), (190, 16, 26), (244, 244, 240), (16, 16, 18), (0, 110, 70)
 SS = 2
 
@@ -96,38 +98,80 @@ def tafel(name, w, h, grund, rand):
 
 def main():
     os.makedirs(ZIEL, exist_ok=True)
-    for k, o1, o2 in (("o", "Flughafen", "Bergdorf"), ("w", "Seehafen", "Waldsee")):
+    for k, (o1, o2) in TEXTE["autobahn"].items():
         b = tafel("a_gerade_" + k, 6.6, 3.0, BLAU, WEISS)
         b.nummer(.35, .55, "A 8", .55)
-        if k == "o":
-            b.flugzeug(.72, 1.45, .55, WEISS)
-        b.text(1.2 if k == "o" else .4, 1.45, o1, .38, WEISS)
-        b.text(1.2 if k == "o" else .4, 2.25, o2, .38, WEISS)
+        b.flugzeug(.72, 1.45, .55, WEISS)
+        b.text(1.2, 1.45, o1, .38, WEISS, breit=2.75)
+        b.text(1.2, 2.25, o2, .38, WEISS, breit=2.75)
         for x in (4.45, 5.22, 5.99):
             b.pfeil(x, 1.55, 1.0, 0, WEISS)
         b.fertig()
-    b = tafel("a_ausfahrt", 6.2, 3.0, BLAU, WEISS)
-    b.nummer(.35, .55, "12", .5)
-    b.text(.4, 1.40, STADT, .40, WEISS, breit=3.7)
-    b.zug(.75, 2.22, .55, WEISS, BLAU)
-    b.text(1.3, 2.22, "Bahnhof", .40, WEISS)
-    b.pfeil(5.0, 1.6, 2.0, 45, WEISS)
+    for nr, (o1, o2) in TEXTE["ausfahrten"].items():
+        o1, o2 = o1.format(stadt=STADT), o2.format(stadt=STADT)
+        b = tafel("a_ausfahrt_" + nr, 6.2, 3.0, BLAU, WEISS)
+        b.nummer(.35, .55, nr, .5)
+        zug = o1 == "Hauptbahnhof"
+        if zug:
+            b.zug(.75, 1.42, .55, WEISS, BLAU)
+        b.text(1.3 if zug else .4, 1.40, o1, .40, WEISS, breit=2.8 if zug else 3.7)
+        b.text(1.3 if zug else .4, 2.22, o2, .40, WEISS, breit=2.8 if zug else 3.7)
+        b.pfeil(5.0, 1.6, 2.0, 45, WEISS)
+        b.fertig()
+        for weit in (1000, 500):
+            b = tafel("a_vorweg_%s_%d" % (nr, weit), 4.2, 3.4, BLAU, WEISS)
+            b.autobahn(.65, .62, .62, WEISS)
+            b.text(1.15, .62, nr, .36, WEISS, fett=True)
+            b.text(.38, 1.40, o1, .34, WEISS, breit=2.35)
+            b.text(.38, 1.95, o2, .30, WEISS, breit=2.35)
+            b.linie([(3.0, 3.0), (3.0, .5)], WEISS, .16)
+            b.linie([(3.0, 2.35), (3.62, 1.55)], WEISS, .12)
+            b.text(.38, 2.85, "%d m" % weit, .32, WEISS)
+            b.fertig()
+    for n, ziel in TEXTE["autobahn"].items():  # blaue Wegweiser zu den Auffahrten
+        for r, x, w in (("r", 2.18, 90), ("l", .32, -90)):
+            b = tafel("w_a8_%s_%s" % (n, r), 2.5, 1.1, BLAU, WEISS)
+            x0 = .16 if r == "r" else .66
+            b.nummer(x0, .34, "A 8", .30)
+            b.text(x0, .78, ziel[0], .20, WEISS, breit=1.68)
+            b.pfeil(x, .55, .46, w, WEISS)
+            b.fertig()
+    for n, t in TEXTE["knoten"].items():
+        for r in "rl":
+            for k in ("plus", "minus"):  # auf der Hauptstraße: geradeaus und Abzweig
+                b = tafel("w_%s_%s_%s" % (n, k, r), 2.5, 1.5, GELB, SCHWARZ)
+                b.pfeil(.32, .42, .42, 0, SCHWARZ)
+                b.text(.66, .42, t[k], .22, SCHWARZ, breit=1.66)
+                b.linie([(.06, .76), (2.44, .76)], SCHWARZ, .02)
+                b.pfeil(2.18 if r == "r" else .32, 1.10, .42, 90 if r == "r" else -90, SCHWARZ)
+                b.text(.16 if r == "r" else .66, 1.10, t["ab"], .22, SCHWARZ, breit=1.70)
+                b.fertig()
+            b = tafel("w_%s_ende_%s" % (n, r), 2.5, 1.5, GELB, SCHWARZ)  # r: "plus" liegt rechts
+            for y, ziel, rechts in ((.42, t["plus"], r == "r"), (1.10, t["minus"], r != "r")):
+                b.pfeil(2.18 if rechts else .32, y, .42, 90 if rechts else -90, SCHWARZ)
+                b.text(.16 if rechts else .66, y, ziel, .22, SCHWARZ, breit=1.70)
+            b.linie([(.06, .76), (2.44, .76)], SCHWARZ, .02)
+            b.fertig()
+    for n, t in TEXTE["kreisel"].items():
+        blau = t.startswith("A ")
+        b = tafel("z_" + n, 1.9, .5, BLAU if blau else GELB, WEISS if blau else SCHWARZ)
+        b.text(.10, .25, t, .19, WEISS if blau else SCHWARZ, breit=1.30)
+        b.pfeil(1.66, .25, .32, 45, WEISS if blau else SCHWARZ)
+        b.fertig()
+    b = Bild("kreisverkehr", .6, .6, WEISS, 512)
+    b.kreis(.3, .3, .292, BLAU)
+    for i in range(3):
+        a0 = math.radians(i * 120 - 80)
+        pts = [(.3 + .165 * math.cos(a0 - q), .3 + .165 * math.sin(a0 - q)) for q in [j * math.radians(78) / 12 for j in range(13)]]
+        b.linie(pts, WEISS, .055)
+        x, y = pts[-1]
+        dx, dy = math.sin(a0 - math.radians(78)), -math.cos(a0 - math.radians(78))
+        b.poly([(x + dx * .10, y + dy * .10), (x - dy * .065, y + dx * .065), (x + dy * .065, y - dx * .065)], WEISS)
     b.fertig()
-    b = tafel("a_vorweg", 4.2, 3.4, BLAU, WEISS)
-    b.autobahn(.65, .62, .62, WEISS)
-    b.text(1.15, .62, "12", .36, WEISS, fett=True)
-    b.text(.38, 1.40, STADT, .34, WEISS, breit=2.35)
-    b.text(.38, 1.95, "Zentrum", .30, WEISS)
-    b.linie([(3.0, 3.0), (3.0, .5)], WEISS, .16)
-    b.linie([(3.0, 2.35), (3.62, 1.55)], WEISS, .12)
-    b.text(.38, 2.85, "1000 m", .32, WEISS)
-    b.fertig()
-    for k, z in (("o", (("Flughafen", "9"), ("Bergdorf", "24"), ("Lindau", "61"))), ("w", (("Waldsee", "7"), ("Seehafen", "18"), ("Neustadt", "52")))):
-        b = tafel("a_entfernung_" + k, 3.6, 3.0, BLAU, WEISS)
-        b.nummer(.3, .52, "A 8", .46)
-        for i, (t, km) in enumerate(z):
-            b.text(.32, 1.18 + i * .62, t, .32, WEISS)
-            b.text(3.28, 1.18 + i * .62, km, .32, WEISS, "rm")
+    for r in "rl":  # Richtungstafel in Kurven
+        b = Bild("kurve_" + r, .5, .5, WEISS, 256)
+        k = 1 if r == "r" else -1
+        b.poly([(.25 + k * q, y) for q, y in ((-.17, .03), (.03, .03), (.20, .25), (.03, .47), (-.17, .47), (0, .25))], ROT)
         b.fertig()
     b = tafel("ausfahrt", 2.6, 1.15, BLAU, WEISS)
     b.text(.18, .58, "Ausfahrt", .30, WEISS)
@@ -138,25 +182,6 @@ def main():
         for i in range(n):
             y = .80 - i * .27
             b.poly([(.03, y), (.29, y - .17), (.29, y - .06), (.03, y + .11)], WEISS)
-        b.fertig()
-    for k in "ns":  # Wegweiser an der Landstraße: n/s = Fahrtrichtung, r/l = Auffahrt rechts oder links
-        for r in "rl":
-            b = tafel("l_wegweiser_%s_%s" % (k, r), 2.5, 1.9, GELB, SCHWARZ)
-            b.pfeil(.32, .42, .42, 0, SCHWARZ)
-            b.text(.62, .42, STADT if k == "s" else "Waldsee", .22, SCHWARZ, breit=1.70)
-            b.feld(.10, .78, 2.40, 1.80, BLAU, .05)
-            x = .68 if r == "r" else .25
-            b.nummer(x, 1.05, "A 8", .30)
-            b.text(x, 1.48, "Flughafen" if (k == "n") == (r == "r") else "Seehafen", .20, WEISS)
-            b.pfeil(.38 if r == "r" else 2.12, 1.28, .42, 90 if r == "r" else -90, WEISS)
-            b.fertig()
-    for k, x, w in (("rechts", 2.18, 90), ("links", .32, -90)):
-        b = tafel("l_stadt_" + k, 2.5, 1.3, GELB, SCHWARZ)
-        x0 = .16 if k == "rechts" else .66
-        b.text(x0, .40, STADT, .22, SCHWARZ, breit=1.68)
-        b.zug(x0 + .16, .90, .32, SCHWARZ, GELB)
-        b.text(x0 + .46, .90, "Bahnhof", .20, SCHWARZ)
-        b.pfeil(x, .64, .46, w, SCHWARZ)
         b.fertig()
     for n in ("ortstafel", "ortsende"):
         b = tafel(n, 2.4, 1.0, GELB, SCHWARZ)
@@ -175,7 +200,7 @@ def main():
         b.kreis(w / 2, w / 2, w / 2 - .008, ROT)
         b.kreis(w / 2, w / 2, w / 2 - w * ring, innen)
         return b
-    for t in (30, 50, 60, 80):
+    for t in (30, 50, 60, 70, 80, 100):
         b = rund("tempo%d" % t)
         b.text(.3, .3, str(t), .215, SCHWARZ, "mm", True)
         b.fertig()
