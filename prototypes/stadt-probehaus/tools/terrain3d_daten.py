@@ -1,8 +1,9 @@
-"""Berge für Terrain3D: python tools/terrain3d_daten.py <rohdaten aus berge_gelaende.py> <texturen> <boden> <ausgabe>
+"""Berge für Terrain3D: python tools/terrain3d_daten.py <rohdaten aus berge_gelaende.py> <texturen> <boden> <ausgabe> [strassen_hoehen.npz]
 
 Terrain3D kennt keine gedrehten Knoten. Darum werden beide Höhenfelder hier in Weltkoordinaten der Szene zentrum umgerechnet
 (Welt x = 2790 - z, Welt z = -745 + x, y -0,1) und zu einem 2-m-Raster zusammengelegt. Beläge und Mischung folgen src/shaders/berg.gdshader.
 Schreibt hoehe.raw (float32), belag.raw (uint32, Control Map), farbe.raw (RGBA8), baeume.raw und gepackte 2K-Texturen.
+Mit strassen_hoehen.npz (tools/strassennetz.py) bekommt das Gelände Einschnitte und Dämme der Straßen, unter der Fahrbahn wird es ausgeschnitten.
 tools/terrain3d_backen.gd macht daraus die Gebietsdateien.
 """
 import json
@@ -13,6 +14,7 @@ import numpy as np
 from scipy import ndimage as nd
 
 ROH, TEX, BODEN, AUS = sys.argv[1:5]
+STRASSEN = sys.argv[5] if len(sys.argv) > 5 else None
 S = 2.0
 X0, Z0, NX, NZ = 2048, -6144, 3072, 5632                        # 6 x 11 Gebiete zu 1024 m
 KANTE = 2170                                                    # davor liegt das flache Land der Stadt
@@ -47,6 +49,16 @@ rand = np.minimum.reduce([lx - N["x0"], 1024 - lx, lz - N["z0"], N["z0"] + 2048 
 k = st(2, 40, rand)                                             # beide Felder sind am Rand gleich
 weit = cv2.GaussianBlur(hole(weit_h, W, cv2.INTER_CUBIC), (0, 0), 3.5)  # 8-m-Raster glätten, sonst stehen Fels und Schnee in Karos
 hoehe = weit * (1 - k) + hole(nah_h, N, cv2.INTER_CUBIC) * k
+strasse, unter = np.zeros_like(hoehe), np.zeros(hoehe.shape, bool)
+if STRASSEN:
+    q = np.load(STRASSEN)
+    assert q["raster"] == S and (q["x0"] - X0) % S == 0 and (q["z0"] - Z0) % S == 0
+    i, j = int(q["x0"] - X0) // int(S), int(q["z0"] - Z0) // int(S)
+    f = np.s_[j:j + q["hoehe"].shape[0], i:i + q["hoehe"].shape[1]]
+    strasse[f] = q["maske"]
+    hoehe[f] += (q["hoehe"] + 0.1 - hoehe[f]) * q["maske"]       # am Ende wird alles um 0,1 m gesenkt
+    # ein Loch nimmt alle vier Felder um den Punkt weg, darum müssen auch die Nachbarn unter der Fahrbahn liegen
+    unter[f] = cv2.erode(q["fahrbahn"], np.ones((3, 3), np.uint8), borderValue=0) > 0
 maske = hole(feld("weit_m", W, "u1", 4), W, cv2.INTER_LINEAR) * (1 - k[..., None]) + hole(feld("nah_m", N, "u1", 4), N, cv2.INTER_LINEAR) * k[..., None]
 maske /= 255
 piste, wald, trasse, ao = [maske[..., i] for i in range(4)]
@@ -69,7 +81,7 @@ steil = 1 - st(0.62, 0.76, ny + (klein - 0.5) * 0.12)
 hoch = st(-14, 20, hoehe - GRENZE + (mittel - 0.5) * 26 + (klein - 0.5) * 16 + (ny - 0.9) * 30)
 tief = 0.11 * st(180, 420, hoehe)                               # oben bleibt der Schnee auch an steileren Hängen liegen
 halt = np.maximum(st(0.56, 0.74, ny + tief + (klein - 0.5) * 0.04 + (mittel - 0.5) * 0.16 + (gross - 0.5) * 0.10), st(0.80, 0.90, ny))
-wd = st(0.25, 0.65, wald + (mittel - 0.5) * 0.6)
+wd = st(0.25, 0.65, wald + (mittel - 0.5) * 0.6) * (1 - st(0.0, 0.6, strasse))          # Böschungen der Straßen sind Wiese
 decke = hoch * halt * (1 - 0.35 * wd * (1 - st(0.35, 0.6, klein + hoch * 0.25)))
 decke = np.maximum(decke, st(0.35, 0.65, piste) * hoch)
 
@@ -87,7 +99,7 @@ grund, ueber = ord_.min(-1), ord_.max(-1)                       # feste Reihenfo
 a, b = np.take_along_axis(g, grund[..., None], -1)[..., 0], np.take_along_axis(g, ueber[..., None], -1)[..., 0]
 misch = np.round(255 * b / np.maximum(a + b, 1e-5)).astype(np.uint32)
 winkel = np.zeros_like(misch)
-loch = np.repeat((wx < KANTE)[None], NZ, 0).astype(np.uint32)
+loch = ((wx < KANTE)[None] | unter).astype(np.uint32)
 belag = grund.astype(np.uint32) << 27 | ueber.astype(np.uint32) << 22 | misch << 14 | winkel << 10 | loch << 2
 ton = np.clip(np.stack([0.90 + 0.10 * gross + 0 * mittel, 0.91 + 0.09 * gross, 0.93 + 0.07 * gross], -1) * (0.55 + 0.45 * ao)[..., None], 0, 1)
 farbe = np.concatenate([ton, np.full(ton.shape[:2] + (1,), 0.5)], -1)
@@ -105,6 +117,7 @@ R[:, 0, 3] += 2790
 R[:, 2, 3] -= 745
 x, z = R[:, 0, 3], R[:, 2, 3]
 ok = (x > KANTE + 4) & (x < X0 + S * (NX - 1)) & (z > Z0) & (z < Z0 + S * (NZ - 1))
+ok &= nd.map_coordinates(strasse, [(z - Z0) / S, (x - X0) / S], order=1, mode="nearest") < 0.02  # Straßenstreifen bleibt frei
 R[:, 1, 3] = nd.map_coordinates(hoehe, [(z - Z0) / S, (x - X0) / S], order=1, mode="nearest") - 0.12
 np.c_[R.reshape(-1, 12), bm[:, 13], bm[:, 15]][ok].astype("<f4").tofile(AUS + "/baeume.raw")
 json.dump(dict(x0=X0, z0=Z0, nx=NX, nz=NZ, s=S, baeume=int(ok.sum())), open(AUS + "/terrain3d.json", "w"))
