@@ -1,0 +1,405 @@
+class_name FahrSpieler
+extends StadtPlayer
+## Spielfigur, die in jedes Fahrzeug steigen kann: mitfahren oder selbst steuern, mit T jederzeit umschaltbar.
+## Ein Fahrzeug ist ein Node3D in der Gruppe "fahrzeuge". Was es können muss, steht in docs/steuern.md und wird mit
+## FahrSpieler.pruefe(f) geprüft. Flugzeug, BahnZug und Fahrzeug erfüllen es schon.
+
+enum Mode { GEHEN, SITZEN, FLIEGEN, FAHREN }
+
+const GRUPPE := "fahrzeuge"
+const NAH := 5.0 ## kleinster Abstand der Außenkamera
+
+var mode := Mode.GEHEN
+var fzg: Node3D ## Fahrzeug, in dem die Figur sitzt; null auf einer Bank
+var platz := {} ## Sitzplatz: pos (Augpunkt), dreh, art, freiwillig knoten, blick, fest, neigung, ausstieg
+var platz_nr := -1
+var outside := false
+var look := Vector2.ZERO
+var hud: FahrHud
+var test := {} ## Eingaben aus dem Test: stick, pedal, gas, bremse, lenken (+ = links), turm, feuer
+var blickziel := Vector3.FORWARD ## Blickrichtung der Kamera in der Welt, etwa für Geschütztürme
+var _shape: CollisionShape3D
+var _tick := 0
+var _orbit := Vector2(0.5, 0.22)
+var _abstand := 12.0
+var _maus := Vector2.ZERO
+var _eigene: Array[RID] = []
+
+
+func _init() -> void:
+	super()
+	_shape = get_child(0) as CollisionShape3D
+	hud = FahrHud.new(self)
+
+
+func _ready() -> void:
+	add_child(hud)
+
+
+## Fehlende Teile der Schnittstelle; leer = in Ordnung.
+static func pruefe(f: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not f.is_in_group(GRUPPE):
+		out.append("Gruppe " + GRUPPE)
+	for k: String in ["titel", "laenge", "hoehe", "plaetze"]:
+		if not k in f:
+			out.append("Feld " + k)
+	for k: String in ["selbst_steuern", "eingabe", "darf_aussteigen", "hilfe", "werte", "taste"]:
+		if not f.has_method(k):
+			out.append("Funktion " + k)
+	if "plaetze" in f and not (f.get("plaetze") as Array).any(func(q: Dictionary) -> bool: return q.art == "fahrer"):
+		out.append("Platz mit art fahrer")
+	return out
+
+
+## Trifft auch Knöpfe und Hebel (Ebene 32), die sonst niemandem im Weg sind.
+func _ray() -> Dictionary:
+	var a := eye.global_position
+	var q := PhysicsRayQueryParameters3D.create(a, a - eye.global_basis.z * REACH, 1 | 2 | 4 | 32, [get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+func steuert() -> bool:
+	return mode == Mode.FLIEGEN or mode == Mode.FAHREN
+
+
+# --- Ein- und Aussteigen -----------------------------------------------------------------------------------------
+## Setzt die Figur auf Platz i. Am Steuer übernimmt sie sofort, sonst fährt sie mit.
+func einsteigen(f: Node3D, i: int) -> void:
+	fzg = f
+	platz_nr = i
+	platz = f.plaetze[i]
+	_hinsetzen()
+	_abstand = _weite()
+	_eigene.clear()
+	for n: Node in f.find_children("*", "CollisionObject3D", true, false) + [f]:
+		if n is CollisionObject3D:
+			_eigene.append((n as CollisionObject3D).get_rid())
+	if f.has_method("eingestiegen"):
+		f.eingestiegen(self, i)
+	if platz.art == "fahrer":
+		umschalten()
+	else:
+		hud.say("Du fährst mit.   T: selbst steuern   C: Außenkamera   E: aussteigen", 6)
+
+
+func _hinsetzen() -> void:
+	mode = Mode.SITZEN
+	look = Vector2.ZERO
+	outside = false
+	_solid(false)
+
+
+## T: selbst steuern oder mitfahren. Geht auch in voller Fahrt und von jedem Platz aus.
+func umschalten() -> void:
+	if fzg == null:
+		return
+	if steuert():
+		var why: String = fzg.selbst_steuern(false)
+		if why != "":
+			hud.say(why, 5)
+			return
+		mode = Mode.SITZEN
+		hud.help = false
+		hud.say("Du fährst jetzt mit.   T: wieder selbst steuern", 5)
+		return
+	var why: String = fzg.selbst_steuern(true)
+	if why != "":
+		hud.say(why, 5)
+		return
+	if platz.art != "fahrer":
+		var i := _steuerplatz()
+		hud.blink(func() -> void: _platz(i))
+	mode = _modus()
+	hud.help = true
+	hud.say(fzg.begruessung() if fzg.has_method("begruessung") else "Du steuerst selbst.   T: mitfahren", 7)
+
+
+## Welcher Platz steuert? Ein Zug hat an jedem Ende einen, darum darf das Fahrzeug selbst wählen.
+func _steuerplatz() -> int:
+	if fzg.has_method("steuerplatz"):
+		return fzg.steuerplatz()
+	for i in fzg.plaetze.size():
+		if fzg.plaetze[i].art == "fahrer":
+			return i
+	return 0
+
+
+func _platz(i: int) -> void:
+	if fzg == null:
+		return
+	platz_nr = i
+	platz = fzg.plaetze[i]
+	look = Vector2.ZERO
+
+
+## 1 bis 9: anderer Platz im selben Fahrzeug.
+func platz_wechseln(i: int) -> void:
+	if fzg == null or i == platz_nr or i >= fzg.plaetze.size() or fzg.plaetze.size() > 9:
+		return
+	if steuert():
+		var why: String = fzg.selbst_steuern(false)
+		if why != "":
+			hud.say(why, 4)
+			return
+		mode = Mode.SITZEN
+	_platz(i)
+	if platz.art == "fahrer":
+		umschalten()
+	else:
+		hud.say(String(platz.get("name", "Mitfahrer")), 3)
+
+
+func _modus() -> Mode:
+	return Mode.FAHREN
+
+
+## E: aussteigen. false, wenn es gerade nicht geht.
+func aussteigen() -> bool:
+	var why: String = fzg.darf_aussteigen()
+	if why != "":
+		hud.say(why, 3)
+		return false
+	var f := fzg
+	var i := platz_nr
+	var out := _ausstieg()
+	_verlassen()
+	if f.has_method("ausgestiegen"):
+		f.ausgestiegen(self, i)
+	global_position = out.origin
+	rotation = Vector3(0, out.basis.get_euler().y, 0)
+	return true
+
+
+func _verlassen() -> void:
+	_solid(true)
+	mode = Mode.GEHEN
+	fzg = null
+	platz = {}
+	platz_nr = -1
+	hud.help = false
+
+
+## Freie Stelle neben dem Fahrzeug: erst die vorgesehene, dann die andere Seite, dann rundum.
+func _ausstieg() -> Transform3D:
+	if fzg.has_method("ausstieg"):
+		return fzg.ausstieg(platz_nr)
+	var yaw := Basis(Vector3.UP, fzg.global_rotation.y)
+	var p: Vector3 = platz.get("ausstieg", Vector3(-2, 0, 0))
+	var l := float(fzg.laenge) / 2.0 + 0.8
+	var form := CapsuleShape3D.new()
+	form.radius = 0.25
+	form.height = 1.7
+	for q: Vector3 in [p, p * Vector3(-1, 1, 1), Vector3(0, p.y, l), Vector3(0, p.y, -l), p + Vector3(signf(p.x), 0, 0)]:
+		var w := fzg.to_global(q)
+		var ray := PhysicsRayQueryParameters3D.create(w + Vector3.UP * 1.6, w + Vector3.DOWN * 2.5, 1, _eigene)
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit:
+			w = hit.position + Vector3.UP * 0.03
+		var s := PhysicsShapeQueryParameters3D.new()
+		s.shape = form
+		s.transform = Transform3D(Basis.IDENTITY, w + Vector3.UP * 0.92)
+		s.collision_mask = collision_mask
+		if get_world_3d().direct_space_state.intersect_shape(s, 1).is_empty():
+			return Transform3D(yaw, w)
+	return Transform3D(yaw, fzg.to_global(Vector3(0, float(fzg.hoehe) + 0.1, 0)))
+
+
+func _solid(on: bool) -> void:
+	_shape.disabled = not on
+	eye.top_level = not on
+	velocity = Vector3.ZERO
+	hud.prompt.text = ""
+	if on:
+		eye.transform = Transform3D(Basis.IDENTITY, Vector3(0, EYE, 0))
+		eye.fov = 72.0
+		eye.near = 0.03
+
+
+# --- Eingaben ----------------------------------------------------------------------------------------------------
+func _unhandled_input(e: InputEvent) -> void:
+	if mode == Mode.GEHEN:
+		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_H:
+			hud.say("WASD gehen, Umschalt laufen, E bedienen und einsteigen, linke Maustaste Gegenstand nehmen und werfen", 7)
+		super(e)
+		return
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_maus += Vector2(e.relative.x, -e.relative.y) * 0.0022
+		if outside:
+			_orbit += Vector2(-e.relative.x, e.relative.y) * 0.003
+			_orbit.y = clampf(_orbit.y, -0.2, 1.35)
+		elif not platz.get("fest", false):
+			var g: Vector4 = platz.get("blick", Vector4(-2.7, 2.7, -1.2, 1.2))
+			look.x = clampf(look.x - e.relative.x * 0.0022, g.x, g.y)
+			look.y = clampf(look.y - e.relative.y * 0.0022, g.z, g.w)
+	elif e is InputEventMouseButton and e.pressed:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif outside and e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_abstand = maxf(NAH, _abstand * 0.88)
+		elif outside and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_abstand = minf(140.0, _abstand * 1.14)
+	elif e is InputEventKey and e.pressed and not e.echo:
+		key(e.physical_keycode)
+
+
+## Tasten im Sitz und am Steuer.
+func key(k: Key) -> void:
+	match k:
+		KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		KEY_E:
+			var m := _ray().get("collider") as Movable if not outside else null
+			if m and _griff(m):
+				m.toggle()
+			else:
+				aufstehen()
+		KEY_T:
+			umschalten()
+		KEY_C:
+			outside = not outside
+			look = Vector2.ZERO
+			_abstand = _weite()
+		KEY_H:
+			hud.help = not hud.help
+		_:
+			if k >= KEY_1 and k <= KEY_9 and fzg and fzg.plaetze.size() <= 9:
+				platz_wechseln(k - KEY_1)
+			elif fzg and steuert():
+				fzg.taste(k)
+
+
+## Schalter, die sich im Sitzen drücken lassen.
+func _griff(_m: Movable) -> bool:
+	return false
+
+
+func aufstehen() -> void:
+	aussteigen()
+
+
+func _eingabe() -> Dictionary:
+	var e := {"stick": Vector2(_key(KEY_D) - _key(KEY_A), _key(KEY_S) - _key(KEY_W)), "pedal": float(_key(KEY_R) - _key(KEY_Q)),
+		"gas": float(_key(KEY_W) - _key(KEY_S)), "schub": float(_key(KEY_SHIFT) - _key(KEY_CTRL)), "lenken": float(_key(KEY_D) - _key(KEY_A)),
+		"bremse": float(_key(KEY_SPACE)), "feuer": Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED,
+		"turm": _maus, "ziel": blickziel}
+	_maus = Vector2.ZERO
+	if not test.is_empty():
+		e.merge({"stick": test.get("stick", Vector2.ZERO), "pedal": test.get("pedal", 0.0), "gas": test.get("gas", 0.0), "schub": test.get("gas", 0.0),
+			"lenken": -float(test.get("lenken", 0.0)), "bremse": test.get("bremse", 0.0), "turm": test.get("turm", Vector2.ZERO), "feuer": test.get("feuer", false)}, true)
+	return e
+
+
+# --- Blickziele ---------------------------------------------------------------------------------------------------
+## Fahrzeug im Blick, in das man von außen mit E einsteigt, und der nächste Platz: {fzg, i} oder leer.
+func _einstieg(hit: Dictionary) -> Dictionary:
+	var n := hit.get("collider") as Node
+	while n and not n.is_in_group(GRUPPE):
+		n = n.get_parent()
+	if n == null:
+		var a := FahrAuto.im_blick(self)
+		return {"auto": a, "i": FahrAuto.tuer(a, global_position)} if a else {}
+	var best := -1
+	var d := INF
+	for i: int in n.plaetze.size():
+		var q: Dictionary = n.plaetze[i]
+		if not q.has("ausstieg"):
+			continue
+		var w := (n as Node3D).to_global(q.ausstieg).distance_to(global_position) - (0.6 if q.art == "fahrer" else 0.0)
+		if w < d:
+			d = w
+			best = i
+	return {"fzg": n, "i": best} if best >= 0 else {}
+
+
+func use() -> Movable:
+	if ride == null and held == null:
+		var hit := _ray()
+		if not hit.get("collider") is Movable:
+			var q := _einstieg(hit)
+			if q:
+				einsteigen(q.fzg if q.has("fzg") else FahrAuto.aus(q.auto), q.i)
+				return null
+	return super()
+
+
+## Text zur Taste E für das, was die Figur gerade ansieht.
+func _look_at() -> void:
+	var hit := _ray()
+	var m := hit.get("collider") as Movable
+	if m:
+		var t: String = m.hint if "hint" in m else "Öffnen / schließen"
+		hud.prompt.text = "E  " + t if t != "" else ""
+		return
+	var q := _einstieg(hit)
+	if q.has("auto"):
+		hud.prompt.text = "E  Auto fahren" if q.i == 0 else "E  im Auto mitfahren"
+	elif q:
+		hud.prompt.text = "E  %s: %s" % [q.fzg.titel, q.fzg.plaetze[q.i].get("name", "einsteigen")]
+	elif hit.get("collider") is RigidBody3D:
+		hud.prompt.text = "Linke Maustaste  nehmen"
+	else:
+		hud.prompt.text = ""
+
+
+# --- Ablauf ---------------------------------------------------------------------------------------------------------
+func _physics_process(dt: float) -> void:
+	_tick += 1
+	if mode == Mode.GEHEN:
+		super(dt)
+		if _tick % 6 == 0:
+			_look_at()
+		return
+	if platz_nr >= 0:
+		if not is_instance_valid(fzg):
+			_verlassen()
+			return
+		var e := _eingabe()
+		if steuert():
+			fzg.eingabe(e, dt)
+		elif platz.art == "schuetze":
+			fzg.eingabe({"turm": e.turm, "feuer": e.feuer, "ziel": e.ziel}, dt)
+	global_position = _sitz() + Vector3.DOWN * 1.1
+
+
+## Bezugslage des Platzes in der Welt.
+func _basis() -> Transform3D:
+	if platz.has("knoten"):
+		return (platz.knoten as Node3D).global_transform
+	return fzg.global_transform if fzg else Transform3D.IDENTITY
+
+
+func _sitz() -> Vector3:
+	return _basis() * (platz.pos as Vector3)
+
+
+func _weite() -> float:
+	if fzg == null:
+		return 4.0
+	return float(fzg.kamera) if "kamera" in fzg else float(fzg.laenge) * 0.95 + 5.0
+
+
+func _process(_dt: float) -> void:
+	if mode == Mode.GEHEN:
+		return
+	var b := _basis()
+	if not outside:
+		eye.near = 0.04
+		eye.fov = 74.0
+		eye.global_transform = b * Transform3D(Basis(Vector3.UP, look.x + float(platz.get("dreh", 0.0))) * Basis(Vector3.RIGHT, look.y + (float(platz.get("neigung", 0.0)) if steuert() else 0.0)), platz.pos)
+		blickziel = -eye.global_basis.z
+		return
+	eye.near = 0.2
+	eye.fov = 62.0
+	var mid := b.origin + Vector3.UP * (float(fzg.hoehe) * 0.5) if fzg else b * (platz.pos as Vector3)
+	var yaw := (b.basis * Basis(Vector3.UP, 0.0 if fzg else float(platz.get("dreh", 0.0)))).get_euler().y + _orbit.x
+	var dir := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -_orbit.y) * Vector3(0, 0, 1)
+	var goal := mid + dir * _abstand
+	if fzg and fzg.has_method("boden"):
+		goal.y = maxf(goal.y, fzg.boden() + 0.6) # Flugzeug: nur der Boden zählt, keine Wände
+	else:
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mid, goal, 1, _eigene))
+		if hit:
+			goal = (hit.position as Vector3).lerp(mid, 0.06)
+	eye.global_transform = Transform3D(Basis.IDENTITY, goal).looking_at(mid, Vector3.UP)
+	blickziel = -eye.global_basis.z
