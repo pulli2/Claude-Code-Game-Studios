@@ -6,6 +6,8 @@ uniform sampler2D t_nor : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_arm : filter_linear_mipmap_anisotropic;
 uniform sampler2D t_form : hint_default_white, filter_linear_mipmap_anisotropic; // R Höhe, G Abstand Steinkante, B Fuge
 uniform sampler2D t_stein : hint_default_black, filter_nearest; // RG Zufall je Stein, B Naht zur Nachbarkachel
+uniform sampler2D t_ton : source_color, hint_default_white, filter_nearest; // mittlerer Farbton je Stein (tools/mauertoene.py)
+uniform bool mit_ton = false;
 uniform sampler2D t_maske : hint_default_black, repeat_disable, filter_linear_mipmap_anisotropic; // wie fassade.gdshader, A = neu verfugt
 uniform bool mit_maske = false;
 uniform float breite = 10.0;
@@ -99,6 +101,16 @@ void fragment() {
 	vec3 d = textureGrad(t_diff, uv, gx, gy).rgb, arm = textureGrad(t_arm, uv, gx, gy).rgb;
 	vec2 n = (textureGrad(t_nor, uv, gx, gy).rg * 2.0 - 1.0);
 	float mittel = max(grau(textureLod(t_diff, uv, 10.0).rgb), 0.02);
+	if (mit_ton) { // Töne zwischen den Steinen tauschen, damit dunkle Steine nicht im Kachelmaß wiederkehren
+		vec4 eigen = textureLod(t_ton, uv, 0.0);
+		vec3 fremd = textureLod(t_ton, vec2(hash(id + 3.1), hash(id.yx * 1.3 + 41.0)), 0.0).rgb;
+		float fern = smoothstep(0.02, 0.07, fw); // ein Stein ist nur noch ein bis drei Bildpunkte hoch
+		vec3 neu_d = d * clamp(fremd / max(eigen.rgb, vec3(0.004)), vec3(0.15), vec3(4.0));
+		float glatt = 0.80 + 0.22 * noise(q * vec2(16.0, 30.0) + z3 * 40.0) + 0.18 * n3 * nah;
+		neu_d = mix(fremd * glatt, neu_d, eigen.a); // verbrannte Steine bekommen eine schlichte Fläche
+		d = mix(d, neu_d, (1.0 - fuge) * (1.0 - fern) * step(0.12 * (1.0 - eigen.a), z3)); // jeder achte von ihnen bleibt, wie er ist
+		d = mix(d, textureLod(t_diff, uv, 10.0).rgb, fern * 0.65);
+	}
 	float rel = grau(d) / mittel;
 	vec3 col = d * tint * mix(0.94, 1.05, gross);
 	float stein = 1.0 - fuge;

@@ -139,7 +139,7 @@ Prüfbilder: `evidence/terrain3d_*.jpg`, Kamerapunkte in `tools/terrain3d_probe.
 Offen: Wiese am Bergfuß ohne Gras, Bildrate auf echter Grafikkarte nicht gemessen, unter Windows nicht gestartet.
 
 ## Material Maker gegen Fassadenscans (25.12.2026)
-Prüfbild: `evidence/material_maker_fassaden.jpg`. Drei Fassungen gebaut (erst zu dunkel und verzogen, dann zu grob, dann angeglichen). Die Scans bleiben überzeugender, an den Häusern wurde nichts geändert. Nebenbefund: Der jetzige rote Ziegel wiederholt sich auf großen Flächen sichtbar, dieselben dunklen Steine kehren alle 2 m wieder. Offen.
+Prüfbild: `evidence/material_maker_fassaden.jpg`. Drei Fassungen gebaut (erst zu dunkel und verzogen, dann zu grob, dann angeglichen). Die Scans bleiben überzeugender, an den Häusern wurde nichts geändert. Nebenbefund: Der jetzige rote Ziegel wiederholt sich auf großen Flächen sichtbar, dieselben dunklen Steine kehren alle 2 m wieder. Behoben, siehe nächster Abschnitt zum Ziegel.
 
 ## Straßen im Bergland (25.12.2026)
 Prüfbild: `evidence/bergland_strassen.jpg`. Straße und Wasser sind darin einfache Platzhalter aus dem 2-m-Raster (daher die gezackten Ränder), nicht das Netz aus `strassen.glb`. Höhen aus `tools/strassen_hoehen.npz` (Branch claude/project-thread-k2prei, b8f9bfe).
@@ -152,3 +152,13 @@ Prüfbild: `evidence/bergland_strassen.jpg`. Straße und Wasser sind darin einfa
 | S4 | Senkrechte Felswand bei x 2396 bis 2420, z -494 | kein Fehler: Tunnelmund der Bergbahn aus `tools/berge_gelaende.py`, das Bauwerk fehlt noch |
 
 Gehtest: 6 von 6 Strecken in Ordnung, höchstens 0,13 m Abstand (Böschung). Offen: gemeinsames Bild mit dem echten Straßennetz.
+
+## Roter Ziegel ohne sichtbare Wiederholung (25.12.2026)
+Prüfbilder: `evidence/ziegel_vorher_nachher_fern.jpg` (Wand 40 x 14 m aus 11 m), `ziegel_vorher_nachher_nah.jpg` (aus 2,2 m), dazu schräg und aus 26 m geprüft.
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| Z1 | Dunkle Steine im 2-m-Raster | `mauer.gdshader` tauscht die Farbtöne der Steine je Kachel, Grundlage `ton.png` aus `tools/mauertoene.py` |
+| Z2 | Ein verbrannter Stein leuchtete nach dem Tausch orange und blieb erkennbar | auffällige Steine bekommen eine schlichte Fläche, nur jeder achte bleibt |
+
+Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auch bei gelbem, buntem und dunklem Ziegel sowie Quadern. Geprüft an Probewänden, nicht an den Häusern der ganzen Stadt.

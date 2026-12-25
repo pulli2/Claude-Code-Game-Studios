@@ -404,6 +404,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 |---|---|---|
 | **Fotoscans der Fassaden und Dächer** | | |
 | textures/scan_ziegel_rot (4K) | ambientCG Bricks101 (https://ambientcg.com/view?id=Bricks101), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_{ziegel_rot, ziegel_gelb, ziegel_bunt, ziegel_brand, klinker, quader, quader_hell}/ton.png | berechnet mit `tools/mauertoene.py` aus den Scans im selben Ordner | wie der jeweilige Scan |
 | textures/scan_ziegel_gelb (4K) | ambientCG Bricks105 (https://ambientcg.com/view?id=Bricks105), aufbereitet mit `tools/scans.py` | CC0 |
 | textures/scan_klinker (4K) | ambientCG Bricks085 (https://ambientcg.com/view?id=Bricks085), aufbereitet mit `tools/scans.py` | CC0 |
 | textures/scan_ziegel_bunt (4K) | ambientCG Bricks059 (https://ambientcg.com/view?id=Bricks059), aufbereitet mit `tools/scans.py` | CC0 |
