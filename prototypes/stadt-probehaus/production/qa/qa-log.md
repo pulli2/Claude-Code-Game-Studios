@@ -139,3 +139,8 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 117 | Bilder bei sehr tiefer Sonne rechnen ein Vielfaches länger (Software-Zeichner ohne Grafikkarte) | Sonne und Schatten blenden kurz über dem Horizont aus; auf echter Grafikkarte noch zu messen |
 | 118 | Hauswand am Brunnen neben den Laternen überstrahlt | diese sechs Laternen schwächer und Licht von der Wand abgerückt |
 | 119 | Straßennetz-Szene (`src/strassen.tscn`) ließ sich nicht mehr laden, seit die Fernhäuser umgebaut sind | nutzt jetzt dieselben Fernhäuser wie das Zentrum; Straßentest 0 Fehler, 168 Wagen ohne Überschneidung |
+| 120 | Nach der Übertragung der Mixamo-Bewegungen standen die Beine breit | Beinrichtung wird von Gelenk zu Gelenk gemessen statt am Knochenende; an Einzelbildern aller Personen nachgesehen |
+| 121 | Linker Arm in der Aufnahme dauernd angewinkelt | aus dem rechten Arm gespiegelt, halber Schritt versetzt |
+| 122 | Kronleuchter in den hohen Hallen gingen nie an, Halle der Tour Étoile abends dunkel | hohe Leuchten zählen jetzt mit (`cull_lamps`), sechs warme Hallenlichter ohne Glanzpunkte im Marmor |
+| 123 | Dachterrasse der Tour Étoile nachts dunkel | Lichterkette an fünf Masten |
+| 124 | Film: Figur lief übers Beet, Hallentür schlug durch die Kamera, Figur berührte den Empfangstisch, Kamera flog am Ende durch einen Zinnenpfeiler | Wege und Kamera versetzt; Kollisionslauf über den ganzen Film ohne Berührung |

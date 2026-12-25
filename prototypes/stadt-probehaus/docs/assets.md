@@ -434,7 +434,8 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 |---|---|---|
 | menschen/ (Körper, Haut, Augen, Kleidung, Haare, Schuhe) | MakeHuman (http://www.makehumancommunity.org), CC0 freigegeben von Data Collection AB, Joel Palmius und Jonas Hauquier; bezogen aus dem npm-Paket `ara3d-data` 1.4.0 (https://www.npmjs.com/package/ara3d-data). Geformt, eingekleidet, umgefärbt und mit eigenen Bewegungen versehen durch `tools/menschen.py` | CC0 |
 | menschen/: Kostüm, Hosenanzug, Kleid und Bob-Frisuren | MakeHuman-Pakete suits01, dress01, hair01 (http://static.makehumancommunity.org/assets/assetpacks.html), Margaret Toigo, culturalibre | CC0 |
-| menschen/: Gehen, Stehen, Reden, Zuhören, Sitzen, Telefon | eigene Arbeit, errechnet in `tools/menschen.py` | eigen |
+| menschen/: Gehen (acht Gangarten), Gehen mit Telefon, Reden, Sitzen | Bewegungsaufnahmen von Adobe Mixamo (https://www.mixamo.com): „Walk In Circle“, „Talking“, „Talking (1)“, „Sitting Idle“; übertragen mit `tools/mixamo_lesen.gd` und `tools/menschen.py` | Adobe Mixamo: im Spiel frei nutzbar, auch kommerziell; die Bewegungsdateien selbst dürfen nicht einzeln weitergegeben werden, deshalb nicht im Repository |
+| menschen/: Stehen, Zuhören, Umschauen, Telefon im Stehen und Sitzen | eigene Arbeit, errechnet in `tools/menschen.py` | eigen |
 | bilder/platz/plakat_1 bis plakat_4 | eigene Entwürfe mit erfundenen Veranstaltungen, `tools/plakate.py`, Schriften siehe oben (SIL OFL) | eigen |
 | Himmel, Wolken, Mond, Sterne | eigene Arbeit, errechnet in `src/shaders/himmel.gdshader` | eigen |
 | Granitpflaster des Platzes | eigener Shader `src/shaders/platz.gdshader`, Körnung aus textures/concrete_wall_008 (siehe oben) | eigen / CC0 |

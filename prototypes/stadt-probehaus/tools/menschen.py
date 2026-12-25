@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Passanten aus den CC0-Daten von MakeHuman (npm-Paket ara3d-data): Körper formen, Kleidung, Haare und Schuhe anpassen,
 Skelett auf 24 Knochen kürzen, Bewegungen errechnen, je Person eine glb-Datei schreiben.
-Aufruf: python -I menschen.py <ara3d-data/assets> <assets/menschen> [name,name]      braucht numpy und Pillow"""
+Bewegungen von Mixamo (aus tools/mixamo_lesen.gd) ersetzen die errechneten, soweit vorhanden.
+Aufruf: python -I menschen.py <ara3d-data/assets> <assets/menschen> [name,name|alle] [mixamo-json]      braucht numpy und Pillow"""
 import gzip, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 QUELLE, ZIEL = sys.argv[1] + "/", sys.argv[2] + "/"
-NUR = sys.argv[3].split(",") if len(sys.argv) > 3 else None
+NUR = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] != "alle" else None
+MIXAMO = sys.argv[4] + "/" if len(sys.argv) > 4 else None
 TYP = {"Uint32Array": "<u4", "Uint8Array": "u1", "Float32Array": "<f4", "Uint16Array": "<u2", "Int16Array": "<i2"}
 
 
@@ -257,15 +259,16 @@ def gehen(f, p, handy=False):
 
 
 def stehen(f, p, art):
-    n = {"stehen": 120, "handy": 120, "reden": 150, "zuhoeren": 120, "sitzen": 120, "sitzen_handy": 120}[art]
+    n = {"stehen": 120, "umschauen": 240, "handy": 120, "reden": 150, "zuhoeren": 120, "sitzen": 120, "sitzen_handy": 120}[art]
     sitz = art.startswith("sitzen")
     out = []
     for k in range(n + 1):
         t = 2 * np.pi * k / n
         s, s2, s3 = np.sin(t), np.sin(2 * t + 1.0), np.sin(3 * t + 2.0)
         lehn = 0.0 if sitz else 2.2 # Standbein rechts: Hüfte schiebt zur Seite
-        glob = {"root": dreh(Z, lehn) @ dreh(X, -8 if sitz else 1), "spine03": dreh(Z, -lehn * 0.2) @ dreh(X, (-4 if sitz else 1) + 0.5 * s2), "spine01": dreh(Z, -lehn * 0.8 + 0.5 * s) @ dreh(Y, 2 * s) @ dreh(X, 3 + 0.7 * s2)}
-        blick = {"stehen": (2, 14 * s + 7 * s3), "handy": (27 + s2, 4 * s), "reden": (3 + 4 * s3, 9 + 7 * s2), "zuhoeren": (5 + 5 * max(0, s3) * max(0, s), -8 + 3 * s), "sitzen": (2, 16 * s + 6 * s2), "sitzen_handy": (30, 3 * s)}[art]
+        weit = 26 * s * (0.8 + 0.2 * np.cos(2 * t)) if art == "umschauen" else 0.0 # Oberkörper dreht mit
+        glob = {"root": dreh(Y, weit * 0.15) @ dreh(Z, lehn) @ dreh(X, -8 if sitz else 1), "spine03": dreh(Z, -lehn * 0.2) @ dreh(X, (-4 if sitz else 1) + 0.5 * s2), "spine01": dreh(Z, -lehn * 0.8 + 0.5 * s) @ dreh(Y, 2 * s + weit) @ dreh(X, 3 + 0.7 * s2)}
+        blick = {"stehen": (2, 14 * s + 7 * s3), "umschauen": (1 - 12 * max(0, np.sin(t - 0.6)) ** 2, 2.6 * weit + 5 * s3), "handy": (27 + s2, 4 * s), "reden": (3 + 4 * s3, 9 + 7 * s2), "zuhoeren": (5 + 5 * max(0, s3) * max(0, s), -8 + 3 * s), "sitzen": (2, 16 * s + 6 * s2), "sitzen_handy": (30, 3 * s)}[art]
         glob["neck03"] = dreh(Y, blick[1] * 0.5) @ dreh(X, 3 + blick[0] * 0.5)
         glob["head"] = dreh(Y, blick[1]) @ dreh(X, blick[0])
         for q in (".L", ".R"):
@@ -315,6 +318,203 @@ def stehen(f, p, art):
             seit = -(F[0, 0, 0] * 0.35 + F[1, 0, 0] * 0.65)
         out.append(f.stelle(glob, {}, hoch, seit)[:2])
     return out, n / 30.0, 0.0
+
+
+# --- Aufgenommene Bewegungen (Mixamo) -------------------------------------------------------------------------------
+MX = {"root": "Hips", "spine04": "Spine", "spine03": "Spine1", "spine01": "Spine2", "neck01": "Neck", "head": "Head"}
+for _m, _q in (("Left", ".L"), ("Right", ".R")):
+    MX.update({"clavicle" + _q: _m + "Shoulder", "upperarm01" + _q: _m + "Arm", "lowerarm01" + _q: _m + "ForeArm", "wrist" + _q: _m + "Hand",
+        "upperleg01" + _q: _m + "UpLeg", "lowerleg01" + _q: _m + "Leg", "foot" + _q: _m + "Foot", "toe2-1" + _q: _m + "ToeBase"})
+MX_ENDE = {"upperarm01": "ForeArm", "lowerarm01": "Hand", "upperleg01": "Leg", "lowerleg01": "Foot"}
+_aufnahmen = {}
+
+
+def matrizen(q):
+    x, y, z, w = np.moveaxis(q / np.linalg.norm(q, axis=-1, keepdims=True), -1, 0)
+    return np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+        2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], -1).reshape(q.shape[:-1] + (3, 3))
+
+
+def misch(A, B, t):
+    """Drehung zwischen A und B (Anteil t), über den nächsten orthogonalen Mittelwert."""
+    u, _, v = np.linalg.svd((1 - t) * A + t * B)
+    return u @ v
+
+
+class Aufnahme:
+    """D: je Bild und Knochen die Weltdrehung gegen die T-Haltung; ort: Hüfte in Beinlängen; ziel: Knochenrichtungen der T-Haltung."""
+    def __init__(s, datei):
+        d = json.load(open(MIXAMO + datei + ".json"))
+        n, r = d["namen"], np.array(d["ruhe"])
+        s.D = {k: matrizen(np.array([b[0][n.index(m)] for b in d["bilder"]])) for k, m in MX.items()}
+        s.bein = r[n.index("Hips")][1]
+        s.ort = np.array([b[1][n.index("Hips")] for b in d["bilder"]]) / s.bein
+        s.ziel = {k + q: r[n.index(m + e)] - r[n.index(MX[k + q])] for k, e in MX_ENDE.items() for m, q in (("Left", ".L"), ("Right", ".R"))}
+        s.n = len(s.ort)
+
+
+def aufnahme(datei):
+    if not MIXAMO or not os.path.exists(MIXAMO + datei + ".json"):
+        return None
+    if datei not in _aufnahmen:
+        _aufnahmen[datei] = Aufnahme(datei)
+    return _aufnahmen[datei]
+
+
+def ausschnitt(a, von, laenge, gerade, naht=8):
+    """Bilder von..von+laenge als Schleife: Laufrichtung herausgerechnet, die letzten Bilder gleiten in den Anfang über."""
+    i = np.arange(von - naht, von + laenge + 1)
+    i = np.clip(i, 0, a.n - 1)
+    D = {k: m[i].copy() for k, m in a.D.items()}
+    ort = a.ort[i].copy()
+    if gerade: # mittlere Richtung der Hüfte über einen Doppelschritt, linear ausgeglichen
+        w = np.unwrap(np.arctan2(a.D["root"][:, 0, 2], a.D["root"][:, 2, 2]))
+        weg = a.ort[i[-1]] - a.ort[i[naht]]
+        w0 = np.arctan2(weg[0], weg[2])
+        steig = (w[von + laenge] - w[von]) / laenge
+        for k in range(len(i)):
+            R = dreh(Y, -np.degrees(w0 + steig * (k - naht - laenge / 2)))
+            for m in D.values():
+                m[k] = R @ m[k]
+            ort[k] = R @ (ort[k] - a.ort[i[naht]])
+        seit = ort[:, 0] - np.linspace(ort[naht, 0], ort[-1, 0], laenge + 1)[np.clip(np.arange(len(i)) - naht, 0, laenge)]
+        ort[:, 0] = seit - seit[naht:].mean()
+    bilder = []
+    for k in range(laenge + 1):
+        t = max(0.0, (k - laenge + naht) / naht) # am Ende auf die Bilder vor dem Anfang überblenden
+        t = t * t * (3 - 2 * t)
+        e = {n: m[k + naht] if t == 0 else misch(m[k + naht], m[k + naht - laenge], t) for n, m in D.items()}
+        o = ort[k + naht] * (1 - t) + ort[max(0, k + naht - laenge)] * t if t else ort[k + naht]
+        bilder.append((e, o))
+    return bilder
+
+
+def spiegeln(bilder):
+    S = np.diag([-1.0, 1, 1])
+    tausch = lambda k: k[:-2] + (".R" if k.endswith(".L") else ".L") if k[-2:] in (".L", ".R") else k
+    return [({tausch(k): S @ m @ S for k, m in e.items()}, o * [-1, 1, 1]) for e, o in bilder]
+
+
+def arm_ausgleichen(bilder):
+    """In der Gehaufnahme ist der linke Arm angewinkelt: Er bekommt den Schwung des rechten, einen halben Doppelschritt später."""
+    S, n = np.diag([-1.0, 1, 1]), len(bilder) - 1
+    lokal = [{k: e["spine01"].T @ e[k + ".R"] for k in ("clavicle", "upperarm01", "lowerarm01", "wrist")} for e, _ in bilder]
+    for i, (e, _) in enumerate(bilder):
+        for k, m in lokal[(i + n // 2) % n].items():
+            e[k + ".L"] = e["spine01"] @ S @ m @ S
+    return bilder
+
+
+def anlegen(f, a, e):
+    """Aufgenommene Haltung auf unsere Figur: erst deren Arme und Beine in die T-Haltung bringen, dann die Weltdrehung."""
+    if not hasattr(f, "t_haltung"):
+        f.t_haltung = {}
+        for k in MX:
+            q = k[-2:]
+            fuer = {"wrist": "lowerarm01"}.get(k[:-2], k[:-2]) + q
+            f.t_haltung[k] = np.eye(3)
+            if fuer in a.ziel: # von Gelenk zu Gelenk, der Knochen selbst endet bei den Beinen schon auf halber Strecke
+                kind = {"upperarm01": "lowerarm01", "lowerarm01": "wrist", "upperleg01": "lowerleg01", "lowerleg01": "foot"}[fuer[:-2]] + q
+                f.t_haltung[k] = von_nach(f.ruhe[BLEIBT.index(kind)] - f.ruhe[BLEIBT.index(fuer)], a.ziel[fuer])
+    return {k: m @ f.t_haltung[k] for k, m in e.items()}
+
+
+# Gerade Strecken der Gehaufnahme: (erstes Bild, Länge des Doppelschritts, gespiegelt)
+GAENGE = {"m_anzug": (219, 39, False), "m_sakko": (457, 43, True), "m_shirt": (14, 40, False), "m_pulli": (477, 42, False), "m_hemd": (457, 43, False), "m_blau": (219, 39, True),
+    "f_jeans": (14, 40, True), "f_kostuem": (219, 39, False), "f_kleid": (219, 39, True), "f_rock": (14, 40, False), "f_sport": (477, 42, True), "f_alt": (457, 43, True)}
+
+
+def arme_locker(f, g):
+    """Schultern tief, Arme näher an den Körper, Daumen nach vorn statt nach innen."""
+    for q, m in ((".L", 1), (".R", -1)):
+        g["clavicle" + q] = dreh(Z, -6.0 * m) @ g["clavicle" + q]
+        for teil, kind, w in (("upperarm01", "lowerarm01", 0.35), ("lowerarm01", "wrist", 0.8), ("wrist", "wrist", 1.0)):
+            fuer = "lowerarm01" if teil == "wrist" else teil
+            g[teil + q] = dreh(Z, -5.0 * m) @ g[teil + q]
+            achse = g[teil + q] @ (f.ruhe[BLEIBT.index(kind + q)] - f.ruhe[BLEIBT.index(fuer + q)])
+            g[teil + q] = dreh(achse, -40.0 * m * w) @ g[teil + q]
+
+
+def gehen_mx(f, p, handy=False):
+    a = aufnahme("Walk In Circle")
+    von, n, spiegel = GAENGE[p["name"]]
+    b = arm_ausgleichen(ausschnitt(a, von, n, True))
+    if spiegel:
+        b = spiegeln(b)
+    st, weib = p.get("schritt", 1.0) * (0.92 if handy else 1.0), p["g"] == "female"
+    ruhig = {k: mittel([e[k] for e, _ in b]) for k in MX}
+    globs = []
+    for k, (e, o) in enumerate(b):
+        # kleinere Schritte: alle Drehungen anteilig zur mittleren Haltung hin
+        e = {q: misch(ruhig[q], m, min(1.0, st) if "leg" in q or "foot" in q or "toe" in q else min(1.0, st) * (0.8 if weib and "arm" in q else 1.0)) for q, m in e.items()}
+        g = anlegen(f, a, e)
+        if weib: # schmalere Spur, etwas mehr Hüfte
+            t = 2 * np.pi * k / n
+            for q, m in ((".L", 1), (".R", -1)):
+                for teil in ("upperleg01", "lowerleg01"):
+                    g[teil + q] = dreh(Z, -2.2 * m) @ g[teil + q]
+                for teil in ("upperarm01", "lowerarm01", "wrist"):
+                    g[teil + q] = dreh(Z, -3.0 * m) @ g[teil + q]
+        arme_locker(f, g)
+        if handy:
+            oben = g["spine01"]
+            g["head"] = dreh(X, 22) @ g["head"]
+            g["neck01"] = dreh(X, 8) @ g["neck01"]
+            arm = f.arm(".R", (0.10, -1, 0.22), (-0.30, 0.42, 1.0), 0, -70)
+            ruhe = misch(np.eye(3), oben, 0.5)
+            g.update({q: ruhe @ m for q, m in arm.items()})
+            g["wrist.R"] = g["lowerarm01.R"]
+        globs.append((g, float(o[0]) * f.ruhe[0][1]))
+    return laufen(f, globs[:-1], n / 30.0 / 1.35 * p.get("dauer", 1.08) / 1.08) # etwas zügiger als aufgenommen
+
+
+def mittel(ms):
+    u, _, v = np.linalg.svd(sum(ms))
+    return u @ v
+
+
+def laufen(f, globs, dauer):
+    """Füße auf den Boden stellen und das Tempo messen: Rückweg des Ballens, solange der Fuß flach steht."""
+    n = len(globs)
+    F = np.array([f.stelle(g, {}, 0.0, s)[2] for g, s in globs])
+    boden = -F[..., 1].reshape(n, -1).min(1)
+    boden = np.array([np.mean([boden[(i + j) % n] for j in (-1, 0, 0, 1)]) for i in range(n)])
+    y = F[..., 1] + boden[:, None, None]
+    flach = (y[..., 0] < 0.02) & (y[..., 1] < 0.02) & (abs(y[..., 0] - y[..., 1]) < 0.012)
+    weg = [F[i, q, 1, 2] - F[(i + 1) % n, q, 1, 2] for i in range(n) for q in (0, 1) if flach[i, q] and flach[(i + 1) % n, q]]
+    out = [f.stelle(g, {}, boden[i], s)[:2] for i, (g, s) in enumerate(globs)]
+    return out + out[:1], dauer, float(np.median(weg) * n / dauer)
+
+
+def stehen_mx(f, p, datei, sitz=False):
+    a = aufnahme(datei)
+    schmal = 0.0 if p["g"] == "male" else 9.0 if p["rock"] else 4.0
+    out = []
+    knick = None
+    for e, o in ausschnitt(a, 0, a.n - 1, False):
+        g = anlegen(f, a, e)
+        for q, m in ((".L", 1), (".R", -1)): # Frauen stehen und sitzen schmaler, vor allem im Rock
+            for teil in ("upperleg01", "lowerleg01"):
+                g[teil + q] = dreh(Y if sitz else Z, -schmal * m * (1 if teil == "upperleg01" or not sitz else 0.3)) @ g[teil + q]
+        seit = float(o[0]) * f.ruhe[0][1]
+        if sitz: # Hüfte auf Höhe der Bank, die Oberschenkel so weit kippen, dass die Füße den Boden treffen
+            hoch = p.get("sitzhoehe", 0.47) + 0.085 - f.ruhe[BLEIBT.index("upperleg01.L")][1]
+            def fuss(w):
+                h = dict(g)
+                for q in (".L", ".R"):
+                    h["upperleg01" + q] = dreh(X, w) @ g["upperleg01" + q]
+                return h, f.stelle(h, {}, hoch, seit)[2][..., 1].min()
+            if knick is None: # einmal bestimmen, sonst zittern die Beine
+                lo, hi = -40.0, 40.0 # größer = Knie tiefer
+                for _ in range(24):
+                    mi = (lo + hi) / 2
+                    lo, hi = (mi, hi) if fuss(mi)[1] > 0 else (lo, mi)
+                knick = (lo + hi) / 2
+            out.append(f.stelle(fuss(knick)[0], {}, hoch, seit)[:2])
+            continue
+        F = f.stelle(g, {}, 0.0, seit)[2]
+        out.append(f.stelle(g, {}, -F[..., 1].min(), seit)[:2])
+    return out, (a.n - 1) / 30.0, 0.0
 
 
 def quat(R):
@@ -575,9 +775,17 @@ def bauen(name, p):
         f(lambda q, g: q * 0.1 + [0, hoch, 0])
     if rock:
         p = dict(p, schritt=p.get("schritt", 1) * .74, dauer=p.get("dauer", 1.08) * .92)
+    p = dict(p, name=name, rock=rock)
     clips = {"gehen": gehen(fig, p), "gehen_handy": gehen(fig, dict(p, schritt=p.get("schritt", 1) * .85), True)}
-    for a in ("stehen", "handy", "reden", "zuhoeren", "sitzen", "sitzen_handy"):
+    for a in ("stehen", "umschauen", "handy", "reden", "zuhoeren", "sitzen", "sitzen_handy"):
         clips[a] = stehen(fig, p, a)
+    if aufnahme("Walk In Circle"):
+        clips["gehen"], clips["gehen_handy"] = gehen_mx(fig, p), gehen_mx(fig, p, True)
+    if aufnahme("Talking"):
+        clips["reden"] = stehen_mx(fig, p, "Talking" if p["g"] == "male" else "Talking(1)")
+        clips["reden_2"] = stehen_mx(fig, p, "Talking(1)" if p["g"] == "male" else "Talking")
+    if aufnahme("Sitting Idle"):
+        clips["sitzen"] = stehen_mx(fig, p, "Sitting Idle", True)
     glb(ZIEL + name + ".glb", netz, fig, clips, name)
     if any(p["farben"]):
         faerben(p["kleid"], *p["farben"]).save(ZIEL + f"kleid_{name}.jpg", quality=92)

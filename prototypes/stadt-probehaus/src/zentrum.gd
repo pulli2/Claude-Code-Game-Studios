@@ -205,6 +205,18 @@ func _fernbaum(art: int, x: float, y: float, fake: Dictionary) -> void:
 	fake[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), v(x, y, 0)))
 
 
+## Die Hallen der Türme sind bis zu neun Meter hoch: Ihre Kronleuchter hängen über der Grenze für Zimmer und blieben sonst dunkel.
+func cull_lamps() -> void:
+	super()
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for l in lamps:
+		var d := l.position - cam.global_position
+		if d.y > 2.0 and d.y < 9.0 and d.length() < 26.0:
+			l.visible = true
+
+
 ## Von oben gesehen reichen die Sonnenschatten bis in die Stadt, auf der Straße bleiben sie nah und fein.
 func _process(dt: float) -> void:
 	super(dt)

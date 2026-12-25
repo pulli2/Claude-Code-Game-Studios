@@ -32,6 +32,7 @@ func _init(ort: StadtOrt, uhr: StadtTageszeit) -> void:
 	if not "lampen" in ohne:
 		_lampen()
 	_hallenlicht()
+	_terrasse()
 	_schriftzug()
 	if not "autos" in ohne:
 		_autos()
@@ -676,8 +677,18 @@ func _lampen() -> void:
 		zeit.lampe(l, 5.0 if wand else 9.0)
 
 
-## Warmes Licht in der Halle des Glasturms, damit das Erdgeschoss nachts nicht dunkel hinter der Scheibe liegt.
+## Warmes Licht in den Hallen von Glasturm und Tour Étoile, damit das Erdgeschoss nachts nicht dunkel hinter der Scheibe liegt.
 func _hallenlicht() -> void:
+	for q: Vector3 in [Vector3(-30.0, 6.0, 3.0), Vector3(-30.0, 11.4, 3.2), Vector3(-34.6, 16.4, 3.0), Vector3(-25.4, 16.4, 3.0), Vector3(-37.2, 8.4, 2.6), Vector3(-22.8, 8.4, 2.6)]:
+		var l := OmniLight3D.new()
+		l.position = v(q.x, q.y, 4.4)
+		l.light_color = Color(1.0, 0.83, 0.62)
+		l.omni_range = 10.0
+		l.light_specular = 0.0 # sonst steht jede Leuchte als heller Punkt im polierten Marmor
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 90.0
+		o.add_child(l)
+		zeit.lampe(l, q.z)
 	for q: Vector2 in [Vector2(20.5, -5.0), Vector2(30.0, -9.5), Vector2(39.5, -5.0), Vector2(22.0, 7.0), Vector2(38.0, 7.0)]:
 		var l := OmniLight3D.new()
 		l.position = v(q.x, q.y, 3.9)
@@ -687,6 +698,51 @@ func _hallenlicht() -> void:
 		l.distance_fade_begin = 140.0
 		o.add_child(l)
 		zeit.lampe(l, 2.6)
+
+
+## Lichterkette über der Dachterrasse der Tour Étoile, von Mast zu Mast an der Hauswand entlang.
+func _terrasse() -> void:
+	const Z := 118.55
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.032
+	kugel.height = 0.064
+	kugel.radial_segments = 10
+	kugel.rings = 6
+	var mast := CylinderMesh.new()
+	mast.top_radius = 0.022
+	mast.bottom_radius = 0.028
+	mast.height = 2.75
+	var schnur := StadtMaterials.get_mat("lack_schwarz")
+	for i in 5: # vier Felder zu 5,4 m
+		var x := -30.0 - 10.8 + i * 5.4
+		if i == 2: # hier steht das Aufzughaus im Weg
+			x += 0.9
+		_koerper(mast, v(x, 6.55, Z + 1.375), StadtMaterials.get_mat("lack_anthrazit"), 90.0)
+		if i == 4:
+			break
+		var x1 := -30.0 - 10.8 + (i + 1) * 5.4 + (0.9 if i == 1 else 0.0)
+		var vorher := Vector3.ZERO
+		for k in 10:
+			var t := k / 9.0
+			var p := v(lerpf(x, x1, t), 6.55, Z + 2.72 - 0.42 * 4.0 * t * (1.0 - t))
+			if k:
+				var s := CylinderMesh.new()
+				s.top_radius = 0.006
+				s.bottom_radius = 0.006
+				s.height = vorher.distance_to(p)
+				s.radial_segments = 6
+				var g := _koerper(s, (vorher + p) / 2.0, schnur, 40.0)
+				g.quaternion = Quaternion(Vector3.UP, (p - vorher).normalized())
+				_koerper(kugel, p - Vector3.UP * 0.05, _leuchte(Color(1.0, 0.72, 0.38), 0.0, 9.0), 120.0)
+			vorher = p
+		var l := OmniLight3D.new()
+		l.position = v((x + x1) / 2.0, 7.0, Z + 2.2)
+		l.light_color = Color(1.0, 0.74, 0.44)
+		l.omni_range = 6.5
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 70.0
+		o.add_child(l)
+		zeit.lampe(l, 1.0)
 
 
 var _glaeser := {}
