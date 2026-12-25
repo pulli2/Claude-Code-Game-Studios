@@ -6,6 +6,8 @@ const WEGE := { ## Start und Ziel (Welt x, z)
 	"piste blau": [[2952, -873], [2937, -889]],
 	"wald": [[3010, -560], [3025, -548]],
 	"grenze zweier gebiete": [[3064, -700], [3080, -700]],
+	"einschnitt der ringstrasse": [[2424, -1182], [2436, -1190]],
+	"flussufer": [[2300, 1424], [2300, 1452]],
 }
 
 

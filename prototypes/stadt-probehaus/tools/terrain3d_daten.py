@@ -3,7 +3,7 @@
 Terrain3D kennt keine gedrehten Knoten. Darum werden beide Höhenfelder hier in Weltkoordinaten der Szene zentrum umgerechnet
 (Welt x = 2790 - z, Welt z = -745 + x, y -0,1) und zu einem 2-m-Raster zusammengelegt. Beläge und Mischung folgen src/shaders/berg.gdshader.
 Schreibt hoehe.raw (float32), belag.raw (uint32, Control Map), farbe.raw (RGBA8), baeume.raw und gepackte 2K-Texturen.
-Mit strassen_hoehen.npz (tools/strassennetz.py) bekommt das Gelände Einschnitte und Dämme der Straßen, unter der Fahrbahn wird es ausgeschnitten.
+Mit strassen_hoehen.npz (tools/strassennetz.py) bekommt das Gelände Einschnitte und Dämme der Straßen, unter der Fahrbahn liegt es 1 m tiefer.
 tools/terrain3d_backen.gd macht daraus die Gebietsdateien.
 """
 import json
@@ -17,6 +17,7 @@ ROH, TEX, BODEN, AUS = sys.argv[1:5]
 STRASSEN = sys.argv[5] if len(sys.argv) > 5 else None
 S = 2.0
 X0, Z0, NX, NZ = 2048, -6144, 3072, 5632                        # 6 x 11 Gebiete zu 1024 m
+TUNNEL = (2272, 683)                                            # Mund der Tunnelstraße, Welt x und z
 KANTE = 2170                                                    # davor liegt das flache Land der Stadt
 WIESE, STREU, FELS, SCHNEE, TRITT = range(5)
 d = json.load(open(ROH + "/berge.json"))
@@ -57,8 +58,11 @@ if STRASSEN:
     f = np.s_[j:j + q["hoehe"].shape[0], i:i + q["hoehe"].shape[1]]
     strasse[f] = q["maske"]
     hoehe[f] += (q["hoehe"] + 0.1 - hoehe[f]) * q["maske"]       # am Ende wird alles um 0,1 m gesenkt
-    # ein Loch nimmt alle vier Felder um den Punkt weg, darum müssen auch die Nachbarn unter der Fahrbahn liegen
-    unter[f] = cv2.erode(q["fahrbahn"], np.ones((3, 3), np.uint8), borderValue=0) > 0
+    # Löcher wachsen in der Ferne mit dem gröberen Netz und reißen neben der Straße auf. Darum liegt das Gelände unter der Fahrbahn
+    # nur tiefer; ausgeschnitten wird allein die Stirnwand am Tunnelmund. Über dem Tunnel bleibt es unberührt.
+    bahn = q["fahrbahn"] * ~((np.abs(wz[f[0]] - TUNNEL[1]) < 14)[:, None] & (wx[f[1]] < TUNNEL[0])[None])
+    unter[f] = bahn.astype(bool) & (cv2.dilate(q["hoehe"], np.ones((3, 3))) - q["hoehe"] > 2.5)
+    hoehe[f] -= 1.0 * (cv2.erode(bahn.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0) > 0)
 maske = hole(feld("weit_m", W, "u1", 4), W, cv2.INTER_LINEAR) * (1 - k[..., None]) + hole(feld("nah_m", N, "u1", 4), N, cv2.INTER_LINEAR) * k[..., None]
 maske /= 255
 piste, wald, trasse, ao = [maske[..., i] for i in range(4)]

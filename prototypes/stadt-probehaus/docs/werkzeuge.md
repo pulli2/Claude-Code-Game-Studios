@@ -12,7 +12,7 @@
 ## Terrain3D: Bergland
 `Bergland.neu()` liefert die Berge als Gelände in Weltkoordinaten der Szene `zentrum`. Zum Begehen `src/bergland.tscn` mit F6 starten, F1 springt zwischen vier Messpunkten, die Bildrate steht oben links. In `zentrum.tscn` ist es noch nicht eingebaut.
 
-Neu erzeugen: `tools/berge_gelaende.py <roh>`, `tools/terrain3d_daten.py <roh> <texturen> <boden> <aus> [strassen_hoehen.npz]` (die letzte Datei rechnet Einschnitte und Dämme der Straßen ein, schneidet das Gelände unter der Fahrbahn aus und hält den Streifen frei von Bäumen), die PNG aus `<aus>` nach `assets/berge/terrain3d`, importieren, `tools/terrain3d_backen.gd -- <aus>`. Prüfen: `tools/terrain3d_probe.gd` (Bilder, Zeichenlast), `tools/terrain3d_gehtest.gd` (Begehbarkeit).
+Neu erzeugen: `tools/berge_gelaende.py <roh>`, `tools/terrain3d_daten.py <roh> <texturen> <boden> <aus> [strassen_hoehen.npz]` (die letzte Datei rechnet Einschnitte und Dämme der Straßen ein, senkt das Gelände unter der Fahrbahn um 1 m, öffnet den Tunnelmund und hält den Streifen frei von Bäumen), die PNG aus `<aus>` nach `assets/berge/terrain3d`, importieren, `tools/terrain3d_backen.gd -- <aus>`. Prüfen: `tools/terrain3d_probe.gd` (Bilder, Zeichenlast), `tools/terrain3d_gehtest.gd` (Begehbarkeit).
 
 - 66 Gebiete zu 1024 m im 2-m-Raster, x 2048 bis 8192, z -6144 bis 5120. Vor x 2170 ist das Gelände ausgespart, dort liegt die Stadt.
 - Der Knoten darf nicht gedreht oder verschoben werden, Terrain3D beachtet das nicht. Darum rechnet `terrain3d_daten.py` die Lage ein (Welt x = 2790 - z, z = -745 + x). Ändert sich die Lage, neu backen.

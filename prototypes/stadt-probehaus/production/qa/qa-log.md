@@ -140,3 +140,15 @@ Offen: Wiese am Bergfuß ohne Gras, Bildrate auf echter Grafikkarte nicht gemess
 
 ## Material Maker gegen Fassadenscans (25.12.2026)
 Prüfbild: `evidence/material_maker_fassaden.jpg`. Drei Fassungen gebaut (erst zu dunkel und verzogen, dann zu grob, dann angeglichen). Die Scans bleiben überzeugender, an den Häusern wurde nichts geändert. Nebenbefund: Der jetzige rote Ziegel wiederholt sich auf großen Flächen sichtbar, dieselben dunklen Steine kehren alle 2 m wieder. Offen.
+
+## Straßen im Bergland (25.12.2026)
+Prüfbild: `evidence/bergland_strassen.jpg`. Straße und Wasser sind darin einfache Platzhalter aus dem 2-m-Raster (daher die gezackten Ränder), nicht das Netz aus `strassen.glb`. Höhen aus `tools/strassen_hoehen.npz` (Branch claude/project-thread-k2prei, b8f9bfe).
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| S1 | Löcher unter der Fahrbahn rissen in der Ferne neben der Straße auf | keine Löcher mehr, Gelände dort 1 m tiefer |
+| S2 | Maske `fahrbahn` reicht über den Tunnel hinweg, die Wiese darüber wäre offen gewesen | westlich des Tunnelmunds unberührt, nur die Stirnwand (4 Punkte) ist offen |
+| S3 | Waldboden ohne Bäume auf den Böschungen | Straßenstreifen ist Wiese |
+| S4 | Senkrechte Felswand bei x 2396 bis 2420, z -494 | kein Fehler: Tunnelmund der Bergbahn aus `tools/berge_gelaende.py`, das Bauwerk fehlt noch |
+
+Gehtest: 6 von 6 Strecken in Ordnung, höchstens 0,13 m Abstand (Böschung). Offen: gemeinsames Bild mit dem echten Straßennetz.
