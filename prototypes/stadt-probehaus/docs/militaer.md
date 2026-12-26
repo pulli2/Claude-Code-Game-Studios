@@ -35,6 +35,6 @@ Spielerseite: `FahrSpieler`, Zweig `claude/project-thread-16skiq`. Jedes Fahrzeu
 `hilfe()`, `werte()`, `taste(k) -> bool`, freiwillig `eingestiegen` und `ausgestiegen`. Vom Spieler belegt: E, T, 1 bis 9, C, H.
 
 ## Offen
-- Einsteigen und Selbstfahren (To-do Punkt „Fahrzeuge steuern“), Schusseffekte und Klänge.
+- Schusseffekte und Klänge. Einsteigen, Selbstfahren und Mitfahren gehen (`stadt-steuern/docs/steuern.md`).
 - Die Bildrate auf einer echten Grafikkarte ist nicht gemessen; je Blick 0,7 bis 2,8 Millionen Dreiecke und 350 bis 2500 Zeichenaufrufe.
 - Türen der Gebäude sind fest geöffnet oder geschlossen.

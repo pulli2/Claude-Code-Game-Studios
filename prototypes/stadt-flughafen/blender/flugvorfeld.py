@@ -830,7 +830,7 @@ def ribbon(m, P, w, mat):
         m.flat([(*a, 0), (*b_, 0), (*c, 0), (*e, 0)], mat, n=(0, 0, 1))
 
 
-def lights(H, zahlen=("09", "27"), wind=(150.0, 260.0), masten=((-108, 152), (84, 152)), luecke=110):
+def lights(H, zahlen=("09", "27"), wind=(150.0, 260.0), masten=((-131, 150), (127, 150)), luecke=110):
     def fix(lens, low=True):
         b = Netz()
         b.revolve([(.11, 0), (.11, .02), (.05, .04), (.05, .20), (.08, .22), (.08, .26)], "schlepper_gelb", 14, "z")

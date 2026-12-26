@@ -183,7 +183,7 @@ func darf_aussteigen() -> String:
 func hilfe() -> Array:
 	var h := [["W / S", "Gas und rückwärts"], ["A / D", "Lenken" if not kette else "Lenken, im Stand drehen"], ["Leertaste", "Bremse"], ["L", "Licht"]]
 	if waffe:
-		h.append_array([["Maus", "Turm und Rohr (Richtschütze)"], ["Linke Maustaste", "Feuer"]])
+		h.append_array([["Maus", "Turm, als Richtschütze"], ["Linke Maustaste", "Feuer"]])
 	if info.get("luken", {}).has("rampe"):
 		h.append(["R", "Heckrampe"])
 	return h

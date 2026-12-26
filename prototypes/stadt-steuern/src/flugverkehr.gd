@@ -6,12 +6,14 @@ extends Node
 
 const PAUSE := 150.0 ## Standzeit zwischen zwei Flügen (s)
 const EINGESTIEGEN := 8.0 ## Wartezeit, wenn der Spieler als Fahrgast sitzt
+const UNTERWEGS := 3 ## so viele Maschinen sind höchstens zugleich in Bewegung, sonst stauen sie sich vor zwei Bahnen
 const WEIT_WEG := 260.0 ## verlassene Maschinen kommen erst außer Sicht zurück
 
 var haefen: Array[Node] = []
 var spieler: FlugSpieler
 var dienst := {} ## Flugzeug -> {heim, stand, ort, platz, uhr, ziel, zielplatz, abfertigung}
 var belegt := {} ## Flughafen -> Flugzeug, das sich dort am Boden bewegt oder gerade anfliegt
+var _anstehen := {} ## Flughafen -> Flugzeuge in der Warteschleife, wer zuerst kommt, landet zuerst
 var _tick := 0
 
 
@@ -22,6 +24,7 @@ func _init(orte: Array[Node], s: FlugSpieler, erste := 40.0) -> void:
 	var n := 0
 	for h in haefen:
 		belegt[h] = null
+		_anstehen[h] = [] as Array[Flugzeug]
 		for i: int in h.flotte.size():
 			var p: Flugzeug = h.flotte[i]
 			p.lotse = uebernehmen
@@ -64,7 +67,9 @@ func _takt(p: Flugzeug, d: Dictionary, dt: float) -> void:
 		spieler.hud.say("Such dir bitte einen Sitzplatz, dann geht es los. Im Cockpit fliegst du selbst.", 5)
 		d.uhr = 6.0
 		return
-	if belegt[d.ort] != null and belegt[d.ort] != p:
+	if belegt[d.ort] != p and not drin and _in_bewegung() >= UNTERWEGS:
+		return
+	if belegt[d.ort] != p and (belegt[d.ort] != null or not (_anstehen[d.ort] as Array).is_empty() or _im_anflug(d.ort)): # Landungen gehen vor
 		if drin and _tick % 300 == 0:
 			spieler.hud.say("Wir warten auf die Freigabe, ein anderes Flugzeug rollt gerade", 4)
 		return
@@ -247,11 +252,28 @@ func _freigeben(p: Flugzeug) -> void:
 	for h in haefen:
 		if belegt[h] == p:
 			belegt[h] = null
+		(_anstehen[h] as Array).erase(p)
+
+
+## Ist eine Maschine in der Luft hierher unterwegs?
+func _im_anflug(h: Node) -> bool:
+	return dienst.values().any(func(d: Dictionary) -> bool: return d.ort == null and d.ziel == h)
+
+
+func _in_bewegung() -> int:
+	var n := 0
+	for p: Flugzeug in dienst:
+		n += int(p.autopilot is Linienpilot or belegt.values().has(p))
+	return n
 
 
 func _anfordern(h: Node, p: Flugzeug) -> bool:
-	if belegt[h] != null and belegt[h] != p:
+	var reihe: Array[Flugzeug] = _anstehen[h]
+	if not p in reihe:
+		reihe.append(p)
+	if belegt[h] != null and belegt[h] != p or reihe[0] != p:
 		return false
+	reihe.erase(p)
 	belegt[h] = p
 	return true
 

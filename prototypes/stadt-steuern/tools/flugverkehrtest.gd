@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prüft den Flugverkehr ohne Bild: Pendeln zwischen zwei Flughäfen, Mitfliegen und Übernehmen mitten im Flug.
-## godot --headless --fixed-fps 60 -s tools/flugverkehrtest.gd -- <pendeln|uebernehmen> [minuten]
+## godot --headless --fixed-fps 60 -s tools/flugverkehrtest.gd -- <pendeln|umland|uebernehmen> [minuten]
 ## Der zweite Flughafen ist hier nur ein Satz Punkte mit den Maßen des Strandflughafens.
 
 ## Gegenstelle ohne Gebäude: Bahn, Rollwege und zwei Gästestände in Weltkoordinaten des Flughafens Berg.
@@ -34,7 +34,7 @@ class Gegenstelle extends Node3D:
 
 var s: StadtFlughafen
 var p: FlugSpieler
-var b: Gegenstelle
+var b: Node3D
 var v: Flugverkehr
 var t := 0.0
 var bad := 0
@@ -58,6 +58,17 @@ func _step(n: int) -> void:
 
 func _go() -> void:
 	var a := OS.get_cmdline_user_args()
+	if a[0] == "umland": # die echte Karte mit beiden Flughäfen
+		var u := (load("res://src/umland.tscn") as PackedScene).instantiate() as StadtUmland
+		root.add_child(u)
+		await _step(5)
+		s = u.flughafen_berg
+		p = u.player
+		v = u.flugverkehr
+		await _pendeln(float(a[1]) if a.size() > 1 else 40.0)
+		print("Ergebnis: ", "alles in Ordnung" if bad == 0 else "%d Fehler" % bad)
+		quit(bad)
+		return
 	s = (load("res://src/flughafen.tscn") as PackedScene).instantiate()
 	s.transform = StadtFlughafenBerg.lage()
 	s.seite = 1.0

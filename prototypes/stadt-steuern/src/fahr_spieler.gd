@@ -23,6 +23,7 @@ var hud: FahrHud
 var test := {} ## Eingaben aus dem Test: stick, pedal, gas, bremse, lenken (+ = links), turm, feuer
 var blickziel := Vector3.FORWARD ## Blickrichtung der Kamera in der Welt, etwa für Geschütztürme
 var _shape: CollisionShape3D
+var _innen: OmniLight3D
 var _tick := 0
 var _fest_in := 0 ## Schritte nach dem Aussteigen, bis die Figur wieder anstößt
 var _orbit := Vector2(0.5, 0.22)
@@ -36,6 +37,15 @@ func _init() -> void:
 	_shape = get_child(0) as CollisionShape3D
 	strahl_maske = 1 | 2 | 4 | 32 # auch Knöpfe und Hebel, die sonst niemandem im Weg sind
 	hud = FahrHud.new(self)
+	_innen = OmniLight3D.new() # gestreutes Licht im Fahrzeug, sonst bleiben Armaturen und Bänke schwarz
+	_innen.position = Vector3(0, 0.12, 0.1)
+	_innen.omni_range = 2.6
+	_innen.omni_attenuation = 0.7
+	_innen.light_energy = 0.32
+	_innen.light_specular = 0.15
+	_innen.light_color = Color(0.93, 0.97, 1.0)
+	_innen.visible = false
+	eye.add_child(_innen)
 
 
 func _ready() -> void:
@@ -201,6 +211,7 @@ func _figur_sitzt() -> void:
 func _verlassen() -> void:
 	_solid(true)
 	mode = Mode.GEHEN
+	_innen.visible = false
 	fzg = null
 	platz = {}
 	platz_nr = -1
@@ -430,6 +441,7 @@ func _process(_dt: float) -> void:
 	if mode == Mode.GEHEN:
 		return
 	_figur_sitzt()
+	_innen.visible = not outside and fzg != null and not platz.get("lukenblick", false)
 	var b := _basis()
 	if not outside:
 		eye.near = 0.04
@@ -446,7 +458,7 @@ func _process(_dt: float) -> void:
 	if fzg and fzg.has_method("boden"):
 		goal.y = maxf(goal.y, fzg.boden() + 0.6) # Flugzeug: nur der Boden zählt, keine Wände
 	else:
-		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mid, goal, 1, _eigene))
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mid, goal, 1 | 2, _eigene))
 		if hit:
 			goal = (hit.position as Vector3).lerp(mid, 0.06)
 	eye.global_transform = Transform3D(Basis.IDENTITY, goal).looking_at(mid, Vector3.UP)

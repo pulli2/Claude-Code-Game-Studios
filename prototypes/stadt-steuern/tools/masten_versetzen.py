@@ -1,14 +1,18 @@
-"""Versetzt die beiden Vorfeldmasten des Flughafens Berg, damit die Tragflächen beim Rollen vorbeikommen.
+"""Versetzt je zwei Vorfeldmasten beider Flughäfen, damit die Tragflächen beim Rollen vorbeikommen.
 
 Aufruf: python3 -I masten_versetzen.py <assets/haus> <zielordner>
-Gleiche Änderung in der Quelle: flugvorfeld.py, lights(masten=((-131, 150), (127, 150))).
+Gleiche Änderung in der Quelle: masten in flugvorfeld.py und flugvorfeld_strand.py.
 """
 import json
 import os
 import struct
 import sys
 
-NEU = {(-108, 152): (-131, 150), (84, 152): (127, 150)}
+DATEIEN = {
+    "vorfeld": {(-108, 152): (-131, 150), (84, 152): (127, 150)},
+    "vorfeld_strand": {(-98, 152): (-126, 150), (98, 152): (126, 150)},
+}
+NEU = {}
 
 
 def glb(quelle, ziel):
@@ -73,5 +77,9 @@ def plan(quelle, ziel):
 
 if __name__ == "__main__":
     q, z = sys.argv[1:3]
-    print("Ecken versetzt:", glb(os.path.join(q, "vorfeld.glb"), os.path.join(z, "vorfeld.glb")))
-    plan(os.path.join(q, "vorfeld.json"), os.path.join(z, "vorfeld.json"))
+    for name, NEU in DATEIEN.items():
+        if [list(m) for m in NEU.values()][0] in json.load(open(os.path.join(q, name + ".json")))["masten"]:
+            print(name, "ist schon versetzt")
+            continue
+        print(name, "Ecken versetzt:", glb(os.path.join(q, name + ".glb"), os.path.join(z, name + ".glb")))
+        plan(os.path.join(q, name + ".json"), os.path.join(z, name + ".json"))
