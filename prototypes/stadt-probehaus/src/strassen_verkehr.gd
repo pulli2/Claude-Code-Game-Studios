@@ -186,8 +186,8 @@ func _physics_process(dt: float) -> void:
 				w.i = 0
 		elif w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
 			w.s = w.weg.laenge[-1] - 2.0
-			var anfang: Vector3 = w.weg.punkte[1]
-			var platz := true
+			var anfang: Vector3 = _punkt(w.weg, 3.0, 0)[0]
+			var platz := spieler == null or spieler.global_position.distance_to(anfang) > 90.0 # nicht vor den Augen der Spielfigur
 			for o: Dictionary in wagen:
 				if o != w and (o.node as Node3D).position.distance_squared_to(anfang) < 900.0:
 					platz = false

@@ -478,3 +478,11 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | Übriges Obst, Gemüse, Brot, Käse, Wurst, Verpackungen | eigene Arbeit (`blender/waren.py`, `supermarkt.py`) | eigen |
 | bilder/gewerbe/ware.jpg, schild.jpg (Etiketten, Schilder, Bildschirme, Plakate; alle Marken erfunden) | eigene Arbeit (`tools/etiketten.py`, `blender/lebensmittel.py`), Lebensmittelbilder zum Teil aus den Poly-Haven-Scans oben | eigen, Scans CC0 |
 | Schriften in den Bildtafeln (Archivo Black, Barlow Condensed, Bree Serif, Caveat Brush, DM Serif Display, Fredoka, Inter, Lilita One, Montserrat, Oswald, Poppins und weitere Pakete von @fontsource) | Google Fonts über npm | SIL OFL 1.1 |
+
+## Innenstadt (`src/viertel.gd`)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| haus/viertel.glb: Ampeln, Marktstand, Haltestelle, Kiosk, Brunnen, Parkuhr, Briefkasten, Zeitungskasten, Pergola, Beetrahmen, Podest | eigene Arbeit (`blender/viertel.py`), Schrift Bebas Neue (SIL OFL 1.1) | eigen |
+| haus/viertel.glb: Fahrräder, Cafétische, Stühle, Kisten, Obst, Brot, Käse, Aufsteller | übernommen aus stadt-blaulicht und stadt-gewerbe, Herkunft siehe dort | eigen, Obstscans CC0 (Poly Haven) |
+| Gehwegbeläge, Ampellinsen, Lichtschein | eigene Shader (`src/shaders/gehweg.gdshader`, `ampel.gdshader`, `lichtkreis.gdshader`) | eigen |

@@ -16,6 +16,17 @@ func _go() -> void:
 	var verkehr := s.platz.verkehr
 	leute.set_process(false)
 	verkehr.set_physics_process(false)
+	for n: Node in s.get_children():
+		if n is StadtLeben: # die Fußgänger der Innenstadt einmal um den Ort im zweiten Argument verteilen, sonst um die Plaza
+			n.set_process(false)
+			var c := Camera3D.new()
+			s.add_child(c)
+			var ort := a[1].split_floats(",") if a.size() > 1 else PackedFloat64Array([0.0, -40.0])
+			c.position = s.v(ort[0], ort[1], 1.7)
+			n.verteile(c, 100)
+	var leben: StadtLeben
+	for n: Node in s.get_children():
+		if n is StadtLeben: leben = n
 	var raum := s.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var k := CapsuleShape3D.new()
@@ -29,12 +40,15 @@ func _go() -> void:
 	var funde := {}
 	var steht := {}
 	for t in schritte:
+		leben._ampel += DT
+		verkehr.ampelzeit = leben._ampel
 		leute._process(DT)
 		verkehr._physics_process(DT)
 		if t % 5: continue
 		if t % 50 == 0: await physics_frame # Autos in der Physik nachziehen
 		for i in leute.leute.size():
 			var w: Dictionary = leute.leute[i]
+			if not (w.node as Node3D).visible: continue
 			var o := (w.node as Node3D).global_position
 			if w.ist < 0.06: steht[i] = steht.get(i, 0) + 1
 			if t % 50 == 0:
@@ -43,6 +57,7 @@ func _go() -> void:
 					var g: Node = h.collider
 					_dazu(funde, "%s/%s" % [g.get_parent().name, g.name], o)
 			for j in range(i + 1, leute.leute.size()):
+				if not (leute.leute[j].node as Node3D).visible: continue
 				var d := (leute.leute[j].node as Node3D).global_position.distance_to(o)
 				if d < 0.38: _dazu(funde, "Person %d und %d" % [i, j], o)
 	for f: String in funde: print("BERÜHRT %4d mal  %s  bei %s" % [funde[f][0], f, funde[f][1]])

@@ -181,7 +181,7 @@ func _wartet(w: Dictionary, f: Vector3) -> bool:
 	var y := -p.z - m.y
 	if absf(y) < 5.2 or absf(y) > 6.6 or f.z * y < 0.3: # nur kurz vor dem Bordstein, mit Blick zur Straße
 		return false
-	var ab := StadtViertel.versatz(m.x + (40.0 if p.x > m.x else -40.0), m.y)
+	var ab := StadtViertel.versatz(StadtViertel.raster(m.x) + (40.0 if p.x > m.x else -40.0), m.y) if absf(m.x) > 60.0 else StadtViertel.versatz(signf(m.x) * 65.0 if absf(p.x) > absf(m.x) else 0.0, m.y)
 	return not (StadtViertel.gruen(_ampel, ab, true) and StadtViertel.gruen(_ampel + 7.0, ab, true))
 
 

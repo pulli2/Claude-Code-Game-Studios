@@ -173,3 +173,14 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 145 | Seitenstraßen im Zentrum mit anderem Asphalt als Allee und Uferstraße, Kante sichtbar | gleiche Fahrbahn überall, ab 330 m vom Platz trocken; Naht an der Uferstraße weg |
 | 146 | Abends war die Strandbar dunkel, Badegäste lagen nachts auf den Liegen | fünf Leuchten an Theke und Deck, Strandgäste gehen mit dem Einschalten der Straßenlampen (`StadtStrandleute.feierabend`), Bargäste bleiben |
 | 147 | Laufweg mit Wasser, Rettungsturm und Bar 0 Fehler; `pruefung.gd` Zentrum 0 unerreichbare Räume; `passantentest.gd` 49 Personen, 0 Befunde | in Ordnung. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/strand_*.jpg` |
+| 148 | Innenstadt: Teich im Stadtpark vom Pflaster und von der Fahrbahnplatte verdeckt | Gehwegnetz ohne Mitte, keine Fahrbahnplatte unter dem Park, Wasser 7 cm unter dem Rasen |
+| 149 | Kreuzungen: Lücke zwischen Asphalt und runder Bordsteinecke | Asphaltfläche unter jeder Kreuzung |
+| 150 | Hofmauern ragten neben der Plaza auf die Straße | Höfe richten sich nach der Breite des Baufeldes |
+| 151 | Ampeln leuchteten nicht, Masten von Fahrzeug- und Fußgängerampel standen ineinander | Linsen beidseitig gezeichnet, Masten 1,2 m auseinander |
+| 152 | Ferne Bäume sahen von oben wie Pilze aus | Draufsicht erst ab steilem Blick, Seitenansichten lehnen sich zurück (`hofbaum.gdshader`) |
+| 153 | Buchskugeln ab 40 m schwarz, Blumen ragten über den Beetrand | grüner Kern in der Ferne, Blumen eingerückt |
+| 154 | Plaza endete 2 m vor der Querstraße, Autos und Bäume der Straße dahinter steckten im Pflaster | Platz bis zum Bordstein, dahinter Fußgängerzone |
+| 155 | Rundkurse in Gegenrichtung stießen an gemeinsamen Ecken zusammen | alle Rundkurse im Uhrzeigersinn, Einfahrt an der tatsächlichen Stelle geprüft |
+| 156 | `tools/vierteltest.gd`: 104 km Gehweg ohne Hindernis, 132 Autos; 2 Autos fahren im Startmoment bei Rot, in der engen Kurve an der Uferstraße berühren sich wartende Autos kurz | Startmoment in Ordnung, Kurve offen |
+| 157 | `passantentest.gd` 83 Personen, 3 Minuten: 12 einzelne kurze Berührungen auf Plaza und Strand; `pruefung.gd` Zentrum 0 unerreichbare Räume | Berührungen offen, gering |
+| 158 | Bildrate auf echter Grafikkarte nicht gemessen; ganze Stadt samt Einsatzgebäuden hier nicht in einem Bild gerendert, geprüft wurden Ausschnitte (`BEREICH`) | offen. Je Blick 4 bis 21 Millionen Dreiecke, vom Park und von hoch oben am meisten. Bilder: `production/qa/evidence/innenstadt_*.jpg` |

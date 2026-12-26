@@ -1,7 +1,20 @@
-# Plan: übrige Innenstadt im Stil der Musterecke
+# Übrige Innenstadt im Stil der Musterecke
 
-Stand 25.12.2026: pausiert. Fertig ist nur die Bestandsaufnahme, am Aufbau wurde noch nichts geändert.
-Prüfkameras: `plan`, `luft`, `nordstrasse`, `ecke_no`, `ostgasse`, `suedstrasse`, `suedwest`, `allee_weit` in `tools/musterecke.gd`.
+Stand 26.12.2026: gebaut. Prüfkameras `v_*` in `tools/musterecke.gd`; `BEREICH=x,y,halbmesser` baut nur einen Ausschnitt und spart Speicher.
+
+| Datei | Aufgabe |
+|---|---|
+| `src/viertel.gd` | Straßen, Markierung, Bordsteine, Gehwegbeläge, Ampeln, Bauminseln, Laternen, Cafés, Parkautos, Rundkurse |
+| `src/viertel_plaetze.gd` | Marktplatz (-32, -113), Stadtpark (185, 39), kleine Parks, Vorplätze der Türme, Fußgängerzone hinter der Plaza |
+| `src/stadtleben.gd` | 34 Fußgänger, 22 Gäste und 26 Lampen wandern mit der Kamera; nachts weniger Menschen; Uhr der Ampeln |
+| `src/strassen_verkehr.gd` | geschlossene Rundkurse, Halt bei Rot |
+| `tools/vierteltest.gd` | Hindernisse auf Gehwegen und Fahrspuren, Rotlicht, Zusammenstöße |
+
+Assets: `/mnt/project-files/stadt/innenstadt/innenstadt_assets.zip` über `assets/` entpacken.
+
+Die Querstraße x = 385 ist 20 m breit (Fassaden 26 m) und hat einen Mittelstreifen für die Hochbahn. An den Feldern in `BAHNHALTE` bleibt er frei für die Stationen.
+
+# Plan vom 25.12.2026
 
 ## Befunde
 - Außerhalb von Platz und Allee: grobe Asphaltfläche ohne Markierung, Gehweg ohne Bordstein, keine Autos, Lampen, Möbel, Menschen.

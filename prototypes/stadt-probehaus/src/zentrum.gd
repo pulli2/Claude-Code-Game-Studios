@@ -71,7 +71,7 @@ const FAR_TOWERS := [["glas", 505, 129, 0.0], ["deco", 265, 189, 0.0], ["kontor"
 func _far_towers(src: Node3D) -> void:
 	for t: Array in FAR_TOWERS:
 		if StadtViertel.im_bild(Vector2(t[1], t[2])):
-			copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1], t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_wand", "_zier", "_fluegel"])
+			copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1] + StadtViertel.verschub(t[1]), t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_wand", "_zier", "_fluegel"])
 
 
 func _ground_plan() -> void:
@@ -136,7 +136,8 @@ func _blocks() -> void:
 				art = StadtViertel.MARKT
 			elif posmod(roundi(x0 / 80.0) * 3 + roundi(y0 / 60.0) * 5, 13) == 4 and c.length() > 150.0:
 				art = StadtViertel.PARK
-			viertel.feld(c, art)
+			viertel.feld(c + Vector2(StadtViertel.verschub(x0), 0.0), art)
+			c.x += StadtViertel.verschub(x0)
 			if art == StadtViertel.FREMD and not (wachen and wachen.belegt(c)):
 				plates[0].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 				plates[1].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))

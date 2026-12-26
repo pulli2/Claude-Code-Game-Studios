@@ -10,6 +10,9 @@ enum {HAEUSER, TURM, PARK, MARKT, STADTPARK, FREMD}
 const ZELLE := 40.0
 const HB := 37.0 ## halbe Breite eines Baufeldes
 const HB_MITTE := 29.5 ## neben der Plaza
+const BAHN := 385.0 ## breite Querstraße mit Mittelstreifen, darüber fährt die Hochbahn
+const BAHN_HALB := 10.0
+const BAHNHALTE := [-53.0, 489.0, -593.0] ## Baufelder (y) mit Station: hier baut die Bahn ihre eigene Insel
 const HT := 25.0 ## halbe Tiefe
 const G := -0.06 ## Höhe des Gehwegs
 const F := -0.15 ## Höhe der Fahrbahn
@@ -76,26 +79,41 @@ func _init(ort: StadtZentrum) -> void:
 # --- Baufelder ------------------------------------------------------------------------------------------
 ## Meldet ein Baufeld an. c Mitte, art siehe oben.
 func feld(c: Vector2, art: int) -> void:
-	var hb := HB_MITTE if absf(c.x) < 60.0 else HB
+	var g := raster(c.x)
+	var mitte := absf(c.x) < 60.0
+	var hb := HB_MITTE if mitte else HB - absf(verschub(g))
 	var b := {"c": c, "hb": hb, "art": art, "muster": [0, 1, 2, 3, 0, 4, 1, 2, 3][posmod(roundi((c.x - 25.0) / 80.0) * 2 + roundi(c.y / 60.0) * 5, 9)]}
 	if art == TURM or art == STADTPARK:
 		b.muster = 0
 	bloecke[Vector2i(c)] = b
-	var x0 := 0.0 if hb == HB_MITTE else c.x - 40.0
 	for s: float in [-1.0, 1.0]:
 		var y := c.y + 30.0 * s
 		if absf(y - ALLEE) < 2.0:
 			y = ALLEE
-		_kante(false, c.x, y, 65.0 if hb == HB_MITTE else 80.0, -s, b)
-		var x := c.x + 40.0 * s if hb == HB else (0.0 if c.x * s < 0.0 else 65.0 * s)
+		_kante(false, c.x if mitte else g, y, 65.0 if mitte else 80.0, -s, b)
+		var x := g + 40.0 * s if not mitte else (0.0 if c.x * s < 0.0 else 65.0 * s)
 		_kante(true, x, c.y, 50.0, -s, b)
-	if hb == HB: # damit der Stadtrand dieselben Straßen nicht noch einmal baut
+	if not mitte: # damit der Stadtrand dieselben Straßen nicht noch einmal baut
 		for s: float in [-1.0, 1.0]:
 			rand._kanten["laengs|%d,%d" % [roundi(c.x), roundi(c.y + 30.0 * s)]] = true
 			rand._kanten["quer|%d,%d" % [roundi(c.x + 40.0 * s), roundi(c.y)]] = true
 			if absf(c.y + 30.0 * s - ALLEE) < 2.0:
 				rand._kanten["laengs|%d,-21" % roundi(c.x)] = true
 				rand._kanten["laengs|%d,-23" % roundi(c.x)] = true
+
+
+## Rasterspalte, zu der ein Baufeld gehört.
+static func raster(x: float) -> float:
+	return 105.0 + 80.0 * roundf((x - 105.0) / 80.0) if x > 60.0 else x # links der Plaza gibt es nur die Spalte bei -105
+
+
+## Neben der Bahnstraße rücken die Baufelder nach außen und sind um dasselbe Maß schmaler.
+static func verschub(g: float) -> float:
+	return signf(g - BAHN) * 3.5 if absf(g - BAHN) < 45.0 else 0.0
+
+
+static func halbe(x: float) -> float:
+	return BAHN_HALB if absf(x - BAHN) < 1.0 else 3.0
 
 
 func _kante(quer: bool, x: float, y: float, l: float, seite: float, b: Dictionary) -> void:
@@ -118,10 +136,11 @@ static func im_bild(c: Vector2) -> bool:
 	return bereich.z <= 0.0 or c.distance_to(Vector2(bereich.x, bereich.y)) < bereich.z
 
 
-## Rundkurse durch die Innenstadt auf der rechten Spur: [x0, x1, y0, y1, im Uhrzeigersinn, mittlerer Wagenabstand].
+## Rundkurse durch die Innenstadt auf der rechten Spur. Alle laufen im Uhrzeigersinn: nur Rechtsabbieger, so kreuzen sich Wege allein an Ampeln.
+## [x0, x1, y0, y1, im Uhrzeigersinn, mittlerer Wagenabstand].
 static func fahrwege() -> Array:
 	var r := []
-	for q: Array in [[65.0, 225.0, -83.0, 99.0, true, 46.0], [-65.0, 65.0, -83.0, 99.0, false, 52.0], [225.0, 545.0, -143.0, 159.0, true, 74.0], [145.0, 465.0, -203.0, 219.0, false, 80.0]]:
+	for q: Array in [[65.0, 225.0, -83.0, 99.0, true, 46.0], [-65.0, 65.0, -83.0, 99.0, true, 52.0], [225.0, 545.0, -143.0, 159.0, true, 74.0], [145.0, 465.0, -203.0, 219.0, true, 80.0]]:
 		if bereich.z > 0.0 and not (absf(bereich.x) < 250.0 and q[0] < 100.0):
 			continue
 		var uhr: bool = q[4]
@@ -165,7 +184,7 @@ func plane(fernbaeume: Dictionary) -> void:
 					enden[i].y = ALLEE
 		for p: Vector2 in enden:
 			if absf(p.x) > 1.0 or absf(p.y) > 90.0:
-				kreuzungen[Vector2i(p.round())] = [p, 3.0, 6.0 if p.y == ALLEE else 5.0, versatz(p.x, p.y)]
+				kreuzungen[Vector2i(p.round())] = [p, halbe(p.x), 6.0 if p.y == ALLEE else 5.0, versatz(p.x, p.y)]
 		if not "lampen" in StadtPlatz.ohne or not e.quer:
 			_ausstatten(e)
 	for k: Vector2i in kreuzungen:
@@ -177,6 +196,10 @@ func plane(fernbaeume: Dictionary) -> void:
 ## Straßen, die einem Platz gehören oder in fremden Grundstücken lägen.
 func _entfaellt(e: Dictionary) -> bool:
 	if e.seiten.size() == 2 and e.seiten.values().all(func(b: Dictionary) -> bool: return b.art == STADTPARK) and not e.quer:
+		return true
+	if not e.quer and absf(e.x) < 60.0 and e.y > 35.0 and e.y < 45.0: # Fußgängerzone hinter der Plaza
+		_vor_haeusern(e, 1, 7.62, e.seiten[1])
+		plaetze.gasse(e.x, e.y)
 		return true
 	var h: Array = StadtRand.PLAETZE.krankenhaus
 	if e.x > h[0] + 5.0 and e.x < h[2] - 5.0 and e.y > h[1] + 5.0 and e.y < h[3] - 5.0:
@@ -192,7 +215,7 @@ func _block(b: Dictionary) -> void:
 	if b.art == STADTPARK:
 		plaetze.baue(b)
 		return
-	_lege("weg_mitte" if b.hb == HB_MITTE else "weg_feld", Transform3D(Basis.IDENTITY, StadtPlatz.v(c.x, c.y, 0)), Color(b.muster / 8.0, 0, 0))
+	_lege("weg_mitte" if b.hb == HB_MITTE else "weg_feld" if b.hb == HB else "weg_bahn", Transform3D(Basis.IDENTITY, StadtPlatz.v(c.x, c.y, 0)), Color(b.muster / 8.0, 0, 0))
 	_huelle(StadtPlatz.v(c.x, c.y, G - 0.25), Vector3(b.hb * 2.0, 0.5, HT * 2.0))
 	match b.art:
 		HAEUSER:
@@ -281,7 +304,7 @@ func _strasse(e: Dictionary) -> void:
 		return
 	var nord := _parkt_an(e, 1)
 	var sued := _parkt_an(e, -1)
-	var name := "strasse|%d|%d|%d|%d|%d" % [int(e.quer), int(e.l), int(allee), int(nord), int(sued)]
+	var name := "strasse|%d|%d|%d|%d|%d|%d|%d" % [int(e.quer), int(e.l), int(allee), int(nord), int(sued), halbe(e.x if e.quer else e.x - e.l / 2.0), halbe(e.x if e.quer else e.x + e.l / 2.0)]
 	_lege(name, Transform3D(Basis.IDENTITY, StadtPlatz.v(e.x, e.y, 0)), Color(0, 0, 0))
 
 
@@ -298,19 +321,20 @@ static func _strassennetz(name: String) -> ArrayMesh:
 	var quer := t[1] == "1"
 	var allee := t[3] == "1"
 	var l := float(t[2]) / 2.0
-	var halb := 3.0 if quer else 6.0 if allee else 5.0
-	var spur := 1.5 if not allee else 1.9
+	var breit := quer and t[6] == "10" # Bahnstraße
+	var halb := float(t[6]) if quer else 6.0 if allee else 5.0
+	var spur := 7.3 if breit else 1.5 if not allee else 1.9
 	var h := F_ALLEE if allee else F - 0.004 if quer else F
 	var punkt := func(u: float, q: float, z: float) -> Vector3: return Vector3(q, z, -u) if quer else Vector3(u, z, -q)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
-	var ende := l if quer else l - 3.0 # hier beginnt die Kreuzung
-	var nq := 24 if halb > 4.0 else 16
+	var enden := {-1.0: l if quer else l - float(t[6]), 1.0: l if quer else l - float(t[7])} # hier beginnen die Kreuzungen
+	var nq := 48 if breit else 24 if halb > 4.0 else 16
 	var nu := roundi(l / 2.5)
 	for i in nu + 1:
 		var u := lerpf(-l, l, i / float(nu))
-		var innen := 1.0 - smoothstep(ende - 6.0, ende, absf(u))
+		var innen := 1.0 - smoothstep(enden[1.0 if u > 0.0 else -1.0] - 6.0, enden[1.0 if u > 0.0 else -1.0], absf(u))
 		for j in nq + 1:
 			var q := lerpf(-halb - 0.05, halb + 0.05, j / float(nq))
 			var rolle := 0.0
@@ -334,30 +358,38 @@ static func _strassennetz(name: String) -> ArrayMesh:
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(e[0], e[1]))
 			st.add_vertex(punkt.call(e[0], e[1], h + 0.004))
-	var zebra := ende - 3.6 if not quer else ende - 3.6 # Mitte des Übergangs
-	var halt := zebra - 2.7
 	for s: float in [-1.0, 1.0]:
+		var zebra: float = enden[s] - 3.6 # Mitte des Übergangs
+		var halt := zebra - 2.7
 		var n := floori((halb * 2.0 - 0.5) / 1.0)
 		for i in n:
 			var q := -n / 2.0 + i + 0.25
+			if breit and absf(q + 0.25) < 4.4: # Verkehrsinsel in der Mitte
+				continue
 			strich.call(s * zebra - 1.5, q, s * zebra + 1.5, q + 0.5)
 		# Haltlinie auf der rechten Spur: nach +u fahrend liegt rechts bei -q (längs) oder +q (quer)
+		var innen_q := 4.75 if breit else 0.12
 		var rechts := s if quer else -s
 		var weit := halb - 0.15 if quer else halb - 2.15
-		strich.call(s * halt - 0.2, minf(rechts * 0.12, rechts * weit), s * halt + 0.2, maxf(rechts * 0.12, rechts * weit))
+		strich.call(s * halt - 0.2, minf(rechts * innen_q, rechts * weit), s * halt + 0.2, maxf(rechts * innen_q, rechts * weit))
+		if breit:
+			continue
 		strich.call(minf(s * (halt - 9.0), s * (halt - 0.2)), -0.06, maxf(s * (halt - 9.0), s * (halt - 0.2)), 0.06) # vor der Kreuzung durchgezogen
-	var u := -halt + 12.0
-	while u + 3.0 < halt - 10.0:
+	var u: float = -(enden[-1.0] - 6.3) + 12.0
+	while not breit and u + 3.0 < enden[1.0] - 16.3:
 		strich.call(u, -0.06, u + 3.0, 0.06)
 		u += 6.0
 	for s: int in [1, -1]:
 		if t[4 if s > 0 else 5] == "0":
 			continue
 		var kante := halb - 2.05
-		for q: Array in teilung(l * 2.0)[1]:
+		for q0: Array in teilung(l * 2.0)[1]:
+			var q := [maxf(q0[0], 10.0 - enden[-1.0] - (0.8 if l > 35.0 else 5.0)), minf(q0[1], enden[1.0] - 10.0 + (0.8 if l > 35.0 else 5.0))]
 			strich.call(q[0], minf(s * kante, s * (kante + 0.10)), q[1], maxf(s * kante, s * (kante + 0.10)))
 			for i in 4:
-				var x := lerpf(q[0], q[1], i / 3.0)
+				var x := lerpf(q0[0], q0[1], i / 3.0)
+				if x < q[0] - 0.1 or x > q[1] + 0.1:
+					continue
 				strich.call(x - 0.05, minf(s * kante, s * halb), x + 0.05, maxf(s * kante, s * halb))
 	var linien := _gerade(st.commit())
 	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, linien.surface_get_arrays(0))
@@ -366,14 +398,14 @@ static func _strassennetz(name: String) -> ArrayMesh:
 
 
 ## Asphalt unter der Kreuzung bis hinter die runden Ecken der Gehwege, knapp unter den Straßenstücken.
-static func _kreuzungsnetz(hy: float) -> ArrayMesh:
+static func _kreuzungsnetz(hy: float, hx: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for q: Array in [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]:
 		st.set_normal(Vector3.UP)
 		st.set_color(Color(0.1, 0.55, 0.25))
-		st.set_uv(Vector2(q[0] * 6.2, q[1] * (hy + 3.2)))
-		st.add_vertex(Vector3(q[0] * 6.2, (F_ALLEE if hy > 5.5 else F) - 0.009, q[1] * (hy + 3.2)))
+		st.set_uv(Vector2(q[0] * (hx + 3.2), q[1] * (hy + 3.2)))
+		st.add_vertex(Vector3(q[0] * (hx + 3.2), (F_ALLEE if hy > 5.5 else F) - 0.009, q[1] * (hy + 3.2)))
 	var m := _gerade(st.commit())
 	m.surface_set_material(0, StadtRand.belag())
 	return m
@@ -429,7 +461,10 @@ func _ausstatten(e: Dictionary) -> void:
 		var weg := halb + 0.55 # Zone für Laternen und Möbel, vom Straßenmittelpunkt
 		var haus := halb + 2.62 # vor den Fassaden
 		var teil := teilung(e.l)
+		var frei := func(u: float) -> bool: return halbe(e.x + signf(u * s) * e.l / 2.0) < 4.0 or absf(u) < 20.8 # Platz für den Übergang an der Bahnstraße
 		for u: float in teil[0]:
+			if not frei.call(u):
+				continue
 			_lege("beetrahmen", _an(e, s, u, park, f))
 			var lage := _an(e, s, u, park, 0.0).origin
 			o._fernbaum(o._baumart(e.x), lage.x, -lage.z, fake, rng.randf_range(0.60, 0.82))
@@ -440,6 +475,8 @@ func _ausstatten(e: Dictionary) -> void:
 		for q: Array in teil[1]:
 			for i in 3:
 				var u: float = lerpf(q[0], q[1], (i + 0.5) / 3.0)
+				if not frei.call(u):
+					continue
 				plaetze_ += 1
 				var z := rng.randf()
 				if b.art == HAEUSER and podeste == 0 and z < 0.12 and not allee:
@@ -474,8 +511,9 @@ func _ausstatten(e: Dictionary) -> void:
 
 ## Vor den Fassaden: Cafétische, Aufsteller, Kübel.
 func _vor_haeusern(e: Dictionary, s: int, haus: float, b: Dictionary) -> void:
-	var u: float = -b.hb + 6.0
-	while u < b.hb - 7.0:
+	var mitte: float = (b.c.x - e.x) * s
+	var u: float = mitte - b.hb + 6.0
+	while u < mitte + b.hb - 7.0:
 		var z := rng.randf()
 		if z < 0.20: # Café: Reihe kleiner Tische an der Hauswand
 			var stuhl: String = ["schalenstuhl_sitz_senf", "schalenstuhl_sitz_tuerkis", "schalenstuhl_sitz_koralle", "schalenstuhl_sitz_petrol"][rng.randi() % 4]
@@ -537,7 +575,7 @@ func _querstrasse(e: Dictionary) -> void:
 		var b: Dictionary = e.seiten[s]
 		if b.art == FREMD:
 			continue
-		var ort := func(y: float, tief: float) -> Vector2: return Vector2(e.x + s * (3.0 + tief), e.y + y)
+		var ort := func(y: float, tief: float) -> Vector2: return Vector2(e.x + s * (halbe(e.x) + tief), e.y + y)
 		for y: float in [-9.0 * s, 13.0 * s]:
 			var p: Vector2 = ort.call(y, 0.5)
 			_laterne(Transform3D(Basis.IDENTITY, StadtPlatz.v(p.x, p.y, G)))
@@ -547,15 +585,27 @@ func _querstrasse(e: Dictionary) -> void:
 			for i in rng.randi_range(2, 4):
 				var r: Vector2 = ort.call(-4.0 * s + i * 1.9, 0.42)
 				_lege("fahrrad_rad_" + ["blau", "gruen", "rot", "weiss", "orange"][rng.randi() % 5], Transform3D(Basis(Vector3.BACK, 0.05), StadtPlatz.v(r.x, r.y, G)))
+	if halbe(e.x) > 4.0 and not e.y in BAHNHALTE:
+		_mittelstreifen(e)
 	if rng.randf() < 0.4:
-		_lege("gulli", Transform3D(Basis.IDENTITY, StadtPlatz.v(e.x + 1.5, e.y + rng.randf_range(-15, 15), F)))
+		_lege("gulli", Transform3D(Basis.IDENTITY, StadtPlatz.v(e.x + halbe(e.x) - 1.5, e.y + rng.randf_range(-15, 15), F)))
+
+
+## Bepflanzter Streifen unter der Hochbahn, 9,2 m breit; die Pfeiler der Bahn stehen mitten darin.
+func _mittelstreifen(e: Dictionary) -> void:
+	_lege("streifen", Transform3D(Basis.IDENTITY, StadtPlatz.v(e.x, e.y, F)))
+	_huelle(StadtPlatz.v(e.x, e.y, F + 0.02), Vector3(9.2, 0.16, 36.0))
+	for i in 17:
+		for x: float in [-3.4, -2.3, 2.3, 3.4]:
+			if rng.randf() < 0.8:
+				_busch(["lorbeer", "buchskugel", "hartriegel", "agave_blau"][rng.randi() % 4], e.x + x + rng.randf_range(-0.3, 0.3), e.y - 16.8 + i * 2.1 + rng.randf_range(-0.4, 0.4), F + 0.08, rng.randf_range(0.4, 0.7))
 
 
 func _kreuzung(k: Array) -> void:
 	var m: Vector2 = k[0]
 	var hx: float = k[1]
 	var hy: float = k[2]
-	_lege("kreuz|%d" % int(hy), Transform3D(Basis.IDENTITY, StadtPlatz.v(m.x, m.y, 0)))
+	_lege("kreuz|%d|%d" % [int(hy), int(hx)], Transform3D(Basis.IDENTITY, StadtPlatz.v(m.x, m.y, 0)))
 	for w in 4: # Fahrtrichtung: 0 nach +y, 1 nach -x, 2 nach -y, 3 nach +x (Drehung um w * 90 Grad)
 		var quer := w % 2 == 0
 		var vor := Vector2(0, 1).rotated(w * PI / 2.0)
@@ -634,12 +684,26 @@ func stelle(zeit: StadtTageszeit) -> void:
 			continue
 		if art == "busch":
 			var stufen := StadtPflanzen.netze(teil.get_slice("|", 1))
-			_mm(stufen[1], _stapel[k], 60.0, true, 0.0)
-			_mm(stufen[2], _stapel[k], 220.0, true, 60.0)
+			_mm(stufen[1], _stapel[k], 40.0, true, 0.0)
+			_mm(_kugel_fern(stufen[2]) if teil.ends_with("buchskugel") else stufen[2], _stapel[k], 220.0, false, 40.0)
 			continue
-		var d: Dictionary = TEILE.get(art, {"weit": 0.0, "schatten": false} if art in ["strasse", "weg_feld", "weg_mitte", "weg_park", "saum", "kreuz"] else {"weit": 0.0, "schatten": false} if art == "lichtkreis" else {"weit": 110.0})
+		var d: Dictionary = TEILE.get(art, {"weit": 0.0, "schatten": false} if art in ["strasse", "weg_feld", "weg_mitte", "weg_bahn", "weg_park", "saum", "kreuz", "streifen"] else {"weit": 0.0, "schatten": false} if art == "lichtkreis" else {"weit": 110.0})
 		_mm(netz(teil), _stapel[k], d.weit, d.get("schatten", true), 0.0)
 	_stapel.clear()
+
+
+## Buchskugel für die Ferne: wenige große Blätter; der Kern wird blattgrün, sonst sieht sie wie ein schwarzer Ball aus.
+static func _kugel_fern(netz_: ArrayMesh) -> Mesh:
+	if not _netze.has("kugel_fern"):
+		var m := StadtPflanzen._duenn(netz_).duplicate() as ArrayMesh
+		for i in m.get_surface_count():
+			if m.surface_get_array_len(i) <= 1000:
+				var gruen_ := StandardMaterial3D.new()
+				gruen_.albedo_color = Color(0.13, 0.22, 0.06)
+				gruen_.roughness = 0.9
+				m.surface_set_material(i, gruen_)
+		_netze["kugel_fern"] = m
+	return _netze["kugel_fern"]
 
 
 func _mm(mesh: Mesh, lagen: Array, weit: float, schatten: bool, ab: float) -> MultiMeshInstance3D:
@@ -703,11 +767,13 @@ static func netz(teil: String) -> Mesh:
 	match art:
 		"strasse":
 			m = _strassennetz(teil)
-		"weg_feld", "weg_mitte", "weg_park":
-			m = _wegnetz(HB_MITTE if art == "weg_mitte" else HB, 55.0 if art == "weg_park" else HT, art != "weg_park")
+		"streifen":
+			m = _streifennetz()
+		"weg_feld", "weg_mitte", "weg_bahn", "weg_park":
+			m = _wegnetz(HB_MITTE if art == "weg_mitte" else HB - 3.5 if art == "weg_bahn" else HB, 55.0 if art == "weg_park" else HT, art != "weg_park")
 			m.surface_set_material(0, gehweg())
 		"kreuz":
-			m = _kreuzungsnetz(float(teil.get_slice("|", 1)))
+			m = _kreuzungsnetz(float(teil.get_slice("|", 1)), float(teil.get_slice("|", 2)))
 		"saum":
 			m = _saumnetz()
 		"lichtkreis":
@@ -792,6 +858,17 @@ static func _modellnetz(art: String, d: Dictionary) -> Mesh:
 			out.surface_set_material(i, l)
 	s.free()
 	return out
+
+
+## Mittelstreifen: Granitkante rundum, innen Rindenmulch.
+static func _streifennetz() -> Mesh:
+	var teile := []
+	for q: Array in [[Vector3(0.2, 0.26, 36.0), Vector3(-4.5, -0.01, 0), "granit"], [Vector3(0.2, 0.26, 36.0), Vector3(4.5, -0.01, 0), "granit"], [Vector3(8.8, 0.26, 0.2), Vector3(0, -0.01, 17.9), "granit"], [Vector3(8.8, 0.26, 0.2), Vector3(0, -0.01, -17.9), "granit"], [Vector3(8.8, 0.2, 35.6), Vector3(0, -0.02, 0), "erde"]]:
+		var b := BoxMesh.new()
+		b.size = q[0]
+		b.material = StadtMaterials.get_mat(q[2])
+		teile.append([b, Transform3D(Basis.IDENTITY, q[1])])
+	return StadtStrassenAuto._vereint(teile, false)
 
 
 ## Papierkorb wie auf dem Platz: Stahlzylinder mit Holzlatten und Deckelring.

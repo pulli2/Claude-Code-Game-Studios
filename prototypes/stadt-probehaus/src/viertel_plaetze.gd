@@ -92,6 +92,30 @@ func _gruppe(x: float, y: float) -> void:
 	s.sitze.append([StadtPlatz.v(x, y, G) + Vector3(sin(w), 0, cos(w)) * 1.05, w + PI, "zuhoeren"])
 
 
+## Fußgängerzone hinter der Plaza: Baumreihe mit Bänken, Laternen und Pflanzkübeln auf dem Granitboden des Platzes.
+func gasse(x0: float, y: float) -> void:
+	var r := signf(x0)
+	for i in 5:
+		var x := x0 + r * (-14.0 + i * 9.5)
+		_boden(x - 0.95, y - 0.95, x + 0.95, y + 0.95, StadtPlatz.G + 0.015, "corten")
+		_boden(x - 0.88, y - 0.88, x + 0.88, y + 0.88, StadtPlatz.G + 0.020, "kies")
+		_baum(x, y, i % 2, rng.randf_range(0.62, 0.74))
+		if i == 4:
+			break
+		for s2: float in [-1.0, 1.0]: # Bänke Rücken an Rücken
+			var l := _lage(x + r * 4.75, y + s2 * 0.42, StadtPlatz.G, 0.0 if s2 < 0.0 else 180.0)
+			s._lege("bank", l)
+			if rng.randf() < 0.7:
+				s.sitze.append([l * Vector3(rng.randf_range(-0.4, 0.4), 0, -0.10), l.basis.get_euler().y, "sitzen_handy" if rng.randf() < 0.4 else "sitzen"])
+		for k: float in [2.6, 6.9]:
+			s._lege("kl_kuebel", _lage(x + r * k, y, StadtPlatz.G))
+			s._busch(["buchskugel", "lorbeer"][i % 2], x + r * k, y, StadtPlatz.G + 0.45, 0.45)
+		if i % 2 == 0:
+			s._laterne(_lage(x + r * 4.75, y - 3.4, StadtPlatz.G))
+			s._lege("eimer", _lage(x + r * 6.6, y - 3.4, StadtPlatz.G))
+	_gruppe(x0 + r * 2.0, y + 3.0)
+
+
 ## Ein Weg für Fußgänger, Punkte zur Mitte c.
 func _pfad(c: Vector2, punkte: PackedVector2Array, zu: bool) -> void:
 	var k := Curve3D.new()
@@ -236,7 +260,7 @@ func _markt(b: Dictionary) -> void:
 			s.sitze.append([l.origin, l.basis.get_euler().y, "sitzen"])
 		s._lege("sonnenschirm|%d" % (i + 1), _lage(p.x + 0.1, p.y + 0.95, G + 0.45))
 	_spaeter.append(func(_p: StadtPlatz) -> void: o.put("CoffeeCart_01", c.x - 9.0, c.y, G + 0.01, 90))
-	for q: Array in [[-22.0, -12.0], [-22.0, 12.0], [-21.5, 5.2], [-10.5, 19.6]]: # Rundwege zwischen den Ständen
+	for q: Array in [[-21.2, -12.0], [-21.2, 12.0], [-21.5, 5.2]]: # Rundwege zwischen den Ständen
 		var a := Vector2(q[0], minf(q[1] - 0.6, q[1] + 0.6))
 		var kurz := absf(q[1]) == 12.0
 		_pfad(c, PackedVector2Array([a, Vector2(-a.x, a.y), Vector2(-a.x, a.y + 1.2), Vector2(a.x, a.y + 1.2)] if kurz else [Vector2(-22, -5.4), Vector2(22, -5.4), Vector2(22, 5.4), Vector2(-22, 5.4)]), true)
@@ -353,7 +377,22 @@ func _stadtpark() -> void:
 			k.add_point(Vector2(z[i][0], z[i][1]), -t, t)
 		wege.append(k)
 	for k in wege:
-		_pfad(c, k.get_baked_points(), false)
+		var alle := k.get_baked_points()
+		var punkte := PackedVector2Array()
+		var brunnen := Vector2(4, 6)
+		var innen := false
+		for q in alle: # um den Brunnen herum statt mitten hindurch
+			if q.distance_to(brunnen) < 3.9:
+				innen = true
+				continue
+			if innen and not punkte.is_empty():
+				var von := (punkte[-1] - brunnen).angle()
+				var dreh := angle_difference(von, (q - brunnen).angle())
+				for i in range(1, 12):
+					punkte.append(brunnen + Vector2.from_angle(von + dreh * i / 12.0) * 3.9)
+			innen = false
+			punkte.append(q)
+		_pfad(c, punkte, false)
 	var weg := func(x: float, y: float) -> float:
 		var p := Vector2(x, y) - c
 		var d := (p - Vector2(4, 6)).length() - 6.2 # Rondell
@@ -440,12 +479,13 @@ func _stadtpark() -> void:
 			var r := (k.sample_baked(d + 0.5) - p).normalized()
 			var quer := r.orthogonal() * (1.0 if n % 2 else -1.0)
 			var e := c + p + quer * 2.05
-			if float(teich.call(e.x, e.y)) > 1.15 and e.distance_to(mitte) > 7.5:
+			if float(teich.call(e.x, e.y)) > 1.15 and float(schnell.call(e.x, e.y)) > 0.35 and e.distance_to(mitte) > 7.5:
 				if n % 2 == 0:
 					_laterne(e.x, e.y)
 				else:
 					_bank(e.x, e.y, rad_to_deg(atan2(quer.x, quer.y)) + 0.0, 0.7)
-					s._lege("eimer", _lage(e.x + r.x * 1.6, e.y + r.y * 1.6))
+					if float(schnell.call(e.x + r.x * 1.6, e.y + r.y * 1.6)) > 0.35:
+						s._lege("eimer", _lage(e.x + r.x * 1.6, e.y + r.y * 1.6))
 			d += 9.0
 			n += 1
 	# Bäume in Gruppen, Blumeninseln

@@ -76,8 +76,10 @@ func klotz(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, m: 
 
 
 func _boden() -> void:
-	klotz(-60, -16, -0.5, 60, 46, G, pflaster("platz"))
-	klotz(-60, -80, -0.5, 60, -30, G, pflaster("platz"))
+	klotz(-61.84, -16, -0.5, 61.84, 45.9, G, pflaster("platz"))
+	klotz(-61.84, -77.84, -0.5, 61.84, -30, G, pflaster("platz"))
+	for q: Array in [[-62.0, -16.0, -61.84, 45.9], [61.84, -16.0, 62.0, 45.9], [-62.0, -78.0, -61.84, -30.0], [61.84, -78.0, 62.0, -30.0], [-61.84, -78.0, 61.84, -77.84]]: # Bordsteine zu den Querstraßen
+		o.box(q[0], q[1], -0.5, q[2], q[3], G + 0.004, "granit", false)
 	for q: Array in [[-60.0, -17.0, 60.0, -16.0, 0], [-60.0, -30.0, 60.0, -29.0, 1]]: # Streifen am Bordstein: dunkles Kleinpflaster
 		var y: float = -16.0 if q[4] == 0 else -31.1
 		klotz(-60, y, -0.3, 60, y + 1.1, G + 0.004, pflaster("dunkel"), false)
