@@ -321,7 +321,7 @@ func _vorn_frei(s: Rollspur, p: Flugzeug) -> bool:
 	return true
 
 
-const ABSTAND_BODEN := 5.0 ## zwischen den Mittellinien von Rumpf, Flügeln und Leitwerk zweier Flugzeuge (m)
+const ABSTAND_BODEN := 1.5 ## zwischen den Umrissen zweier Flugzeuge (m); zwischen den Ständen geht es eng zu
 
 
 ## Umriss eines Flugzeugs, wo es gerade steht.

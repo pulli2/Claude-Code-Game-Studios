@@ -9,6 +9,8 @@ Jedes Fahrzeug fährt von allein. Die Figur steigt mit E ein und entscheidet mit
 | T | selbst steuern oder mitfahren; stehend im Zug: ans Steuer |
 | C | Kamera innen oder außen, außen Mausrad für den Abstand |
 | 1 bis 9 | Platz wechseln (Fahrer, Kommandant, Richtschütze, Rückbank) |
+| M | Karte der Straßen: Klick auf einen Ort oder eine Straße setzt das Ziel, Rechtsklick löscht es |
+| L, F | im Auto: Licht, Hupe |
 | H | Tastenhilfe, blendet sich nach 9 s aus |
 | WASD, Leertaste | fahren und bremsen; Flugzeug: Höhen- und Querruder, Umschalt und Strg Schub, Q und R Seitenruder |
 
@@ -22,6 +24,12 @@ Jedes Fahrzeug fährt von allein. Die Figur steigt mit E ein und entscheidet mit
 | Militärfahrzeuge | `MilFahrzeug` | `MilFahrer` auf der Runde aus `MilRoute`, nur im Stützpunkt |
 | Schneemobil, Pistenraupe | `SchneeFahrzeug` | Piste hinauf und hinunter |
 | Autos | `FahrAuto` | Verkehr der Straßen (`reihe_ein`) |
+
+## Autos, Karte und Ziel
+- Jedes `StadtStrassenAuto` lässt sich nehmen, geparkt oder aus dem fahrenden Verkehr. `FahrAuto.aus(auto)` macht daraus ein Fahrzeug; wer es stehen lässt, findet es dort wieder. Geparkte Autos geben beim Ausparken nach.
+- `FahrNavi` baut aus den Fahrwegen des Verkehrs einen Graphen (rund 5700 Punkte, 0,2 s beim ersten Gebrauch). Selbstfahrer sehen die Route auf der kleinen Karte (`FahrKarte`) und dürfen wenden. Auf Mitfahrt wechselt der Wagen an gemeinsamen Stücken den Fahrweg (`wechsle`), biegt an Einmündungen ab (`biege`) und hält am Ziel.
+- Neue Orte für die Karte: `FahrNavi.ORTE`. Angezeigt werden nur Orte, an denen in der geladenen Szene eine Straße liegt.
+- Der Verkehr bremst vor allem in `fussgaenger` und vor dem Fahrzeug der Figur (`_sammle`), auch vor Panzern und Jeeps.
 
 `Wegsuche` findet den Weg vom Stellplatz zur Strecke um Häuser, Bäume und geparkte Fahrzeuge.
 
@@ -45,4 +53,6 @@ Nach dem Aussteigen wird die Figur erst drei Physikschritte später fest. Sonst 
     godot --headless --fixed-fps 60 -s tools/linientest.gd -- hand         # Züge der Stadt, auch bedienen und mitfahren
     godot --headless --fixed-fps 60 -s tools/flugverkehrtest.gd -- umland 40
     godot --headless --fixed-fps 60 -s tools/rollwegtest.gd [-- strand]
-    godot --fixed-fps 60 -s tools/steuerschau.gd -- <ausgabe> <militaer|bergland|bahn_welt|umland>
+    godot --headless --fixed-fps 60 -s tools/autofahrt.gd -- strassen      # Autos nehmen, fahren, abstellen
+    godot --headless --fixed-fps 60 -s tools/navitest.gd -- strassen [von nach …]
+    godot --fixed-fps 60 -s tools/steuerschau.gd -- <ausgabe> <strassen|militaer|bergland|bahn_welt|umland>

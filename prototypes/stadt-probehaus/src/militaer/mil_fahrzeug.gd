@@ -402,5 +402,11 @@ func _luken_bewegen(dt: float) -> void:
 			_luke_stellen(k)
 
 
+var _gezeichnet := false ## abgestellt und schon einmal so gezeichnet
+
+
 func _process(_dt: float) -> void:
+	if freeze and _gezeichnet:
+		return
+	_gezeichnet = freeze
 	laufwerk.setzen()

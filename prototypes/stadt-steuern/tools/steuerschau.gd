@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prüfbilder zum Einsteigen und Steuern, feste Abläufe je Szene:
 ## VK_ICD_FILENAMES=… godot --fixed-fps 60 -s tools/steuerschau.gd -- <ausgabe> <militaer|bergland|bahn_welt|umland> [bild …]
-## Umgebung: B und H Bildgröße, UHR Uhrzeit, SCHNELL=1 ohne teure Effekte.
+## Umgebung: B und H Bildgröße, FILM Sekunden Video nach jedem Bild, UHR Uhrzeit, SCHNELL=1 ohne teure Effekte.
 
 var out := ""
 var s: Node3D
@@ -45,6 +45,8 @@ func _go() -> void:
 			continue
 		await (alle[n] as Callable).call()
 		await _bild(n)
+		if OS.has_environment("FILM"):
+			await _film(n, float(OS.get_environment("FILM")))
 		_frei()
 	OS.kill(OS.get_process_id())
 
@@ -66,6 +68,18 @@ func _bild(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("%s_%s.jpg" % [out, n], 0.9)
 	print("Bild ", n)
+	root.size = Vector2i(160, 90)
+
+
+## Läuft weiter und speichert 15 Bilder je Sekunde für ein Video.
+func _film(n: String, sek: float) -> void:
+	DirAccess.make_dir_recursive_absolute("%s_%s" % [out, n])
+	root.size = gross
+	for i in int(sek * 15.0):
+		await _step(3)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%s_%s/%04d.jpg" % [out, n, i], 0.92)
 	root.size = Vector2i(160, 90)
 
 

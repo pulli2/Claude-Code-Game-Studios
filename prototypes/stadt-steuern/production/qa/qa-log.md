@@ -14,3 +14,10 @@
 | Anzeige verdeckt ein Drittel des Bilds | kleiner, Tastenhilfe blendet aus | ja |
 | Fahrerhaus und Laderaum schwarz | schwaches Streulicht im Innenraum | läuft |
 | Bahnlinie startet nicht (umbenannte Uhrzeit) | angepasst | ja |
+| Verkehr der großen Karte fährt 2 km neben den Straßen | Wagen in eigenen statt in Weltkoordinaten gestellt | läuft |
+| Verkehr bremst nicht vor Spielfigur, Jeep oder Panzer der großen Karte | Abstände in eigenen Koordinaten, Fahrzeuge zählen in ganzer Länge | ja, kleinster Abstand 2,3 m |
+| C-200 bleibt beim Zurückschieben hinter dem L-600 stehen | Umrisse statt Kreise prüfen, Heck schwenkt enger | ja, rollt zur Bahn |
+| Auto fällt durch die Straße, wo sie noch nicht fest ist | hält die Höhe, bis Boden da ist | ja |
+| Aus engen Parklücken kommt man nicht heraus | geparkte Autos geben nach | ja, 5 bis 7 m |
+| Wagen fährt nach dem Aussteigen nicht weiter, weil die Figur daneben steht | nur wer davor steht, zählt | ja |
+| Wagen springt beim Spurwechsel 1,4 m zur Seite | zieht weich hinüber | läuft |

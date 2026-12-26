@@ -18,6 +18,7 @@ var help := false:
 const HILFE_BLEIBT := 9.0 ## so lange steht die Tastenhilfe nach dem Einsteigen (s)
 var _hilfe := 0.0
 var _left := 0.0
+var _war := -1
 var _font: Font
 
 
@@ -68,7 +69,9 @@ func _process(dt: float) -> void:
 	_left -= dt
 	if _left <= 0.0:
 		note.text = ""
-	draw_.queue_redraw()
+	if spieler.mode != FahrSpieler.Mode.GEHEN or _war != spieler.mode: # zu Fuß bleibt nur der Punkt in der Mitte
+		draw_.queue_redraw()
+	_war = spieler.mode
 
 
 func _text(x: float, y: float, t: String, c: Color, breit := -1.0, wo := HORIZONTAL_ALIGNMENT_LEFT, groesse := 15) -> void:
