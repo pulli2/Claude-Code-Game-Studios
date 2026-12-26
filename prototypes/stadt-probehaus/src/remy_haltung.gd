@@ -6,7 +6,7 @@ var figur: RemyFigur
 var blick := Vector2.ZERO ## Kopf gegen den Körper: links/rechts, hoch/runter (rad)
 var lehnen := 0.0
 var buecken := 0.0 ## 0 = aufrecht, 1 = tief gebückt, um etwas vom Boden zu greifen
-var hand: Array[Dictionary] = [{"ziel": Vector3.ZERO, "w": 0.0}, {"ziel": Vector3.ZERO, "w": 0.0}] ## links, rechts: Punkt in der Welt, Stärke
+var hand: Array[Dictionary] = [{"ziel": Vector3.ZERO, "w": 0.0, "roh": Vector3.ZERO}, {"ziel": Vector3.ZERO, "w": 0.0, "roh": Vector3.ZERO}] ## links, rechts: Punkt in der Welt, Stärke, Ort laut Bewegung
 var kopf_knochen := -1
 var letzte := {"LeftHand": Vector3.ZERO, "RightHand": Vector3.ZERO, "LeftToeBase": Vector3.ZERO, "RightToeBase": Vector3.ZERO} ## Knochen nach dem Feinschliff (Skelettraum), für Tests
 var _k := {}
@@ -106,6 +106,7 @@ func _process_modification_with_delta(_dt: float) -> void:
 	# Hände
 	for i in 2:
 		var w: float = hand[i].w
+		hand[i].roh = welt * s.get_bone_global_pose(_k[seiten[i] + "Hand"]).origin
 		if w > 0.001:
 			var n: String = seiten[i]
 			var c := s.get_bone_global_pose(_k[n + "Hand"])

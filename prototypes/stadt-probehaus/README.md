@@ -47,6 +47,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/gang.py` | gerader Gang aus einer Mixamo-Aufnahme: Beine übernommen, Arme frei schwingend, Füße rutschfrei aufgesetzt |
 | `src/remy_figur.gd`, `src/remy_haltung.gd`, `src/kamera_hinten.gd` | Remy als Spielfigur: Bewegungsbaum, Füße auf Stufen, Hände am Gegenstand, Kamera von hinten (Anleitung `docs/remy.md`) |
 | `tools/remy_bewegungen.gd`, `tools/remytest.gd` | überträgt freie Bewegungen auf Remy und baut eigene; prüft Laufen, Kamera, Treppe, Tür, Kiste, Klettern, Schaukel und Rutsche in einer Übungshalle |
+| `tools/remy_rundgang.gd`, `tools/remy_spielplatz.gd`, `tools/remy_film.gd` | Remy im echten Haus, an den Spielgeräten und als Film (`docs/remy.md`) |
 | `src/remy.gd`, `tools/remy.py`, `tools/remy_bauen.gd` | Hauptfigur Remy: `remy.py <json-Ordner> <remy.json>` rechnet die Bewegungen, `remy_bauen.gd -- <remy.json>` speichert sie für Godot |
 | `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
 | `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |

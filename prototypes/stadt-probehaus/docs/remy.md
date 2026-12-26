@@ -28,3 +28,10 @@ Eigene Haltungen stehen dort als Gliederrichtungen (`RUTSCHE`, `SCHAUKEL_VOR`, `
 
 ## Prüfen
 `godot --headless --fixed-fps 60 -s tools/remytest.gd`, mit Bildern: ohne `--headless` und `-- <ordner>`.
+
+| Werkzeug | Prüft |
+|---|---|
+| `tools/remytest.gd` | jede Bewegung einzeln in der Übungshalle |
+| `tools/remy_rundgang.gd` | alle Etagen des Probehauses: Weg, Bedienen, Kamera; mit Ordner Bilder an den Stationen |
+| `tools/remy_spielplatz.gd` | Klettern, Rutsche und Spielgeräte im Schulviertel, Bilder schräg von der Seite |
+| `tools/remy_film.gd` | Film über echte Tastendrücke: Gehweg, Sprung, Cafétür |

@@ -15,6 +15,7 @@ var abstand := 2.9 ## jetziger Abstand
 var seite := SCHULTER
 var _frei := 2.9
 var _frei_seite := SCHULTER
+var _grenze := 9.0 ## bis zur ersten Fläche hinter Remy: Darüber hinaus darf die Kamera auch beim Gleiten nie
 var _kugel := SphereShape3D.new()
 
 
@@ -34,6 +35,15 @@ func _physics_process(_dt: float) -> void:
 	_frei_seite = s * _weg(a, b.x * s)
 	var weit := 1.5 if p.zielt() else wunsch
 	_frei = weit * _weg(a + b.x * _frei_seite, b.z * weit)
+	if _frei < weit * 0.8: # in Türen und engen Fluren über die Mitte schauen, wenn dort mehr Platz ist
+		var mitte := weit * _weg(a + b.x * 0.06, b.z * weit)
+		if mitte > _frei + 0.4:
+			_frei = mitte
+			_frei_seite = 0.06
+	var von := a + b.x * seite # für die harte Grenze zählt, wo die Kamera jetzt ist
+	var q := PhysicsRayQueryParameters3D.create(von, von + b.z * (abstand + 0.3), 1 | 2, _ohne())
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+	_grenze = maxf(0.0, von.distance_to(hit.position) - 0.09) if hit else 9.0
 
 
 func _hoehe() -> float:
@@ -51,8 +61,17 @@ func _weg(von: Vector3, d: Vector3) -> float:
 	q.transform = Transform3D(Basis.IDENTITY, von)
 	q.motion = d
 	q.collision_mask = 1 | 2
-	q.exclude = [p.get_rid()] if p.held == null else [p.get_rid(), p.held.get_rid()]
+	q.exclude = _ohne()
 	return p.get_world_3d().direct_space_state.cast_motion(q)[0]
+
+
+func _ohne() -> Array[RID]:
+	return [p.get_rid()] if p.held == null else [p.get_rid(), p.held.get_rid()]
+
+
+## Blätter direkt vor der Kamera verdecken Remy sonst; in der Ich-Sicht bleiben sie stehen.
+func blaetter(an: bool) -> void:
+	RenderingServer.global_shader_parameter_set("blatt_frei", 1.7 if an else 0.0)
 
 
 ## Sofort an den richtigen Ort, ohne Gleiten.
@@ -68,7 +87,7 @@ func _process(dt: float) -> void:
 	if p.ich:
 		p.eye.position = Vector3(0, p.augenhoehe, 0)
 		return
-	abstand = _nach(abstand, _frei, dt)
+	abstand = minf(_nach(abstand, _frei, dt), _grenze)
 	seite = _nach(seite, _frei_seite, dt)
 	var o := p.figur.lage + Vector3.UP * _hoehe()
 	var b := _blick()
