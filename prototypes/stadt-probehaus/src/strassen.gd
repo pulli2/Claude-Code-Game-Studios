@@ -271,6 +271,7 @@ func _gras() -> void:
 	MilStuetzpunkt.halme_frei(bild, h, WELT)
 	StadtFlughafenWelt.halme_frei(bild, h, WELT)
 	StadtFlughafenBerg.halme_frei(bild, h, WELT)
+	RingBoden.halme(bild, h, WELT)
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var vs := PackedVector3Array()

@@ -58,7 +58,35 @@ static func senken(gelaende: Node3D) -> int:
 	for p in punkte:
 		d.set_height(p, p.y)
 	d.update_maps(0, true, false) # 0 = Höhenkarten
+	_roden(gelaende)
 	return punkte.size()
+
+
+## Nimmt die Bäume des Berglands von neuen Straßen und Plätzen. Muss laufen, bevor Baumkoerper die Stämme liest.
+static func _roden(gelaende: Node3D) -> void:
+	var frei := {} ## Rasterzelle -> true
+	var s: float = gelaende.get("vertex_spacing")
+	for p: Vector2 in load(DATEN).get_meta("baumfrei", PackedVector2Array()):
+		frei[Vector2i(roundi(p.x / s), roundi(p.y / s))] = true
+	if frei.is_empty():
+		return
+	var weite: float = float(gelaende.get("region_size")) * s
+	for r: Object in gelaende.get("data").get_regions_active():
+		var ecke := Vector2(r.location) * weite
+		var arten: Dictionary = r.instances
+		for art: Variant in arten:
+			for zelle: Variant in arten[art]:
+				var satz: Array = arten[art][zelle]
+				var orte: Array[Transform3D] = []
+				var toene := PackedColorArray()
+				for i in (satz[0] as Array).size():
+					var o: Vector3 = satz[0][i].origin
+					if not frei.has(Vector2i(roundi((o.x + ecke.x) / s), roundi((o.z + ecke.y) / s))):
+						orte.append(satz[0][i])
+						toene.append(satz[1][i])
+				if orte.size() < (satz[0] as Array).size():
+					arten[art][zelle] = [orte, toene, true]
+	gelaende.get("instancer").update_mmis(-1, Vector2i(2147483647, 2147483647), true)
 
 
 ## Die Berge haben eigenen Wald. Vom Wald des Straßennetzes bleiben dort nur die Bäume nahe der Straße.

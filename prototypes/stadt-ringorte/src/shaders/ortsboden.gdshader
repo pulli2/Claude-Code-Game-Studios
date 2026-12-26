@@ -7,6 +7,7 @@ uniform sampler2D karte_a : filter_linear, repeat_disable;
 uniform sampler2D karte_b : filter_linear, repeat_disable;
 uniform vec4 feld; // x0, z0, Breite, Tiefe in Weltmetern
 uniform sampler2D t_gras : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_gras_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_kurz : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D n1 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -81,7 +82,7 @@ void fragment() {
 	float steil = 1.0 - smoothstep(0.80, 0.93, wn.y);
 	c = mix(c, mix(vec3(0.16, 0.145, 0.068), vec3(0.125, 0.10, 0.07), m3) * (0.75 + 0.5 * m2), steil * smoothstep(0.45, 0.75, m2 * 0.6 + m3 * 0.4) * 0.75);
 	c *= mix(vec3(1.0), vec3(1.10, 1.0, 1.10), smoothstep(berg_ab - 420.0, berg_ab - 20.0, world.x + (m1 - 0.5) * 260.0));
-	vec3 nm = vec3(0.5, 0.5, 1.0);
+	vec3 nm = texture(t_gras_n, p / 2.0).rgb;
 	float rauh = 0.95;
 
 	// Ränder ausfransen lassen, gemauerte Kanten bleiben gerade (art.y)

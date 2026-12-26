@@ -1,5 +1,6 @@
 extends SceneTree
 ## Rechnet src/umland_naht.res: Punkte des Berggeländes, die unter Straße und Straßenrand gesenkt werden.
+## Übernimmt vorher tools/orte_bergland.raw und orte_baumfrei.raw aus tools/strassennetz.py: Geländeform und baumfreie Plätze der Orte in den Bergen.
 ## godot --headless --path . -s tools/umland_backen.gd     Nach Änderungen an Straßennetz oder Bergland neu starten.
 
 const TIEFE := 0.35 ## so weit liegt das Berggelände unter dem Boden des Straßennetzes
@@ -15,6 +16,12 @@ func _los() -> void:
 	var t := Bergland.neu()
 	root.add_child(t)
 	var s: float = t.get("vertex_spacing")
+	var geformt := {} ## Rasterpunkt -> neue Höhe
+	var roh := _zahlen("res://tools/orte_bergland.raw")
+	for i in range(0, roh.size(), 3):
+		geformt[Vector2i(roundi(roh[i] / s), roundi(roh[i + 2] / s))] = roh[i + 1]
+	for k: Vector2i in geformt:
+		t.data.set_height(Vector3(k.x * s, 0, k.y * s), geformt[k])
 	var netz := (load("res://assets/haus/strassen.glb") as PackedScene).instantiate() as Node3D
 	root.add_child(netz)
 	netz.position = Vector3(StadtStrassen.WELT.x, 0, StadtStrassen.WELT.y)
@@ -36,11 +43,23 @@ func _los() -> void:
 		if innen and not is_nan(h) and h > soll and h < soll + HOCH:
 			aus.append(Vector3(k.x * s, soll, k.y * s))
 			hub = maxf(hub, h - soll)
+			geformt.erase(k)
+	for k: Vector2i in geformt:
+		aus.append(Vector3(k.x * s, geformt[k], k.y * s))
+	var frei := PackedVector2Array()
+	roh = _zahlen("res://tools/orte_baumfrei.raw")
+	for i in range(0, roh.size(), 2):
+		frei.append(Vector2(roh[i], roh[i + 1]))
 	var r := Resource.new()
 	r.set_meta("punkte", aus)
+	r.set_meta("baumfrei", frei)
 	ResourceSaver.save(r, UmlandNaht.DATEN, ResourceSaver.FLAG_COMPRESS)
-	print("Raster %.1f m, bedeckt %d, gesenkt %d, höchstens %.2f m" % [s, _unten.size(), aus.size(), hub])
+	print("Raster %.1f m, bedeckt %d, gesenkt %d, davon neu geformt %d, höchstens %.2f m, baumfrei %d" % [s, _unten.size(), aus.size(), geformt.size(), hub, frei.size()])
 	quit()
+
+
+func _zahlen(datei: String) -> PackedFloat32Array:
+	return FileAccess.get_file_as_bytes(datei).to_float32_array()
 
 
 func _flaeche(f: Array, g: Transform3D, boden: bool, s: float) -> void:
