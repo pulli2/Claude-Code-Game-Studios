@@ -112,6 +112,12 @@ Rundgangtest: `godot --headless --fixed-fps 60 -s tools/walk_test.gd`
 | 101 | Leuchtschrift am weißen Turm nicht lesbar | dunkle Buchstaben, Leuchtkraft gesenkt |
 | 102 | Rundstützen im Glasturm sahen antik aus | glatte Betonstützen mit Edelstahlfuß |
 | 103 | `main` brauchte beim Prüfen mehr als 16 GB | Rauheitskarten der Scans auf 2K, Texturen jetzt 3,3 GB |
+| 104 | 33 neue Modelle für Strand bis Wald einzeln und in fünf Schaubildern geprüft | Befunde und Behebung in `docs/pflanzen.md`, Bilder `evidence/zone_*.jpg` |
+| 105 | Pinien: ein Ast als gerader Kegel quer in der Krone, versetzte Aststümpfe. Ursache: der Stamm wurde nach Höhe neu geteilt, der Leittrieb läuft oben aber waagerecht. Auch Apfel, Orange und die Stadtbäume linde_strasse_a, ahorn_strasse_b, buche_park_a betroffen | Nur noch der Stammfuß wird neu geteilt, sieben Modelle neu erzeugt. Alle sieben einzeln und vier Gegenden neu gerendert: behoben |
+| 106 | Chris: Wege, Gras und Strand ohne Details. Weg einfarbig, Gras nur Bild, Wasser flach, Uferlinie gerade | Pflaster mit Rinne und Randsteinen, Gras aus Halmen, Brandung mit Schaum und nassem Sand, geschwungenes Ufer; Vergleich in `evidence/zone_*_vergleich.jpg` |
+| 107 | Obst- und Nadelbäume mit Blättern wie Ahorn oder Eiche | Zweige neu aufgebaut, Nadeln einzeln gezeichnet |
+| 108 | Schwarzer Punkt auf dem Meer nahe dem Horizont | Rückseiten der Wellen werden nicht mehr gezeichnet, fünf Kontrollbilder ohne Punkt |
+| 109 | Waldboden orange, Moosfelsen gelb | Farbsättigung gesenkt |
 
 `tools/pruefung.gd`: `main`, `vorort`, `zentrum` und `schule` ohne unerreichbare Räume. `tools/walk_test.gd`: 56 Bedienungen, 0 Fehler, nichts durchgefallen. `tools/spieltest.gd`: 7 Kletterwege, 3 Rutschen, 8 Fahrgeräte, 18 Lichtschalter und der Korbzähler ohne Fehler.
 
@@ -153,3 +159,17 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 131 | Alle Passanten mit neuem Gang: 29 Personen eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung |
 | 132 | Bei Rock und Kostüm stachen beim Gehen die Knie durch den Saum | Saum unten etwas weiter geschnitten; Rock, Kostüm und Kleid von vorn und schräg in mehreren Schrittphasen geprüft |
 | 133 | Langer Film: im Rundumblick verdeckt bei 30 Bildern je Sekunde kurz ein Passant das Bild (etwa Bild 420) | offen, vor dem neuen langen Film beheben |
+| 134 | Badeanzug: Ausschnitt gezackt, Träger verdeckt, Stoff folgte jeder Hautfalte | Hülle spannt sich über den Rumpf und fällt glatt, runder hoher Ausschnitt, kurze Beine; alle 8 Badegäste von vorn, hinten, im Gehen, Sitzen, Liegen und Schwimmen geprüft |
+| 135 | Haare stachen durch den Strohhut | Haar unter dem Hut anliegend, Hut etwas größer |
+| 136 | Ebene vor den Bergen kahl und braun | hohes Gras, Blumen und Sträucher rund um die Kamera (`src/wiesenring.gd`), Schotterränder an den Straßen, Gebüsch dichter |
+| 137 | Weißer Fleck mit schwarzem Punkt auf dem Meer | Kantenglättung rechnet Tiefe und Wellenkamm am Horizont über das Dreieck hinaus hoch, die Tiefenfarbe wurde dadurch unendlich. Beide Werte begrenzt; Gegenprobe über 3 mal 60 Bilder ohne Fehlpixel |
+| 138 | Eckhaus der Strandzeile: Regenrohr und Hoftür ragten über den Giebel | an der Ecke steht jetzt ein anderes Haus |
+| 139 | Strandbar: Schild vom Palmdach verdeckt, Dach fleckig | Schild als Tor über der Rampe, Büschel schmaler, Farbtöne näher beieinander |
+| 140 | Mit Menschen in der ganzen Stadt blieb das erste Bild stehen oder der Speicher lief voll | Ursache Hautstreuung (`subsurf_scatter`) der Hautmaterialien: Sie löst eine zweite Übersetzung aller Materialien aus. Abgeschaltet, Gegenprobe läuft durch |
+| 141 | Gärten im Wohngürtel hatten braune Erde statt Rasen | Fläche ohne Eckfarben zeigte den zweiten Belag; Reihenfolge getauscht, jetzt Rasen |
+| 142 | Straßen am Stadtrand: Risse wiederholten sich wie Plattenfugen, Schotterrand lag als glatter Streifen daneben | gleiche Fahrbahn wie im Zentrum mit Rollspuren und Mittellinie, Schotterrand franst in die Wiese aus (`src/shaders/bankett.gdshader`) |
+| 143 | Bäume am Stadtrand wuchsen ineinander, leere Grundstücke kahl | Mindestabstand 5 m, leere Grundstücke mit Obstbäumen, Sträucher hinter den Gartenmauern |
+| 144 | Laufweg Allee, Promenade, Sand, Liegen, Deck der Strandbar bis zur Theke | kein Hindernis, 0 Löcher im Boden |
+| 145 | Seitenstraßen im Zentrum mit anderem Asphalt als Allee und Uferstraße, Kante sichtbar | gleiche Fahrbahn überall, ab 330 m vom Platz trocken; Naht an der Uferstraße weg |
+| 146 | Abends war die Strandbar dunkel, Badegäste lagen nachts auf den Liegen | fünf Leuchten an Theke und Deck, Strandgäste gehen mit dem Einschalten der Straßenlampen (`StadtStrandleute.feierabend`), Bargäste bleiben |
+| 147 | Laufweg mit Wasser, Rettungsturm und Bar 0 Fehler; `pruefung.gd` Zentrum 0 unerreichbare Räume; `passantentest.gd` 49 Personen, 0 Befunde | in Ordnung. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/strand_*.jpg` |
