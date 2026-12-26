@@ -517,7 +517,7 @@ def tresor(H):
     for i in range(28):
         t = TAU * i / 28
         p = (1.62 * math.cos(t), 1.50 + 1.40 * math.sin(t))
-        if abs(p[0]) < 1.7:
+        if p[1] > .5 or abs(p[0]) > .9:                             # unten liegt die Rampe
             H.viel("tresorniete", lambda: Netz().revolve([(.0005, -.030), (.018, -.028), (.030, -.012), (.034, 0)], "messing", 16, "y"), T @ at(p[0], -.06, p[1]))
     b.rbox((0, YN + .25, .07), (1.06, .60, .14), "riffelblech", .01, 1)
     for y, s in ((YN - .05, -1), (YN + .55, 1)):
