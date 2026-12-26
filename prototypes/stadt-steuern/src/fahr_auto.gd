@@ -187,6 +187,7 @@ func ausgestiegen(_s: FahrSpieler, _i: int) -> void:
 	FlugKlang.play(self, "klack", 2.0, 20.0)
 	if _spur: # der Fahrer fährt ohne uns weiter
 		_spur.erase("mit")
+		_spur.erase("deckel")
 		_spur.erase("anhalten")
 		_zurueck_in_den_verkehr()
 
@@ -205,6 +206,9 @@ func selbst_steuern(an: bool) -> String:
 		return "Hier führt keine Straße in deine Richtung. Fahr erst auf eine Fahrspur, dann übernimmt das Auto."
 	selbst = false
 	_spur.mit = true
+	if spieler.navi and spieler.navi.ziel.is_finite():
+		spieler._route_neu.call_deferred()
+	_verkehr.fussgaenger.erase(self) # zählt jetzt wieder als Wagen
 	_form.disabled = true
 	auto.reparent(_verkehr, true)
 	return ""
@@ -214,6 +218,7 @@ func _aus_dem_verkehr() -> void:
 	if _spur.is_empty():
 		return
 	tempo = -auto.global_basis.z * _verkehr.nimm(auto)
+	_verkehr.fussgaenger.append(self)
 	_spur = {}
 	_form.disabled = false
 	global_transform = auto.global_transform
@@ -248,7 +253,7 @@ func begruessung() -> String:
 
 
 func hilfe() -> Array:
-	return [["W / S", "Gas / bremsen, rückwärts"], ["A / D", "lenken"], ["Leertaste", "Handbremse"], ["L", "Licht"], ["F", "Hupe"]]
+	return [["M", "Karte und Ziel"], ["W / S", "Gas / bremsen, rückwärts"], ["A / D", "lenken"], ["Leertaste", "Handbremse"], ["L", "Licht"], ["F", "Hupe"]]
 
 
 func werte() -> Array:
@@ -272,6 +277,35 @@ func aufprall(wucht: float) -> void:
 	FlugKlang.play(self, "aufprall", clampf(wucht - 12.0, -10.0, 4.0), 60.0)
 
 
+## Geparkte Autos lassen sich ein Stück wegschieben, solange dahinter Platz ist. So kommt man aus jeder Lücke.
+func anschieben(was: StaticBody3D, wohin: Vector3, wucht: float) -> void:
+	var c := parkform(was)
+	if c == null:
+		return
+	wohin.y = 0.0
+	var weg := wohin.normalized() * (minf(absf(gas) * 0.9 + wucht * 0.6, 3.0) * get_physics_process_delta_time())
+	var q := PhysicsShapeQueryParameters3D.new()
+	var form := was.get_child(0) as CollisionShape3D
+	q.shape = form.shape
+	q.transform = form.global_transform.translated(weg * 3.0 + Vector3.UP * 0.12)
+	q.collision_mask = 1 | 2
+	q.exclude = [was.get_rid(), get_rid()]
+	if get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+		was.global_position += weg
+		c.global_position += weg
+
+
+## Das geparkte Auto zu einem festen Körper, sonst null.
+func parkform(was: StaticBody3D) -> StadtStrassenAuto:
+	if was.get_child_count() != 1 or not was.get_child(0) is CollisionShape3D:
+		return null
+	var o := (was.get_child(0) as Node3D).global_position
+	for q: StadtStrassenAuto in get_tree().get_nodes_in_group(StadtStrassenAuto.GRUPPE):
+		if absf(q.global_position.x - o.x) < 0.4 and absf(q.global_position.z - o.z) < 0.4:
+			return q
+	return null
+
+
 func quietschen() -> void:
 	FlugKlang.play(self, "reifen", -8.0, 40.0)
 
@@ -280,6 +314,7 @@ func quietschen() -> void:
 func _physics_process(dt: float) -> void:
 	if _spur:
 		global_transform = auto.global_transform
+		_nach_route()
 		_klang(float(_spur.v), 0.3)
 		if spieler and _aussteigen and float(_spur.v) < 0.3:
 			spieler.aussteigen()
@@ -293,6 +328,20 @@ func _physics_process(dt: float) -> void:
 	var a := fahre(dt)
 	_bild(dt, fahrt, a, lenkung)
 	_klang(absf(fahrt), absf(gas))
+
+
+## Mitfahrt mit Ziel: an gemeinsamen Stücken den Fahrweg wechseln und am Ziel halten.
+func _nach_route() -> void:
+	var n := spieler.navi if spieler else null
+	if n == null or n.verkehr != _verkehr or not n.ziel.is_finite() or _aussteigen:
+		return
+	if n.strecke.is_empty():
+		return
+	if n.fuehre(_spur):
+		_spur.anhalten = true
+		if float(_spur.v) < 0.3:
+			spieler.hud.say("%s: du bist da.   E: aussteigen   M: neues Ziel" % n.zielname, 8)
+			n.loesche()
 
 
 ## Räder drehen und lenken, der Aufbau neigt sich in Kurven und beim Bremsen.

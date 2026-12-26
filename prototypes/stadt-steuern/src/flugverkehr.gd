@@ -138,12 +138,16 @@ func _abflug(p: Flugzeug, d: Dictionary) -> void:
 	else: # gerade zurück bis zur Rollleitlinie, dann mit dem Heck herumschwenken
 		var ecke := _schnitt(da, -nase, weg[0], kurs)
 		var r := Linienpilot.radius(p)
-		var ende := ecke - kurs * (r * 0.75 + 6.0)
+		var ende := ecke
 		if absf(nase.dot(kurs)) > 0.95:
 			a.schub = PackedVector3Array([da, da - nase * (float(p.d.L) * 0.8)])
 			ende = a.schub[1]
 		else:
-			a.schub = PackedVector3Array([da, ecke, ende])
+			for kurz: float in [1.0, 0.8, 0.65, 0.5, 0.4]: # steht der Nachbar im Weg, schwenkt das Heck enger herum
+				ende = ecke - kurs * (r * 0.75 + 6.0) * kurz
+				a.schub = PackedVector3Array([da, ecke, ende])
+				if _schub_frei(p, a.schub):
+					break
 		a.hinweg = PackedVector3Array([ende])
 		for q in weg:
 			if (q - ende).dot(kurs) > 8.0 or a.hinweg.size() > 1:
@@ -291,22 +295,78 @@ func _bahn_frei(b: Dictionary, p: Flugzeug) -> bool:
 
 ## Steht jemand auf dem nächsten Stück Rollweg? Flugzeuge, Fahrzeuge und die Spielfigur zählen.
 func _vorn_frei(s: Rollspur, p: Flugzeug) -> bool:
-	var halb := float(p.d.flug.b) / 2.0
-	var nah := float(p.d.L) * 0.5
-	var andere: Array[Dictionary] = []
+	var andere: Array[Array] = [] # Umrisse als Strecken, dazu der nötige Abstand
+	var hier := Vector2(p.global_position.x, p.global_position.z)
 	for q in p.get_tree().get_nodes_in_group(FahrSpieler.GRUPPE):
-		if q == p or not (q is Flugzeug or q is Fahrzeug and (q as Fahrzeug).driven):
+		if q == p or not (q is Flugzeug and (q as Flugzeug).on_ground or q is Fahrzeug and (q as Fahrzeug).driven):
 			continue
-		andere.append({"o": (q as Node3D).global_position, "r": halb + (float(q.d.flug.b) / 2.0 if q is Flugzeug else 3.0) + 2.0 if q is Flugzeug else 7.0})
+		var o := Vector2((q as Node3D).global_position.x, (q as Node3D).global_position.z)
+		if o.distance_to(hier) > 130.0:
+			continue
+		andere.append([_steht(q) if q is Flugzeug else PackedVector2Array([o, o]), ABSTAND_BODEN if q is Flugzeug else 5.5])
 	if spieler and spieler.mode == FahrSpieler.Mode.GEHEN and not p.an_bord(spieler.global_position):
-		andere.append({"o": spieler.global_position, "r": 5.0})
-	for x: float in [6.0, 14.0, 24.0, 36.0]:
-		if s.s + x + (0.0 if s.rueck else nah * 0.4) > s.laenge():
-			break
-		var o := s.ort(s.s + x + (0.0 if s.rueck else nah * 0.4))
+		var o := Vector2(spieler.global_position.x, spieler.global_position.z)
+		andere.append([PackedVector2Array([o, o]), 4.0])
+	if andere.is_empty():
+		return true
+	var jetzt := _lage(p, s, s.s)
+	for x: float in [2.0, 6.0, 12.0, 20.0, 30.0, 42.0]:
+		var dann := _lage(p, s, s.s + x)
 		for q in andere:
-			var jetzt := (q.o as Vector3).distance_to(s.ort(s.s))
-			if (q.o as Vector3).distance_to(o) < float(q.r) and (q.o as Vector3).distance_to(o) < jetzt - 1.0: # nur wer näher kommt
+			var d := abstand(dann, q[0])
+			if d < q[1] and d < abstand(jetzt, q[0]) - 0.2: # nur wer näher kommt
+				return false
+		if s.s + x > s.laenge():
+			break
+	return true
+
+
+const ABSTAND_BODEN := 5.0 ## zwischen den Mittellinien von Rumpf, Flügeln und Leitwerk zweier Flugzeuge (m)
+
+
+## Umriss eines Flugzeugs, wo es gerade steht.
+static func _steht(p: Flugzeug) -> PackedVector2Array:
+	var z := p.global_basis.z
+	return umriss(p, Vector2(p.global_position.x, p.global_position.z), Vector2(-z.x, -z.z).normalized())
+
+
+static func _lage(p: Flugzeug, s: Rollspur, x: float) -> PackedVector2Array:
+	var o := s.ort(x)
+	var r := s.richtung(x)
+	return umriss(p, Vector2(o.x, o.z), Vector2(r.x, r.z))
+
+
+## Umriss von oben als Streckenpaare: Rumpf, zwei gepfeilte Flügel, Leitwerk.
+static func umriss(p: Flugzeug, o: Vector2, nase: Vector2) -> PackedVector2Array:
+	var l := float(p.d.L)
+	var b := float(p.d.flug.b)
+	var quer := nase.orthogonal()
+	var spitze := o - nase * b * 0.14
+	var heck := o - nase * l * 0.46
+	return PackedVector2Array([o + nase * l * 0.5, o - nase * l * 0.5, o, spitze + quer * b * 0.5, o, spitze - quer * b * 0.5, heck + quer * b * 0.17, heck - quer * b * 0.17])
+
+
+## Kleinster Abstand zweier Umrisse.
+static func abstand(a: PackedVector2Array, b: PackedVector2Array) -> float:
+	var d := INF
+	for i in range(0, a.size(), 2):
+		for k in range(0, b.size(), 2):
+			var q := Geometry2D.get_closest_points_between_segments(a[i], a[i + 1], b[k], b[k + 1])
+			d = minf(d, q[0].distance_to(q[1]))
+	return d
+
+
+## Kommt das Flugzeug beim Zurückschieben an allen anderen vorbei?
+func _schub_frei(p: Flugzeug, schub: PackedVector3Array) -> bool:
+	var s := Rollspur.new(schub, Linienpilot.SCHUB_BOGEN if p.model.m > 9000.0 else 14.0, 2.4, true)
+	var jetzt := _steht(p)
+	for q: Flugzeug in dienst:
+		if q == p or not q.on_ground or q.global_position.distance_to(p.global_position) > 130.0:
+			continue
+		var da := _steht(q)
+		for x in range(4, int(s.laenge()) + 4, 3):
+			var d := abstand(_lage(p, s, x), da)
+			if d < ABSTAND_BODEN + 1.0 and d < abstand(jetzt, da) - 0.2:
 				return false
 	return true
 

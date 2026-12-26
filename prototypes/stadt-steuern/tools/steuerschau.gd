@@ -20,6 +20,8 @@ func _go() -> void:
 		gross = Vector2i(int(OS.get_environment("B")), int(OS.get_environment("H")))
 	root.size = Vector2i(160, 90)
 	s = (load("res://src/%s.tscn" % a[1]) as PackedScene).instantiate()
+	if a[1] == "strassen":
+		s.position = Vector3(StadtStrassen.WELT.x, 0, StadtStrassen.WELT.y)
 	root.add_child(s)
 	p = s.player if "player" in s else s.figur
 	if OS.has_environment("SCHNELL"):
@@ -36,7 +38,8 @@ func _go() -> void:
 	await _step(4)
 	var alle: Dictionary = {"militaer": {"heran": _heran, "panzer": _panzer, "luke": _luke, "jeep": _jeep, "jeep_remy": _jeep_remy, "jeep_nah": _jeep_nah, "lkw": _lkw, "schuetze": _schuetze, "transport": _transport},
 		"bergland": {"schnee": _schnee, "schnee_ich": _schnee_ich, "raupe": _raupe, "raupe_ich": _raupe_ich},
-		"bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "umland": {"berg_vorfeld": _berg_vorfeld, "cockpit": _cockpit, "flug": _flug, "kabine": _kabine}}[a[1]]
+		"bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "strassen": {"auto_steht": _auto_steht, "auto_remy": _auto_remy, "auto": _auto, "auto_ich": _auto_ich, "transporter_ich": _transporter_ich, "bmw_ich": _bmw_ich, "karte": _karte},
+		"umland": {"karte": _karte, "berg_vorfeld": _berg_vorfeld, "cockpit": _cockpit, "flug": _flug, "kabine": _kabine}}[a[1]]
 	for n: String in alle:
 		if a.size() > 2 and not n in a.slice(2):
 			continue
@@ -68,6 +71,8 @@ func _bild(n: String) -> void:
 
 func _frei() -> void:
 	p.hud.visible = true
+	if p.karte.gross:
+		p.karte.schalten()
 	p.test = {}
 	if p.fzg:
 		var f := p.fzg
@@ -257,3 +262,73 @@ func _kabine() -> void:
 	p.einsteigen(f, i + 6)
 	p.look = Vector2(0.9, -0.1)
 	await _step(30)
+
+
+# --- Autos -----------------------------------------------------------------------------------------------------------
+## Ein Wagen aus dem Verkehr, dort, wo das Licht gut ist.
+func _wagen(modell: String, weg := "stadt_a") -> FahrAuto:
+	var v: StadtStrassenVerkehr = get_nodes_in_group("strassenverkehr")[0]
+	var w: Dictionary = v.wagen.filter(func(q: Dictionary) -> bool: return q.weg.name == weg and (q.node as StadtStrassenAuto).modell() == modell and q.v > 6.0)[0]
+	p.global_position = (w.node as Node3D).global_position + Vector3.UP * 2.0
+	s._umkreis(p.global_position)
+	return FahrAuto.aus(w.node)
+
+
+func _im_auto(modell: String, ich: bool, i := 0, weg := "stadt_a") -> FahrAuto:
+	p.ich_sicht(ich)
+	var f := _wagen(modell, weg)
+	p.einsteigen(f, 1)
+	p.fahre_nach(p.global_position + Vector3(900, 0, 300), "Raststätte")
+	await _step(240)
+	if i == 0:
+		p.platz_wechseln(0)
+		p.test = {"gas": 0.3}
+		await _step(12)
+	p.outside = not ich
+	return f
+
+
+## Remy steht neben einem geparkten Auto.
+func _auto_steht() -> void:
+	_dritte()
+	var im := {}
+	for w: Dictionary in get_nodes_in_group("strassenverkehr")[0].wagen:
+		im[w.node] = true
+	var c: StadtStrassenAuto = get_nodes_in_group("autos").filter(func(q: StadtStrassenAuto) -> bool: return not im.has(q) and q.modell() == "skoda_octavia")[6]
+	p.global_position = c.to_global(Vector3(-c.breite / 2.0 - 0.75, 0.05, 0.4))
+	s._umkreis(p.global_position)
+	p.rotation.y = c.global_rotation.y - 0.35
+	p.eye.rotation.x = -0.12
+	p.figur.ruecken(p.global_position)
+	p.kamera.springen()
+	await _step(40)
+
+
+func _auto() -> void:
+	await _im_auto("bmw_e30", false)
+	p._orbit = Vector2(0.25, 0.16)
+
+
+func _auto_remy() -> void:
+	await _im_auto("skoda_octavia", false)
+	p._orbit = Vector2(2.6, 0.10)
+	p._abstand = 5.0
+
+
+func _auto_ich() -> void:
+	await _im_auto("skoda_octavia", true)
+
+
+func _bmw_ich() -> void:
+	await _im_auto("bmw_e30", true)
+
+
+func _transporter_ich() -> void:
+	await _im_auto("mercedes_sprinter", true, 1)
+
+
+func _karte() -> void:
+	p.ich_sicht(false)
+	p.karte.schalten()
+	p.karte.waehle("Militärstützpunkt")
+	await _step(10)

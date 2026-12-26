@@ -10,7 +10,8 @@ const NAH := 450.0 ## weiter weg rechnet jeder Wagen nur jeden vierten Schritt
 var wege := [] ## {punkte, laenge (aufsummiert), tempo, halt, vorrang}
 var wagen := [] ## {node, weg, s, v, ziel, frei}
 var spieler: Node3D
-var fussgaenger: Array[Node3D] = [] ## auch vor diesen Figuren wird gebremst
+var fussgaenger: Array[Node3D] = [] ## auch vor diesen Figuren und abgestellten Fahrzeugen wird gebremst
+var _im_weg := [] ## dieselben in eigenen Koordinaten, je Schritt neu: [Ort, halbe Länge, halbe Breite, Achse nach vorn, Geschwindigkeit]
 var _koerper: Array[AnimatableBody3D] = []
 var ampelzeit := 0.0 ## Uhr der Ampeln, läuft in src/stadtleben.gd
 var genau := false ## alle Wagen in jedem Schritt rechnen, für Prüfläufe
@@ -35,7 +36,7 @@ func _init(daten: Array, ziel: Node3D) -> void:
 			l.append(l[-1] + p[0].distance_to(p[-1]))
 			p.append(p[0])
 		var alt: bool = d.halt.size() > 0 and not rund
-		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "rund": rund, "halte": d.halt if rund else [], "halt": d.halt[0] if alt else -1.0, "vorrang": d.halt[1] if alt else "", "ampeln": [], "wagen": []}
+		var w := {"nr": wege.size(), "name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "rund": rund, "halte": d.halt if rund else [], "halt": d.halt[0] if alt else -1.0, "vorrang": d.halt[1] if alt else "", "ampeln": [], "wagen": []}
 		if rund or d.get("kurven", false):
 			w.grenze = _grenzen(p, l)
 		wege.append(w)
@@ -132,7 +133,7 @@ func _stelle(w: Dictionary) -> void:
 	var v: Vector3 = _punkt(w.weg, w.s + r, w.i)[0]
 	var hinten: Vector3 = h[0]
 	if v.distance_squared_to(hinten) > 0.01:
-		a.look_at_from_position((v + hinten) * 0.5, v + (v - hinten), Vector3.UP)
+		a.transform = Transform3D(Basis.looking_at(v - hinten, Vector3.UP), (v + hinten) * 0.5 + (w.get("versatz", Vector3.ZERO) as Vector3)) # in eigenen Koordinaten, die Szene liegt in der großen Karte versetzt
 
 
 func _physics_process(dt: float) -> void:
@@ -146,7 +147,8 @@ func _physics_process(dt: float) -> void:
 			if not _knoten.has(k):
 				_knoten[k] = []
 			_knoten[k].append(w)
-	var ich := spieler.global_position if spieler else Vector3(0, -999, 0)
+	var ich := to_local(spieler.global_position) if spieler else Vector3(0, -999, 0)
+	_sammle()
 	for n in wagen.size():
 		var w: Dictionary = wagen[n]
 		var a := w.node as StadtStrassenAuto
@@ -166,20 +168,31 @@ func _physics_process(dt: float) -> void:
 		if not w.get("mit", false) and absf(d.x) < 40.0 and absf(d.z) < 40.0: # im eigenen Wagen sitzt die Figur nicht im Weg
 			var f := -a.basis.z
 			var voraus := d.dot(f)
-			if voraus > 0.0 and absf(d.y) < 2.5 and absf(d.dot(a.basis.x)) < a.breite * 0.5 + 0.7 and voraus - a.laenge * 0.5 < vorn:
+			if voraus > a.laenge * 0.5 - 0.2 and absf(d.y) < 2.5 and absf(d.dot(a.basis.x)) < a.breite * 0.5 + 0.7 and voraus - a.laenge * 0.5 < vorn:
 				vorn = voraus - a.laenge * 0.5 - 0.6
 				vv = 0.0
 			da.append([d.length_squared(), a])
 		if (n + _takt) % 3 == 0:
 			w.mensch = 1000.0
-			for m in fussgaenger:
-				var e := m.position - a.position
-				var weit := e.dot(-a.basis.z) - a.laenge * 0.5
-				if weit > 0.0 and weit < 35.0 and absf(e.dot(a.basis.x)) < a.breite * 0.5 + 1.9:
-					w.mensch = minf(w.mensch, weit - 1.6)
+			w.mensch_v = 0.0
+			var vor := -a.basis.z
+			var quer := a.basis.x
+			for m: Array in _im_weg:
+				var e: Vector3 = m[0] - a.position
+				var weit := e.dot(vor)
+				if weit < 0.0 or weit > 90.0 or absf(e.y) > 3.0:
+					continue
+				var achse: Vector3 = m[3]
+				var laengs := absf(achse.dot(vor))
+				var neben := absf(achse.dot(quer))
+				weit -= a.laenge * 0.5 + m[1] * laengs + m[2] * neben
+				var platz: float = 1.9 if m[1] == 0.0 else 0.45 + m[1] * neben + m[2] * laengs
+				if weit > -0.5 and weit < (35.0 if m[1] == 0.0 else SICHT) and absf(e.dot(quer)) < a.breite * 0.5 + platz and weit < w.mensch:
+					w.mensch = weit - (1.6 if m[1] == 0.0 else 0.0)
+					w.mensch_v = maxf((m[4] as Vector3).dot(vor), 0.0)
 		if w.get("mensch", 1000.0) < vorn:
 			vorn = maxf(w.mensch, 0.1)
-			vv = 0.0
+			vv = w.mensch_v
 		if not w.weg.ampeln.is_empty():
 			var rot := _rot(w) + LUECKE - 0.4 # an der Haltlinie genau stehen
 			if rot < vorn:
@@ -191,7 +204,9 @@ func _physics_process(dt: float) -> void:
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)
-		var ziel: float = w.ziel
+		if w.weg.has("danach") and w.s > w.weg.laenge[-1] - 4.0: # abgebogen
+			wechsle(w, wege[w.weg.danach], w.weg.dort)
+		var ziel: float = minf(w.ziel, w.get("deckel", INF))
 		if w.weg.has("grenze"):
 			var naechster: int = mini(int(w.i) + 1, w.weg.laenge.size() - 1)
 			var g: float = w.weg.grenze[naechster]
@@ -208,7 +223,7 @@ func _physics_process(dt: float) -> void:
 		if not w.weg.rund and w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
 			w.s = w.weg.laenge[-1] - 2.0
 			var anfang: Vector3 = _punkt(w.weg, 3.0, 0)[0]
-			var platz := spieler == null or spieler.global_position.distance_to(anfang) > 90.0 # nicht vor den Augen der Spielfigur
+			var platz := spieler == null or ich.distance_to(anfang) > 90.0 # nicht vor den Augen der Spielfigur
 			for o: Dictionary in wagen:
 				if o != w and (o.node as Node3D).position.distance_squared_to(anfang) < 900.0:
 					platz = false
@@ -222,6 +237,10 @@ func _physics_process(dt: float) -> void:
 			w.i = 0
 			w.v = w.ziel
 			w.frei = 1000.0
+		if w.has("versatz"):
+			w.versatz = (w.versatz as Vector3).move_toward(Vector3.ZERO, v * schritt * 0.06)
+			if w.versatz == Vector3.ZERO:
+				w.erase("versatz")
 		_stelle(w)
 		a.rollen(v * schritt)
 	da.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
@@ -233,6 +252,23 @@ func _physics_process(dt: float) -> void:
 			b.global_transform = a.global_transform.translated_local(Vector3(0, a.hoehe * 0.5 + 0.1, 0))
 		else:
 			b.position = Vector3(i * 20.0, -500, 0)
+
+
+## Lage von allem, vor dem gebremst wird. Sitzt die Spielfigur in einem Fahrzeug, zählt dieses in ganzer Länge.
+func _sammle() -> void:
+	_im_weg.clear()
+	var alle := fussgaenger.duplicate()
+	var eigenes := spieler.get("fzg") as Node3D if spieler else null
+	if eigenes and not eigenes in alle and not wagen.any(func(w: Dictionary) -> bool: return w.get("mit", false)):
+		alle.append(eigenes)
+	var hin := global_transform.affine_inverse()
+	for m: Variant in alle:
+		if not is_instance_valid(m) or not m.is_inside_tree():
+			continue
+		var t: Transform3D = hin * (m as Node3D).global_transform
+		var lang: Variant = m.get("laenge")
+		var v: Variant = m.get("tempo")
+		_im_weg.append([t.origin, float(lang) * 0.5 if lang else 0.0, float(m.get("breite") if m.get("breite") else 2.4) * 0.5, -t.basis.z.normalized(), hin.basis * v if v is Vector3 else Vector3.ZERO])
 
 
 ## Nimmt einen Wagen aus dem Verkehr, weil ihn jemand selbst fährt. Gibt sein Tempo zurück.
@@ -264,6 +300,47 @@ func reihe_ein(a: StadtStrassenAuto, v: float, hoechstens := 9.0) -> Dictionary:
 		wagen.append(out)
 		out.weg.wagen.append(out)
 	return out
+
+
+## Lässt einen Wagen über einen Bogen auf einen kreuzenden Fahrweg abbiegen. false, solange dort jemand kommt.
+func biege(w: Dictionary, bogen: PackedVector3Array, nach: int, s: float) -> bool:
+	if _belegt([[nach, s - 8.0, s + 4.0, 7.0, 9999.0, 4.0]], w):
+		return false
+	var l := PackedFloat32Array([0.0])
+	for i in range(1, bogen.size()):
+		l.append(l[-1] + bogen[i].distance_to(bogen[i - 1]))
+	w.weg.wagen.erase(w)
+	w.weg = {"nr": -1, "name": "bogen", "punkte": bogen, "laenge": l, "tempo": 7.0, "rund": false, "halte": [], "halt": -1.0, "vorrang": "", "ampeln": [], "wagen": [w],
+		"grenze": _grenzen(bogen, l), "danach": nach, "dort": s}
+	w.s = 0.0
+	w.i = 0
+	w.ziel = 7.0
+	return true
+
+
+## Setzt einen Wagen auf einen anderen Fahrweg, der hier auf derselben Spur liegt. s: Station in der Nähe.
+func wechsle(w: Dictionary, weg: Dictionary, s: float, hoechstens := 1.3) -> bool:
+	var hier: Vector3 = _punkt(w.weg, w.s, w.i)[0]
+	var lang: float = weg.laenge[-1]
+	var best := hoechstens
+	var neu := -1.0
+	var x := -50.0
+	while x < 30.0:
+		var d: float = (_punkt(weg, s + x, 0)[0] as Vector3).distance_to(hier)
+		if d < best:
+			best = d
+			neu = s + x
+		x += 0.25
+	if neu == -1.0:
+		return false
+	w.weg.wagen.erase(w)
+	w.weg = weg
+	w.s = fposmod(neu, lang) if weg.rund else neu
+	w.i = 0
+	w.ziel = weg.tempo
+	weg.wagen.append(w)
+	w.versatz = hier - (_punkt(weg, w.s, 0)[0] as Vector3) # die Spuren weichen etwas ab: weich hinüberziehen
+	return true
 
 
 ## Sucht den Vordermann und prüft an der Einmündung, ob frei ist.

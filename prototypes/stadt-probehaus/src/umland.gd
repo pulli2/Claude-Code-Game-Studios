@@ -24,18 +24,6 @@ func _ready() -> void:
 	add_child(flugverkehr)
 
 
-## Spielfigur, die auch Flugzeuge und Vorfeldfahrzeuge steuern kann.
-func start(x: float, y: float, z := 0.05, deg := 0.0) -> void:
-	super(x, y, z, deg)
-	var alt := player
-	player = BahnSpieler.new()
-	add_child(player)
-	player.transform = alt.transform
-	player.eye.attributes = alt.eye.attributes
-	remove_child(alt)
-	alt.free()
-
-
 func _gruen() -> void:
 	if StadtBerge.da():
 		UmlandNaht.wald(plan)

@@ -96,6 +96,11 @@ func quietschen() -> void:
 	pass
 
 
+## Gegen etwas Festes gedrückt, etwa ein geparktes Auto.
+func anschieben(_was: StaticBody3D, _wohin: Vector3, _wucht: float) -> void:
+	pass
+
+
 # --- Fahren ---------------------------------------------------------------------------------------------------------
 ## Ein Schritt. Liefert die Beschleunigung nach vorn, für die Neigung des Aufbaus.
 func fahre(dt: float) -> float:
@@ -152,6 +157,8 @@ func fahre(dt: float) -> float:
 		var wucht := -vorher.dot(n)
 		if hit.get_collider() is RigidBody3D:
 			(hit.get_collider() as RigidBody3D).apply_central_impulse(-n * wucht * 8.0)
+		if hit.get_collider() is StaticBody3D and absf(n.y) < 0.6:
+			anschieben(hit.get_collider(), -n, maxf(wucht, 0.0))
 		if wucht > 2.5:
 			aufprall(wucht)
 		if absf(n.y) < 0.6 and wucht > 0.0: # abprallen statt kleben
@@ -177,6 +184,10 @@ func _boden(dt: float) -> void:
 			p.append(Vector3(w.x, -INF, w.z))
 	var da := p.filter(func(k: Vector3) -> bool: return k.y > -INF)
 	if da.size() < 2:
+		var tief := global_position + Vector3.UP
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(tief, tief + Vector3.DOWN * 400.0, 1, [get_rid()])).is_empty():
+			_fall = 0.0 # hier ist die Welt noch nicht geladen: Höhe halten statt ins Nichts fallen
+			return
 		am_boden = false
 		_fall -= G * dt
 		global_position.y += _fall * dt

@@ -20,6 +20,8 @@ var platz_nr := -1
 var outside := false
 var look := Vector2.ZERO
 var hud: FahrHud
+var karte: FahrKarte
+var navi: FahrNavi ## Straßennetz und Ziel; null, wo keine Autos fahren
 var test := {} ## Eingaben aus dem Test: stick, pedal, gas, bremse, lenken (+ = links), turm, feuer
 var blickziel := Vector3.FORWARD ## Blickrichtung der Kamera in der Welt, etwa für Geschütztürme
 var _shape: CollisionShape3D
@@ -37,6 +39,7 @@ func _init() -> void:
 	_shape = get_child(0) as CollisionShape3D
 	strahl_maske = 1 | 2 | 4 | 32 # auch Knöpfe und Hebel, die sonst niemandem im Weg sind
 	hud = FahrHud.new(self)
+	karte = FahrKarte.new(self)
 	_innen = OmniLight3D.new() # gestreutes Licht im Fahrzeug, sonst bleiben Armaturen und Bänke schwarz
 	_innen.position = Vector3(0, 0.12, 0.1)
 	_innen.omni_range = 2.6
@@ -50,6 +53,48 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_child(hud)
+	add_child(karte)
+
+
+## Straßennetz der Szene, beim ersten Gebrauch aufgebaut.
+func netz() -> FahrNavi:
+	if navi == null or not is_instance_valid(navi.verkehr):
+		navi = null
+		for v: StadtStrassenVerkehr in get_tree().get_nodes_in_group("strassenverkehr"):
+			if v.wege.size() > 0 and (navi == null or v.wege.size() > navi.verkehr.wege.size()):
+				navi = FahrNavi.new(v)
+	return navi
+
+
+## Setzt ein Ziel: Selbstfahrer sehen den Weg auf der Karte, ein Auto auf Mitfahrt bringt die Figur hin.
+func fahre_nach(wo: Vector3, name_ := "Markierung") -> bool:
+	var n := netz()
+	if n == null or n.waehle(wo, name_) == INF:
+		hud.say("Dorthin führt keine Straße", 4)
+		return false
+	if not _route_neu():
+		hud.say("Von hier aus gibt es keinen Weg dorthin", 4)
+		n.loesche()
+		return false
+	hud.say("Ziel: %s, %s" % [name_, FahrKarte.weit(n.stand(global_position).x)], 5)
+	return true
+
+
+func _route_neu() -> bool:
+	var b := fzg.global_basis if fzg else global_basis
+	return navi.berechne(global_position, Vector3(-b.z.x, 0, -b.z.z).normalized(), steuert() or fzg == null)
+
+
+## Zweimal in der Sekunde: ist die Figur von der Route abgekommen oder angekommen?
+func _navigieren() -> void:
+	if navi == null or not navi.ziel.is_finite():
+		return
+	var q := navi.stand(global_position)
+	if q.y > 45.0:
+		_route_neu()
+	elif q.x < 25.0 and (steuert() or fzg == null):
+		hud.say("%s: du bist da" % navi.zielname, 6)
+		navi.loesche()
 
 
 ## Fehlende Teile der Schnittstelle; leer = in Ordnung.
@@ -257,6 +302,9 @@ func _solid(on: bool) -> void:
 
 # --- Eingaben ----------------------------------------------------------------------------------------------------
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_M:
+		karte.schalten()
+		return
 	if mode == Mode.GEHEN:
 		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_H:
 			hud.say("WASD gehen, Umschalt laufen, E bedienen und einsteigen, linke Maustaste Gegenstand nehmen und werfen", 7)
@@ -398,6 +446,8 @@ func _look_at() -> void:
 # --- Ablauf ---------------------------------------------------------------------------------------------------------
 func _physics_process(dt: float) -> void:
 	_tick += 1
+	if _tick % 30 == 0:
+		_navigieren()
 	if mode == Mode.GEHEN:
 		if _fest_in > 0:
 			_fest_in -= 1

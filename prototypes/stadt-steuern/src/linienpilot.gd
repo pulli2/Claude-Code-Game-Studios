@@ -105,7 +105,7 @@ func _schub(a: Flugzeug, dt: float) -> void:
 	a.throttle = 0.0
 	if a.spur == null and _pause == 0.0:
 		if schub.size() > 1:
-			a.spur = Rollspur.new(schub, 26.0 if a.model.m > 9000.0 else 14.0, 2.4, true)
+			a.spur = Rollspur.new(schub, SCHUB_BOGEN if a.model.m > 9000.0 else 14.0, 2.4, true)
 			a.spur.a_an = 0.35
 		else:
 			_pause = 4.0
@@ -133,6 +133,9 @@ func _schub(a: Flugzeug, dt: float) -> void:
 					a.spur.halt = float(i)
 					break
 			_zu(Lage.ROLLEN)
+
+
+const SCHUB_BOGEN := 26.0 ## Kurvenradius beim Zurückschieben großer Maschinen (m)
 
 
 static func radius(a: Flugzeug) -> float:

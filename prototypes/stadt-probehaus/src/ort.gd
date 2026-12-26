@@ -102,7 +102,7 @@ func base() -> void:
 
 
 func start(x: float, y: float, z := 0.05, deg := 0.0) -> void:
-	player = StadtPlayer.new()
+	player = BahnSpieler.new() # steigt in alles ein, was fährt oder fliegt
 	add_child(player)
 	player.position = v(x, y, z)
 	player.rotation.y = deg_to_rad(deg)
