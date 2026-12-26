@@ -20,7 +20,7 @@ func _go() -> void:
 	cam.far = 3000.0
 	cam.near = 0.05
 	cam.attributes = s._exposure()
-	cam.attributes.auto_exposure_speed = 25.0
+	cam.attributes.auto_exposure_speed = 6.5 # mal Bilddauer (höchstens 8/60 s) unter 1, sonst schwingt die Belichtung
 	s.add_child(cam)
 	cam.make_current()
 	for i in 4:

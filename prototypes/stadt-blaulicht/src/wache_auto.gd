@@ -11,6 +11,7 @@ const ARTEN := {
 	"kommando": ["skoda_octavia", "folie_kommando", Color(0.52, 0.018, 0.014), "balken_pkw", Vector2(1.46, 0.18)],
 }
 const ZIVIL := {"zivil_weiss": 0, "zivil_silber": 2, "zivil_grau": 3, "zivil_schwarz": 4, "zivil_blau": 6, "zivil_rot": 8}
+const KASTENWAGEN := {"transporter_weiss": 0, "transporter_silber": 2, "transporter_anthrazit": 3, "transporter_blau": 6}
 const NAH := 130.0 ## so weit bleibt die Beklebung sichtbar
 
 static var _teile: Dictionary = {}
@@ -25,6 +26,8 @@ static func neu(art: String) -> Node3D:
 		return WacheLkw.new(art)
 	if ARTEN.has(art):
 		return WacheAuto.new(art)
+	if KASTENWAGEN.has(art):
+		return StadtStrassenAuto.new("mercedes_sprinter", KASTENWAGEN[art])
 	return StadtStrassenAuto.new("bmw_e30" if art == "zivil_rot" else "skoda_octavia", ZIVIL.get(art, 0))
 
 

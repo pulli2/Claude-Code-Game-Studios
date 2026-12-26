@@ -93,9 +93,9 @@ ware("b_kaffee", 260, 420, "wappen", "Aroma Nero", "Ganze Bohne", "bohnen", "#23
 ware("b_kaffee2", 260, 420, "wappen", "Aroma Nero", "Crema Mild", "bohnen", "#8a1a1a", "#e8c98c", "dm", "#ffe9c0", "500 g", "Mild geröstet")
 ware("b_erbsen", 330, 400, "tuete", "Gartenglück", "Erbsen", "erbsen", "#d8ecf4", "#2f8d3c", "bre", "#1b5c28", "750 g", "Tiefgekühlt")
 ware("b_beeren", 330, 400, "tuete", "Gartenglück", "Beerenmix", "heidelbeere", "#dfe6f6", "#5a3a96", "bre", "#38216a", "500 g", "Tiefgekühlt")
-ware("b_mehl", 260, 380, "natur", "Mühlenhof", "Weizenmehl", "broetchen", "#f4ecd8", "#b5762a", "bre", "#6b3f0f", "1 kg", "Type 405")
+ware("b_mehl", 260, 380, "natur", "Mühlenhof", "Weizenmehl", None, "#f4ecd8", "#b5762a", "bre", "#6b3f0f", "1 kg", "Type 405")
 ware("b_zucker", 260, 380, "natur", "Mühlenhof", "Zucker", None, "#ffffff", "#2a6fb5", "bre", "#164a80", "1 kg", "Feinkörnig")
-ware("b_gummi", 300, 380, "tuete", "Fruchtis", "Fruchtgummi", "litschi", "#ffd21f", "#e3342b", "fre", "#c01e1e", "300 g", "Mit echtem Fruchtsaft")
+ware("b_gummi", 300, 380, "tuete", "Fruchtis", "Fruchtgummi", "erdbeere", "#ffd21f", "#e3342b", "fre", "#c01e1e", "300 g", "Mit echtem Fruchtsaft")
 ware("b_penne", 280, 420, "fenster", "Nonna Rosa", "Eliche", "nudeln", "#8c1b1b", "#f5efe0", "dm", menge="500 g", zeile="Aus Italien")
 ware("b_toast", 300, 380, "natur", "Mühlenhof", "Burger Buns", "broetchen", "#f7e2b4", "#a03c1a", "bre", "#70260c", "6 Stück", "Weich und luftig")
 # Becher und Gläser
@@ -118,6 +118,12 @@ ware("kaugummi", 200, 90, "riegel", "MINTO", "", None, "#17a07a", "#ffffff", "ar
 FARBEN = dict(weiss="#f1f1ee", schwarz="#17181a", rot="#b3161a", blau="#165aa8", gruen="#1f7a3a", gelb="#f0b51c", orange="#ef7d12", silber="#b9bcc0", gold="#c9a04a", cola="#1b0a05", orangensaft="#f08a18",
               apfelsaft="#d9992b", oel="#8d8a1c", ketchup="#a3140d", wasser="#bfe0ee", wasser2="#a9dccb", lila="#7d5bb8", kiwi="#8dbb4a", beere="#c2405d", limette="#63b63c", marm_rot="#6e0b14", marm_orange="#c45a08",
               sugo="#8e1c10", petrol="#0f2f38", koralle="#ff5a43", braun="#3a2214", karton="#b58a5a", scheibe="#3c9fdc")
+
+
+def hell(f):
+    """Ist die Farbe #rrggbb zu hell für weiße Schrift?"""
+    r, g, b = (int(f[i:i + 2], 16) for i in (1, 3, 5))
+    return .3 * r + .59 * g + .11 * b > 165
 
 
 def verlauf(a, b, w=150):
@@ -156,7 +162,7 @@ def paket(p, B):
             + (img(min(60 * q, hoch * .42), f"left:50%;transform:translateX(-50%);bottom:12%;{schatten}") or f'<div style="position:absolute;left:30%;right:30%;top:52%;height:{hoch * .28}em;border-radius:50%;background:{b};opacity:.85"></div>') + klein(4.4, c, "bottom:7%")
     if art == "rund":
         return rand(f"radial-gradient({a},color-mix(in srgb,{a} 70%,black))") + f'<div style="position:absolute;left:50%;top:60%;width:{min(76 * q, hoch * .72)}em;height:{min(76 * q, hoch * .72)}em;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff5e0 30%,{b} 75%);box-shadow:0 0 0 1em #fff5,0 2em 5em #0006"></div>' \
-            + img(min(78 * q, hoch * .66), f"left:50%;top:60%;transform:translate(-50%,-50%);{schatten}") + marke(min(g, 21), "top:4%;text-shadow:0 .05em 0 #0004") + f'<div class="pop" style="position:absolute;left:0;bottom:6%;background:{b};color:{"#fff" if c == "#fff" else c};font-size:{min(gs, 7.5)}em;padding:.25em 1em .25em .8em;border-radius:0 2em 2em 0">{p["sorte"]}</div>' + menge(c)
+            + img(min(78 * q, hoch * .66), f"left:50%;top:60%;transform:translate(-50%,-50%);{schatten}") + marke(min(g, 21), "top:4%;text-shadow:0 .05em 0 #0004") + f'<div class="pop" style="position:absolute;left:0;bottom:6%;background:{b};color:{(a if not hell(a) else c) if hell(b) else "#fff"};font-size:{min(gs, 7.5)}em;padding:.25em 1em .25em .8em;border-radius:0 2em 2em 0">{p["sorte"]}</div>' + menge(c)
     if art == "tafel":
         return rand(verlauf(a, f"color-mix(in srgb,{a} 65%,black)", 120)) + f'<div style="position:absolute;inset:3em;border:.6em solid {b}"></div>' + img(80, f"right:3%;top:10%;{schatten}") + f'<div class="dm" style="position:absolute;left:7%;top:17%;font-size:26em;line-height:1;color:{c}">{p["marke"]}</div><div class="pop" style="position:absolute;left:7.5%;top:56%;font-size:13em;color:{c}">{p["sorte"]}</div>'
     if art == "banderole":
@@ -169,8 +175,8 @@ def paket(p, B):
             f'<svg style="position:absolute;inset:0" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M58 4 L22 56 H46 L36 96 L80 38 H54 L70 4Z" fill="{b}" opacity=".22"/><path d="M0 88 L30 70 L26 82 L60 66 L56 78 L100 58 V64 L52 86 L56 76 L22 92 L26 82 L0 96Z" fill="{b}"/></svg>'
         return rand(verlauf(a, f"color-mix(in srgb,{a} 70%,black)", 180)) + d + (img(46, f"right:2%;bottom:3%;{schatten}") if p["bild"] else "") + marke(min(g, 34) * (1 if art == "limo" else .85), "top:16%;transform:rotate(-7deg);text-shadow:0 .05em 0 #0004") + sorte(11, c, "top:52%", "osw") + menge(c, "left:6%;top:4%")
     if art == "band":
-        return rand(verlauf(a, f"color-mix(in srgb,{a} 78%,{b})", 90)) + f'<div style="position:absolute;left:0;right:0;top:0;height:6%;background:{b}"></div><div style="position:absolute;left:0;right:0;bottom:0;height:6%;background:{b}"></div>' + (img(78, f"right:4%;top:11%;{schatten}") if p["bild"] else "") \
-            + f'<div class="{p["f"]}" style="position:absolute;left:6%;top:15%;font-size:{min(36, 190 / n / .62)}em;line-height:1;color:{c}">{p["marke"]}</div><div class="pop" style="position:absolute;left:7%;top:56%;font-size:14em;line-height:1;color:{c}">{p["sorte"]}</div><div class="pops" style="position:absolute;left:7%;top:76%;font-size:8em;color:{c}">{p["zeile"]} {p["menge"]}</div>'
+        return rand(verlauf(a, f"color-mix(in srgb,{a} 78%,{b})", 90)) + f'<div style="position:absolute;left:0;right:0;top:0;height:6%;background:{b}"></div><div style="position:absolute;left:0;right:0;bottom:0;height:6%;background:{b}"></div>' + (img(64, f"right:3%;top:18%;{schatten}") if p["bild"] else "") \
+            + f'<div class="{p["f"]}" style="position:absolute;left:6%;top:15%;font-size:{min(36, 150 / n / .62)}em;line-height:1;color:{c}">{p["marke"]}</div><div class="pop" style="position:absolute;left:7%;top:56%;font-size:14em;line-height:1;color:{c}">{p["sorte"]}</div><div class="pops" style="position:absolute;left:7%;top:76%;font-size:8em;color:{c}">{p["zeile"]} {p["menge"]}</div>'
     if art == "wappen":
         return rand(a) + f'<div style="position:absolute;inset:2.5em;border:.5em solid {b}"></div><div style="position:absolute;inset:4em;border:.25em solid {b}"></div>' + marke(min(g * .84, 19), "top:9%") + sorte(min(gs * .85, 8.5), c, f"top:{9 + min(g * .84, 19) * 112 / hoch}%", "bre") \
             + img(min(56 * q, hoch * .46), f"left:50%;transform:translateX(-50%);bottom:11%;{schatten}") + klein(4.6, c, "bottom:6.5%")
@@ -182,11 +188,11 @@ def paket(p, B):
         return rand(a) + f'<div style="position:absolute;left:0;right:0;bottom:0;height:46%;background:{b}"></div><div style="position:absolute;left:-20%;right:-20%;bottom:36%;height:20%;border-radius:50%;background:{b}"></div>' + marke(min(g, 19), "top:16%") + sorte(min(gs, 11), c, "top:26%") + klein(6.4, c, "top:39%") \
             + f'<div style="position:absolute;left:10%;right:10%;bottom:9%;height:92em;border-radius:50%;background:radial-gradient(#ffffffcc,#ffffff00 70%)"></div>' + img(92, f"left:4%;bottom:7%;{schatten}") + menge("#fff", "right:7%;bottom:2%")
     if art == "tuete":
-        return rand(f"radial-gradient(circle at 50% 62%,color-mix(in srgb,{a} 60%,white),{a} 62%)") + f'<div style="position:absolute;left:-10%;right:-10%;top:10%;height:27%;background:{b};transform:rotate(-5deg);box-shadow:0 1em 2em #0004"></div>' + f'<div class="{p["f"]}" style="position:absolute;left:0;right:0;top:11%;text-align:center;font-size:{min(g * 1.05, 32)}em;line-height:1;color:{a if c == "#fff" else c};transform:rotate(-5deg)">{p["marke"]}</div>' \
-            + sorte(min(gs, 10), c, "top:39%", "pop") + img(min(86 * q, hoch * .56), f"left:50%;transform:translateX(-50%);bottom:7%;{schatten}") + klein(4.6, c, "bottom:4%")
+        return rand(f"radial-gradient(circle at 50% 62%,color-mix(in srgb,{a} 60%,white),{a} 62%)") + f'<div style="position:absolute;left:-10%;right:-10%;top:10%;height:27%;background:{b};transform:rotate(-5deg);box-shadow:0 1em 2em #0004"></div>' + f'<div class="{p["f"]}" style="position:absolute;left:0;right:0;top:11%;text-align:center;font-size:{min(g * 1.05, 32)}em;line-height:1;color:{a if c == "#fff" else "#fff"};transform:rotate(-5deg)">{p["marke"]}</div>' \
+            + sorte(min(gs, 10), c, "top:39%", "pop") + img(min(74 * q, hoch * .50), f"left:50%;transform:translateX(-50%);bottom:7%;{schatten}") + klein(4.6, c, "bottom:4%")
     if art == "becher":
-        return rand(a) + f'<div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:{b}"></div>' + (img(84, f"right:4%;top:12%;{schatten}") if p["bild"] else f'<div style="position:absolute;right:8%;top:16%;width:58em;height:58em;border-radius:50%;background:{b}"></div>') \
-            + f'<div class="bre" style="position:absolute;left:6%;top:10%;font-size:25em;line-height:1;color:{c}">{p["marke"]}</div><div class="pop" style="position:absolute;left:6.5%;top:40%;font-size:14em;line-height:1;color:{c}">{p["sorte"]}</div><div class="pops" style="position:absolute;left:6.5%;bottom:8%;font-size:10em;color:#fff">{p["zeile"]} {p["menge"]}</div>'
+        return rand(a) + f'<div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:{b}"></div>' + (img(64, f"right:3%;top:22%;{schatten}") if p["bild"] else f'<div style="position:absolute;right:8%;top:16%;width:44em;height:44em;border-radius:50%;background:{b}"></div>') \
+            + f'<div class="bre" style="position:absolute;left:6%;top:8%;font-size:21em;line-height:1;color:{c}">{p["marke"]}</div><div class="pop" style="position:absolute;left:6.5%;top:40%;font-size:14em;line-height:1;color:{c}">{p["sorte"]}</div><div class="pops" style="position:absolute;left:6.5%;bottom:8%;font-size:10em;color:#fff">{p["zeile"]} {p["menge"]}</div>'
     if art == "muster":
         k = ''.join(f'<div style="position:absolute;left:{(i * 29) % 100}%;top:{(i * 47) % 100}%;width:14em;height:9em;border-radius:5em;background:{b};opacity:.75;box-shadow:6em -2.5em 0 {b}"></div>' for i in range(14))
         return rand(a) + k + f'<div style="position:absolute;left:8%;right:8%;top:10%;height:{40 if p["bild"] else 74}%;background:#fff;border-radius:9em;box-shadow:0 1em 3em #0002"></div>' + marke(min(g * .84, 20), f"top:{14 if p['bild'] else 24}%") + sorte(min(gs, 9), c, f"top:{34 if p['bild'] else 54}%") + img(min(62 * q, hoch * .46), f"left:50%;transform:translateX(-50%);bottom:3%;{schatten}") + klein(4.4, c, f"top:{43 if p['bild'] else 70}%")
@@ -213,7 +219,7 @@ def welle(f1, f2):
     s = ""
     for i, a in enumerate((-60, -36, -12, 12, 36, 60)):
         s += f'<g transform="rotate({a} 50 88)"><path d="M50 88 V{26 if abs(a) < 40 else 34}" stroke="{f1}" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="{20 if abs(a) < 40 else 28}" r="7.5" fill="{f2}"/></g>'
-    return f'<svg viewBox="0 0 100 100" style="width:100%;height:100%">{s}<circle cx="50" cy="88" r="7" fill="{f1}"/></svg>'
+    return f'<svg viewBox="-12 4 124 100" style="width:100%;height:100%">{s}<circle cx="50" cy="88" r="7" fill="{f1}"/></svg>'
 
 
 def blitz(f):
@@ -238,21 +244,21 @@ def schilder(B):
     # Tankstelle
     schild("korall_logo", 512, 512, bg(KOR) + el(14, 8, 72, 72, welle("#fff", "#ffd7c9")) + m(80, 13, "KORALL", "#fff", "arc"))
     sorten = [("Super E10", "1,68", "#2f9e4f"), ("Super 95", "1,74", "#2f9e4f"), ("Premium 98", "1,89", "#1766b3"), ("Diesel", "1,59", "#16181b")]
-    schild("preismast", 640, 1000, bg(PET) + ''.join(el(6, 4 + i * 19, 88, 16.5, f'<div class="bar" style="position:absolute;left:4%;top:14%;font-size:12em;color:#fff">{n}</div><div style="position:absolute;left:4%;bottom:12%;width:22em;height:3.4em;border-radius:2em;background:{f}"></div><div class="intb" style="position:absolute;right:4%;top:6%;font-size:22em;color:#ffb02e;letter-spacing:-.02em;text-shadow:0 0 .25em #ff8a0088">{p}<sup style="font-size:.5em">9</sup></div>', "background:#071a20;border-radius:2em") for i, (n, p, f) in enumerate(sorten))
-           + el(6, 81, 88, 15.5, f'<div style="position:absolute;left:3%;top:10%;height:80%;aspect-ratio:1">{blitz("#7dffb0")}</div><div class="bar" style="position:absolute;left:21%;top:20%;font-size:12em;color:#fff">Strom kWh</div><div class="intb" style="position:absolute;right:4%;top:6%;font-size:22em;color:#7dffb0;letter-spacing:-.02em">0,49</div>', "background:#071a20;border-radius:2em"))
-    schild("zapf_schirm", 512, 400, bg("#0a1a20") + t(5, 6, 7, "KORALL", KOR, "arc") + t(68, 7, 6, "Säule {n}".format(n="·"), "#9fc3cc") + el(5, 19, 90, 1, "", "background:#1f4450") + t(6, 25, 7, "Betrag", "#9fc3cc", "int") + t(36, 21, 19, "62,41 €") + t(6, 49, 7, "Liter", "#9fc3cc", "int") + t(36, 45, 19, "35,68") + t(6, 73, 7, "Preis / l", "#9fc3cc", "int") + t(36, 71, 12, "1,749 €", "#ffb02e") + el(0, 90, 100, 10, m(16, 5.4, "Bitte Zapfpistole einhängen und an der Kasse zahlen", PET, "pop"), f"background:{KOR}"))
+    schild("preismast", 640, 1000, bg(PET) + ''.join(el(6, 4 + i * 19, 88, 16.5, f'<div class="bar" style="position:absolute;left:4%;top:16%;font-size:9.4em;color:#fff">{n}</div><div style="position:absolute;left:4%;bottom:12%;width:22em;height:3.4em;border-radius:2em;background:{f}"></div><div class="intb" style="position:absolute;right:4%;top:14%;font-size:16.5em;color:#ffb02e;letter-spacing:-.02em;text-shadow:0 0 .25em #ff8a0088">{p}<sup style="font-size:.5em">9</sup></div>', "background:#071a20;border-radius:2em") for i, (n, p, f) in enumerate(sorten))
+           + el(6, 81, 88, 15.5, f'<div style="position:absolute;left:3%;top:10%;height:80%;aspect-ratio:1">{blitz("#7dffb0")}</div><div class="bar" style="position:absolute;left:20%;top:32%;font-size:8em;color:#fff">Strom kWh</div><div class="intb" style="position:absolute;right:4%;top:14%;font-size:16.5em;color:#7dffb0;letter-spacing:-.02em">0,49</div>', "background:#071a20;border-radius:2em"))
+    schild("zapf_schirm", 512, 400, bg("#0a1a20") + t(5, 6, 7, "KORALL", KOR, "arc") + t(68, 7, 6, "Säule {n}".format(n="·"), "#9fc3cc") + el(5, 19, 90, 1, "", "background:#1f4450") + t(6, 25, 7, "Betrag", "#9fc3cc", "int") + t(36, 21, 19, "62,41 €") + t(6, 49, 7, "Liter", "#9fc3cc", "int") + t(36, 45, 19, "35,68") + t(6, 73, 7, "Preis / l", "#9fc3cc", "int") + t(36, 71, 12, "1,749 €", "#ffb02e") + el(0, 90, 100, 10, m(16, 5.4, "Danke! Bitte an der Kasse zahlen", PET, "pop"), f"background:{KOR}"))
     for i, (n, p, f) in enumerate(sorten):
         schild(f"sorte_{i}", 200, 200, bg(f) + m(14, 23 if len(n) < 9 else 18, n.replace(" ", "<br>"), "#fff", "osw") + m(76, 14, p + "9", "#ffe9a8"))
     schild("saeule_nr", 512, 128, bg(PET) + ''.join(el(i * 25, 0, 25, 100, m(6, 80, str(i + 1), "#fff", "arc")) for i in range(4)))
     schild("saeule_nr2", 512, 128, bg(PET) + ''.join(el(i * 25, 0, 25, 100, m(6, 80, str(i + 5), "#fff", "arc")) for i in range(4)))
-    schild("p_kaffee", 480, 680, bg("linear-gradient(160deg,#4a2817,#170c06)") + pic("bohnen", -8, 48, 116, 60) + pic("croissant", 14, 26, 74, 40) + m(5, 15, "Kaffee &amp;<br>Croissant", "#fff3dd", "cav") + el(56, 72, 38, 25, m(25, 13, "3,90 €", "#fff", "arc", "transform:rotate(-8deg)"), f"background:{KOR};border-radius:50%"))
+    schild("p_kaffee", 480, 680, bg("linear-gradient(160deg,#4a2817,#170c06)") + pic("bohnen", -8, 48, 116, 60) + pic("croissant", 14, 26, 74, 40) + m(5, 15, "Kaffee &amp;<br>Croissant", "#fff3dd", "cav") + el(56, 72, 38, 25, m(34, 8.6, "3,90 €", "#fff", "arc", "transform:rotate(-8deg)"), f"background:{KOR};border-radius:50%"))
     schild("p_waesche", 480, 680, bg("linear-gradient(170deg,#0c86c4,#063a63)") + ''.join(el((i * 31) % 92, 38 + (i * 17) % 56, 6 + i % 9, 5 + i % 7, "", "border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ffffff44 30%,#ffffff14 75%,#ffffffaa)") for i in range(26)) + m(6, 17, "Glanz<br>in 5 Minuten", "#fff", "lil") + el(12, 54, 76, 26, m(12, 9, "Programm Komfort", PET, "pop") + m(44, 17, "9,90 €", KOR, "arc"), "background:#ffffffee;border-radius:4em"))
     schild("waesche_tafel", 420, 620, bg(PET) + m(4, 11, "WASCHPARK", KOR, "arc") + ''.join(el(7, 18 + i * 19, 86, 16, f'<div class="intb" style="position:absolute;left:5%;top:12%;font-size:8.5em;color:#fff">{a}</div><div class="int" style="position:absolute;left:5%;top:56%;font-size:5em;color:#a9ccd4">{b}</div><div class="arc" style="position:absolute;right:5%;top:22%;font-size:10em;color:{KOR}">{p}</div>', "background:#17434f;border-radius:2.4em") for i, (a, b, p) in enumerate((("Basis", "Bürsten, Trocknen", "6,90"), ("Komfort", "plus Schaum und Felgen", "9,90"), ("Glanz", "plus Heißwachs", "12,90"), ("Premium", "plus Unterboden, Politur", "15,90")))))
     schild("shop_wort", 700, 128, bg(PET) + t(3, 12, 72, "SHOP", "#fff", "arc") + t(42, 22, 55, "Café · Bistro", KOR, "bar"))
     schild("rauchverbot", 200, 200, bg("#fff") + '<svg viewBox="0 0 100 100" style="position:absolute;inset:0"><circle cx="50" cy="50" r="40" fill="none" stroke="#c4161c" stroke-width="9"/><rect x="24" y="48" width="40" height="8" fill="#111"/><rect x="66" y="48" width="4" height="8" fill="#111"/><rect x="72" y="48" width="4" height="8" fill="#111"/><path d="M68 44 C68 36 76 38 74 30 M74 44 C75 38 81 38 79 32" stroke="#111" stroke-width="3" fill="none"/><path d="M22 22 L78 78" stroke="#c4161c" stroke-width="9"/></svg>')
     schild("motor_aus", 200, 200, bg("#fff") + '<svg viewBox="0 0 100 100" style="position:absolute;inset:0"><circle cx="50" cy="50" r="46" fill="#0d56a6"/></svg>' + m(28, 17, "Motor<br>abstellen", "#fff", "pop"))
     schild("luft", 300, 420, bg(PET) + m(5, 15, "LUFT", KOR, "arc") + m(21, 8, "&amp; Wasser", "#fff", "pop") + el(12, 36, 76, 30, m(22, 26, "2,5 bar", "#ffb02e"), "background:#071a20;border-radius:3em") + el(14, 72, 32, 20, m(8, 26, "−", PET), "background:#e9eef0;border-radius:3em") + el(54, 72, 32, 20, m(8, 26, "+", PET), "background:#e9eef0;border-radius:3em"))
-    schild("kaffee_tafel", 760, 330, bg("#1d1a18") + t(3, 7, 15, "Frisch gebrüht", "#ffd9a0", "cav") + ''.join(t(4 + i % 2 * 50, 32 + i // 2 * 21, 9.5, a, "#fff", "pop") + t(38 + i % 2 * 50, 32 + i // 2 * 21, 9.5, b, KOR, "pop") for i, (a, b) in enumerate((("Espresso", "1,90"), ("Cappuccino", "2,90"), ("Caffè Crema", "2,40"), ("Latte Macchiato", "3,20"), ("Heiße Schokolade", "2,80"), ("Croissant", "1,60")))))
+    schild("kaffee_tafel", 760, 330, bg("#1d1a18") + t(3, 4, 12, "Frisch gebrüht", "#ffd9a0", "cav") + ''.join(t(4 + i % 2 * 50, 32 + i // 2 * 21, 9.5, a, "#fff", "pop") + t(38 + i % 2 * 50, 32 + i // 2 * 21, 9.5, b, KOR, "pop") for i, (a, b) in enumerate((("Espresso", "1,90"), ("Cappuccino", "2,90"), ("Caffè Crema", "2,40"), ("Latte Macchiato", "3,20"), ("Heiße Schokolade", "2,80"), ("Croissant", "1,60")))))
     # Ladepark
     schild("volta_logo", 400, 400, bg("#0c2a24") + el(16, 6, 68, 68, blitz("#5dffa8")) + m(76, 14, "STROMTAL", "#fff", "mon"))
     schild("volta_wort", 900, 150, bg("#0c2a24") + el(2, 8, 12, 84, blitz("#5dffa8")) + t(14, 14, 62, "STROMTAL", "#fff", "mon") + t(68, 24, 42, "Ladepark", "#5dffa8", "pops"))
@@ -270,9 +276,9 @@ def schilder(B):
     plakate = (("ernte", "Frisch vom Feld", "Tomaten aus der Region", "1,99", "tomate", "#6fae3a", "#2c6b1f"), ("brot", "Ofenwarm", "Croissant, Stück", "0,89", "croissant", "#f0b35a", "#8a4a12"),
                ("beeren", "Beerenzeit", "Erdbeeren, 500 g", "2,49", "erdbeere", "#ffb3bd", "#c21f3a"), ("saft", "Volle Sonne", "Orangen, 1 kg", "1,79", "orange", "#ffd36b", "#e86a0a"))
     for key, a, b, p, bild, f1, f2 in plakate:
-        schild("sp_" + key, 460, 640, bg(f"linear-gradient(170deg,{f1},{f2})") + m(5, 14, a, "#fff", "cav", "text-shadow:0 .05em .2em #0006") + pic(bild, 4, 20, 92, 56) + el(0, 78, 100, 22, t(5, 18, 7.4, b, "#fff", "pop") + t(5, 52, 5, "Nur diese Woche", "#e2f2cf", "pop") + el(62, -38, 34, 110, m(33, 14, p, "#fff", "arc") + m(60, 5, "Euro", "#fff", "pop"), "background:#e0301e;border-radius:50%"), f"background:{GRU}"))
+        schild("sp_" + key, 460, 640, bg(f"linear-gradient(170deg,{f1},{f2})") + m(5, 14, a, "#fff", "cav", "text-shadow:0 .05em .2em #0006") + pic(bild, 4, 20, 92, 56) + el(0, 78, 100, 22, t(5, 20, min(7, 58 / len(b) * 1.62), b, "#fff", "pop") + t(5, 52, 5, "Nur diese Woche", "#e2f2cf", "pop") + el(62, -38, 34, 110, m(33, 14, p, "#fff", "arc") + m(60, 5, "Euro", "#fff", "pop"), "background:#e0301e;border-radius:50%"), f"background:{GRU}"))
     schild("sm_angebot", 1000, 300, bg(GRU) + ''.join(el(2 + i * 24.5, 8, 22.5, 84, pic(b, 8, 4, 84, 54) + m(60, 8, n, "#222", "pop") + m(73, 14, p, "#e0301e", "arc"), "background:#fffdf6;border-radius:4em") for i, (n, p, b) in enumerate((("Tomaten", "1,99", "tomate"), ("Bergkäse", "2,79", "kaese"), ("Lachsfilets", "4,49", "lachs"), ("Erdbeeren", "2,49", "erdbeere")))))
-    schild("kasse_schirm", 440, 330, bg("#f7f9f6") + el(0, 0, 100, 14, t(4, 18, 7, "Verano Kasse", "#fff", "pop"), f"background:{GRU}") + ''.join(t(4, 19 + i * 9, 5.4, a, "#222", "int") + t(44, 19 + i * 9, 5.4, b, "#222") for i, (a, b) in enumerate((("Fusilli N° 12", "0,99"), ("Pelati 400 g", "1,19"), ("Bergkäse", "2,79"), ("Tomaten 0,6 kg", "1,19"), ("Croissant x 2", "1,78")))) + t(4, 78, 7, "Summe", "#222") + t(36, 74, 12, "7,94 €", GRU) + ''.join(el(62 + i % 3 * 12.4, 19 + i // 3 * 19, 11, 16, m(24, 8, str((i + 1) % 10) if i < 10 else "OK", "#fff"), f"background:{GRU if i < 11 else '#e0301e'};border-radius:1.4em") for i in range(12)))
+    schild("kasse_schirm", 440, 330, bg("#f7f9f6") + el(0, 0, 100, 14, t(4, 18, 7, "Verano Kasse", "#fff", "pop"), f"background:{GRU}") + ''.join(t(4, 19 + i * 9, 5.4, a, "#222", "int") + t(44, 19 + i * 9, 5.4, b, "#222") for i, (a, b) in enumerate((("Fusilli N° 12", "0,99"), ("Pelati 400 g", "1,19"), ("Bergkäse", "2,79"), ("Tomaten 0,6 kg", "1,19"), ("Croissant x 2", "1,78")))) + t(4, 78, 7, "Summe", "#222") + t(30, 76, 9, "7,94 €", GRU) + ''.join(el(62 + i % 3 * 12.4, 19 + i // 3 * 19, 11, 16, m(24, 8, str((i + 1) % 10) if i < 10 else "OK", "#fff"), f"background:{GRU if i < 11 else '#e0301e'};border-radius:1.4em") for i in range(12)))
     schild("sb_schirm", 440, 330, bg(GRU) + m(10, 11, "Willkommen", "#fff", "bre") + m(27, 5.4, "Artikel scannen, um zu beginnen", "#cfe8b8", "pop") + pic("apfel", 6, 42, 26, 44) + pic("croissant", 37, 42, 26, 44) + pic("banane", 68, 42, 26, 44) + el(28, 86, 44, 11, m(20, 5.6, "Obst ohne Code", GRU, "pop"), "background:#ffc93c;border-radius:3em"))
     schild("oeffnung", 300, 400, bg("#ffffff") + m(6, 13, "Verano", GRU, "bre") + m(23, 8, "Geöffnet", "#222", "pop") + m(37, 8, "Mo bis Sa<br><b>7 bis 22 Uhr</b>", "#222", "int") + m(62, 8, "Backstube auch<br>So 8 bis 12 Uhr", "#222", "int") + m(85, 5.4, "Hunde warten bitte draußen", "#666", "int"))
     schild("pfand", 420, 560, bg("#0f6f5a") + m(5, 15, "Pfand", "#fff", "bre") + '<svg viewBox="0 0 100 100" style="position:absolute;left:18%;top:20%;width:64%"><path d="M42 8 H58 V22 C58 30 66 32 66 44 V86 Q66 92 60 92 H40 Q34 92 34 86 V44 C34 32 42 30 42 22Z" fill="#dff6ec"/><path d="M20 62 A32 32 0 0 0 80 62" fill="none" stroke="#ffc93c" stroke-width="7"/><path d="M74 50 L82 64 L88 50Z" fill="#ffc93c"/></svg>' + m(76, 7, "Flaschen und Dosen<br>bitte einzeln einlegen", "#fff", "pop"))
@@ -309,6 +315,17 @@ def packen(teile, rand):
     assert unten <= SEITE, "Seite voll"
 
 
+# Läuft in der Seite: Schrift verkleinern, bis sie in ihr Feld passt und keine andere Schrift desselben Feldes berührt.
+PASSEN = """()=>{for(const box of document.body.children){if(box.tagName!='DIV')continue;
+const T=[...box.querySelectorAll('div')].filter(d=>[...d.childNodes].some(n=>n.nodeType==3&&n.data.trim()));
+const R=d=>{const r=document.createRange();r.selectNodeContents(d);return r.getBoundingClientRect()};
+const klein=(d,f)=>{d.style.fontSize=parseFloat(getComputedStyle(d).fontSize)*f+'px'};
+const treffer=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>Math.min(a.height,b.height)*.12;
+for(const d of T){d.classList.add('txt');const w=box.getBoundingClientRect();let e=d.parentElement;while(e!==box&&!/background/.test(e.getAttribute('style')||''))e=e.parentElement;const p=e.getBoundingClientRect();
+const m=Math.min(p.width,w.width)*.02;for(let i=0;i<30;i++){const r=R(d);if(r.left>=Math.max(p.left,w.left)+m-1&&r.right<=Math.min(p.right,w.right)-m+1)break;klein(d,.95)}}
+for(let i=0;i<16;i++){let neu=false;for(const a of T)for(const b of T)if(a!==b&&!a.contains(b)&&!b.contains(a)&&treffer(R(a),R(b))){const x=parseFloat(getComputedStyle(a).fontSize)>=parseFloat(getComputedStyle(b).fontSize)?a:b;klein(x,.94);neu=true}if(!neu)break}}}"""
+
+
 def zuschneiden(frei, tmp):
     """Freisteller auf ihren Inhalt beschneiden und etwas kräftiger färben."""
     B = {}
@@ -343,9 +360,9 @@ def main(frei, fonts, ziel):
             html += f'<div style="position:absolute;left:{p["x"]}px;top:{p["y"]}px;width:{p["w"]}px;height:{p["h"]}px;overflow:hidden;font-size:{min(p["w"], p["h"]) / 100}px">{inhalt}</div>'
             aus[p["key"]] = [name, p["x"], p["y"], p["w"], p["h"]]
         seite = os.path.join(ziel, name + ".html")
-        open(seite, "w").write(f'<meta charset="utf-8"><style>{css}*{{box-sizing:border-box}}body{{margin:0;background:#888;width:{SEITE}px;height:{SEITE}px;position:relative;font-size:1px}}</style>{html}')
+        open(seite, "w").write(f'<meta charset="utf-8"><style>{css}*{{box-sizing:border-box}}body{{margin:0;background:#888;width:{SEITE}px;height:{SEITE}px;position:relative;font-size:1px}}.txt{{z-index:3}}</style>{html}')
         js = f"""const{{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:{SEITE},height:{SEITE}}}}});
-await p.goto('file://{os.path.abspath(seite)}');await p.evaluate(()=>document.fonts.ready);await p.screenshot({{path:'{os.path.abspath(ziel)}/{name}.jpg',type:'jpeg',quality:93}});await b.close()}})()"""
+await p.goto('file://{os.path.abspath(seite)}');await p.evaluate(()=>document.fonts.ready);await p.evaluate({PASSEN});await p.screenshot({{path:'{os.path.abspath(ziel)}/{name}.jpg',type:'jpeg',quality:93}});await b.close()}})()"""
         subprocess.run(["node", "-e", js], check=True)
         os.remove(seite)
     json.dump(aus, open(os.path.join(HIER, "..", "blender", "etiketten.json"), "w"), separators=(",", ":"))

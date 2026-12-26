@@ -266,10 +266,33 @@ const T := {
 const BILDER := {"karte_stadt": 0.0, "urkunde": 0.0}
 
 static var _cache := {}
+static var extra: Dictionary = _fremde() ## Materialien anderer Bauten (Name -> Eintrag wie in T), aus prototypes/stadt-gewerbe
+
+
+static func _fremde() -> Dictionary:
+	var pfad := "res://src/gewerbe_material.gd"
+	return (load(pfad) as GDScript).get_script_constant_map()["T"] if ResourceLoader.exists(pfad) else {}
+
+
+## Bildtafel mit vielen Ausschnitten (assets/bilder/gewerbe); `licht` > 0 leuchtet als Bildschirm oder Leuchtkasten.
+static func _atlas(n: String, c: Dictionary) -> Material:
+	var b := StandardMaterial3D.new()
+	b.resource_name = n
+	var t := load("res://assets/bilder/gewerbe/%s.jpg" % c.atlas) as Texture2D
+	b.albedo_texture = t
+	b.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	b.roughness = c.get("rough", 0.5)
+	b.metallic_specular = c.get("glanz", 0.5)
+	if c.get("licht", 0.0) > 0.0:
+		b.albedo_color = Color(0.06, 0.06, 0.06)
+		b.emission_enabled = true
+		b.emission_texture = t
+		b.emission_energy_multiplier = c.licht
+	return b
 
 
 static func has(n: String) -> bool:
-	return T.has(n) or _bild(n) or BahnMaterial.has(n)
+	return extra.has(n) or T.has(n) or _bild(n) or BahnMaterial.has(n)
 
 
 static func _bild(n: String) -> bool:
@@ -278,7 +301,9 @@ static func _bild(n: String) -> bool:
 
 static func get_mat(n: String) -> Material:
 	if not _cache.has(n):
-		if _bild(n) and n != "tafel_schwarz":
+		if extra.has(n):
+			_cache[n] = _make(n, extra[n])
+		elif _bild(n) and n != "tafel_schwarz":
 			_cache[n] = _tafel(n)
 		elif T.has(n):
 			_cache[n] = _make(n, T[n])
@@ -304,6 +329,8 @@ static func _tafel(n: String) -> Material:
 
 
 static func _make(n: String, c: Dictionary) -> Material:
+	if c.has("atlas"):
+		return _atlas(n, c)
 	if c.has("shader"):
 		var z := ShaderMaterial.new()
 		z.resource_name = n
