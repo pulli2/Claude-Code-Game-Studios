@@ -920,7 +920,7 @@ def lebendig(H):
     person(H, "kl_d", "reden", -41.65, -16.4, 90), person(H, "kl_b", "zuhoeren", -39.95, -16.3, 270), person(H, "kl_a", "umschauen", -40.0, -18.3, 300)
     # Röntgen, CT, Schaltraum
     person(H, "kl_b", "stehen", -35.75, -5.4, 250), person(H, "m_pulli", "stehen", -37.2, .95, 180, ton=2)
-    liegt(H, "f_kleid", at(-30.6, -1.2, 0), -2.42, .79, 0.0, "op_tuch", .235, .58)
+    liegt(H, "f_kleid", at(-30.6, -1.2, 0), -2.42, .79, 0.0)
     person(H, "kl_a", "reden", -29.75, -2.3, 285)
     person(H, "kl_d", "sitzen", -24.04, -5.25, 270), person(H, "kl_c", "sitzen", -24.04, -3.2, 270), aktenstapel(H, at(-24.95, -4.75, .75, HALF), 5, 4), notizen(H, at(-24.8, -2.5, .751, 1.3)), flasche(H, at(-24.75, -2.35, .75))
     # Labor
