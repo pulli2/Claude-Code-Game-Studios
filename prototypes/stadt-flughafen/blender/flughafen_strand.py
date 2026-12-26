@@ -1056,6 +1056,8 @@ def schmuck(H):
     # Weiße Wandstücke neben den Durchgängen
     for a, c, seed in ((-19.4, -14.1, 11), (-9.9, -6.1, 13), (14.1, 15.2, 14), (18.8, 19.0, 12)):
         welle(H, a, c, 12.9, .17, 3.78, seed)
+    welle(H, 13.15, 16.85, 6.10, .17, 3.78, 41, 1, None, "wandbild", True, ["strand_wein", "strand_koralle", "strand_orange", "strand_gelb", "strand_creme"])
+    welle(H, 13.15, 16.85, 13.90, .17, 3.78, 42, -1, None, "wandbild", True, ["strand_wein", "strand_koralle", "strand_orange", "strand_gelb", "strand_creme"])
     # Wand hinter den Bartischen: gerahmte Bilder und Bretter
     for i, y in enumerate((15.2, 17.4, 19.6, 21.6)):
         if i % 2:

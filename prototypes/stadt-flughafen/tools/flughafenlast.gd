@@ -4,7 +4,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var s := (load("res://src/flughafen.tscn") as PackedScene).instantiate()
+	var s := (load("res://src/%s.tscn" % (OS.get_environment("SZENE") if OS.get_environment("SZENE") else "flughafen")) as PackedScene).instantiate()
 	root.add_child(s)
 	await process_frame
 	var sums := {}

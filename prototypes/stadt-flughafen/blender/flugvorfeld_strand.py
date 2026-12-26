@@ -41,6 +41,22 @@ def linien(H):
     q(-91, 117.9, 102, 118.1, "markierung_rot")
     for x in (84.0, -84.0):
         q(x - .15, 128, x + .15, ty, "markierung_gelb")
+    # Sperrfläche vor der Feuerwache
+    for x0, y0, x1, y1 in ((107.6, 79.6, 129.4, 79.85), (107.6, 91.8, 129.4, 92.05), (107.6, 79.6, 107.85, 92.05), (129.15, 79.6, 129.4, 92.05)):
+        q(x0, y0, x1, y1, "markierung_rot")
+    for i in range(-5, 11):
+        a = [(108 + i * 2.1 + t, 79.85 + t) for t in (0, 11.95)]
+        if a[0][0] > 129 or a[1][0] < 108:
+            continue
+        lo, hi = max(0, 108 - a[0][0]), min(11.95, 129 - a[0][0])
+        P = [(a[0][0] + lo, 79.85 + lo), (a[0][0] + hi, 79.85 + hi)]
+        mitte = 85.85
+        for t0, t1 in ((lo, min(hi, mitte - 1.7 - 79.85)), (max(lo, mitte + 1.7 - 79.85), hi)):
+            if t1 > t0:
+                V.ribbon(m, np.array([(a[0][0] + t0, 79.85 + t0), (a[0][0] + t1, 79.85 + t1)], float), .10, "markierung_gelb")
+    g = Netz()
+    text(g, "FIRE  RESCUE", "BebasNeue", 2.6, "markierung", at(0, 0, 0), 0)
+    m.add(g, at(118.5, 86.8, 0, math.pi) @ at(0, 0, 0, 0, -HALF))
     # Fahrstraße
     for y in (54.0, 58.6):
         q(-98, y, 98, y + .15)

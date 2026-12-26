@@ -68,7 +68,7 @@ func karte(i: int) -> Array:
 
 # --- Gelände --------------------------------------------------------------------------------------------------
 func _wege() -> Array[Rect2]:
-	return [Rect2(-90, -12.2, 180, 12.2), Rect2(-42.4, -9, 84.8, 54), Rect2(-98, -22, 196, 10), PARKPLAETZE[0], PARKPLAETZE[1], Rect2(-7, -46, 14, 25), Rect2(-42.4, 20, 84.8, 28), Rect2(56, 10, 16, 36), Rect2(88, -9, 14, 9), Rect2(100, -12, 12, 10)]
+	return [Rect2(-90, -12.2, 180, 12.2), Rect2(-42.4, -9, 84.8, 54), Rect2(-98, -22, 196, 10), PARKPLAETZE[0], PARKPLAETZE[1], Rect2(-7, -46, 14, 25), Rect2(-42.4, 20, 84.8, 28), Rect2(56, 10, 16, 36), Rect2(88, -7.4, 13, 6), Rect2(100, -10.5, 9, 7)]
 
 
 func _ufer(x: float) -> float:
@@ -98,14 +98,46 @@ func _wiese() -> void:
 	if _neue_pflanzen():
 		var q := RandomNumberGenerator.new()
 		q.seed = 31
+		var fern := {}
 		for i in 60: # Palmen auf den Dünen
 			var x := q.randf_range(-1200.0, 1000.0)
 			var z := float(ufer.call(x)) + q.randf_range(24.0, 44.0)
-			var n := _pflanze(["kokospalme_a", "kokospalme_b", "kokospalme_c"][i % 3])
-			n.position = Vector3(x, float(hoehe.call(x, z)) - 0.05, z)
-			n.rotation.y = q.randf() * TAU
-			n.scale = Vector3.ONE * q.randf_range(0.85, 1.15)
-			add_child(n)
+			_merk(fern, ["kokospalme_a", "kokospalme_b", "kokospalme_c"][i % 3], Vector3(x, float(hoehe.call(x, z)) - 0.05, z), q.randf() * TAU, q.randf_range(0.85, 1.15))
+		_stapel(fern, "LOD1")
+
+
+func _merk(fern: Dictionary, art: String, ort: Vector3, dreh: float, mass: float) -> void:
+	if not fern.has(art):
+		fern[art] = []
+	fern[art].append(Transform3D(Basis(Vector3.UP, dreh).scaled(Vector3.ONE * mass), ort))
+
+
+## Pflanzen abseits der Wege als ein Stapel je Art und Abschnitt von 300 m, damit sie kaum Zeichenaufrufe kosten.
+func _stapel(fern: Dictionary, stufe: String) -> void:
+	for art: String in fern:
+		var n := _pflanze(art)
+		var mesh := (n.get_node(stufe) as MeshInstance3D).mesh
+		var schatten := (n.get_node("LOD2") as MeshInstance3D).mesh
+		n.free()
+		var felder := {}
+		for t: Transform3D in fern[art]:
+			var k := floori(t.origin.x / 300.0)
+			if not felder.has(k):
+				felder[k] = []
+			felder[k].append(t)
+		for k: int in felder:
+			for e: Array in [[mesh, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], [schatten, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY]]:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = e[0]
+				mm.instance_count = felder[k].size()
+				for i in mm.instance_count:
+					mm.set_instance_transform(i, felder[k][i])
+				var g := MultiMeshInstance3D.new()
+				g.name = "LODstapel"
+				g.multimesh = mm
+				g.cast_shadow = e[1]
+				add_child(g)
 
 
 ## Fläche in Hauskoordinaten, damit Muster über Stöße hinweg durchlaufen. rand: Eckpunkte (x, y), der Reihe nach.
@@ -171,12 +203,16 @@ func _kreisel() -> void:
 	for i in 130:
 		_mark(-860.0 + i * 6.4, -72.07, 3.0, 0.14)
 		_mark(30.0 + i * 6.4, -72.07, 3.0, 0.14)
+	if not _neue_pflanzen():
+		return
+	var fern := {}
 	for i in 40: # Palmenallee an der Küstenstraße
 		for sy: float in [-81.0, -63.0]:
 			for sx: float in [-1.0, 1.0]:
 				if i < 8 and sy > -70.0 and sx > 0.0 or i % 2 == 0 and sy > -70.0:
 					continue
-				_baum(sx * (34.0 + i * 16.0), sy, i * 47.0 + sy, -0.21, 0.6, 1.0, 1)
+				_merk(fern, "kokospalme_a" if i % 3 else "kokospalme_b", v(sx * (34.0 + i * 16.0), sy, -0.24), i * 47.0 + sy, 0.92 + 0.05 * (i % 4))
+	_stapel(fern, "LOD1")
 
 
 ## Promenade zur Bahnstation: 5 m breit, Palmen und Beete an beiden Seiten. Ziel ist der Weg der Station bei (150, -65).
@@ -310,7 +346,9 @@ func _gruen() -> void:
 		for q: Array in [[x0, -46.0, x1, -45.82], [x0, -22.2, x1, -22.02], [x0, -45.82, x0 + 0.18, -22.2], [x1 - 0.18, -45.82, x1, -22.2]]:
 			box(q[0], q[1], -0.4, q[2], q[3], 0.06, "granit", false)
 		_solid_box(x0, -46.0, x1, -22.0, 0.02, 1.0)
-		add_child(StadtWiese.neu(Rect2(x0 + 0.3, 22.4, x1 - x0 - 0.6, 23.2), func(_x: float, _z: float) -> float: return 0.0, func(x: float, z: float) -> float: return 0.85 if z < 28.6 or z > 34.5 else 0.0, "rasen"))
+		box(minf(sx * 28.6, sx * 30.0), -46.0, -0.5, maxf(sx * 28.6, sx * 30.0), -22.0, -0.03, "gehweg")
+		_platz(minf(sx * 28.6, sx * 30.0), -46.0, maxf(sx * 28.6, sx * 30.0), -22.0, -0.024, "promenade")
+		add_child(StadtWiese.neu(Rect2(x0 + 0.3, 22.4, x1 - x0 - 0.6, 23.2), func(_x: float, _z: float) -> float: return 0.0, func(x: float, z: float) -> float: return 1.3 if z < 28.6 or z > 34.5 else 0.0, "rasen"))
 		_platz(x0 + 0.18, -45.82, x1 - 0.18, -22.2, 0.0, "erde")
 		for i in 5:
 			for yy: float in [-25.0, -42.5]:
