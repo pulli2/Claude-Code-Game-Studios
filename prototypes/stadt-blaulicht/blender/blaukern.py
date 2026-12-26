@@ -191,10 +191,20 @@ def innenwand2(H, p0, p1, h, ma, mi, loecher=(), t=.16):
     return mauer(H, "bau_innen", p0, p1, 0, h, t, ma, mi, loecher, enden=(True, True))
 
 
-def zimmerflaeche(H, x0, y0, x1, y1, h, bo, de="akustikdecke", licht=(), sockel="sockelleiste", tueren=(), e=1.0, r=7.0, z=0.0, warm=False, kante=True):
+def zimmerflaeche(H, x0, y0, x1, y1, h, bo, de="akustikdecke", licht=(), sockel="sockelleiste", tueren=(), e=1.0, r=7.0, z=0.0, warm=False, kante=True, fries=None):
     """Boden, Rasterdecke mit LED-Feldern und umlaufende Sockelleiste. tueren: (seite, von, bis) spart die Leiste aus."""
     b = H.z("bau_innen")
-    b.flat([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], bo, n=(0, 0, 1))
+    if fries:                                                    # Material, Abstand von der Wand, Breite
+        m, a, c = fries
+        R = [rechteck(x0 + k, y0 + k, x1 - k, y1 - k) for k in (0, a, a + c)]
+        for (o, i), f in zip(((0, 1), (1, 2)), (bo, m)):
+            for k in range(4):
+                P = [R[o][k], R[o][(k + 1) % 4], R[i][(k + 1) % 4], R[i][k]]
+                b.flat([(p[0], p[1], z) for p in P], f, n=(0, 0, 1))
+        b.flat([(p[0], p[1], z) for p in R[2]], bo, n=(0, 0, 1))
+    else:                                                        # bo: ein Material oder Zonen (Material, x0, y0, x1, y1)
+        for m, *R in ([(bo, x0, y0, x1, y1)] if isinstance(bo, str) else bo):
+            b.flat([(x, y, z) for x, y in rechteck(*R)], m, n=(0, 0, 1))
     if de:
         b.flat([(x0, y0, z + h), (x1, y0, z + h), (x1, y1, z + h), (x0, y1, z + h)], de, n=(0, 0, -1))
     if de:                                                       # Raumsonde: x0, y0, z0, x1, y1, z1, Helligkeit
@@ -699,6 +709,14 @@ def klimageraet(H, T, w=2.4, d=1.3, h=1.3, zone="bau_dachtechnik"):
         for k in range(5):
             q.tube([(e * w * .24 + (.09 + k * .075) * math.cos(t), (.09 + k * .075) * math.sin(t), h + .405) for t in np.linspace(0, TAU, 25)], .004, "gestell_grau", 4, False)
     H.z(zone).add(q, T)
+
+
+def lamellendecke(b, x0, y0, x1, y1, z, teilung=.12, art="eiche"):
+    """Untersicht eines Vordachs: schwarzer Grund, davor Holzleisten mit Schattenfuge. z = Unterkante des Dachs."""
+    b.rbox(((x0 + x1) / 2, (y0 + y1) / 2, z - .004), (x1 - x0, y1 - y0, .008), "gestell_schwarz", .002, 1)
+    n = round((x1 - x0) / teilung)
+    for i in range(n):
+        b.rbox((x0 + (i + .5) * (x1 - x0) / n, (y0 + y1) / 2, z - .026), (teilung * .72, y1 - y0, .036), art, .005, 1)
 
 
 def attika(H, x0, y0, x1, y1, z, h=.9, t=.30, ma="fassade_hell", dach="dach_kies"):

@@ -62,7 +62,7 @@ def tafeln_fw():
         for i in range(3):
             x = (290 if k else 60) + i * 188
             d.rectangle([x, y + 44, x + 172, y + (190 if i == 1 else 236)], fill="#d8dcdf"), d.text((x + 86, y + 110), f"G{i * 2 + 1 + k}", font=F(58), fill="#9b1a14", anchor="mm")
-        for x in (170, 430 if not k else 560) if False else ((160, 730) if k else (430 - 88, 748)):
+        for x in (160, 730) if k else (430 - 88, 748):
             d.ellipse([x - 52, y + 210, x + 52, y + 314], fill="#1b1b1b"), d.ellipse([x - 24, y + 238, x + 24, y + 286], fill="#b8bcc0")
         L = (("G1  Schläuche, Strahlrohre", "G3  Spreizer, Atemschutz", "G5  Kegel, Kisten, Axt") if not k else ("G2  Kisten, Verkehrssicherung", "G4  Schläuche C", "G6  Stromerzeuger, Kanister"))
         for i, l in enumerate(L):
@@ -254,8 +254,20 @@ def tafeln_kl():
     bilder.plakat("plakat_kinder", "k_garten", "#0d4a4f", ["Teddy hat", "auch Fieber?"], ["Teddyklinik für Kinder,", "jeden ersten Samstag im Monat,", "hier in der Eingangshalle."], "Klinikum Sunrock City")
 
 
+def mon_kl_himmel(quelle="/home/user/stadt/assets/hdri/sky.hdr"):
+    """Leuchtdecke über dem CT: Ausschnitt aus dem Himmel der Stadt."""
+    import bpy
+    h = bpy.data.images.load(quelle)
+    b, t = h.size
+    a = np.empty(b * t * 4, np.float32)
+    h.pixels.foreach_get(a)
+    a = a.reshape(t, b, 4)[int(t * .60):int(t * .60) + 640, 200:1053, :3][::-1]
+    a = np.clip(a / np.percentile(a, 97), 0, 1) ** (1 / 2.2)
+    sichern(Image.fromarray((a * 255).astype(np.uint8)).resize((1366, 1024), Image.LANCZOS), "mon_kl_himmel")
+
+
 if __name__ == "__main__":
     bilder.LAGE.update(json.load(open(sys.argv[1])))
     bilder.FOTOS, bilder.ZIEL = sys.argv[2], sys.argv[3]
-    for f in (mon_fw_einsatz, mon_fw_schulung, tafeln_fw, mon_kl_ekg, mon_kl_roentgen, mon_kl_ct, mon_kl_uebrige, tafeln_kl):
+    for f in (mon_fw_einsatz, mon_fw_schulung, tafeln_fw, mon_kl_ekg, mon_kl_roentgen, mon_kl_ct, mon_kl_uebrige, tafeln_kl, mon_kl_himmel):
         f()

@@ -4,6 +4,7 @@ Erdgeschoss begehbar: Halle mit Wachtresen, Einsatzzentrale, Besprechung, Großr
 Gewahrsam mit drei Zellen, Ausrüstung, Umkleide, Spurensicherung, Küche, WC, Treppenhaus. Dahinter der Hof mit Streifenwagen.
 """
 from blauraeume import *  # noqa: F401,F403
+from leben import *  # noqa: F401,F403
 
 XA, YS, YN, T_ = 25.2, -18.0, -2.0, .36                         # Außenmaße, Wandstärke
 XI, HR, HL = XA - T_, 3.3, 7.3                                  # Innenmaß, Raumhöhe, Hallenhöhe
@@ -19,16 +20,16 @@ def huelle(H):
     # Süd
     s = lambda x: x + XA
     eg = [(s(x), 2.9, .85, 2.35, 2, None) for x in FELD if abs(x) > 7]
-    fassade(H, Z, (-XA, YS), (XA, YS), -.3, DACH, T_, "fassade_hell", "wand_wache", eg + oben(FELD, True, s),
+    fassade(H, Z, (-XA, YS), (XA, YS), -.3, DACH, T_, "fassade_stein", "wand_wache", eg + oben(FELD, True, s),
             [loch(XA, 13.6, 0, 7.2, offen=True, ohne=False)], innen=[(0, s(-14.32), "wand_wache"), (s(-14.32), s(-7.2), "wand_wache_blau"), (s(-7.2), s(7.2), "wand_wache"), (s(7.2), 2 * XA, "wand_wache")])
     # Nord
     n = lambda x: XA - x
     eg = [(n(x), 2.9, .95, 2.2, 2, None) for x in (-1.8, 1.8, 19.8, 23.4)] + [(n(x), 1.6, 2.15, .75, 1, None) for x in (-20.05, -17.1, -14.15, 5.4, 9.0, 12.6)]
-    fassade(H, Z, (XA, YN), (-XA, YN), -.3, DACH, T_, "fassade_hell", "wand_wache", eg + oben(FELD, False, n), [loch(n(-11.71), 1.1, 0, 2.2, offen=True)])
+    fassade(H, Z, (XA, YN), (-XA, YN), -.3, DACH, T_, "fassade_stein", "wand_wache", eg + oben(FELD, False, n), [loch(n(-11.71), 1.1, 0, 2.2, offen=True)])
     # Ost und West
     q = [2.6, 6.2, 9.8, 13.4]
-    fassade(H, Z, (XA, YS), (XA, YN), -.3, DACH, T_, "fassade_hell", "wand_wache", [(3.7, 2.9, .85, 2.35, 2, None), (8.56, 1.5, .3, 2.6, 1, None)] + oben(q, False, lambda x: x))
-    fassade(H, Z, (-XA, YN), (-XA, YS), -.3, DACH, T_, "fassade_hell", "wand_wache", [(7.44, 1.5, .3, 2.6, 1, None)] + oben(q, False, lambda x: x))
+    fassade(H, Z, (XA, YS), (XA, YN), -.3, DACH, T_, "fassade_stein", "wand_wache", [(3.7, 2.9, .85, 2.35, 2, None), (8.56, 1.5, .3, 2.6, 1, None)] + oben(q, False, lambda x: x))
+    fassade(H, Z, (-XA, YN), (-XA, YS), -.3, DACH, T_, "fassade_stein", "wand_wache", [(7.44, 1.5, .3, 2.6, 1, None)] + oben(q, False, lambda x: x))
     Z.fertig(H)
     b = H.z("bau_fassade")
     # Dunkle Metallfelder zwischen den Fenstern bilden Bänder, davor schlanke Lisenen
@@ -55,17 +56,17 @@ def huelle(H):
         b.add(Netz().rbox((0, -.03, 4.0), (2 * L + .08, .08, .16), "alu_anthrazit", .01, 1), T) if cut is None or T[1, 3] == YN else None
     for e in (-1, 1):
         b.rbox((e * (XA + 7.1) / 2, YS - .03, 4.0), (XA - 7.1, .08, .16), "alu_anthrazit", .01, 1)
-    attika(H, -XA, YS, XA, YN, DACH, ma="fassade_hell")
+    attika(H, -XA, YS, XA, YN, DACH, ma="fassade_stein")
     # Eingangsfront
     glasfront(H, at(0, YS + .16, 0), 13.6, 7.2, 10, (2.6, 3.4, 5.3), tuer=(0, 2.72, 2.6))
     automatiktuer(H, 0, at(0, YS + .20, 0), 2.66, 2.42)
     extrude(b, [(-7.2, 0), (-6.8, 0), (-6.8, 7.2), (6.8, 7.2), (6.8, 0), (7.2, 0), (7.2, 7.6), (-7.2, 7.6)], 0, .55, "platte_nacht", at(0, YS + .1, 0), .012)
     # Vordach
     b.rbox((0, YS - 1.75, 3.10), (9.6, 3.4, .26), "platte_nacht", .02, 1)
-    b.rbox((0, YS - 1.75, 2.965), (9.3, 3.1, .02), "lamelle_holz", .004, 1)
+    lamellendecke(b, -4.65, YS - 3.35, 4.65, YS - .1, 2.97)
     b.rbox((0, YS - 3.46, 3.10), (9.3, .02, .05), "leuchtblau", .004, 1)
     for x in (-3.6, -1.2, 1.2, 3.6):
-        b.revolve([(.0005, 0), (.06, 0), (.07, .012)], "leucht_linie", 20, "z", (x, YS - 1.7, 2.945))
+        b.revolve([(.0005, 0), (.06, 0), (.07, .012)], "leucht_linie", 20, "z", (x, YS - 1.7, 2.914))
         H.lampe(x, YS - 1.7, 2.9, 1.2, 5.0, art="aussen")
     for x in (-4.4, 4.4):
         zylinder(b, (x, YS - 3.05, 0), (x, YS - 3.05, 2.97), .075, "alu_anthrazit", 24)
@@ -171,7 +172,7 @@ def raeume(H, t1, t2):
     drehtuer(H, "hof_aussen", at(-11.71, YN, 0, 0) @ at(0, -T_, 0), 1.1, 2.2, T_, "tuer_blau", glas=True, text="Hof")
     flur(H), halle(H), zentrale(H), besprechung(H), buero(H), leitung(H)
     treppenhaus(H, -XI, F2 + .16, -21.68, YN - T_, 4.2, ziel="Kripo")
-    zimmerflaeche(H, -XI, F2 + .16, -21.68, YN - T_, 7.2, "boden_wache", licht=[(-23.3, -5.2)], sockel=None)
+    zimmerflaeche(H, -XI, F2 + .16, -21.68, YN - T_, 7.2, "boden_pol_flur", licht=[(-23.3, -5.2)], sockel=None)
     b = H.z("bau_innen")
     for p, q in (((-XI, F2 + .172), (-21.68, F2 + .172)), ((-21.68, YN - T_ - .002), (-XI, YN - T_ - .002))):
         mauer(H, "bau_innen", p, q, HR, 7.2, .01, "wand_wache_blau", "wand_wache_blau", koll=False)
@@ -185,7 +186,7 @@ def raeume(H, t1, t2):
     gewahrsam(H), vernehmung(H), aufenthalt(H), umkleide(H), ausruestung(H), spuren(H)
     wc_raum(H, "wache", 10.96, F2 + .16, 14.40, YN - T_ - .012, HR, None, kabinen=2, boden="boden_wc")
     handtuchspender(H, at(10.96, -4.9, 1.35, HALF))
-    zimmerflaeche(H, -12.54, F2 + .16, -10.88, YN - T_, HR, "boden_wache", licht=[(-11.71, -5.3)])
+    zimmerflaeche(H, -12.54, F2 + .16, -10.88, YN - T_, HR, "boden_pol_flur", licht=[(-11.71, -5.3)])
     spindreihe = at(-12.54, -4.6, 0, HALF)
     schluesselkasten(H, spindreihe @ at(0, 0, 1.5))
     fluchtschild(H, at(-11.71, YN - T_, 2.55, 0), 0)
@@ -212,7 +213,7 @@ def zwei(H, name, T, w, schild):
 
 
 def flur(H):
-    zimmerflaeche(H, -XI, F1 + .16, XI, F2, HR, "boden_wache", licht=[(x, -9.44) for x in range(-23, 25, 4)], e=.9, r=6.0, sockel=None)
+    zimmerflaeche(H, -XI, F1 + .16, XI, F2, HR, "boden_pol_flur", licht=[(x, -9.44) for x in range(-23, 25, 4)], e=.9, r=6.0, sockel=None, fries=("fries_nacht", .20, .16))
     s = H.z("sockel")
     for y, l in ((F1 + .168, (-19.0, -10.6, -5.9, 5.9, 9.4, 20.0)), (F2 - .008, (-23.26, -14.4, -11.71, -9.6, -5.0, 0, 5.0, 12.6, 16.2, 21.0))):
         k = -XI
@@ -223,7 +224,6 @@ def flur(H):
                 s.rbox(((a + c) / 2, y, .045), (c - a, .016, .09), "sockelleiste", .003, 1)
             k = x + (.95 if x in (-19.0, 9.4) else .62)
     b = H.z("flur")
-    b.flat([(-XI, -9.52, .003), (XI, -9.52, .003), (XI, -9.44, .003), (-XI, -9.44, .003)], "leitlinie_blau", n=(0, 0, 1))
     feuerloescher_wand(H, at(-16.6, F2, .55))
     feuerloescher_wand(H, at(14.4, F2, .55))
     defi(b, 2.6, F2 - .08, 1.5, 0)
@@ -263,7 +263,7 @@ def emblem(b, T, s=1.0):
 
 def halle(H):
     b = H.z("halle")
-    zimmerflaeche(H, -7.12, YS + T_, 7.12, F1, HL, "boden_halle", "akustikdecke", licht=[], sockel=None)
+    zimmerflaeche(H, -7.12, YS + T_, 7.12, F1, HL, "boden_pol_halle", "akustikdecke", licht=[], sockel=None, fries=("fries_nacht", .30, .22))
     # Pendelleuchten: lange Lichtlinien
     for i, (x, y) in enumerate(((-4.6, -14.4), (0, -14.4), (4.6, -14.4))):
         b.rbox((x, y, 5.2), (.09, 5.2, .10), "alu_anthrazit", .008, 1)
@@ -324,7 +324,7 @@ def halle(H):
 
 
 def zentrale(H):
-    zimmerflaeche(H, -14.24, YS + T_, -7.28, F1, HR, "teppich_nacht", licht=[(x, y) for x in (-12.6, -9.0) for y in (-16.0, -12.8)], e=.45, r=6.0, tueren=[("n", -11.15, -10.05)])
+    zimmerflaeche(H, -14.24, YS + T_, -7.28, F1, HR, "teppich_pol", licht=[(x, y) for x in (-12.6, -9.0) for y in (-16.0, -12.8)], e=.45, r=6.0, tueren=[("n", -11.15, -10.05)])
     b = H.z("zentrale")
     monitorwand(H, at(-14.16, -14.2, .95, HALF), ["mon_karte", "mon_kamera", "mon_kamera_2", "mon_einsatz", "mon_karte_2", "mon_kamera_3"], 3, 1.45, .82)
     b.rbox((-14.18, -14.2, 1.75), (.02, 5.6, 2.2), "platte_nacht", .004, 1)
@@ -364,7 +364,7 @@ def konsole(H, T, i):
 
 
 def besprechung(H):
-    zimmerflaeche(H, -XI, YS + T_, -14.40, F1, HR, "teppich_grau", licht=[(x, y) for x in (-22.4, -19.6, -16.8) for y in (-16.0, -12.8)], e=.8, r=6.0, tueren=[("n", -19.95, -18.05)])
+    zimmerflaeche(H, -XI, YS + T_, -14.40, F1, HR, "teppich_pol_warm", licht=[(x, y) for x in (-22.4, -19.6, -16.8) for y in (-16.0, -12.8)], e=.8, r=6.0, tueren=[("n", -19.95, -18.05)])
     b = H.z("besprechung")
     T = at(-XI, -14.2, 0, HALF)                                 # Stirnwand Westen
     tafelbild(H, T @ at(-.15, 0, 1.75), 2.5, 1.45, "tafel_einsatz", "alu_hell")
@@ -386,7 +386,7 @@ def besprechung(H):
 
 
 def buero(H):
-    zimmerflaeche(H, 7.28, YS + T_, 18.0, F1, HR, "teppich_grau", licht=[(x, y) for x in (8.9, 12.0, 15.1, 17.0) for y in (-16.0, -12.8)][:8], e=.8, r=6.0, tueren=[("n", 8.45, 10.35), ("o", -14.5, -13.3)])
+    zimmerflaeche(H, 7.28, YS + T_, 18.0, F1, HR, "teppich_pol", licht=[(x, y) for x in (8.9, 12.0, 15.1, 17.0) for y in (-16.0, -12.8)][:8], e=.8, r=6.0, tueren=[("n", 8.45, 10.35), ("o", -14.5, -13.3)])
     b = H.z("buero")
     k = 0
     for x in (9.6, 12.8, 15.9):                                  # drei Doppelplätze, Rücken an Rücken mit Trennwand
@@ -408,7 +408,7 @@ def buero(H):
 
 
 def leitung(H):
-    zimmerflaeche(H, 18.16, YS + T_, XI, F1, HR, "parkett_eiche", licht=[(20.0, -14.2), (23.0, -14.2)], e=1.0, r=6.5, tueren=[("n", 19.4, 20.6), ("w", -14.5, -13.3)])
+    zimmerflaeche(H, 18.16, YS + T_, XI, F1, HR, "parkett_fisch", licht=[(20.0, -14.2), (23.0, -14.2)], e=1.0, r=6.5, tueren=[("n", 19.4, 20.6), ("w", -14.5, -13.3)])
     b = H.z("leitung")
     T = at(22.7, -14.6, 0, -HALF)
     schreibtisch(H, T, 2.0, .9, platte="eiche_dunkel")
@@ -493,7 +493,7 @@ def zelltuer(H, i, T, offen):
     a = .47
     extrude(q, rechteck(a - .465, .01, a + .465, 2.045), -.035, .035, "tuer_blau", None, .005, holes=[rechteck(a - .13, 1.40, a + .13, 1.58)])
     for sd in (-1, 1):
-        extrude(q, rechteck(a - .17, 1.36, a + .17, 1.62), -.036 if sd > 0 else .044, .044 if sd < 0 else -.044 + .008 if False else (.044 if sd < 0 else -.036), "stahl_gebuerstet", None, .003, holes=[rechteck(a - .128, 1.402, a + .128, 1.578)]) if sd < 0 else None
+        extrude(q, rechteck(a - .17, 1.36, a + .17, 1.62), -.036 if sd > 0 else .044, .044 if sd < 0 else .044 if sd < 0 else -.036, "stahl_gebuerstet", None, .003, holes=[rechteck(a - .128, 1.402, a + .128, 1.578)]) if sd < 0 else None
         q.rbox((a, sd * .040, .98), (.40, .012, .16), "stahl_gebuerstet", .004, 1)
         q.rbox((a, sd * .049, .98), (.34, .008, .11), "tuer_blau", .003, 1)
         for z in (.25, .62, 1.85):
@@ -574,7 +574,7 @@ def vernehmung(H):
 
 def aufenthalt(H):
     x0, x1, y0, y1 = -3.44, 3.60, F2 + .16, YN - T_
-    zimmerflaeche(H, x0, y0, x1, y1, HR, "boden_eiche", licht=[(-1.7, -6.8), (1.7, -6.8), (-1.7, -3.9), (1.7, -3.9)], e=.85, r=5.5, tueren=[("s", -.6, .6)])
+    zimmerflaeche(H, x0, y0, x1, y1, HR, [("parkett_fisch", x0, y0, 2.1, y1), ("boden_kueche", 2.1, y0, x1, y1)], licht=[(-1.7, -6.8), (1.7, -6.8), (-1.7, -3.9), (1.7, -3.9)], e=.85, r=5.5, tueren=[("s", -.6, .6)])
     kaffeekueche(H, at(x1, -4.9, 0, -HALF), 3.0)
     kuehlschrank(H, at(x1, -6.75, 0, -HALF))
     for c in ((-1.4, -4.9),):
@@ -593,7 +593,7 @@ def aufenthalt(H):
 
 def umkleide(H):
     x0, x1, y0, y1 = 3.76, 10.80, F2 + .16, YN - T_
-    zimmerflaeche(H, x0, y0, x1, y1, HR, "boden_wc", licht=[(5.5, -5.2), (9.0, -5.2)], e=1.1, r=6.0, tueren=[("s", 4.4, 5.6)])
+    zimmerflaeche(H, x0, y0, x1, y1, HR, "boden_umkleide_blau", licht=[(5.5, -5.2), (9.0, -5.2)], e=1.1, r=6.0, tueren=[("s", 4.4, 5.6)])
     b = H.z("umkleide")
     for i, x in enumerate((5.1, 7.15, 9.2)):
         spind(H, at(x, y1, 0), 4 if i != 1 else 4)
@@ -786,13 +786,63 @@ def schluesselkasten(H, T):
     H.z("flur").add(q, T)
 
 
+def lebendig(H):
+    """Was die Wache bewohnt macht: Personen, Aushänge, Jacken, Akten, Automaten."""
+    W = "stoff_blau", "stoff_weiss"
+    # Halle: Stern im Boden, Besucher am Tresen, zwei warten
+    b = H.z("halle")
+    for z, r, m in ((.0030, 1.02, "messing"), (.0036, .97, "fries_nacht"), (.0048, .60, "messing"), (.0054, .57, "boden_pol_halle")):
+        b.flat([(r * math.cos(t), -14.35 + r * math.sin(t), z) for t in np.arange(64) * TAU / 64], m, n=(0, 0, 1))
+    b.flat([((.93 if i % 2 == 0 else .62) * math.sin(TAU * i / 24), -14.35 + (.93 if i % 2 == 0 else .62) * math.cos(TAU * i / 24), .0042) for i in range(24)][::-1], "messing", n=(0, 0, 1))
+    person(H, "pol_c", "sitzen", -1.6, -11.58, 0), person(H, "pol_b", "zuhoeren", .3, -12.0, 0), person(H, "f_rock", "reden", .35, -13.75, 180), person(H, "m_hemd", "sitzen", -6.42, -14.3, 90, z=-.02), person(H, "f_jeans", "handy", 6.1, -13.3, 300)
+    person(H, "pol_a", "reden", 4.4, -11.9, 250), person(H, "m_sakko", "umschauen", 3.3, -16.2, 200)
+    garderobe(H, at(-7.12, -16.6, 1.72, HALF), 5, (0, 2, 3)), standfahne(H, -4.6, -11.15, .5, W), standfahne(H, 4.75, -11.15, .5, ("stoff_blau", "stoff_gold"))
+    H.ding("side_table_01", 6.55, -13.55, 0, 90), zeitschriften(H, at(6.55, -13.55, .56), 3, 2), aktenkoffer(H, at(-6.0, -13.55, 0, .5)), aktenstapel(H, at(-2.2, -12.85, 1.095, .3), 5, 2), aktenstapel(H, at(2.35, -12.2, .741, .1), 6, 4)
+    # Flur
+    snackautomat(H, at(-8.95, F1 + .16, 0, math.pi), "schild_nacht", "SNACKS"), garderobe(H, at(16.15, F1 + .16, 1.72, math.pi), 6, (0, 1, 3, 5))
+    aushang(H, at(12.7, F1 + .16, 1.6, math.pi), 1.5, 1.0, 31), aushang(H, at(-14.1, F1 + .16, 1.6, math.pi), 1.3, .9, 33), pokalregal(H, at(7.0, F1 + .16, 1.45, math.pi), 1.2, 4)
+    H.ding("potted_plant_02", -17.4, -8.75, 0, 0, scale=.9), H.ding("cardboard_box_01", 19.0, -8.72, 0, 12), aktenstapel(H, at(19.05, -8.72, .33, .4), 4, 3)
+    geher(H, "pol_b", [[-21.0, -9.6], [-6.5, -9.3], [8.0, -9.6], [22.0, -9.4]]), person(H, "pol_a", "zuhoeren", 15.0, -9.2, 280), person(H, "f_kostuem", "reden", 14.1, -9.35, 100)
+    # Einsatzzentrale
+    person(H, "pol_c", "sitzen", -10.6, -15.75, 270), person(H, "pol_b", "sitzen", -10.6, -13.2, 270), person(H, "pol_a", "umschauen", -8.0, -13.0, 285)
+    garderobe(H, at(-9.24, F1, 1.72), 3, (0, 2)), aushang(H, at(-7.28, -15.9, 1.7, -HALF), 1.1, .9, 35), flasche(H, at(-11.35, -15.15, .745))
+    # Besprechung
+    person(H, "pol_a", "reden", -23.3, -13.6, 75)
+    for i, (x, y, a) in enumerate(((-21.0, -15.98, "pol_b"), (-21.0, -13.82, "pol_c"), (-19.65, -15.26, "m_sakko"), (-19.65, -13.1, "f_kostuem"), (-18.3, -16.7, "pol_a"))):
+        person(H, a, "sitzen", x, y, 270)
+    rucksack(H, -20.6, -14.6, 0, .8, "stoff_blau"), wimpel(H, (-24.7, -17.55, 3.05), (-14.6, -17.55, 3.05), ("ordner_blau", "stoff_weiss"))
+    aushang(H, at(-14.40, -13.0, 1.65, -HALF), 1.4, 1.0, 37)
+    # Büro: Akten, Notizen, Jacken über den Lehnen
+    for k, (x, e) in enumerate((x, e) for x in (9.6, 12.8, 15.9) for e in (-1, 1)):
+        T = at(x + e * .42, -14.9, 0, e * HALF)
+        aktenstapel(H, T @ at(-.62, .22, .741, .2), 4 + k % 4, k), notizen(H, T @ at(.34, -.16, .7415, .3 * (-1) ** k))
+        if k % 2 == 0:
+            flasche(H, T @ at(.66, .25, .741)), aktenstapel(H, T @ at(.95, -.05, 0, .3), 10, k + 1)
+        if k in (0, 3, 4):
+            person(H, ("pol_b", "", "", "m_pulli", "pol_c")[k], "sitzen", x + e * 1.08, -14.9, -90 * e)
+    person(H, "f_kostuem", "handy", 11.3, -12.2, 20), aushang(H, at(18.0, -16.3, 1.65, -HALF), 1.4, 1.0, 39), garderobe(H, at(7.28, -14.9, 1.72, HALF), 5, (1, 2, 4))
+    H.ding("cardboard_box_01", 17.3, -11.5, 0, 80), H.ding("cardboard_box_01", 17.25, -11.55, .32, 60), verlaengerung(H, [(12.8, -15.8), (12.6, -16.6), (12.0, -17.3), (11.2, YS + T_ + .05)])
+    # Leitung
+    person(H, "f_kostuem", "sitzen", 23.52, -14.55, 270), person(H, "m_anzug", "sitzen", 21.7, -15.1, 90), aktenstapel(H, at(22.5, -15.3, .741, .3), 6, 2), aktenkoffer(H, at(21.35, -15.55, 0, 1.2)), notizen(H, at(22.4, -14.2, .7415, 1.4))
+    H.ding("standing_picture_frame_01", 22.9, -13.75, .741, 250, solid=False), H.ding("anthurium_botany_01", 23.6, F1 - .22, .82, 0, solid=False)
+    # Hinten: Vernehmung, Beobachtung, Gewahrsam, Aufenthalt, Umkleide, Ausgabe, Spuren
+    person(H, "m_shirt", "sitzen", -5.95, -4.35, 0), person(H, "pol_a", "sitzen", -6.35, -6.05, 180), person(H, "f_kostuem", "sitzen", -5.45, -6.05, 180), person(H, "pol_c", "umschauen", -9.75, -6.2, 90)
+    aktenstapel(H, at(-6.5, -5.3, .75, math.pi), 5, 3), person(H, "pol_b", "handy", -15.6, -7.4, 200)
+    person(H, "pol_a", "sitzen", -1.4, -4.18, 0), person(H, "pol_c", "sitzen", -2.12, -5.62, 180), person(H, "pol_b", "reden", 2.45, -5.6, 280)
+    aushang(H, at(-1.15, F2 + .16, 1.65, math.pi), .9, .8, 41), H.ding("strawberry_chocolate_cake", -1.75, -5.05, .745, 0, solid=False), H.ding("croissant", -.75, -4.75, .745, 40, solid=False), flasche(H, at(-1.1, -4.7, .745))
+    b.rbox((2.1, -5.27, .003), (.04, 5.8, .006), "messing", .002, 1), wimpel(H, (-3.3, -2.42, 3.05), (3.4, -2.42, 3.05), ("ordner_blau", "stoff_gold", "stoff_weiss"))
+    rucksack(H, 5.0, -5.2, .465, .4, "stoff_blau"), person(H, "pol_a", "sitzen", 6.2, -5.2, 0)
+    person(H, "pol_c", "stehen", 15.8, -5.1, 0), person(H, "pol_b", "reden", 15.85, -6.8, 180)
+    person(H, "kl_c", "sitzen", 20.6, -3.61, 180, z=.17), aktenstapel(H, at(20.0, -2.75, .91, .2), 5, 1), aushang(H, at(18.16, -6.0, 1.7, HALF), 1.2, .9, 43)
+
+
 # ---- Außen -------------------------------------------------------------------------------------------------------------------
 def aussen(H):
     b = H.z("bau_boden")
     F = lambda x0, y0, x1, y1, m, z=0.0: flaeche(H, x0, y0, x1, y1, z, m)
-    F(-25.2, -25, 36, YS, "platz_stein"), F(-34.2, -25, -25.2, 23.2, "hof_asphalt"), F(-25.2, YN, 25.2, 23.2, "hof_asphalt")
+    F(-25.2, -25, 36, YS, "platz_platten"), F(-34.2, -25, -25.2, 23.2, "hof_asphalt"), F(-25.2, YN, 25.2, 23.2, "hof_asphalt")
     F(25.2, YS, 34, -4, "rasen_flaeche"), F(25.2, -4, 34.2, 23.2, "hof_asphalt")
-    F(-36, 23.2, 36, 25, "platz_stein"), F(-36, -25, -34.2, 23.2, "platz_stein"), F(34, YS, 36, 23.2, "platz_stein")
+    F(-36, 23.2, 36, 25, "platz_platten"), F(-36, -25, -34.2, 23.2, "platz_platten"), F(34, YS, 36, 23.2, "platz_platten")
     rand(H, 36, 25, [(-34.0, -25.4)])
     H.wand(-36, -25, -.5, 36, 25, 0)
     merke(H, "rasen", r=[25.4, YS + .1, 33.8, -4.2])
@@ -810,6 +860,19 @@ def aussen(H):
         mastleuchte(H, x, -24.2, math.pi, 5.0)
     schild_besucher(H, -9.0, -24.3)
     fahrzeug(H, "polizei", -29.4, -17.4, 0, blaulicht=True)
+    band = lambda x0, y0, x1, y1, m, z=.004: H.z("bau_mark").flat([(x, y, z) for x, y in rechteck(x0, y0, x1, y1)], m, n=(0, 0, 1))
+    for x in np.arange(-22.0, 34.0, 7.2):                        # Pflasterbänder, dunkler Granitläufer zum Eingang
+        band(x - .15, -24.6, x + .15, YS - .1, "platz_band")
+    band(-25.0, -22.0, 34.0, -21.7, "platz_band", .0055), band(-3.4, -24.6, 3.4, YS - .05, "platz_band", .007)
+    for e in (-1, 1):
+        band(e * 3.4 - .06, -24.6, e * 3.4 + .06, YS - .05, "messing", .008)
+    for i, (x, f, k) in enumerate(((20.4, "rad_blau", 1), (22.2, "rad_weiss", 0), (23.1, "rad_orange", 0))):
+        fahrrad(H, x + .20, -22.8, math.pi * (i % 2), f, bool(k))
+    for x in (-7.6, 7.6):
+        for y in (-22.8, -19.2):
+            blumenkuebel(H, x, y, .5)
+    person(H, "pol_a", "reden", -27.6, -17.8, 100), person(H, "pol_b", "zuhoeren", -26.6, -17.9, 280), person(H, "f_alt", "sitzen", -19.9, -22.55, 0, z=-.02), person(H, "m_blau", "handy", 9.3, -20.6, 30)
+    geher(H, "f_sport", [[-24.6, -23.4], [-4.0, -23.2], [16.0, -22.2], [33.0, -23.6]], 2), geher(H, "pol_c", [[2.0, -18.8], [1.4, -23.4], [-9.0, -23.0]])
     # Einfahrt mit Schiebetor
     streifen(H, -34.0, -23.4, -25.5, -23.1)
     text(H.z("bau_mark"), "NUR EINSATZFAHRZEUGE", FETT, .62, "farbe_weiss", at(-29.7, -22.2, .012, 0, -HALF), 0, space=.04)
@@ -967,5 +1030,5 @@ if __name__ == "__main__":
     H = Bau("polizei")
     huelle(H)
     raeume(H, *waende(H))
-    aussen(H)
+    aussen(H), lebendig(H)
     H.fertig(sys.argv[1], "polizei")

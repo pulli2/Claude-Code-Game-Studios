@@ -9,6 +9,7 @@ const LICHT_AUSSEN := Color(1.0, 0.90, 0.76)
 
 var autos: Array[Node3D] = []
 var aussenlampen: Array[Light3D] = []
+var leute: WacheLeute ## Personal und Besucher
 var einsatz: Node3D ## Fahrzeug, dessen Blaulicht gerade läuft
 var _tore: Array[Dictionary] = []
 var _uhren: Array[Dictionary] = []
@@ -28,6 +29,10 @@ func aufstellen(place: StadtOrt, file: String, sonden := true) -> void:
 	if sonden:
 		for r: Array in data.get("raeume", []):
 			_sonde(r)
+	if data.has("leute"):
+		leute = WacheLeute.new()
+		add_child(leute)
+		leute.aufstellen(data.leute)
 	raster()
 
 
@@ -86,7 +91,8 @@ func _lamp(l: Array) -> void:
 	s.light_specular = 0.3
 	s.light_size = 0.12
 	s.shadow_enabled = float(l[3]) >= 1.8
-	s.shadow_bias = 0.04
+	s.shadow_bias = 0.05
+	s.shadow_normal_bias = 2.0
 	s.distance_fade_enabled = true
 	s.distance_fade_begin = 70.0 if aussen else 26.0
 	s.distance_fade_shadow = 14.0
@@ -102,15 +108,17 @@ func _sonde(r: Array) -> void:
 	var a := at([r[0], r[1], r[2]])
 	var b := at([r[3], r[4], r[5]])
 	p.position = (a + b) / 2.0
-	p.size = (b - a).abs() + Vector3(0.2, 0.1, 0.2)
+	p.size = (b - a).abs() + Vector3(0.16, 0.20, 0.16) # reicht knapp hinter Wände und Boden, sonst spiegeln diese am Rand den Himmel
 	p.origin_offset = Vector3(0, minf(1.7, (b.y - a.y) * 0.5) + a.y - p.position.y, 0)
+	if r.size() > 7:
+		p.origin_offset = at(r[7]) - p.position
 	p.box_projection = true
 	p.interior = true
 	p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	p.ambient_color = Color(1.0, 0.97, 0.92)
 	p.ambient_color_energy = float(r[6]) * 1.7
 	p.max_distance = 40.0
-	p.blend_distance = 0.25
+	p.blend_distance = 0.06
 	add_child(p)
 
 

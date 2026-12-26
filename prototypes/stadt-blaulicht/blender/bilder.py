@@ -448,13 +448,11 @@ def folien():
             for j in range(2):
                 f.feld(s, [(3.92 + i * .23, .40 + j * .17), (4.15 + i * .23, .40 + j * .17), (4.15 + i * .23, .57 + j * .17), (3.92 + i * .23, .57 + j * .17)], NEON if (i + j) % 2 else PBLAU)
         f.schrift(s, 2.40, .565, "POLIZEI", .20, "#ffffff")
-        f.stern(s, 1.05, .87, .085) if False else None
         f.schrift(s, 3.62, .86, "112", .085, PBLAU)
         f.stern(s, 3.33, .865, .075)
     f.d.polygon([f.oben(.25, -.62), f.oben(1.30, -.70), f.oben(1.30, -.48), f.oben(.25, -.34)], fill=PBLAU), f.d.polygon([f.oben(.25, .62), f.oben(1.30, .70), f.oben(1.30, .48), f.oben(.25, .34)], fill=PBLAU)
     f.gedreht(f.oben(.78, 0), "POLIZEI", .15, PBLAU, -90)
     f.gedreht(f.oben(2.9, 0), "SR 11", .34, "#10151c", -90)
-    f.d.text(f.stirn(1, 0, .985), "POLIZEI", font=schrift(.075 * f.k / .7, "Barlow-Bold"), fill=PBLAU, anchor="mm") if False else None
     f.fertig("folie_polizei")
     # Mannschaftsbus
     f = Folie(6.81)

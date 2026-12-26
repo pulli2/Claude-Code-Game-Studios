@@ -67,7 +67,7 @@ def kabine(F, yh, yv, yr, gruppe=True, nr="1"):
     K = Kasten(s, yh, yv, dict(r=.30, t=.24, dom=.05, cz=1.62, neig=[(.5, .03), (.95, .0), (1.62, .0), (1.75, .015), (2.75, .20), (3.02, .27)]), dict(r=.03))
     bogen = [(yr + .655 * math.cos(a), max(zb + .002, RAD + .02 + .655 * math.sin(a))) for a in np.linspace(math.pi + .05, -.05, 25)]
     loch, reg, tueren, fenster = [], [], [], []
-    felder = [(yr + .14 - .42, yv - .30, "v")] if False else []
+    felder = []
     v0, v1 = yr - .62, yv - .30                                  # Fahrertür: hinter dem Radlauf hoch, vorn bis zur Ecke
     for sd in (1, -1):
         loch.append(K.seite_poly(bogen, sd))
@@ -147,7 +147,7 @@ def kabine(F, yh, yv, yr, gruppe=True, nr="1"):
         for c, k in zip(txt, w):
             p, p2 = front(x - k * .15, z, d), front(x - k * .85, z, d)
             hoch = front(x - k / 2, z + .1, d) - front(x - k / 2, z, d)
-            text(q, c, FETT, size, mat, at(*((p + p2) / 2), math.pi + math.atan2(p2[1] - p[1], p2[0] - p[0]) - math.pi, 0) @ at(0, 0, 0, math.pi if False else 0, 0) if False else _schild(p, p2, hoch), 0)
+            text(q, c, FETT, size, mat, _schild(p, p2, hoch), 0)
             x -= k
     bogenschrift("FEUERWEHR", 1.425, .20, ROT)
     for e in (-.55, .15):                                         # Scheibenwischer
@@ -232,7 +232,7 @@ def schlauchrolle(b, T, r=.20, mat="schlauch_weiss"):
     for sg in (-1, 1):
         q.revolve([(a + d, sg * (.038 - (.004 if d else 0))) for a, _ in P for d in (0, (r - .05) / 9)], mat, 22, "x")
     q.revolve([(r + .004, -.036), (r + .010, 0), (r + .004, .036)], mat, 28, "x")
-    q.revolve([(.0005, -.05), (.035, -.05), (.035, .05), (.0005, .05)], "alu_hell", 16, "x", (0, .05, r + .02)) if False else q.revolve([(.0005, -.055), (.036, -.05), (.036, .05), (.0005, .055)], "alu_hell", 16, "x", (0, r * .82, r * .70))
+    q.revolve([(.0005, -.055), (.036, -.05), (.036, .05), (.0005, .055)], "alu_hell", 16, "x", (0, r * .82, r * .70))
     b.add(q, T)
 
 
@@ -409,7 +409,7 @@ def aufbau(F, y0, y1, yr, offen=False):
         q.tube([(sd * (B2 + .02), y0 + .15, zt + .02), (sd * (B2 - .02), y0 + .15, zt + .10), (sd * (B2 - .02), y1 - .15, zt + .10), (sd * (B2 + .0), y1 - .15, zt + .02)], .016, "alu_hell", 8)
         for y in np.linspace(y0 + .5, y1 - .5, 4):
             q.rbox((sd * (B2 + .004), y, .665), (.01, .10, .035), "blinker_orange", .003, 1)
-            q.rbox((sd * (B2 - .05), y, zt + .03), (.05, .22, .05), "led_feld" if False else "gestell_schwarz", .008, 1)
+            q.rbox((sd * (B2 - .05), y, zt + .03), (.05, .22, .05), "gestell_schwarz", .008, 1)
     # Heck
     T = at(0, y0 + .035, 1.0)
     rollladen(q, T, 1.56, 1.70, offen)
@@ -430,7 +430,7 @@ def aufbau(F, y0, y1, yr, offen=False):
             b.revolve([(.0005, -.030), (.078, -.030), None, (.078, -.030), (.088, -.030), (.09, 0)], "chrom", 28, "y", (x, .445, 1.08))
             b.revolve([(.0005, -.0315), (.076, -.0315)], "papier", 28, "y", (x, .445, 1.08))
             b.add(Netz().rbox((0, -.033, .025), (.006, .002, .07), "folie_rot", .0006, 1), at(x, .445, 1.08, 0, 0) @ at(0, 0, 0, 0, 0, .8 - i * 1.6))
-        b.rbox((.24, .437, 1.12), (.32, .006, .18), "mon_einsatz", .001, 1) if False else quad(b, .08, 1.03, .40, 1.21, .438, "mon_einsatz")
+        quad(b, .08, 1.03, .40, 1.21, .438, "mon_einsatz")
         for k in range(5):
             b.revolve([(.0005, -.02), (.016, -.018), (.018, 0)], ("rettung_gruen", "folie_rot", "gestell_grau", "gestell_grau", "handlauf_gelb")[k], 14, "y", (.10 + k * .07, .44, .92))
         q.add(b, at(0, y0 + .05, 1.0))
@@ -536,7 +536,6 @@ def dlk():
     q.rbox((0, yt - .62, 2.10), (1.06, .30, .55), "gestell_grau", .03, 2)
     # Bedienstand links am Drehkranz
     b = Netz().rbox((0, 0, .32), (.48, .46, .12), "stuhl_schwarz", .04, 3).rbox((0, .24, .66), (.46, .12, .62), "stuhl_schwarz", .04, 3).rbox((0, 0, .14), (.40, .40, .26), "gestell_schwarz", .02, 1).rbox((0, -.45, .55), (.42, .12, .34), "geraet_schwarz", .03, 2)
-    quad(b, -.15, .60, .15, .70, -.388, "schirm_dunkel", n=(0, 1, 0)) if False else None
     for x in (-.12, .12):
         b.tube([(x, -.42, .72), (x, -.40, .84)], .010, "geraet_schwarz", 8).revolve([(.0005, 0), (.022, .01), (.022, .04), (.0005, .05)], "geraet_schwarz", 12, "z", (x, -.40, .83))
     q.add(b, at(-.92, yt - .1, 1.74, math.pi))
