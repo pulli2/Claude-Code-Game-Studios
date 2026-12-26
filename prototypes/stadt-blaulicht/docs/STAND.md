@@ -10,6 +10,9 @@ In die Stadt stellt sie `src/wachen_stadt.gd` (`StadtWachen.ORTE`: Lage und Dreh
 
 Ursprung jeder Szene ist die Grundstücksmitte, Front im Bauplan nach -y, in Godot nach +z. Plätze: `lage.md` der Stadtkarte (Karte 4).
 
+## Dateien außerhalb von Git
+`stadt/blaulicht/blaulicht_modelle.zip` im Projektordner: Gebäude, Fahrzeuge, Personen in Dienstkleidung, Bilder, Schriften, eigene Texturen. Nach `assets/` des zusammengelegten Godot-Projekts entpacken. `menschen/menschen.json` enthält auch die Einträge der Badegäste; wer weitere Personen hat, führt die Einträge zusammen statt zu überschreiben.
+
 ## Werkzeuge
 - `tools/ueberlagern.sh`: legt Stadt, Bahnhof und dieses Projekt als Verweise in ein Godot-Projekt zusammen.
 - `blender/<bau>.py <zielordner>`: erzeugt GLB und JSON.
