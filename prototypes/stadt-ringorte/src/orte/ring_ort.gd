@@ -5,6 +5,7 @@ extends Node3D
 
 const ORDNER := "res://assets/orte/"
 const ZELLE := 48.0
+const FELDZELLE := 16.0 ## Feldpflanzen in kleinen Stapeln, damit nur die nächsten gezeichnet werden
 const INNEN_WEIT := 55.0
 const KLEIN := 0.34 ## Dinge unter dieser Höhe bekommen keinen Körper
 
@@ -43,6 +44,16 @@ func _ready() -> void:
 	_autos()
 	_pflanzen()
 	_lampen(plan.get("lampen", []))
+	if plan.has("teich"): # [x, z, Halbmesser, Hub]
+		var t: Array = plan.teich
+		var w := MeshInstance3D.new()
+		var q := PlaneMesh.new()
+		q.size = Vector2.ONE * float(t[2]) * 2.0
+		q.material = RingStoff.stoff("wasser_teich")
+		w.mesh = q
+		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		w.position = Vector3(t[0], hoehe(float(t[0]) + float(t[2]) + 2.0, t[1]) + float(t[3]), t[1])
+		add_child(w)
 
 
 ## Lage auf dem Boden; hang neigt das Teil mit dem Gelände (Zäune, Mauern): Höhenunterschied je Meter entlang seiner x-Achse.
@@ -93,7 +104,8 @@ static func netze(quelle: String) -> Array:
 
 
 func _setze(quelle: String, t: Transform3D, innen := false) -> void:
-	_stapel.get_or_add("%s|%d|%d|%d" % [quelle, floori(t.origin.x / ZELLE), floori(t.origin.z / ZELLE), int(innen)], []).append(t)
+	var l := FELDZELLE if quelle.contains("/feld_") else ZELLE
+	_stapel.get_or_add("%s|%d|%d|%d" % [quelle, floori(t.origin.x / l), floori(t.origin.z / l), int(innen)], []).append(t)
 	_koerper(quelle, t)
 
 
@@ -159,8 +171,10 @@ func _stapel_leeren() -> void:
 			var mass := netz.get_aabb().size.length() * gross
 			var weit := clampf(mass * 85.0, 45.0, 1400.0)
 			if f[0].contains("/feld_"):
-				weit = 95.0
+				weit = 34.0 if f[0].contains("oben") else 48.0 if f[0].contains("grob") else 62.0
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif f[0].contains("/lose_decke"):
+				weit = 1300.0
 			if f[3] == "1":
 				weit = minf(weit, INNEN_WEIT)
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

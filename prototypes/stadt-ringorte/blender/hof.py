@@ -274,6 +274,32 @@ def felder():
                 a = (b + lage * .5) * math.pi / 8; d = V((math.cos(a), math.sin(a), 0)); s = V((-d.y, d.x, 0)); t.flaeche([K @ (d * .085 - s * .012 + V((0, 0, .004 * lage))), K @ (d * .145 - s * .024 + V((0, 0, .012 + .01 * lage))), K @ (d * .20 + V((0, 0, .0 + .018 * lage))), K @ (d * .145 + s * .024 + V((0, 0, .012 + .01 * lage))), K @ (d * .085 + s * .012 + V((0, 0, .004 * lage)))], "bluete_gelb")
 
 
+def felder_grob():
+    """Sparsame Pflanzen für das Innere der Felder; am Rand stehen die genauen aus felder()."""
+    q = random.Random(14)
+    t = Bau("feld_weizen_oben")
+    for _ in range(26):
+        x, y, h = q.uniform(-.5, .5), q.uniform(-.5, .5), q.uniform(.76, .92); a = q.uniform(0, 6.28); d = V((math.cos(a), math.sin(a), 0)); p = V((x, y, h - .28)); k = p + d * .04 + V((0, 0, .18)); f = k + d * .06 + V((0, 0, .10)); w = V((-d.y, d.x, 0))
+        t.flaeche([p - w * .004, p + w * .004, k], "halm"); t.flaeche([k - w * .006, (k + f) / 2 - w * .012, f, (k + f) / 2 + w * .012], "aehre")
+    t = Bau("feld_mais_grob")
+    for k in range(6):
+        x, h = -.625 + k * .25 + q.uniform(-.04, .04), q.uniform(1.95, 2.35); p = V((x, q.uniform(-.04, .04), 0)); a0 = q.uniform(0, 3.14)
+        for b in range(7):
+            z = .65 + b * h * .092; a = a0 + (b % 2) * 3.14 + q.uniform(-.35, .35); l = q.uniform(.50, .70); d = V((math.cos(a), math.sin(a), 0)); w = V((-d.y, d.x, 0)) * .042
+            t.netz([[p + d * (l * f) + V((0, 0, z + l * g)) - w * b_, p + d * (l * f) + V((0, 0, z + l * g)) + w * b_] for f, g, b_ in ((0, 0, .4), (.4, .28, 1.0), (1.0, -.10, .1))], "maisblatt")
+        for b in range(3):
+            a = b * 2.1; t.flaeche([p + V((-.006, 0, h - .3)), p + V((.006, 0, h - .3)), p + V((math.cos(a) * .09, math.sin(a) * .09, h + .20))], "aehre")
+    t = Bau("feld_sonnenblume_grob")
+    for k in range(4):
+        x, h = -.56 + k * .375 + q.uniform(-.05, .05), q.uniform(1.45, 1.85); p = V((x, q.uniform(-.06, .06), 0)); c = p + V((0, -.09, h))
+        for b in range(4):
+            a = b * 2.4 + k; d = V((math.cos(a), math.sin(a), 0)); w = V((-d.y, d.x, 0)) * .11; z = .75 + b * h * .1; t.flaeche([p + V((0, 0, z)), p + d * .17 + w + V((0, 0, z + .07)), p + d * .32 + V((0, 0, z - .05)), p + d * .17 - w + V((0, 0, z + .07))], "laub")
+        K = (T(*c) @ RX(58 + q.uniform(-12, 12))).to_3x3()
+        r = lambda n, R_, z: [c + K @ V((R_ * math.cos(j * 2 * math.pi / n), R_ * math.sin(j * 2 * math.pi / n), z)) for j in range(n)]
+        A = r(16, .19, .0); t.flaeche([A[j] if j % 2 == 0 else c + (A[j] - c) * .72 for j in range(16)], "bluete_gelb"); t.flaeche(r(8, .09, .012), "kernscheibe")
+        t.flaeche([p + V((-.012, 0, h - .5)), p + V((.012, 0, h - .5)), c + V((.008, .02, 0)), c + V((-.008, .02, 0))], "maisstiel")
+
+
 def kram():
     random.seed(9)
     t = Bau("rundballen")
@@ -339,7 +365,12 @@ def kram():
     for k in range(10):
         a = k * math.pi / 5; t.drehen([(0, -.13), (.06, -.12), (.085, 0), (.06, .11), (0, .10)], (.10 * math.cos(a), .10 * math.sin(a), .14), "kuerbis", 10)
     t.zug([(0, 0, .22), (.01, 0, .29), (.04, .01, .32)], [.02, .014, .016], "maisstiel", 7)
-    t = Bau("decke_weizen"); t.klotz((0, 0, .36), (4.0, 4.0, .68), "weizendecke", None, .10)
+    for art, h in (("weizen", .66), ("mais", 1.72), ("sonnenblume", 1.22)):  # Feldinneres: geschlossenes Blätterdach, 4 x 4 m
+        t = Bau("lose_decke_" + art)
+        R = [[V((x, y, h + .05 * math.sin(x * 1.57 + y * 1.57) + .04 * math.sin(y * 3.14))) for x in (-2, -1, 0, 1, 2)] for y in (-2, -1, 0, 1, 2)]
+        t.netz(R, "decke_" + art)
+        for g in range(4):
+            M = RZ(90 * g); t.flaeche([M @ V((-2, -2, -.3)), M @ V((2, -2, -.3)), M @ V((2, -2, h - .02)), M @ V((-2, -2, h - .02))], "decke_" + art + "_seite")
 
 
 if __name__ == "__main__":
@@ -348,5 +379,5 @@ if __name__ == "__main__":
     scheune(); stall(); silo(); silo("silo_b", 1.7, 8.0)
     kuh("kuh_a", 3); kuh("kuh_b", 12, "stehen"); kuh("kuh_c", 5, "stehen", ("fell_braun", "fell_weiss")); kuh("kuh_grasend", 8, "grasen"); kuh("kuh_grasend_b", 21, "grasen"); kuh("kuh_liegend", 9, "liegen")
     huhn("lose_huhn_weiss", "gefieder_weiss"); huhn("lose_huhn_braun", "gefieder_braun"); huhn("lose_huhn_pickt", "gefieder_braun", True); huhn("lose_huhn_pickt_w", "gefieder_weiss", True)
-    felder(); kram()
+    felder(); felder_grob(); kram()
     schreiben(sys.argv[1])

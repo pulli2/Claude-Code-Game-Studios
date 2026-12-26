@@ -241,6 +241,10 @@ def rastplatz():
     for k in range(4):
         M = RZ(90 * k); t.klotz(M @ V((0, 1.6, .14)), (3.4, .24, .28), "holz_braun", M.to_3x3(), .02)
 
+    t = Bau("lose_strich"); t.klotz((0, 0, .006), (.12, 5.0, .012), "markierung_weiss", None, 0)
+    t = Bau("lose_strich_lang"); t.klotz((0, 0, .006), (.12, 18.0, .012), "markierung_weiss", None, 0)
+    t = Bau("lose_pfeil"); t.flaeche([(-.08, 1.2, .012), (.08, 1.2, .012), (.08, -.4, .012), (-.08, -.4, .012)], "markierung_weiss"); t.flaeche([(-.32, -.4, .012), (0, -1.4, .012), (.32, -.4, .012)][::-1], "markierung_weiss")
+
 
 if __name__ == "__main__":
     leer()

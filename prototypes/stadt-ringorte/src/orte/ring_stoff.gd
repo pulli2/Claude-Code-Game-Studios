@@ -40,7 +40,14 @@ const T := {
 	"heu": {"tex": "withered_grass", "tile": 1.0, "tint": Color(1.05, 0.98, 0.52), "satt": 0.9, "tri": true},
 	"halm": {"color": Color(0.72, 0.55, 0.24), "rough": 0.8, "beidseitig": true},
 	"aehre": {"color": Color(0.80, 0.60, 0.25), "rough": 0.85, "beidseitig": true},
-	"weizendecke": {"tex": "withered_grass", "tile": 0.8, "tint": Color(1.45, 1.08, 0.50), "satt": 0.9, "tri": true},
+	"decke_weizen": {"tex": "ORT:feld_weizen", "tile": 4.0, "rough": 0.9},
+	"decke_mais": {"tex": "ORT:feld_mais", "tile": 4.0, "rough": 0.8},
+	"decke_sonnenblume": {"tex": "ORT:feld_sonnenblume", "tile": 4.0, "rough": 0.85},
+	"decke_weizen_seite": {"tex": "withered_grass", "tile": 0.8, "tint": Color(1.0, 0.72, 0.32)},
+	"decke_mais_seite": {"tex": "leafy_grass", "tile": 0.9, "tint": Color(0.22, 0.30, 0.14)},
+	"decke_sonnenblume_seite": {"tex": "leafy_grass", "tile": 0.9, "tint": Color(0.24, 0.30, 0.15)},
+	"markierung_weiss": {"color": Color(0.74, 0.74, 0.71), "rough": 0.85},
+	"rinde": {"tex": "pine_bark", "tile": 0.8, "tint": Color(0.95, 0.85, 0.75)},
 	"maisblatt": {"color": Color(0.10, 0.23, 0.035), "rough": 0.55, "beidseitig": true, "durch": 0.5},
 	"maisstiel": {"color": Color(0.20, 0.30, 0.08), "rough": 0.6},
 	"maiskolben": {"color": Color(0.36, 0.42, 0.12), "rough": 0.7},
@@ -117,6 +124,10 @@ static func stoff(n: String) -> Material:
 static func _tex(n: String, k: String) -> Texture2D:
 	if n.begins_with("SKI:"):
 		return SkiStoff._tex(n.trim_prefix("SKI:"), k)
+	if n.begins_with("ORT:"):
+		return load(TEX + n.trim_prefix("ORT:") + ".png") if k == "diff" else null
+	if not ResourceLoader.exists("res://assets/textures/%s/%s.jpg" % [n, k]):
+		return SkiStoff._tex(n, k)
 	return StadtMaterials.tex(n, k)
 
 
@@ -128,6 +139,8 @@ static func _neu(n: String) -> Material:
 		b.resource_name = n
 		b.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		b.albedo_texture = load(TEX + n.trim_prefix("leucht") + ".png")
+		if n == "bild_dosen": # einmal um die Dose, UV in Metern
+			b.uv1_scale = Vector3(1.0 / 0.239, 1.0 / 0.118, 1.0)
 		b.roughness = 0.5
 		if n.begins_with("leucht"):
 			b.emission_enabled = true
@@ -156,6 +169,8 @@ static func _aus(n: String, c: Dictionary) -> StandardMaterial3D:
 	if c.has("tex"):
 		m.albedo_texture = _tex(c.tex, "diff")
 		m.albedo_color = c.get("tint", Color.WHITE)
+		if String(c.tex).begins_with("ORT:"):
+			return m
 		m.roughness_texture = _tex(c.tex, "arm")
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.ao_enabled = true
