@@ -28,6 +28,9 @@ func _go() -> void:
 		var stadt := (load("res://src/bahn_welt.tscn") as PackedScene).instantiate()
 		root.add_child(stadt)
 		o = stadt.get("bahn")
+		if OS.get_environment("KUESTE"): # Küste und Landboden zum Ausschnitt dazu
+			(load("res://src/kueste.gd") as GDScript).new(stadt, stadt.get("platz"))
+			stadt.call("boden_schneiden")
 		(stadt.get("zeit") as Node).set("laeuft", false)
 	else:
 		o = Bahnlinie.new()

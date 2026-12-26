@@ -79,6 +79,26 @@ func _strang(t: Array[Transform3D], a: int, b: int, weg: PackedFloat32Array, pro
 		n0 = basis_
 
 
+## Quader mit Bild in echter Größe; t ohne Streckung, Maße in m.
+func _quader(mat: String, t: Transform3D, mass: Vector3) -> void:
+	var f := _feld(mat)
+	var h := mass / 2.0
+	for k in 6:
+		var n := Vector3.ZERO
+		n[k / 2] = 1.0 if k % 2 == 0 else -1.0
+		var u := Vector3.RIGHT if k / 2 == 2 or k / 2 == 1 and mass.x >= mass.z else Vector3.BACK
+		var w := n.cross(u)
+		var b := (f[0] as PackedVector3Array).size()
+		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var p := (n + u * q.x + w * q.y) * h
+			f[0].append(t * p - _mitte)
+			f[1].append(t.basis * n)
+			f[2].append(Vector2(p.dot(u) + t.origin.x + t.origin.z, p.dot(w)))
+			var tan := t.basis * u
+			f[4].append_array([tan.x, tan.y, tan.z, 1.0])
+		f[3].append_array([b, b + 2, b + 1, b, b + 3, b + 2])
+
+
 func _fertig(sicht: Dictionary) -> void:
 	for mat: String in _f:
 		var f: Array = _f[mat]
@@ -381,7 +401,7 @@ func _pfeiler() -> void:
 		if einer:
 			z.kopf.append(t * Transform3D(Basis.from_scale(Vector3(1, 1, float(q[5]) / KOPF_BREIT)), Vector3.ZERO))
 		else:
-			z.balken.append(t * Transform3D(Basis.from_scale(Vector3(1.5, 1.15, float(q[5]))), Vector3(0, -0.575, 0)))
+			z.balken.append([t * Transform3D(Basis.IDENTITY, Vector3(0, -0.575, 0)), Vector3(1.5, 1.15, float(q[5]))])
 		for i in q[6].size():
 			var quer: float = -float(q[6][i]) # der Plan zählt nach links, Godot +Z liegt rechts
 			var grund: float = q[7][i]
@@ -393,12 +413,12 @@ func _pfeiler() -> void:
 			z.schaft.append(t * Transform3D(Basis.from_scale(Vector3(dick, h, dick)), Vector3(0, oben - o, quer)))
 			z.fuss.append(Transform3D(b.scaled_local(Vector3(dick, 1, dick)), Vector3(0, 0, 0)).translated(t * Vector3(0, 0, quer) + Vector3.UP * (grund - o)))
 			_kasten(Transform3D(b, t * Vector3(0, 0, quer) + Vector3.UP * (oben - h / 2.0 - o)), Vector3(1.6 * dick, h, 2.1 * dick))
-	var kasten := BoxMesh.new()
-	kasten.material = BahnMaterial.get_mat("halt_beton")
-	bau.meshes["balken"] = kasten
 	for f: Vector2i in felder:
 		_mitte = Vector3((f.x + 0.5) * 200.0, 0, (f.y + 0.5) * 200.0)
-		for n: String in felder[f]:
+		for q: Array in felder[f].balken:
+			_quader("halt_beton", q[0], q[1])
+		_fertig({})
+		for n: String in ["kopf", "schaft", "fuss"]:
 			_stapel(n, felder[f][n], 420.0 if n == "fuss" else FERN * 3.0, n != "fuss")
 
 
@@ -450,19 +470,14 @@ func _hauptbahnhof() -> void:
 	_mitte = t[21].origin
 	_strang(t, 0, 42, weg, func(_i: int) -> Array: return [Vector2(-80.0, -0.40), Vector2(-18.0, -0.40)], "schotter", true)
 	# Einfassung: hält das Gelände rund um das tiefer liegende Gleisfeld
-	var mauer := BoxMesh.new()
-	mauer.material = BahnMaterial.get_mat("halt_beton")
-	var teile := []
 	for x: float in [float(l[0]) + 0.15, float(l[2]) - 0.15]:
 		for i in 14:
 			var z := lerpf(l[1], l[3], (i + 0.5) / 14.0)
-			teile.append(Transform3D(Basis.from_scale(Vector3(0.3, 1.5, (float(l[3]) - float(l[1])) / 14.0)), Vector3(x, -0.85, z)))
+			_quader("halt_beton", Transform3D(Basis.IDENTITY, Vector3(x, -0.85, z)), Vector3(0.3, 1.5, (float(l[3]) - float(l[1])) / 14.0))
 	for z: float in [float(l[1]) + 0.15, float(l[3]) - 0.15]:
 		for i in 4:
 			var b := (float(l[2]) - float(l[0])) / 4.0
-			teile.append(Transform3D(Basis.from_scale(Vector3(b, 1.5, 0.3)), Vector3(float(l[0]) + (i + 0.5) * b, -0.85, z)))
-	bau.meshes["mauer"] = mauer
-	_stapel("mauer", teile, 900.0)
+			_quader("halt_beton", Transform3D(Basis.IDENTITY, Vector3(float(l[0]) + (i + 0.5) * b, -0.85, z)), Vector3(b, 1.5, 0.3))
 	_kasten(Transform3D(Basis.IDENTITY, Vector3((float(l[0]) + float(l[2])) / 2.0, -1.66, (float(l[1]) + float(l[3])) / 2.0)), Vector3(float(l[2]) - float(l[0]), 1.0, float(l[3]) - float(l[1])))
 	for y: float in [BahnGleis.GLEISE[5], BahnGleis.GLEISE[6]]:
 		var q: Array[Transform3D] = []

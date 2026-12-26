@@ -30,6 +30,33 @@ Beim ersten Öffnen importiert Godot die neuen Dateien, das dauert einige Minute
 | Selbst fahren | Im Führerstand auf den Fahrersitz, E. W mehr Kraft, S bremsen, Leertaste Schnellbremsung |
 | Im Führerstand | O Türen, R Richtung, F Pfeife oder Horn, L Licht, C Außenansicht, T Fahrplan fährt weiter, H Hilfe |
 
+## Kleine Bahnhöfe und Linien
+Start in der Stadt: `src/bahn_welt.tscn` (ganze Karte mit fahrender Bahn). Nur die Bahn auf einer Ebene: `src/bahnlinie.tscn`.
+
+| Station | Bauart | Lage (x, z) |
+|---|---|---|
+| Hauptbahnhof | Halle, vier Gleise in Betrieb | 1010, 22 |
+| Stadtmitte, Altstadt, Schulviertel, Weststadt, Oststadt | Hochbahn mit Glasdach, Pavillon darunter | 385, 53 / 385, −489 / 385, 593 / 665, −909 / 665, 893 |
+| Strand West, Strand Ost | Holzdach, Strandkiosk, offener Platz zum Meer | −145, −309 / −145, 353 |
+| Flughafen Strand, Flughafen Berg | weiß, Gepäckwagen, Schließfächer | 150, 1850 / 1660, −1355 |
+| Bergstation | Holzbahnsteig, Haus mit Kamin, Weg zum Sessellift | 2698, −745 |
+
+| Linie | Weg | Züge |
+|---|---|---|
+| S 1 Küstenring | Hauptbahnhof, Weststadt, Strand West, Strand Ost, Oststadt, in beide Richtungen | 4 |
+| S 2 Stadtlinie | Hauptbahnhof, Weststadt, Altstadt, Stadtmitte, Schulviertel, Oststadt, in beide Richtungen | 2 |
+| FEX Flughafenzug | Flughafen Strand, Oststadt, Hauptbahnhof, Flughafen Berg | 2 |
+| B 1 Bergbahn | Hauptbahnhof, Tunnel, Bergstation | 2 |
+
+Jeder Zug hält überall an seiner Strecke. Ein- und Aussteigen, Hinsetzen und der Führerstand gehen wie am Hauptbahnhof. Vor einem besetzten Abschnitt
+bremst der Zug auch bei Handfahrt von selbst.
+
+Die Strecke rechnet `tools/bahnlinie_plan.py` aus und schreibt `src/bahnlinie.json`; `src/bahnlinie_bau.gd` baut daraus Gleise, Hochbahn, Rampen und Tunnel.
+`src/bahntrasse.gd` sagt Stadt und Wald, wo Gleise liegen. Dafür braucht die Stadt die Änderungen aus `docs/bahnlinie_stadt.patch`.
+
+Prüfen: `godot --headless --fixed-fps 60 -s tools/linientest.gd -- <umlauf|bedienen|mitfahren|hand>`, mit `welt` davor in der ganzen Stadt.
+Bilder: `tools/linienbild.gd` und `tools/haltbild.gd`.
+
 ## Stadtname
 Der Name steht nur in `src/stadt.json`. Schilder, Fassade, Anzeigen und Meldungen lesen ihn beim Start. Lange Namen werden verkleinert, bis sie auf das Schild passen.
 
@@ -56,6 +83,9 @@ Ergebnisse: `production/qa/qa-bahnhof.md`.
 | assets/textures/rusty_metal_04 (2K) | https://polyhaven.com/a/rusty_metal_04 | CC0 |
 | Shader bahn* und zuglack | src/shaders | eigene Arbeit |
 | Klänge | zur Laufzeit erzeugt, src/bahn_klang.gd | eigene Arbeit |
+| assets/haus/halt_*.glb und .json | eigene Arbeit, blender/halt*.py | eigene Arbeit |
+| src/bahnlinie.json, src/bahnlinie_gelaende.res | eigene Arbeit, tools/bahnlinie_plan.py | eigene Arbeit |
+| Shader haltboden, haltkaro (Wellenmosaik, Zementfliesen, Terrazzo, Parkett, Webteppich) | src/shaders | eigene Arbeit |
 | Bäume und Sträucher | aus dem Stadt-Projekt | siehe docs/pflanzen.md |
 | assets/schrift/Cinzel.ttf | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 |
 | Schriften, Möbel, Autos, Hausfassaden, übrige Texturen | aus dem Stadt-Projekt | siehe docs/assets.md |

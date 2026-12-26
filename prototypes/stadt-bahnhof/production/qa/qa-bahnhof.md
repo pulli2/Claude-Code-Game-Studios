@@ -47,3 +47,27 @@ Texturen 2,9 GB, Puffer 0,7 GB.
 ## Offen
 - Bildrate auf Chris' Rechner messen. Texturen belegen etwa 2,9 GB Grafikspeicher, Karten mit 4 GB oder mehr sind ratsam.
 - Der Bahnhof ist eine eigene Szene. Der Anschluss an das Straßennetz der Stadt kommt erst, wenn dessen Lage feststeht.
+
+# Kleine Bahnhöfe und Linien (26.12.)
+
+| Nr. | Befund | Behoben |
+|---|---|---|
+| 21 | Bergstation wirkte leer, Boden eintönig | Kamin mit Feuer, Webteppiche, Fischgrätparkett, Souvenirregale, Pistenplan, Lichterketten |
+| 22 | Gelber Fleck auf dem Schneedach: die Spiegelsonde der Halle strahlte hindurch | Schnee liegt auf eigener Ebene und wird von der Sonde ausgenommen |
+| 23 | Hochbahn: Halter der Stromschiene auf der falschen Seite, Schwellen fast im Schotter versunken | Halter gedreht, Schotter 3 cm tiefer |
+| 24 | Terrazzo wurde nach wenigen Metern einfarbig | Körnung blendet später aus |
+| 25 | Hauptbahnhof: Spalt zwischen Gleisfeld und Gelände, Zaun quer durch das Gleisfeld | Betonmauer ringsum, Schotter bis zum Rand, Zaun erst hinter dem Gleisfeld |
+| 26 | Betonbild auf Mauern und Pfeilerbalken in die Länge gezogen | Quader mit Bild in echter Größe |
+| 27 | Züge am Endbahnhof gaben die Strecke nie frei, zwei Linien standen | Zug wendet sofort bei der Ankunft und sichert den Rückweg |
+| 28 | Dasselbe Modell mehrmals aufgestellt: Warnungen „Material fehlt“ | Materialien behalten ihren Namen |
+| 29 | Strandstationen lagen hinter einer geschlossenen Häuserzeile | offener Platz mit Wellenmosaik, Palmen, Bänken und Laternen bis zur Uferstraße |
+| 30 | Wiese neben dem Gleisfeld am Hauptbahnhof leer | Baumgruppen und Sträucher |
+
+## Tests (headless, `tools/linientest.gd`)
+| Abschnitt | Ergebnis |
+|---|---|
+| umlauf (10 Züge, 40 Minuten) | 13 von 13, engster Abstand zweier Züge 4,3 m (Nachbargleis), Halt auf 6 cm genau |
+| bedienen (Treppen, Aufzüge, Automaten, Sitze an 11 Stationen) | 54 von 54 |
+| mitfahren (4 Fahrten samt Tunnel der Bergbahn) | 12 von 12 |
+| hand (Führerstand, Zwangsbremsung, zurück an den Fahrplan) | 4 von 4 |
+| bahntest zug nach dem Umbau der Grundklasse | 15 von 15 |

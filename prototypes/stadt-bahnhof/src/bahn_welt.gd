@@ -17,8 +17,11 @@ func _ready() -> void:
 	super()
 	bahn.umgebung = self
 	add_child(bahn)
-	for l: Array in _netz.bau.loecher:
-		_ausschneiden(Rect2(l[0], l[1], l[2] - l[0], l[3] - l[1]))
+	boden_schneiden()
+	for n: String in ["strand_west", "strand_ost"]:
+		_strandplatz(-float(_netz.stationen[n].p[-1]))
+	if not "gruen" in StadtPlatz.ohne:
+		_bahnhofspark()
 	if ski:
 		bahn.gelaende = ski.gelaende
 		_berg(ski.gelaende)
@@ -65,6 +68,56 @@ func pflanze(art: String, x: float, y: float, z: float, deg: float, size := 1.0)
 func _fernbaum(nr: int, x: float, y: float, fake: Dictionary, size := 1.0) -> void:
 	if BahnTrasse.abstand(x, -y) > 8.5:
 		super(nr, x, y, fake, size)
+
+
+## Offener Platz zwischen Uferstraße und Strandstation: Wellenmosaik, Palmen in Beeten, Bänke und Laternen. y in Stadtmetern.
+func _strandplatz(y: float) -> void:
+	for q: Array in [[Vector2(48.0, 8.0), -166.0, "halt_welle"], [Vector2(48.0, 9.4), -157.2, "platz_stein"]]:
+		var m := MeshInstance3D.new()
+		var f := PlaneMesh.new()
+		f.size = q[0]
+		m.mesh = f
+		m.transform = Transform3D(Basis(Vector3.UP, PI / 2.0), v(q[1], y, -0.045))
+		m.material_override = BahnMaterial.get_mat(q[2])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+	for i in 5:
+		var py := y - 20.0 + i * 10.0
+		if absf(py - y) < 1.0: # Mittelachse bleibt frei als Weg zur Treppe
+			continue
+		var x := -159.4
+		box(x - 1.3, py - 1.3, -0.3, x + 1.3, py + 1.3, 0.36, "granit")
+		box(x - 1.12, py - 1.12, 0.3, x + 1.12, py + 1.12, 0.365, "erde", false)
+		super.pflanze(["dattelpalme", "kokospalme_a"][i % 2], x, py, 0.33, i * 77.0, 0.95 + 0.04 * i)
+		for k in 4:
+			var a := k * PI / 2.0 + 0.78
+			super.pflanze(["agave_blau", "zwergpalme", "agave_bunt"][(i + k) % 3], x + cos(a) * 0.85, py + sin(a) * 0.85, 0.34, k * 90.0, 0.42)
+		put("modular_street_seating", x + 3.4, py, -0.045, 90)
+		put("street_lamp_01", x - 5.8 + 11.0 * (i % 2), py + 5.0, -0.045, 0, {"scale": 1.35, "far": true})
+
+
+## Baumgruppen und Sträucher neben Bahnhof und Gleisfeld. Rechtecke in Weltkoordinaten x, z.
+func _bahnhofspark() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 9
+	var da: Array[Vector2] = []
+	for f: Array in [[Rect2(962, 96, 58, 130), 20, 34], [Rect2(962, -182, 58, 130), 20, 34], [Rect2(1097, -190, 26, 420), 34, 60]]:
+		var q: Rect2 = f[0]
+		for i in int(f[1]) * 6:
+			var p := Vector2(r.randf_range(q.position.x, q.end.x), r.randf_range(q.position.y, q.end.y))
+			if da.size() < 400 and not da.any(func(a: Vector2) -> bool: return a.distance_to(p) < 9.0):
+				da.append(p)
+				pflanze(["linde_strasse_a", "ahorn_strasse_a", "buche_park_a", "linde_strasse_b"][r.randi() % 4], p.x, -p.y, -0.22, r.randf() * 360.0, r.randf_range(0.75, 1.25))
+		for i in int(f[2]): # Strauchgruppen, dichter an der Mauer des Gleisfelds
+			var p := Vector2(r.randf_range(q.position.x, q.end.x), r.randf_range(q.position.y, q.end.y))
+			for k in 3:
+				var e := p + Vector2.from_angle(r.randf() * TAU) * r.randf_range(0.5, 1.6)
+				pflanze(["hartriegel", "hasel", "lorbeer"][r.randi() % 3], e.x, -e.y, -0.22, r.randf() * 360.0, r.randf_range(0.8, 1.35))
+
+
+func boden_schneiden() -> void:
+	for l: Array in _netz.bau.loecher:
+		_ausschneiden(Rect2(l[0], l[1], l[2] - l[0], l[3] - l[1]))
 
 
 # --- Boden ------------------------------------------------------------------------------------------------------------------
