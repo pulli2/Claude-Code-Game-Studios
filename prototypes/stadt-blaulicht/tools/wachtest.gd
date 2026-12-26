@@ -21,6 +21,8 @@ func _go() -> void:
 	ort.nur_haus = true
 	root.add_child(ort)
 	figur = ort.player
+	if ort.wache.leute: # gehende Figuren würden dem Prüfer den Weg versperren
+		ort.wache.leute.free()
 	await _warten(30)
 	var dreh := 0
 	for n: String in ort.wache.teile:

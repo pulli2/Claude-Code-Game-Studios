@@ -806,7 +806,7 @@ def lebendig(H):
     for x, m in ((-21.3, "foto_wache_5"), (-20.0, "foto_wache_7"), (-18.7, "foto_wache_9")):
         tafelbild(H, at(x, F2, 1.62), 1.0, .70, m, "eiche", ablage=False)
     tafelbild(H, at(-22.4, F1 + .16, 1.62, math.pi), .70, 1.0, "plakat_jugend", ablage=False), tafelbild(H, at(-16.6, F1 + .16, 1.62, math.pi), .70, 1.0, "plakat_schutz", ablage=False)
-    wartebank(H, at(-20.0, F2 - .32, 0), 3), person(H, "m_shirt", "sitzen", -20.0, F2 - .32, 0, z=-.02, ton=2), rucksack(H, -19.0, F2 - .35, 0, .3, "stoff_oliv")
+    wartebank(H, at(-20.0, F2 - .32, 0), 3), person(H, "m_shirt", "sitzen", -20.0, F2 - .32, 0, z=-.02, ton=1), rucksack(H, -19.0, F2 - .35, 0, .3, "stoff_oliv")
     # Einsatzzentrale
     person(H, "pol_c", "sitzen", -10.6, -15.75, 270), person(H, "pol_b", "sitzen", -10.6, -13.2, 270), person(H, "pol_a", "umschauen", -8.0, -13.0, 285)
     garderobe(H, at(-9.24, F1, 1.72), 3, (0, 2)), aushang(H, at(-7.28, -15.9, 1.7, -HALF), 1.1, .9, 35), flasche(H, at(-11.35, -15.15, .745))

@@ -841,20 +841,20 @@ def liegt(H, art, T, fersen, z, beuge=0.0, stoff=None, breit=.43, bis=.98, ton=0
     if not stoff:
         return
     B = np.linspace(-.14, bis, 57)                               # Decke liegt über Füßen, Beinen, Becken
-    hoch = lambda v: np.interp(v, (-.14, -.07, 0, .06, .20, .50, .80, 1.0), (.02, .16, .285, .25, .165, .20, .245, .26))
-    weit = lambda v: np.interp(v, (-.14, .2, .7, 1.0), (.17, .19, .30, .33))
+    hoch = lambda v: np.interp(v, (-.14, -.07, 0, .06, .20, .50, .80, 1.0), (.02, .20, .37, .345, .25, .29, .34, .35))
+    weit = lambda v: np.interp(v, (-.14, .2, .6, .8, 1.0), (.38, .37, .37, .42, .43))
     G = []
     for v in B:
         r = []
         for u in np.linspace(-1, 1, 45):
             x = u * (breit + .26)
             f = .009 * math.sin(11 * v + 5 * u) + .007 * math.sin(23 * v - 9 * u) + .008 * math.sin(7 * u + 3 * v)
-            h = hoch(v) * math.exp(-(abs(x) / weit(v)) ** 3.2) + .018
+            h = hoch(v) * math.exp(-(abs(x) / weit(v)) ** 4) + .018
             if abs(x) < breit:
                 r.append((x, fersen + v, z + h + f))
             else:
                 s = abs(x) - breit
-                r.append((math.copysign(breit + .012 + .014 * math.sin(16 * v), x), fersen + v, z + .018 + f * .5 - s))
+                r.append((math.copysign(breit + .034 + .014 * math.sin(16 * v), x), fersen + v, z + .018 + f * .5 - s))
         G.append(r)
     q = Netz()
     t = Netz().grid(G, stoff)
@@ -871,7 +871,7 @@ def lebendig(H):
     # Eingangshalle
     person(H, "kl_a", "sitzen", -5.3, -13.35, 20), person(H, "kl_b", "sitzen", -3.2, -13.35, -15)
     person(H, "f_alt", "reden", -4.9, -15.75, 175), person(H, "m_shirt", "zuhoeren", -3.4, -16.0, 170), person(H, "f_jeans", "handy", 5.3, -14.6, 215)
-    person(H, "m_hemd", "sitzen", 7.05, -19.45, 90), person(H, "f_kleid", "sitzen", 8.2, -17.95, 0), person(H, "m_pulli", "sitzen", -8.15, -18.4, 270)
+    person(H, "m_hemd", "sitzen", 6.92, -19.45, 90), person(H, "f_kleid", "sitzen", 8.2, -17.82, 0), person(H, "m_pulli", "sitzen", -8.02, -18.4, 270)
     person(H, "kl_d", "reden", 1.6, -17.3, 80), person(H, "f_kostuem", "zuhoeren", 2.7, -17.1, 265)
     geher(H, "m_sakko", [[.7, -20.9], [.6, -15.4], [6.0, -11.2]]), geher(H, "f_sport", [[-1.2, -15.6], [-1.0, -20.8]])
     zeitschriften(H, at(8.2, -19.05, .47, .3), 4, 3), zeitschriften(H, at(-9.3, -18.95, .47, 1.1), 3, 5), rucksack(H, 6.6, -18.5, 0, .4, "stoff_senf")
@@ -884,7 +884,7 @@ def lebendig(H):
         x, y = TI[i]
         a = i * .9 + k * (math.pi if i % 3 else TAU / 3)
         person(H, art, tut, x + .68 * math.sin(a), y - .68 * math.cos(a), math.degrees(a) + 180, ton=i)
-    person(H, "m_shirt", "reden", 23.3, -13.6, 0, ton=2), person(H, "f_sport", "zuhoeren", 23.4, -15.7, 180), person(H, "kl_a", "handy", 22.2, -15.9, 200)
+    person(H, "m_shirt", "reden", 23.3, -13.6, 0, ton=1), person(H, "f_sport", "zuhoeren", 23.4, -15.7, 180), person(H, "kl_a", "handy", 22.2, -15.9, 200)
     H.ding("strawberry_chocolate_cake", 17.6, -20.3, .755, 20, solid=False), H.ding("croissant", 24.2, -20.25, .755, 70, solid=False), zeitschriften(H, at(19.2, -17.7, .752, .5), 2, 7)
     wimpel(H, (12.3, -16.0, 3.75), (25.9, -16.0, 3.75), ("fries_stoff_tuerkis", "stoff_weiss", "stoff_gold"), .35)
     # Blutspende: zwei spenden, eine nimmt auf
@@ -902,13 +902,13 @@ def lebendig(H):
         p = T @ np.array([e, 1.15, 0, 1])
         drehstuhl(H, at(p[0], p[1], 0, HALF), "stuhl_schwarz"), person(H, art, "sitzen", p[0], p[1], 90)
     person(H, "f_rock", "reden", -19.2, -14.6, 270, ton=1), person(H, "m_pulli", "sitzen", -13.2, -19.44, 270, z=-.02), person(H, "f_jeans", "handy", -15.2, -20.3, 40, ton=2)
-    person(H, "m_hemd", "sitzen", -12.45, -14.76, 270, z=-.02), person(H, "f_alt", "sitzen", -12.45, -15.88, 270, z=-.02), person(H, "m_shirt", "sitzen", -20.6, -18.8, 90, z=-.02, ton=3)
+    person(H, "m_hemd", "sitzen", -12.45, -14.76, 270, z=-.02), person(H, "f_alt", "sitzen", -12.45, -15.88, 270, z=-.02), person(H, "m_shirt", "sitzen", -20.6, -18.8, 90, z=-.02, ton=1)
     H.ding("side_table_01", -20.75, -17.55, 0, 90), zeitschriften(H, at(-20.75, -17.55, .56), 4, 9), rucksack(H, -13.7, -18.9, 0, 2.0, "stoff_grau"), aushang(H, at(-21.84, -20.6, 1.65, HALF), .9, .9, 55)
     # Behandlung
     w = 13.84 / 4
-    for i, art, ton in ((0, "m_shirt", 1), (1, "f_sport", 0), (3, "m_blau", 2)):
+    for i, art, ton in ((0, "m_shirt", 0), (1, "f_sport", 0), (3, "m_blau", 2)):
         T = at(-35.84 + (i + .5) * w, YI0 + .01, 0, math.pi)
-        liegt(H, art, T, -1.84, .825, .30, "bettdecke" if i != 1 else None, .31, .95, ton)
+        liegt(H, art, T, -1.84, .825, .30, "bettdecke" if i != 1 else None, .36, .95, ton)
     person(H, "kl_c", "reden", -34.5, -18.9, -20), person(H, "kl_a", "umschauen", -29.6, -19.4, 100), person(H, "f_kostuem", "sitzen", -24.95, -20.1, 90)
     schalenstuhl(H, at(-24.95, -20.1, 0, HALF), "sitz_tuerkis")
     person(H, "kl_a", "sitzen", -32.6, -14.88, 180), person(H, "kl_b", "sitzen", -25.6, -14.88, 180), geher(H, "kl_a", [[-34.4, -16.6], [-22.9, -16.4]])
@@ -916,11 +916,11 @@ def lebendig(H):
         aktenstapel(H, at(x, -14.25, .741, .3 * k), 3 + k, k)
     aushang(H, at(-22.0, -17.6, 1.65, -HALF), 1.2, .9, 57)
     # Schockraum: Patient wird versorgt
-    liegt(H, "m_hemd", at(-40.8, -17.65, 0, math.pi), -1.84, .825, .30, "op_tuch", .31, .85)
+    liegt(H, "m_hemd", at(-40.8, -17.65, 0, math.pi), -1.84, .825, .30, "op_tuch", .36, .85)
     person(H, "kl_d", "reden", -41.65, -16.4, 90), person(H, "kl_b", "zuhoeren", -39.95, -16.3, 270), person(H, "kl_a", "umschauen", -40.0, -18.3, 300)
     # Röntgen, CT, Schaltraum
     person(H, "kl_b", "stehen", -35.75, -5.4, 250), person(H, "m_pulli", "stehen", -37.2, .95, 180, ton=2)
-    liegt(H, "f_kleid", at(-30.6, -1.2, 0), -2.42, .79, 0.0, "op_tuch", .235, .80)
+    liegt(H, "f_kleid", at(-30.6, -1.2, 0), -2.42, .79, 0.0, "op_tuch", .235, .58)
     person(H, "kl_a", "reden", -29.75, -2.3, 285)
     person(H, "kl_d", "sitzen", -24.04, -5.25, 270), person(H, "kl_c", "sitzen", -24.04, -3.2, 270), aktenstapel(H, at(-24.95, -4.75, .75, HALF), 5, 4), notizen(H, at(-24.8, -2.5, .751, 1.3)), flasche(H, at(-24.75, -2.35, .75))
     # Labor
@@ -930,9 +930,9 @@ def lebendig(H):
     liegt(H, "f_alt", at(14.2, -3.9, 0), -.90, .89, 0.0, "op_tuch", .29, 1.18)
     person(H, "kl_b", "reden", 14.95, -3.7, 270), person(H, "kl_a", "zuhoeren", 13.4, -3.3, 90), person(H, "kl_b", "umschauen", 12.1, -5.5, 60), H.viel("kl_geraet", geraetewagen, at(10.0, YI1 - .1, 0, .2)), H.wand(9.7, YI1 - .8, 0, 10.4, YI1, 1.5), H.viel("kl_wagen", verbandwagen, at(9.16, -3.4, 0, HALF)), H.wand(9.16, -3.8, 0, 9.7, -3.0, .95), stahlregal(H, at(17.2, N0, 0, math.pi) @ at(0, -.5, 0), 1.25, 2.0, .5, 4, ware_kartons, seed=27), person(H, "kl_a", "stehen", 7.95, -1.95, 90)
     # Krankenzimmer
-    for x0, y, art, b in ((19.16, -1.7, "f_alt", "bettdecke"), (26.16, -5.7, "m_hemd", "bettdecke"), (26.16, -1.7, "m_pulli", "bettdecke")):
-        liegt(H, art, at(x0, y, 0, HALF) @ at(0, -.06, 0), -1.86, .69, .29, b, ton=int(x0) % 3)
-    person(H, "f_jeans", "sitzen", 25.25, -1.85, 180, ton=1), person(H, "kl_a", "reden", 20.9, -7.0, 340), person(H, "kl_c", "reden", 28.5, -7.0, 330), person(H, "kl_b", "zuhoeren", 29.3, -6.9, 300)
+    for x0, y, art, b in ((19.16, -1.7, "m_hemd", "bettdecke"), (26.16, -5.7, "m_shirt", "bettdecke"), (26.16, -1.7, "f_jeans", "bettdecke")):
+        liegt(H, art, at(x0, y, 0, HALF) @ at(0, -.06, 0), -1.86, .68, .29, b, ton=0 if art == "m_shirt" else int(x0) % 2)
+    person(H, "f_kleid", "sitzen", 25.25, -1.85, 180, ton=1), person(H, "kl_a", "reden", 20.9, -7.0, 340), person(H, "kl_c", "reden", 28.5, -7.0, 330), person(H, "kl_b", "zuhoeren", 29.3, -6.9, 300)
     person(H, "f_kostuem", "sitzen", 32.25, -1.85, 180), person(H, "f_rock", "sitzen", 20.35, -5.92, 0, z=.25, ton=2)
     for x in (24.95, 31.95):
         teppich(H, x - 1.25, -2.6, x + .95, .4, "teppich_petrol", "fries_tuerkis"), zeitschriften(H, at(x + .3, -.9, .745, .4), 3, int(x))
