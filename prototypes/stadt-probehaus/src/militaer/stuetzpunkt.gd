@@ -416,12 +416,19 @@ func _fahrzeuge() -> void:
 		if f[4].has("turm") and m.waffe:
 			m.waffe.turm().rotation.y = deg_to_rad(f[4].turm)
 		if f[4].has("runde"):
-			m.fahrer = MilFahrer.new(_runde(f[4].runde), float(f[4].tempo))
+			m.fahrer = MilFahrer.new(runde(f[4].runde), float(f[4].tempo))
+		m.ort = self
 		fahrzeuge.append(m)
 
 
+## Höhe des Geländes an einer Stelle der Welt.
+func bodenhoehe(x: float, z: float) -> float:
+	var p := to_local(Vector3(x, 0, z))
+	return global_position.y + boden.hoehe(p.x, p.z)
+
+
 ## Geschlossene, weich gerundete Strecke in Weltkoordinaten, ein Punkt etwa alle 3 m.
-func _runde(ecken: Array) -> PackedVector3Array:
+func runde(ecken: Array) -> PackedVector3Array:
 	var c := Curve3D.new()
 	var n := ecken.size()
 	for i in n + 1:

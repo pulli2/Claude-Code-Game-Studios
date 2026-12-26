@@ -12,7 +12,7 @@ var _punkt := 0
 
 func _ready() -> void:
 	gelaende = Bergland.neu()
-	figur = StadtPlayer.new()
+	figur = BahnSpieler.new()
 	add_child(figur)
 	figur.eye.far = 9000.0
 	add_child(gelaende)

@@ -174,7 +174,7 @@ func _kette(s: int) -> void:
 		var ort := u + i * tei
 		if ort >= sum:
 			ort -= sum
-		while lang[k + 1] < ort:
+		while k < np - 1 and lang[k + 1] < ort:
 			k += 1
 		var a := pts[k]
 		var c := pts[(k + 1) % np]

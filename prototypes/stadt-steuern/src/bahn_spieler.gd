@@ -44,8 +44,9 @@ func ans_steuer(z: BahnZug) -> void:
 func _suche() -> Dictionary:
 	if ort == null:
 		return {}
-	var a := eye.global_position
-	var d := -eye.global_basis.z
+	var b := blick()
+	var a: Vector3 = b.von
+	var d: Vector3 = b.richtung
 	var wand := _ray()
 	var weit: float = a.distance_to(wand.position) + 0.35 if wand else 2.4
 	var best := {}
@@ -163,6 +164,7 @@ func aufstehen() -> void:
 		global_position = Vector3(o.x, hoch + 0.5, o.z)
 	velocity = Vector3.ZERO
 	_wagen = ort.wagen_bei(global_position)
+	_figur_frei()
 
 
 ## Fußbodenhöhe im Wagen über Schienenoberkante.
@@ -197,6 +199,8 @@ func fahrwagen() -> BahnWagen:
 func mitfahren(d: Transform3D) -> void:
 	global_position = d * global_position
 	rotation.y += d.basis.get_euler().y
+	if figur:
+		figur.blick_yaw += d.basis.get_euler().y
 	velocity = d.basis * velocity
 	force_update_transform()
 

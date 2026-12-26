@@ -118,6 +118,9 @@ func fahre(dt: float) -> float:
 			a -= signf(v) * 5.0 * handbremse
 		if absf(vor.y) > 0.02 and (t > 0.1 or gas != 0.0): # bergauf langsamer
 			a -= G * vor.y
+		var ueber := t - (vmax if v > 0.0 else vrueck)
+		if ueber > 0.0: # der Motor bremst bergab
+			a -= signf(v) * minf(ueber * 4.0, bremst)
 	var neu := v + a * dt
 	if gas == 0.0 and signf(neu) != signf(v) or gas == 0.0 and absf(neu) < 0.06:
 		neu = 0.0

@@ -30,3 +30,12 @@ func _ready() -> void:
 	env.environment.sdfgi_enabled = false
 	env.environment.fog_density = 0.0006
 	player.eye.far = 4500.0
+
+
+## Die Figur kann hier alle Fahrzeuge benutzen.
+func start(x: float, y: float, z := 0.05, deg := 0.0) -> void:
+	player = BahnSpieler.new()
+	add_child(player)
+	player.position = v(x, y, z)
+	player.rotation.y = deg_to_rad(deg)
+	player.eye.attributes = _exposure()

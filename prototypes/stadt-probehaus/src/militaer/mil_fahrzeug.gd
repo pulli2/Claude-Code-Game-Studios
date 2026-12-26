@@ -17,6 +17,10 @@ var kette := false
 var ruhe := {} ## Ruhelage der Knoten
 var spieler_steuert := false
 var fahrer: MilFahrer ## fährt, wenn niemand steuert; null = parkt
+var ort: MilStuetzpunkt ## kennt die Runde für das Mitfahren
+var spieler: Node ## sitzt gerade im Fahrzeug
+var _gast := false ## Fahrer nur, solange die Spielfigur mitfährt
+var _aussteigen := false
 
 # Eingaben
 var gas := 0.0
@@ -129,6 +133,7 @@ func _sitze() -> void:
 			d.blick = Vector4(p.blick[0], p.blick[1], p.blick[2], p.blick[3])
 		if p.has("knoten"):
 			d.knoten = teile[p.knoten]
+			d.verborgen = p.knoten == "rohr" # Augpunkt ist das Zielfernrohr, die Figur sitzt im Turm
 			d.pos = (ruhe[p.knoten] as Transform3D).affine_inverse() * (d.pos as Vector3)
 		plaetze.append(d)
 
@@ -141,8 +146,15 @@ func selbst_steuern(an: bool) -> String:
 	else:
 		gas = 0.0
 		lenken = 0.0
-		if fahrer:
+		if fahrer and not _gast:
 			fahrer.neu_einfaedeln()
+		elif ort:
+			fahrer = MilRoute.fahrer(ort, self)
+			_gast = fahrer != null
+			if fahrer == null:
+				spieler_steuert = true
+				return "Der Fahrer kennt nur die Wege im Stützpunkt. Hier draußen fährst du selbst."
+			wecken()
 	return ""
 
 
@@ -159,6 +171,10 @@ func eingabe(e: Dictionary, dt: float) -> void:
 
 
 func darf_aussteigen() -> String:
+	if spieler and not spieler_steuert and fahrer and absf(tempo) > 0.3:
+		fahrer.halten = true
+		_aussteigen = true
+		return "Der Fahrer hält an, dann steigst du aus"
 	if absf(tempo) > 0.8:
 		return "Erst anhalten, dann aussteigen"
 	return ""
@@ -191,7 +207,8 @@ func taste(k: Key) -> bool:
 	return false
 
 
-func eingestiegen(_spieler: Node, platz: int) -> void:
+func eingestiegen(s: Node, platz: int) -> void:
+	spieler = s
 	var l: String = plaetze[platz].luke
 	if l != "":
 		luke(l, 1.0)
@@ -202,9 +219,17 @@ func ausgestiegen(_spieler: Node, platz: int) -> void:
 	var l: String = plaetze[platz].luke
 	if l != "":
 		luke(l, 0.0)
+	spieler = null
+	_aussteigen = false
 	spieler_steuert = false
 	gas = 0.0
 	lenken = 0.0
+	if _gast: # wieder abgestellt
+		fahrer = null
+		_gast = false
+	elif fahrer:
+		fahrer.halten = false
+		fahrer.neu_einfaedeln()
 
 
 # --- Luken, Licht -------------------------------------------------------------------------------------
@@ -276,6 +301,9 @@ func _physics_process(dt: float) -> void:
 	_luken_bewegen(dt)
 	if fahrer and not spieler_steuert:
 		fahrer.lenken(self, dt)
+		if _aussteigen and spieler and absf(tempo) < 0.3:
+			spieler.call("aussteigen")
+			return
 	if gas != 0.0 or (lenken != 0.0 and kette):
 		wecken()
 	if freeze:

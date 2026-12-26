@@ -14,7 +14,13 @@ var seat: int:
 	get: return platz_nr
 var wagen: Node3D ## geschobener Gepäckwagen
 var bahn := {} ## pos (Schwelle), dir, len, side: für den einfachen Autopiloten
-var zoom := false
+var zoom := false: ## Fernrohr, immer aus den eigenen Augen
+	set(an):
+		if an != zoom and (an and sieht_figur() or not an and _nach_zoom):
+			_nach_zoom = an
+			ich_sicht(an)
+		zoom = an
+var _nach_zoom := false ## danach wieder von hinten
 
 
 func _init() -> void:
@@ -120,7 +126,7 @@ func _look_at() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	if mode == Mode.GEHEN:
+	if mode == Mode.GEHEN and (ich or zoom):
 		eye.fov = lerpf(eye.fov, 9.0 if zoom else 72.0, minf(1.0, dt * 8.0))
 
 
@@ -140,7 +146,7 @@ func _duck(dt: float) -> void:
 		c.height = h
 		_shape.position.y = h / 2.0
 	if need: # das Aufrichten übernimmt die Grundfigur
-		eye.position.y = maxf(EYE - 0.26, eye.position.y - dt * 4.3)
+		augenhoehe = maxf(EYE - 0.26, augenhoehe - dt * 4.3)
 
 
 const EYE_TALL := 1.8

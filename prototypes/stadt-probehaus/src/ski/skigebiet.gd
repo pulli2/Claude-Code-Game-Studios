@@ -216,6 +216,10 @@ func _fahrzeuge() -> void:
 	for i in range(hin.size() - 1, 0, -20):
 		var d := (hin[i] - hin[i - 1]).normalized()
 		raupe.strecke.append(to_global(hin[i] + Vector3(d.z, 0, -d.x) * 9.0))
+	for k: SchneeFahrzeug in find_children("*", "SchneeFahrzeug", false, false):
+		k.hoehe_bei = func(x: float, z: float) -> float: return Bergland.hoehe(gelaende, x, z)
+		if k.strecke.is_empty():
+			k.strecke = raupe.strecke
 
 
 ## Alleinfahrt der Schneemobile: blaue Piste hinunter, rote hinauf (Weltpunkte).

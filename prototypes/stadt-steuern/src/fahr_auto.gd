@@ -27,8 +27,11 @@ var _aussteigen := false
 # --- Finden und Einsteigen ----------------------------------------------------------------------------------------
 ## Das Auto, das die Figur aus der Nähe ansieht.
 static func im_blick(p: FahrSpieler) -> StadtStrassenAuto:
-	var a := p.eye.global_position
-	var b := a - p.eye.global_basis.z * 2.9
+	var s := p.blick()
+	var a: Vector3 = s.von
+	var b: Vector3 = a + s.richtung * 2.9
+	var neben := p.sieht_figur() # von hinten gesehen genügt es, neben dem Auto zu stehen
+	var fuss := p.global_position + Vector3.UP * 0.6
 	var best: StadtStrassenAuto = null
 	var nah := 5.0
 	for q: StadtStrassenAuto in p.get_tree().get_nodes_in_group(StadtStrassenAuto.GRUPPE):
@@ -36,7 +39,8 @@ static func im_blick(p: FahrSpieler) -> StadtStrassenAuto:
 		if d > nah or not q.is_visible_in_tree():
 			continue
 		var t := q.global_transform.affine_inverse()
-		if AABB(Vector3(-q.breite / 2.0, 0, -q.laenge / 2.0), Vector3(q.breite, q.hoehe, q.laenge)).intersects_segment(t * a, t * b):
+		var kasten := AABB(Vector3(-q.breite / 2.0, 0, -q.laenge / 2.0), Vector3(q.breite, q.hoehe, q.laenge))
+		if kasten.intersects_segment(t * a, t * b) or neben and kasten.grow(0.9).has_point(t * fuss):
 			nah = d
 			best = q
 	return best

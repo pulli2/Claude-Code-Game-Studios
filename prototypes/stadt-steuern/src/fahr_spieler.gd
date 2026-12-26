@@ -10,6 +10,7 @@ signal herausgekommen(f: Node3D)
 enum Mode { GEHEN, SITZEN, FLIEGEN, FAHREN }
 
 const GRUPPE := "fahrzeuge"
+const PLATZTASTEN := 12 ## bis zu so vielen Plätzen wechselt 1 bis 9 den Sitz, darüber (Flugzeug) nicht
 const NAH := 5.0 ## kleinster Abstand der Außenkamera
 
 var mode := Mode.GEHEN
@@ -23,6 +24,7 @@ var test := {} ## Eingaben aus dem Test: stick, pedal, gas, bremse, lenken (+ = 
 var blickziel := Vector3.FORWARD ## Blickrichtung der Kamera in der Welt, etwa für Geschütztürme
 var _shape: CollisionShape3D
 var _tick := 0
+var _fest_in := 0 ## Schritte nach dem Aussteigen, bis die Figur wieder anstößt
 var _orbit := Vector2(0.5, 0.22)
 var _abstand := 12.0
 var _maus := Vector2.ZERO
@@ -32,6 +34,7 @@ var _eigene: Array[RID] = []
 func _init() -> void:
 	super()
 	_shape = get_child(0) as CollisionShape3D
+	strahl_maske = 1 | 2 | 4 | 32 # auch Knöpfe und Hebel, die sonst niemandem im Weg sind
 	hud = FahrHud.new(self)
 
 
@@ -55,13 +58,6 @@ static func pruefe(f: Node) -> PackedStringArray:
 	return out
 
 
-## Trifft auch Knöpfe und Hebel (Ebene 32), die sonst niemandem im Weg sind.
-func _ray() -> Dictionary:
-	var a := eye.global_position
-	var q := PhysicsRayQueryParameters3D.create(a, a - eye.global_basis.z * REACH, 1 | 2 | 4 | 32, [get_rid()])
-	return get_world_3d().direct_space_state.intersect_ray(q)
-
-
 func steuert() -> bool:
 	return mode == Mode.FLIEGEN or mode == Mode.FAHREN
 
@@ -73,6 +69,9 @@ func einsteigen(f: Node3D, i: int) -> void:
 	platz_nr = i
 	platz = f.plaetze[i]
 	_hinsetzen()
+	if sieht_figur() and platz.art != "schuetze" and float(f.laenge) < 9.0: # Remy von hinten gesehen: so geht es im Fahrzeug weiter
+		outside = true
+		_orbit = Vector2(0.0, 0.22)
 	_abstand = _weite()
 	_eigene.clear()
 	for n: Node in f.find_children("*", "CollisionObject3D", true, false) + [f]:
@@ -88,6 +87,7 @@ func einsteigen(f: Node3D, i: int) -> void:
 
 
 func _hinsetzen() -> void:
+	_fest_in = 0
 	mode = Mode.SITZEN
 	look = Vector2.ZERO
 	outside = false
@@ -140,7 +140,7 @@ func _platz(i: int) -> void:
 
 ## 1 bis 9: anderer Platz im selben Fahrzeug.
 func platz_wechseln(i: int) -> void:
-	if fzg == null or i == platz_nr or i >= fzg.plaetze.size() or fzg.plaetze.size() > 9:
+	if fzg == null or i == platz_nr or i >= fzg.plaetze.size() or fzg.plaetze.size() > PLATZTASTEN:
 		return
 	if steuert():
 		var why: String = fzg.selbst_steuern(false)
@@ -169,12 +169,33 @@ func aussteigen() -> bool:
 	var i := platz_nr
 	var out := _ausstieg()
 	_verlassen()
+	global_position = out.origin
+	_shape.disabled = true # erst am neuen Ort fest werden, sonst stößt der Sprung dorthin das Fahrzeug von innen weg
+	_fest_in = 3
 	if f.has_method("ausgestiegen"):
 		f.ausgestiegen(self, i)
-	global_position = out.origin
 	rotation = Vector3(0, out.basis.get_euler().y, 0)
+	_figur_frei()
 	herausgekommen.emit(f)
 	return true
+
+
+## Remy steht wieder und die Kamera folgt ihm; erst rufen, wenn die Figur an ihrem Platz steht.
+func _figur_frei() -> void:
+	if figur == null:
+		return
+	figur.steh_auf()
+	sichtbar(true)
+	ich_sicht(ich)
+
+
+## Setzt Remy auf den Platz. Aus den eigenen Augen gesehen wirft er nur Schatten.
+func _figur_sitzt() -> void:
+	if figur == null:
+		return
+	sichtbar(not platz.get("verborgen", false))
+	figur.nur_schatten(not outside)
+	figur.setze(_basis() * Transform3D(Basis(Vector3.UP, float(platz.get("dreh", 0.0))), platz.pos), platz.get("art", "") == "fahrer")
 
 
 func _verlassen() -> void:
@@ -217,6 +238,7 @@ func _solid(on: bool) -> void:
 	velocity = Vector3.ZERO
 	hud.prompt.text = ""
 	if on:
+		augenhoehe = EYE
 		eye.transform = Transform3D(Basis.IDENTITY, Vector3(0, EYE, 0))
 		eye.fov = 72.0
 		eye.near = 0.03
@@ -269,7 +291,7 @@ func key(k: Key) -> void:
 		KEY_H:
 			hud.help = not hud.help
 		_:
-			if k >= KEY_1 and k <= KEY_9 and fzg and fzg.plaetze.size() <= 9:
+			if k >= KEY_1 and k <= KEY_9 and fzg and fzg.plaetze.size() <= PLATZTASTEN:
 				platz_wechseln(k - KEY_1)
 			elif fzg and steuert():
 				fzg.taste(k)
@@ -302,6 +324,11 @@ func _einstieg(hit: Dictionary) -> Dictionary:
 	var n := hit.get("collider") as Node
 	while n and not n.is_in_group(GRUPPE):
 		n = n.get_parent()
+	if n == null and sieht_figur(): # von hinten gesehen genügt es, neben der Tür zu stehen
+		for f: Node3D in get_tree().get_nodes_in_group(GRUPPE):
+			if f.global_position.distance_to(global_position) < float(f.laenge) / 2.0 + 3.0 and f.plaetze.any(func(q: Dictionary) -> bool: return q.has("ausstieg") and f.to_global(q.ausstieg).distance_to(global_position) < 1.3):
+				n = f
+				break
 	if n == null:
 		var a := FahrAuto.im_blick(self)
 		return {"auto": a, "i": FahrAuto.tuer(a, global_position)} if a else {}
@@ -316,6 +343,15 @@ func _einstieg(hit: Dictionary) -> Dictionary:
 			d = w
 			best = i
 	return {"fzg": n, "i": best} if best >= 0 else {}
+
+
+## Fahrzeuge trägt niemand weg.
+func grab() -> RigidBody3D:
+	if held == null:
+		var c := _ray().get("collider") as Node
+		if c and c.is_in_group(GRUPPE):
+			return null
+	return super()
 
 
 func use() -> Movable:
@@ -352,6 +388,10 @@ func _look_at() -> void:
 func _physics_process(dt: float) -> void:
 	_tick += 1
 	if mode == Mode.GEHEN:
+		if _fest_in > 0:
+			_fest_in -= 1
+			_shape.disabled = _fest_in > 0
+			return
 		super(dt)
 		if _tick % 6 == 0:
 			_look_at()
@@ -359,6 +399,7 @@ func _physics_process(dt: float) -> void:
 	if platz_nr >= 0:
 		if not is_instance_valid(fzg):
 			_verlassen()
+			_figur_frei()
 			return
 		var e := _eingabe()
 		if steuert():
@@ -388,6 +429,7 @@ func _weite() -> float:
 func _process(_dt: float) -> void:
 	if mode == Mode.GEHEN:
 		return
+	_figur_sitzt()
 	var b := _basis()
 	if not outside:
 		eye.near = 0.04
