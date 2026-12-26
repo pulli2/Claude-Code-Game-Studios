@@ -8,9 +8,20 @@ uniform float rau : hint_range(0.0, 1.0) = 0.66;
 uniform float durchlass : hint_range(0.0, 2.0) = 0.7;
 uniform float wind = 1.0;
 varying vec4 blatt;
+#ifdef SCHNEE // Schneelast nach Höhe des Baums, liegt oben auf den Trieben
+uniform vec2 schneegrenze = vec2(46.0, 92.0);
+uniform float schnee_fest = -1.0; // 0 bis 1 erzwingt die Menge (tools/terrain3d_backen.gd)
+varying flat float last;
+varying float oben;
+#endif
 
 void vertex() {
 	blatt = COLOR;
+#ifdef SCHNEE
+	vec3 fuss = MODEL_MATRIX[3].xyz;
+	last = schnee_fest >= 0.0 ? schnee_fest : smoothstep(schneegrenze.x, schneegrenze.y, fuss.y + 14.0 * sin(fuss.x * 1.7 + fuss.z * 2.3));
+	oben = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
+#endif
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME;
 	float boe = 0.6 + 0.4 * sin(t * 0.45 + w.x * 0.05 + w.z * 0.07);
@@ -53,4 +64,10 @@ void fragment() {
 	AO = mix(0.55, 1.0, blatt.r);
 	AO_LIGHT_AFFECT = 0.25;
 	BACKLIGHT = c.rgb * vec3(0.90, 1.12, 0.55) * durchlass * hell;
+#ifdef SCHNEE
+	float decke = last * smoothstep(0.30, 0.85, blatt.r * 0.55 + oben * 0.45 + (blatt.a - 0.5) * 0.5 + (dot(c.rgb, vec3(0.33)) - 0.12) * 0.6);
+	ALBEDO = mix(ALBEDO, vec3(0.84, 0.87, 0.91), decke * 0.94);
+	BACKLIGHT = mix(BACKLIGHT, vec3(0.10, 0.11, 0.13), decke);
+	ROUGHNESS = mix(ROUGHNESS, 0.7, decke);
+#endif
 }

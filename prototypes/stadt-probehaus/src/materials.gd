@@ -489,6 +489,10 @@ static func _mauer(c: Dictionary) -> ShaderMaterial:
 	var m := _pbr("mauer", c)
 	m.set_shader_parameter("t_form", load("res://assets/textures/%s/form.png" % c.tex))
 	m.set_shader_parameter("t_stein", load("res://assets/textures/%s/stein.png" % c.tex))
+	var ton := "res://assets/textures/%s/ton.png" % c.tex
+	if ResourceLoader.exists(ton):
+		m.set_shader_parameter("t_ton", load(ton))
+		m.set_shader_parameter("mit_ton", true)
 	for k: String in ["kern", "spiel", "quader", "menge", "putzreste", "pflege"]:
 		if c.has(k):
 			m.set_shader_parameter(k, c[k])

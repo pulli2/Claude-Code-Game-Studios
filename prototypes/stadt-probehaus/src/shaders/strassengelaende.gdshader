@@ -7,6 +7,7 @@ uniform sampler2D t_kurz : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D t_schotter : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_schotter_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_kies : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float berg_ab = 1e9; // Welt x, ab hier trägt das Bergland den Boden: davor gleitet das Grün in den Ton der Bergwiesen
 varying vec3 world;
 varying vec3 wn;
 
@@ -49,6 +50,7 @@ void fragment() {
 	// steile Böschung: magerer, etwas Erde
 	float steil = 1.0 - smoothstep(0.80, 0.93, wn.y);
 	c = mix(c, mix(vec3(0.16, 0.145, 0.068), vec3(0.125, 0.10, 0.07), m3) * (0.75 + 0.5 * m2), steil * smoothstep(0.45, 0.75, m2 * 0.6 + m3 * 0.4) * 0.75);
+	c *= mix(vec3(1.0), vec3(1.10, 1.0, 1.10), smoothstep(berg_ab - 420.0, berg_ab - 20.0, world.x + (m1 - 0.5) * 260.0));
 	// Bankett: Schotter, dann trockener Saum
 	float d = COLOR.r * 8.0;
 	float zack = (noise(p * 1.7) + 0.6 * noise(p * 5.3) - 0.8) * 0.9;

@@ -125,6 +125,43 @@ Nach dem Umbau auf Fotoscans (24.12.2026) erneut: `pruefung.gd` für alle vier O
 
 Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder entstehen mit einem Software-Treiber.
 
+## Bergland mit Terrain3D (25.12.2026)
+Prüfbilder: `evidence/terrain3d_*.jpg`, Kamerapunkte in `tools/terrain3d_probe.gd`.
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| B1 | Absturz beim ersten Bild im Software-Treiber | Shader las neben die Felder, Zugriffe begrenzt |
+| B2 | Karomuster auf Schnee und Fels in der Ferne | `detiling` je Rasterfeld abgeschaltet |
+| B3 | Punktraster aus Schnee und Fels an fernen Hängen | 8-m-Raster geglättet, feines Rauschen verringert |
+| B4 | Wiese oliv, Waldboden orange | Farbsättigung gesenkt |
+| B5 | Gehtest meldet bis 0,87 m Abstand zum Boden | Messfehler: Höhe wurde gerundet abgefragt; jetzt höchstens 0,03 m auf vier Strecken |
+
+Offen: Wiese am Bergfuß ohne Gras, Bildrate auf echter Grafikkarte nicht gemessen, unter Windows nicht gestartet.
+
+## Material Maker gegen Fassadenscans (25.12.2026)
+Prüfbild: `evidence/material_maker_fassaden.jpg`. Drei Fassungen gebaut (erst zu dunkel und verzogen, dann zu grob, dann angeglichen). Die Scans bleiben überzeugender, an den Häusern wurde nichts geändert. Nebenbefund: Der jetzige rote Ziegel wiederholt sich auf großen Flächen sichtbar, dieselben dunklen Steine kehren alle 2 m wieder. Behoben, siehe nächster Abschnitt zum Ziegel.
+
+## Straßen im Bergland (25.12.2026)
+Prüfbild: `evidence/bergland_strassen.jpg`. Straße und Wasser sind darin einfache Platzhalter aus dem 2-m-Raster (daher die gezackten Ränder), nicht das Netz aus `strassen.glb`. Höhen aus `tools/strassen_hoehen.npz` (Branch claude/project-thread-k2prei, b8f9bfe).
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| S1 | Löcher unter der Fahrbahn rissen in der Ferne neben der Straße auf | keine Löcher mehr, Gelände dort 1 m tiefer |
+| S2 | Maske `fahrbahn` reicht über den Tunnel hinweg, die Wiese darüber wäre offen gewesen | westlich des Tunnelmunds unberührt, nur die Stirnwand (4 Punkte) ist offen |
+| S3 | Waldboden ohne Bäume auf den Böschungen | Straßenstreifen ist Wiese |
+| S4 | Senkrechte Felswand bei x 2396 bis 2420, z -494 | kein Fehler: Tunnelmund der Bergbahn aus `tools/berge_gelaende.py`, das Bauwerk fehlt noch |
+
+Gehtest: 6 von 6 Strecken in Ordnung, höchstens 0,13 m Abstand (Böschung). Offen: gemeinsames Bild mit dem echten Straßennetz.
+
+## Roter Ziegel ohne sichtbare Wiederholung (25.12.2026)
+Prüfbilder: `evidence/ziegel_vorher_nachher_fern.jpg` (Wand 40 x 14 m aus 11 m), `ziegel_vorher_nachher_nah.jpg` (aus 2,2 m), dazu schräg und aus 26 m geprüft.
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| Z1 | Dunkle Steine im 2-m-Raster | `mauer.gdshader` tauscht die Farbtöne der Steine je Kachel, Grundlage `ton.png` aus `tools/mauertoene.py` |
+| Z2 | Ein verbrannter Stein leuchtete nach dem Tausch orange und blieb erkennbar | auffällige Steine bekommen eine schlichte Fläche, nur jeder achte bleibt |
+
+Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auch bei gelbem, buntem und dunklem Ziegel sowie Quadern. Geprüft an Probewänden, nicht an den Häusern der ganzen Stadt.
 ## Musterecke im Zentrum mit Tag-Nacht-Wechsel (24.12.2026)
 
 | Nr. | Befund | Behebung |
@@ -184,3 +221,13 @@ Offen: Bildrate auf echter Grafikkarte ist noch nicht gemessen, die Prüfbilder 
 | 156 | `tools/vierteltest.gd`: 104 km Gehweg ohne Hindernis, 132 Autos; 2 Autos fahren im Startmoment bei Rot, in der engen Kurve an der Uferstraße berühren sich wartende Autos kurz | Startmoment in Ordnung, Kurve offen |
 | 157 | `passantentest.gd` 83 Personen, 3 Minuten: 12 einzelne kurze Berührungen auf Plaza und Strand; `pruefung.gd` Zentrum 0 unerreichbare Räume | Berührungen offen, gering |
 | 158 | Bildrate auf echter Grafikkarte nicht gemessen; ganze Stadt samt Einsatzgebäuden hier nicht in einem Bild gerendert, geprüft wurden Ausschnitte (`BEREICH`) | offen. Je Blick 4 bis 21 Millionen Dreiecke, vom Park und von hoch oben am meisten. Bilder: `production/qa/evidence/innenstadt_*.jpg` |
+| 148 | Berggelände ragte auf der Ringstraße an 1.162 Stellen bis 58 cm durch die Fahrbahn, Boden von Straße und Bergen lag doppelt | Gelände unter Straße und Rand gesenkt, doppelter Boden entfernt (`src/umland_naht.gd`); Nachmessung an 30.371 Flächen: 0 Stellen |
+| 149 | Wald des Straßennetzes wuchs zusätzlich zum Bergwald, bis in die Felswände | ab dem Bergfuß nur noch Bäume nahe der Straße |
+| 150 | Luftbild: gerade Farbkante zwischen Stadtwiese und Bergwiese, Waldboden ohne Bäume an der Grenze | Farbton läuft über 400 m ineinander (`strassengelaende`, `bergland`); Waldboden an der Grenze begrünt |
+| 151 | Fahrgäste standen auf der Strecke im Sessel | Überblendung wurde beim Abschalten in der Ferne eingefroren; Haltung aller Fahrgäste nachgemessen, alle sitzen |
+| 152 | Gipfelkreuz von der Piste aus nur als Pfahl zu sehen | um 90 Grad gedreht |
+| 153 | Bäume im Bergwald ließen sich durchlaufen | feste Stämme rund um die Figur (`src/baumkoerper.gd`); Prüflauf: Figur bleibt vor dem Stamm stehen |
+| 154 | Prüflauf Skigebiet 200 s: Mitfahrt 170 s, 46 Skifahrer im Kreislauf | 0 Fehler, niemand schwebt. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/ski_*.jpg` |
+| 155 | Aus dem Stadtzentrum verschwanden die Berge im Dunst | mit Bergen weniger Dunst, Kamm in 5 km Entfernung klar zu sehen |
+| 156 | Beton an den Pfeilern der Liftstation schräg verzogen | Bild läuft jetzt um den Umfang der Säule |
+| 157 | Schneehaufen sahen aus wie kleine Vulkane, Bild an den Flanken gezogen | neu geformt mit geschaufelten Klumpen, Schnee liegt rundum gleichmäßig |

@@ -39,6 +39,7 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `src/shaders/gebraucht.gdshader` | abgegriffene Kanten, Kratzer und Lackschäden an Möbeln und Spielgeräten |
 | `tools/turm.gd` | schnelle Prüfbilder einzelner Häuser ohne den Rest der Stadt |
 | `src/ort.gd`, `src/vorort.gd`, `src/zentrum.gd` | Wohnviertel und Zentrum (eigene Szenen `src/vorort.tscn`, `src/zentrum.tscn`) |
+| `src/bergland.gd`, `src/bergland.tscn` | Berge als Terrain3D-Gelände, zum Begehen mit F6 starten; vorher `tools/erweiterungen_holen.sh` (`docs/werkzeuge.md`) |
 | `src/platz.gd`, `src/passanten.gd` | Musterecke im Zentrum: Platz, Allee mit Verkehr, Café, Laternen, Menschen |
 | `src/tageszeit.gd`, `src/shaders/himmel.gdshader` | Uhr, Sonne, Mond, Himmel und Lampen; im Zentrum Taste T = Uhr anhalten, Bild auf/ab = halbe Stunde vor/zurück |
 | `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |

@@ -106,6 +106,12 @@ func mount(g: Spielgeraet) -> void:
 
 
 func leave() -> void:
+	if ride.has_method("ausstieg"): # Sessellift: Absteigen nur an der Station, dann neben dem Sessel
+		var p: Vector3 = ride.call("ausstieg")
+		if p == Vector3.INF:
+			return
+		_from = p
+		ride.call("verlassen")
 	ride.rider = -1
 	ride = null
 	global_position = _from + Vector3.UP * 0.02
@@ -129,6 +135,8 @@ func _ride(dt: float) -> void:
 	ride.push(_ahead(), dt)
 	eye.position.y = Spielgeraet.SIT
 	global_position = ride.seat()
+	if ride.has_method("fertig") and ride.call("fertig"):
+		leave()
 
 
 # --- Klettern ---------------------------------------------------------------------------------------

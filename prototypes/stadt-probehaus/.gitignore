@@ -1,0 +1,9 @@
+# Erweiterungen kommen aus tools/erweiterungen_holen.sh
+/addons/
+/.godot/
+# Große Binärdaten liegen wie die übrigen Assets in den Paketen der Projektablage (stadt/werkzeuge/werkzeuge.zip, stadt/pflanzen)
+/assets/berge/terrain3d/
+/assets/berge/*.hdr
+/assets/berge/*.hdr.import
+/assets/menschen/
+/assets/pflanzen/

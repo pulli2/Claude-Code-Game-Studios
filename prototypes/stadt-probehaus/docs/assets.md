@@ -405,6 +405,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 |---|---|---|
 | **Fotoscans der Fassaden und Dächer** | | |
 | textures/scan_ziegel_rot (4K) | ambientCG Bricks101 (https://ambientcg.com/view?id=Bricks101), aufbereitet mit `tools/scans.py` | CC0 |
+| textures/scan_{ziegel_rot, ziegel_gelb, ziegel_bunt, ziegel_brand, klinker, quader, quader_hell}/ton.png | berechnet mit `tools/mauertoene.py` aus den Scans im selben Ordner | wie der jeweilige Scan |
 | textures/scan_ziegel_gelb (4K) | ambientCG Bricks105 (https://ambientcg.com/view?id=Bricks105), aufbereitet mit `tools/scans.py` | CC0 |
 | textures/scan_klinker (4K) | ambientCG Bricks085 (https://ambientcg.com/view?id=Bricks085), aufbereitet mit `tools/scans.py` | CC0 |
 | textures/scan_ziegel_bunt (4K) | ambientCG Bricks059 (https://ambientcg.com/view?id=Bricks059), aufbereitet mit `tools/scans.py` | CC0 |
@@ -427,6 +428,17 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | textures/fensterraeume | eigene Bilder aus `blender/fensterraeume.py`, gerendert mit den oben aufgeführten Modellen (Poly Haven, CC0) und eigenen Möbeln | eigen / CC0 |
 | decals/reklame_1 bis reklame_3 (4K) | eigene Entwürfe mit erfundenen Marken, `tools/werbung.py`, Schriften siehe oben (SIL OFL) | eigen |
 
+## Erweiterungen, Bergland und Bewegungen (25.12.2026)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| addons/terrain_3d 1.1.0, src/shaders/bergland.gdshader (daraus abgeleitet) | https://github.com/TokisanGames/Terrain3D, Cory Petkovsek, Roope Palmroos und Mitwirkende | MIT |
+| addons/effekseer 1.80.5.1 | https://github.com/effekseer/EffekseerForGodot4, Effekseer | MIT |
+| menschen/mesh2motion.res | Bewegungen aus https://github.com/Mesh2Motion/mesh2motion-app, übertragen mit `tools/bewegung_umsetzen.gd` | CC0 |
+| berge/terrain3d/fels, schnee, tritt (2K) | Poly Haven rock_face_04, snow_01, snow_02, gepackt mit `tools/terrain3d_daten.py` | CC0 |
+| berge/terrain3d/wiese, nadelstreu (2K) | Poly Haven leafy_grass, forest_leaves_04, gepackt mit `tools/terrain3d_daten.py` | CC0 |
+| berge/kloofendal_43d_clear_puresky_4k.hdr | Poly Haven https://polyhaven.com/a/kloofendal_43d_clear_puresky | CC0 |
+| berge/terrain3d/*.scn, gebiete/ | eigene Bäume aus `tools/pflanzen.py` und eigenes Gelände aus `tools/berge_gelaende.py` | eigen |
 ## Straßennetz
 
 | Asset | Quelle | Lizenz |
@@ -486,3 +498,84 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | haus/viertel.glb: Ampeln, Marktstand, Haltestelle, Kiosk, Brunnen, Parkuhr, Briefkasten, Zeitungskasten, Pergola, Beetrahmen, Podest | eigene Arbeit (`blender/viertel.py`), Schrift Bebas Neue (SIL OFL 1.1) | eigen |
 | haus/viertel.glb: Fahrräder, Cafétische, Stühle, Kisten, Obst, Brot, Käse, Aufsteller | übernommen aus stadt-blaulicht und stadt-gewerbe, Herkunft siehe dort | eigen, Obstscans CC0 (Poly Haven) |
 | Gehwegbeläge, Ampellinsen, Lichtschein | eigene Shader (`src/shaders/gehweg.gdshader`, `ampel.gdshader`, `lichtkreis.gdshader`) | eigen |
+## Militärstützpunkt
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/box_profile_metal_sheet (2K) | https://polyhaven.com/a/box_profile_metal_sheet | CC0 |
+| textures/brown_mud_02 (2K) | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| textures/clean_asphalt (2K) | https://polyhaven.com/a/clean_asphalt | CC0 |
+| textures/concrete_block_wall (2K) | https://polyhaven.com/a/concrete_block_wall | CC0 |
+| textures/corrugated_iron_03 (2K) | https://polyhaven.com/a/corrugated_iron_03 | CC0 |
+| textures/grass_path_2 (2K) | https://polyhaven.com/a/grass_path_2 | CC0 |
+| textures/gravel_road (2K) | https://polyhaven.com/a/gravel_road | CC0 |
+| textures/hangar_concrete_floor (2K) | https://polyhaven.com/a/hangar_concrete_floor | CC0 |
+| textures/metal_plate (2K) | https://polyhaven.com/a/metal_plate | CC0 |
+| textures/rusty_metal_02 (2K) | https://polyhaven.com/a/rusty_metal_02 | CC0 |
+| textures/sparse_grass (2K) | https://polyhaven.com/a/sparse_grass | CC0 |
+| militaer/*.glb, *_ao.jpg (Fahrzeuge, Gebäude, Möbel, Ausrüstung, Waffen) | eigene Arbeit, `blender/militaer/` | eigen |
+| militaer/abnutzung.png, textures/eigen_blech | eigene Arbeit, `blender/militaer/abnutzung.py`, `blech.py` | eigen |
+| militaer/boden_a.png, boden_b.png, boden_h.raw | eigene Arbeit, `tools/militaer_plan.py` | eigen |
+| militaer/lagekarte.jpg | verkleinerte Karte 4 des Projekts | eigen |
+| Soldaten | Personen aus menschen/ (siehe Musterecke), Uniform eigener Shader `src/shaders/uniform.gdshader` | CC0, Bewegungen wie Musterecke |
+
+## Skigebiet (assets/ski, assets/menschen/w*)
+
+| Datei | Quelle | Lizenz |
+|---|---|---|
+| ski/modelle/CashRegister_01 (1K) | https://polyhaven.com/a/CashRegister_01 | CC0 |
+| ski/modelle/bar_chair_round_01 (1K) | https://polyhaven.com/a/bar_chair_round_01 | CC0 |
+| ski/modelle/barrel_stove (1K) | https://polyhaven.com/a/barrel_stove | CC0 |
+| ski/modelle/bench_vice_01 (1K) | https://polyhaven.com/a/bench_vice_01 | CC0 |
+| ski/modelle/boulder_01 (1K) | https://polyhaven.com/a/boulder_01 | CC0 |
+| ski/modelle/bull_head (1K) | https://polyhaven.com/a/bull_head | CC0 |
+| ski/modelle/cardboard_box_01 (1K) | https://polyhaven.com/a/cardboard_box_01 | CC0 |
+| ski/modelle/carrot_cake (1K) | https://polyhaven.com/a/carrot_cake | CC0 |
+| ski/modelle/croissant (1K) | https://polyhaven.com/a/croissant | CC0 |
+| ski/modelle/dartboard (1K) | https://polyhaven.com/a/dartboard | CC0 |
+| ski/modelle/hanging_picture_frame_01 (1K) | https://polyhaven.com/a/hanging_picture_frame_01 | CC0 |
+| ski/modelle/hanging_picture_frame_02 (1K) | https://polyhaven.com/a/hanging_picture_frame_02 | CC0 |
+| ski/modelle/hanging_picture_frame_03 (1K) | https://polyhaven.com/a/hanging_picture_frame_03 | CC0 |
+| ski/modelle/korean_fire_extinguisher_01 (1K) | https://polyhaven.com/a/korean_fire_extinguisher_01 | CC0 |
+| ski/modelle/lantern_chandelier_01 (1K) | https://polyhaven.com/a/lantern_chandelier_01 | CC0 |
+| ski/modelle/mantel_clock_01 (1K) | https://polyhaven.com/a/mantel_clock_01 | CC0 |
+| ski/modelle/metal_jerrycan (1K) | https://polyhaven.com/a/metal_jerrycan | CC0 |
+| ski/modelle/metal_toolbox (1K) | https://polyhaven.com/a/metal_toolbox | CC0 |
+| ski/modelle/rusted_spade_01 (1K) | https://polyhaven.com/a/rusted_spade_01 | CC0 |
+| ski/modelle/small_lpg_tank (1K) | https://polyhaven.com/a/small_lpg_tank | CC0 |
+| ski/modelle/standing_chalkboard_01 (1K) | https://polyhaven.com/a/standing_chalkboard_01 | CC0 |
+| ski/modelle/stone_fire_pit (1K) | https://polyhaven.com/a/stone_fire_pit | CC0 |
+| ski/modelle/strawberry_chocolate_cake (1K) | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 |
+| ski/modelle/street_lamp_01 (1K) | https://polyhaven.com/a/street_lamp_01 | CC0 |
+| ski/modelle/throw_pillows_01 (1K) | https://polyhaven.com/a/throw_pillows_01 | CC0 |
+| ski/modelle/tool_cart (1K) | https://polyhaven.com/a/tool_cart | CC0 |
+| ski/modelle/wicker_basket_01 (1K) | https://polyhaven.com/a/wicker_basket_01 | CC0 |
+| ski/modelle/wooden_axe (1K) | https://polyhaven.com/a/wooden_axe | CC0 |
+| ski/modelle/wooden_bowl_01 (1K) | https://polyhaven.com/a/wooden_bowl_01 | CC0 |
+| ski/modelle/wooden_bucket_01 (1K) | https://polyhaven.com/a/wooden_bucket_01 | CC0 |
+| ski/modelle/wooden_crate_01 (1K) | https://polyhaven.com/a/wooden_crate_01 | CC0 |
+| ski/modelle/wooden_lantern_01 (1K) | https://polyhaven.com/a/wooden_lantern_01 | CC0 |
+| ski/modelle/wooden_picnic_table (1K) | https://polyhaven.com/a/wooden_picnic_table | CC0 |
+| ski/modelle/wooden_stool_01 (1K) | https://polyhaven.com/a/wooden_stool_01 | CC0 |
+| ski/tex/wood_trunk_wall_* | https://polyhaven.com/a/wood_trunk_wall | CC0 |
+| ski/tex/weathered_brown_planks_* | https://polyhaven.com/a/weathered_brown_planks | CC0 |
+| ski/tex/brown_planks_03_* | https://polyhaven.com/a/brown_planks_03 | CC0 |
+| ski/tex/wood_planks_grey_* | https://polyhaven.com/a/wood_planks_grey | CC0 |
+| ski/tex/stacked_stone_wall_* | https://polyhaven.com/a/stacked_stone_wall | CC0 |
+| ski/tex/plank_flooring_02_* | https://polyhaven.com/a/plank_flooring_02 | CC0 |
+| ski/tex/rubber_tiles_* | https://polyhaven.com/a/rubber_tiles | CC0 |
+| ski/tex/wool_boucle_* | https://polyhaven.com/a/wool_boucle | CC0 |
+| ski/tex/poly_wool_herringbone_* | https://polyhaven.com/a/poly_wool_herringbone | CC0 |
+| ski/tex/fine_grained_wood_* | https://polyhaven.com/a/fine_grained_wood | CC0 |
+| ski/tex/oak_veneer_01_* | https://polyhaven.com/a/oak_veneer_01 | CC0 |
+| ski/tex/metal_plate_* | https://polyhaven.com/a/metal_plate | CC0 |
+| ski/tex/fabric_leather_02_* | https://polyhaven.com/a/fabric_leather_02 | CC0 |
+| ski/tex/white_plaster_02_* | https://polyhaven.com/a/white_plaster_02 | CC0 |
+| ski/tex/slate_floor_02_* | https://polyhaven.com/a/slate_floor_02 | CC0 |
+| ski/tex/quatrefoil_jacquard_fabric_* | https://polyhaven.com/a/quatrefoil_jacquard_fabric | CC0 |
+| ski/tex/box_profile_metal_sheet_* | https://polyhaven.com/a/box_profile_metal_sheet | CC0 |
+| ski/tex/snow_02_* | https://polyhaven.com/a/snow_02 | CC0 |
+| ski/lift.glb, fahrzeuge.glb, haeuser.glb, klein.glb, ausruestung.glb | eigene Arbeit, `blender/ski/` | eigen |
+| ski/tex/bild_*, netz.png, tritt.png, ski/piste.res | eigene Arbeit, `tools/ski_bilder.py`, `tools/ski_plan.py`; Schrift Barlow | eigen, Schrift OFL |
+| menschen/wm_*, wf_* (Körper, Haut, Haare) | npm-Paket ara3d-data (MakeHuman-Daten), Kleidung und Skibewegungen eigene Arbeit in `tools/wintergaeste.py` | CC0, eigen |
+| menschen/w* Gehen, Stehen, Reden, Sitzen | aus den Passanten übernommen | wie Musterecke |

@@ -10,6 +10,7 @@ var zeit: StadtTageszeit
 var platz: StadtPlatz
 var rand: StadtRand
 var viertel: StadtViertel ## Straßen, Gehwege, Plätze und Ausstattung der Innenstadt
+var ski: Skigebiet ## Berge mit Schneegebiet, fehlt ohne die Erweiterung Terrain3D
 var wachen: GDScript = load("res://src/wachen_stadt.gd") if ResourceLoader.exists("res://src/wachen_stadt.gd") else null ## Einsatzgebäude aus prototypes/stadt-blaulicht
 
 
@@ -44,8 +45,11 @@ func _ready() -> void:
 	row._flush()
 	zeit.stelle(zeit.stunde)
 	player.eye.far = 4500.0
+	ski = StadtBerge.an(self, player) if not "berge" in StadtPlatz.ohne else null
+	if ski:
+		ski.gelaende.material.set_shader_param("stadt_ton", Vector3(0.66, 0.90, 0.48)) # Wiese am Bergfuß im Grün der Stadtwiese
 	var e: Environment = env.environment
-	e.fog_density = 0.0006 # weiter Blick von oben
+	e.fog_density = 0.00025 if ski else 0.0006 # weiter Blick von oben, mit Bergen bis zum Kamm
 	e.sdfgi_enabled = false # rechnet Türme und Platz als massive Blöcke und macht Schatten schwarz; das Himmelslicht genügt
 
 

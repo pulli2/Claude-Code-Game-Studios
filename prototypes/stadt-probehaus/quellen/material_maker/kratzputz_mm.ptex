@@ -1,0 +1,468 @@
+{
+ "name": "kratzputz_mm",
+ "label": "Graph",
+ "type": "graph",
+ "parameters": {},
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "nodes": [
+  {
+   "name": "fbm2_0",
+   "type": "fbm2",
+   "parameters": {
+    "noise": 3,
+    "scale_x": 32,
+    "scale_y": 32,
+    "folds": 0,
+    "iterations": 4,
+    "persistence": 0.62,
+    "offset": 0
+   },
+   "node_position": {
+    "x": 0,
+    "y": 0
+   },
+   "seed_int": 41,
+   "seed_locked": true
+  },
+  {
+   "name": "colorize_1",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.05,
+       "a": 1,
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0
+      },
+      {
+       "pos": 0.55,
+       "a": 1,
+       "r": 0.15,
+       "g": 0.15,
+       "b": 0.15
+      }
+     ]
+    }
+   },
+   "node_position": {
+    "x": 280,
+    "y": 0
+   }
+  },
+  {
+   "name": "fbm2_2",
+   "type": "fbm2",
+   "parameters": {
+    "noise": 2,
+    "scale_x": 32,
+    "scale_y": 32,
+    "folds": 0,
+    "iterations": 6,
+    "persistence": 0.7,
+    "offset": 0
+   },
+   "node_position": {
+    "x": 560,
+    "y": 0
+   },
+   "seed_int": 42,
+   "seed_locked": true
+  },
+  {
+   "name": "fbm2_3",
+   "type": "fbm2",
+   "parameters": {
+    "noise": 2,
+    "scale_x": 5,
+    "scale_y": 5,
+    "folds": 0,
+    "iterations": 6,
+    "persistence": 0.6,
+    "offset": 0
+   },
+   "node_position": {
+    "x": 840,
+    "y": 0
+   },
+   "seed_int": 43,
+   "seed_locked": true
+  },
+  {
+   "name": "fbm2_4",
+   "type": "fbm2",
+   "parameters": {
+    "noise": 2,
+    "scale_x": 30,
+    "scale_y": 9,
+    "folds": 0,
+    "iterations": 5,
+    "persistence": 0.6,
+    "offset": 0
+   },
+   "node_position": {
+    "x": 1120,
+    "y": 0
+   },
+   "seed_int": 44,
+   "seed_locked": true
+  },
+  {
+   "name": "blend_5",
+   "type": "blend",
+   "parameters": {
+    "blend_type": 0,
+    "amount": 0.42
+   },
+   "node_position": {
+    "x": 1400,
+    "y": 0
+   }
+  },
+  {
+   "name": "blend_6",
+   "type": "blend",
+   "parameters": {
+    "blend_type": 4,
+    "amount": 0.45
+   },
+   "node_position": {
+    "x": 1680,
+    "y": 0
+   }
+  },
+  {
+   "name": "blend_7",
+   "type": "blend",
+   "parameters": {
+    "blend_type": 0,
+    "amount": 0.2
+   },
+   "node_position": {
+    "x": 1960,
+    "y": 0
+   }
+  },
+  {
+   "name": "colorize_8",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.15,
+       "a": 1,
+       "r": 0.52,
+       "g": 0.52,
+       "b": 0.52
+      },
+      {
+       "pos": 0.5,
+       "a": 1,
+       "r": 0.62,
+       "g": 0.62,
+       "b": 0.62
+      },
+      {
+       "pos": 0.85,
+       "a": 1,
+       "r": 0.68,
+       "g": 0.68,
+       "b": 0.68
+      }
+     ]
+    }
+   },
+   "node_position": {
+    "x": 2240,
+    "y": 0
+   }
+  },
+  {
+   "name": "fbm2_9",
+   "type": "fbm2",
+   "parameters": {
+    "noise": 2,
+    "scale_x": 3,
+    "scale_y": 3,
+    "folds": 0,
+    "iterations": 7,
+    "persistence": 0.55,
+    "offset": 0
+   },
+   "node_position": {
+    "x": 0,
+    "y": 320
+   },
+   "seed_int": 45,
+   "seed_locked": true
+  },
+  {
+   "name": "colorize_10",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.25,
+       "a": 1,
+       "r": 0.9,
+       "g": 0.9,
+       "b": 0.9
+      },
+      {
+       "pos": 0.75,
+       "a": 1,
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0
+      }
+     ]
+    }
+   },
+   "node_position": {
+    "x": 280,
+    "y": 320
+   }
+  },
+  {
+   "name": "blend_11",
+   "type": "blend",
+   "parameters": {
+    "blend_type": 2,
+    "amount": 0.8
+   },
+   "node_position": {
+    "x": 560,
+    "y": 320
+   }
+  },
+  {
+   "name": "colorize_12",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.1,
+       "a": 1,
+       "r": 0.65,
+       "g": 0.65,
+       "b": 0.65
+      },
+      {
+       "pos": 0.5,
+       "a": 1,
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0
+      }
+     ]
+    }
+   },
+   "node_position": {
+    "x": 840,
+    "y": 320
+   }
+  },
+  {
+   "name": "colorize_13",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.2,
+       "a": 1,
+       "r": 0.96,
+       "g": 0.96,
+       "b": 0.96
+      },
+      {
+       "pos": 0.8,
+       "a": 1,
+       "r": 0.86,
+       "g": 0.86,
+       "b": 0.86
+      }
+     ]
+    }
+   },
+   "node_position": {
+    "x": 1120,
+    "y": 320
+   }
+  },
+  {
+   "name": "normal_map_14",
+   "type": "normal_map",
+   "parameters": {
+    "param0": 11,
+    "param1": 0.16,
+    "param2": 0,
+    "param4": 1
+   },
+   "node_position": {
+    "x": 1400,
+    "y": 320
+   }
+  },
+  {
+   "name": "Material",
+   "type": "material",
+   "node_position": {
+    "x": 2800,
+    "y": 0
+   },
+   "parameters": {
+    "albedo_color": {
+     "type": "Color",
+     "r": 1,
+     "g": 1,
+     "b": 1,
+     "a": 1
+    },
+    "ao": 1,
+    "depth_scale": 0.2,
+    "emission_energy": 1,
+    "metallic": 0,
+    "normal": 1,
+    "roughness": 1,
+    "size": 11,
+    "sss": 0,
+    "flags_transparent": false
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "fbm2_0",
+   "from_port": 0,
+   "to": "colorize_1",
+   "to_port": 0
+  },
+  {
+   "from": "colorize_1",
+   "from_port": 0,
+   "to": "blend_5",
+   "to_port": 0
+  },
+  {
+   "from": "fbm2_2",
+   "from_port": 0,
+   "to": "blend_5",
+   "to_port": 1
+  },
+  {
+   "from": "fbm2_4",
+   "from_port": 0,
+   "to": "blend_6",
+   "to_port": 0
+  },
+  {
+   "from": "blend_5",
+   "from_port": 0,
+   "to": "blend_6",
+   "to_port": 1
+  },
+  {
+   "from": "fbm2_3",
+   "from_port": 0,
+   "to": "blend_7",
+   "to_port": 0
+  },
+  {
+   "from": "blend_6",
+   "from_port": 0,
+   "to": "blend_7",
+   "to_port": 1
+  },
+  {
+   "from": "blend_6",
+   "from_port": 0,
+   "to": "colorize_8",
+   "to_port": 0
+  },
+  {
+   "from": "fbm2_9",
+   "from_port": 0,
+   "to": "colorize_10",
+   "to_port": 0
+  },
+  {
+   "from": "colorize_10",
+   "from_port": 0,
+   "to": "blend_11",
+   "to_port": 0
+  },
+  {
+   "from": "colorize_8",
+   "from_port": 0,
+   "to": "blend_11",
+   "to_port": 1
+  },
+  {
+   "from": "blend_6",
+   "from_port": 0,
+   "to": "colorize_12",
+   "to_port": 0
+  },
+  {
+   "from": "blend_6",
+   "from_port": 0,
+   "to": "colorize_13",
+   "to_port": 0
+  },
+  {
+   "from": "blend_7",
+   "from_port": 0,
+   "to": "normal_map_14",
+   "to_port": 0
+  },
+  {
+   "from": "blend_11",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "colorize_13",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  },
+  {
+   "from": "normal_map_14",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "colorize_12",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 5
+  },
+  {
+   "from": "blend_7",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 6
+  }
+ ]
+}

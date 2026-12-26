@@ -409,12 +409,13 @@ class Strasse:
 
 # --- Fahrbahnfläche ---------------------------------------------------------------------------------------
 class Gruppe:
-    """Alle Straßen einer Ebene als eine Fläche. ecke: Radius der Ausrundung an Einmündungen."""
+    """Alle Straßen einer Ebene als eine Fläche. ecke: Radius der Ausrundung an Einmündungen, ohne: ausgesparte Inseln."""
 
-    def __init__(self, strassen, ecke=0.5, zusatz=()):
+    def __init__(self, strassen, ecke=0.5, zusatz=(), ohne=None):
         self.strassen = sorted(strassen, key=lambda q: q.rang)
         p = unary_union([q.streifen() for q in strassen] + list(zusatz))
         p = p.buffer(ecke, quad_segs=10).buffer(-ecke, quad_segs=10) if ecke else p
+        p = p.difference(ohne) if ohne is not None else p
         self.flaeche = shapely.segmentize(shapely.simplify(p, 0.004), 4.0)  # Randpunkte, damit die Kante der Höhe folgt
         self.v = None
 
@@ -559,6 +560,7 @@ class Gelaende:
     def __init__(self, umriss, grund):
         self.umriss, self.grund = umriss, grund
         self.loecher, self.halt = [], []
+        self.ueber = None  # Fläche über einem Tunnel: hier zählt nur der Grund, nicht die Straße darunter
 
     def loch(self, poly):
         self.loecher.append(poly)
@@ -596,6 +598,9 @@ class Gelaende:
             hi = (h[None, :, 2] - fl + neigung * np.maximum(0, d - bankett - 0.9)).min(1)
             t = np.exp(-np.abs(z[i0] - lo) / 0.35) * 0.18  # Kronen und Füße der Böschungen ausrunden
             z[i0] = np.minimum(np.maximum(z[i0], lo) + t * stufe(2, 6, d.min(1)), hi)
+        if self.ueber is not None:
+            k = shapely.intersects_xy(self.ueber, P[:, 0], P[:, 1])
+            z[k] = self.grund(P[k])
         return z
 
     def netz(self, stufen=((14, 2.0), (38, 4.0), (140, 10.0), (1e9, 30.0)), linien=(), seed=3):
