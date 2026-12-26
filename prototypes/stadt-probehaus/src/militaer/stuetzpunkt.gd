@@ -43,6 +43,26 @@ func bauen(uhr: StadtTageszeit = null) -> void:
 	_soldaten()
 
 
+## Nimmt Bäume, Sträucher und Leitpfosten des Straßennetzes von der Fläche des Stützpunkts und der Einmündung.
+## netz ist assets/haus/strassen.json, ursprung die Lage der Straßenszene in der Karte (x, z).
+static func freihalten(netz: Dictionary, ursprung: Vector2) -> void:
+	for k: String in ["wald", "baeume", "straeucher"]:
+		netz[k] = (netz[k] as Array).filter(func(b: Array) -> bool: return not FELD.has_point(ursprung + Vector2(b[1], -float(b[2]))))
+	netz.muster.leitpfosten = (netz.muster.leitpfosten as Array).filter(func(b: Array) -> bool:
+		var p := ursprung + Vector2(b[0], -float(b[1]))
+		return not (absf(p.x - 782.0) < 5.0 and absf(p.y - ORT.z) < 18.0))
+
+
+## Löscht auf der Halmkarte des Straßennetzes den Bewuchs unter dem Stützpunkt (Blau = Dichte).
+static func halme_frei(bild: Image, h: Dictionary, ursprung: Vector2) -> void:
+	var m := float(h.mass)
+	for j in range(int((float(h.y1) - (ursprung.y - FELD.position.y)) / m), int((float(h.y1) - (ursprung.y - FELD.end.y)) / m) + 1):
+		for i in range(int((FELD.position.x - ursprung.x - float(h.x0)) / m), int((FELD.end.x - ursprung.x - float(h.x0)) / m) + 1):
+			if i >= 0 and j >= 0 and i < bild.get_width() and j < bild.get_height():
+				var c := bild.get_pixel(i, j)
+				bild.set_pixel(i, j, Color(c.r, c.g, 0.0))
+
+
 static func ao(n: String) -> String:
 	var p := ORDNER + n + "_ao.jpg"
 	return p if ResourceLoader.exists(p) else ""

@@ -5,10 +5,10 @@ uniform sampler2D t_farbe : source_color, filter_linear_mipmap_anisotropic, repe
 uniform sampler2D t_form : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D t_gewebe : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_tarn : filter_linear_mipmap, repeat_enable;
-uniform vec3 hell : source_color = vec3(0.42, 0.40, 0.27);
-uniform vec3 mitte : source_color = vec3(0.29, 0.33, 0.19);
-uniform vec3 braun : source_color = vec3(0.27, 0.20, 0.13);
-uniform vec3 dunkel : source_color = vec3(0.12, 0.13, 0.10);
+uniform vec3 hell : source_color = vec3(0.50, 0.48, 0.34);
+uniform vec3 mitte : source_color = vec3(0.36, 0.41, 0.25);
+uniform vec3 braun : source_color = vec3(0.34, 0.26, 0.18);
+uniform vec3 dunkel : source_color = vec3(0.17, 0.18, 0.14);
 uniform float mittel = 0.15; // mittlere Helligkeit des Stoffs
 uniform float kachel = 15.0;
 uniform float tarn = 1.0;

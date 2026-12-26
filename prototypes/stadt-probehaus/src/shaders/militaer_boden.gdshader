@@ -140,7 +140,7 @@ void fragment() {
 		farbe = mix(farbe, vec3(0.016), rand * 0.8);
 		rauh = mix(rauh, 0.45, rand);
 		// Gummi- und Kettenabrieb
-		float gummi = smoothstep(0.10, 0.62, b2.r) * (0.35 + 0.8 * wolke.z) * (0.75 + 0.25 * sin(dot(u, vec2(0.6, 0.8)) * 46.0) * nah) * fest;
+		float gummi = smoothstep(0.10, 0.62, b2.r) * (0.15 + 0.75 * wolke.z) * fest;
 		farbe = mix(farbe, farbe * 0.26 + vec3(0.004), clamp(gummi, 0.0, 0.88));
 		rauh = mix(rauh, 0.62, gummi * 0.6);
 		// Öl

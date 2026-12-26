@@ -7,6 +7,9 @@ const KOLLISION := 170.0 ## feste Körper nur für Bauteile in diesem Umkreis
 const FERN_HAUS := 170.0
 const LAGE_TUNNEL := 1 << 9 ## Lichtebene ohne Sonne
 
+const WELT := Vector2(820, 2030) ## Ursprung dieser Szene in der Karte (x, z)
+
+var stuetzpunkt: MilStuetzpunkt
 var netz: Node3D
 var plan := {}
 var verkehr: StadtStrassenVerkehr
@@ -23,6 +26,7 @@ func _ready() -> void:
 	base()
 	_stimmung()
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strassen.json"))
+	MilStuetzpunkt.freihalten(plan, WELT)
 	_bauteile()
 	_muster()
 	_haeuser()
@@ -38,6 +42,10 @@ func _ready() -> void:
 	_gras()
 	verkehr = StadtStrassenVerkehr.new(plan.wege, player)
 	add_child(verkehr)
+	stuetzpunkt = MilStuetzpunkt.new()
+	stuetzpunkt.position = MilStuetzpunkt.ORT - Vector3(WELT.x, 0, WELT.y)
+	add_child(stuetzpunkt)
+	stuetzpunkt.bauen()
 	_umkreis(player.position)
 
 
@@ -250,6 +258,7 @@ func _gras() -> void:
 	var h: Dictionary = plan.halme
 	var roh := FileAccess.get_file_as_bytes("res://assets/haus/strassen_halme.bin").decompress(int(h.breite) * int(h.hoehe) * 3, FileAccess.COMPRESSION_DEFLATE)
 	var bild := Image.create_from_data(int(h.breite), int(h.hoehe), false, Image.FORMAT_RGB8, roh)
+	MilStuetzpunkt.halme_frei(bild, h, WELT)
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var vs := PackedVector3Array()

@@ -165,7 +165,7 @@ frei = gr1(gras) ** 2
 r1 = np.asarray(Image.fromarray((np.random.default_rng(5).random((60, 64)) * 255).astype(np.uint8)).resize((X1 - X0 + 1, Z1 - Z0 + 1), Image.BICUBIC), np.float32) / 255
 h += frei * (r1 - .5) * .22 * (ab <= 0)
 huegel = lambda x, z, rx, rz, a: a * np.exp(-(((hx - x) / rx) ** 2 + ((hz - z) / rz) ** 2) ** 1.6)
-ueb = huegel(-104, 208, 11, 8, 3.2) + huegel(-24, 192, 9, 12, 2.4) + huegel(-126, 170, 7, 9, 2.8) + huegel(-69, 190, 9, 7, 1.8) + huegel(-40, 150, 5, 4, .0) - huegel(-60, 214, 9, 5, .8)
+ueb = huegel(-104, 208, 11, 8, 3.2) + huegel(-24, 192, 9, 12, 2.4) + huegel(-126, 170, 7, 9, 2.8) + huegel(-69, 190, 9, 7, 1.8) + 0
 h += ueb
 wall = 4.2 * np.exp(-((hz - 221) / 4.6) ** 4) * 0  # Kugelfang liegt an der Schießbahn, siehe unten
 SB = (-140, -215)                                       # Schießbahn westlich der Hallen: entlang z = -215..-160
@@ -359,6 +359,9 @@ for x in np.arange(14, 356, 9.0):
         M_.append([float(x), 0, float(x) + 3, 0, .14, 0])
 for s in (-1, 1):
     M_ += [[166, s * 3.75, 356, s * 3.75, .14, 0], [-10, s * 3.75, 60, s * 3.75, .14, 0], [80, s * 3.75, 128, s * 3.75, .14, 0]]
+for z in np.arange(-14, 14, 3.0):                       # unterbrochene Randlinie der Weststraße in der Einmündung
+    M_.append([371.6, float(z), 371.6, float(z) + 1.5, .14, 0])
+M_.append([364.5, -3.7, 364.5, -.2, .4, 0])
 for z in np.arange(-208, 208, 9.0):
     if abs(z) > 9:
         M_.append([70, float(z), 70, float(z) + 3, .12, 0])
@@ -428,6 +431,7 @@ ziel, quelle = sys.argv[1], sys.argv[2]
 Image.fromarray(np.dstack([z8(A), z8(C), z8(S), z8(M)]), "RGBA").save(ziel + "/boden_a.png")
 sp = np.minimum(weich(spur, .9) * 1.7, 1) * (.55 + .8 * n2)
 Image.fromarray(np.dstack([z8(sp), z8(weich(oel, .9) * 1.6 * (.5 + n2)), z8(weich(flick, .4)), z8(hoch)]), "RGBA").save(ziel + "/boden_b.png")
+h += .014 * np.clip((hx - 366) / 4, 0, 1) * (np.abs(hz) < 22)      # überdeckt den Rand der Weststraße
 h.astype("<f4").tofile(ziel + "/boden_h.raw")
 json.dump(plan, open(quelle + "/plan.json", "w"), separators=(",", ":"), ensure_ascii=False)
 Image.fromarray(np.dstack([z8(A * .5 + C + S * .6 + sp * -.4), z8(C + S * .5 + gras * .6), z8(C + M * .5 + np.asarray(sperr) / 255)])).resize((B // 2, H // 2)).save("/tmp/plan.jpg")

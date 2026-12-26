@@ -351,9 +351,20 @@ def waffen():
     k.dreh_([(.98, 0), (1.03, .0), (1.03, .06), (.98, .06)], 'b_schwarz', n=40, m=at(0, 0, -.052) @ Matrix.Diagonal((.127, .151, .16, 1)), zu=False, klein=True)
     k.box(-.02, -.165, .02, .02, -.142, .06, 'b_schwarz', .006)
     for s in (-1, 1):
-        k.rohr([(s * .118, .02, -.04), (s * .10, -.05, -.125), (s * .03, -.09, -.158), (0, -.094, -.160)], .006, 't_gurt', n=6); k.box(s * .122 - .012, -.04, -.035, s * .122 + .012, .06, -.005, 'b_schwarz', .005)
+        k.rohr([(s * .118, .02, -.04), (s * .088, -.035, -.105), (s * .035, -.075, -.128), (0, -.080, -.130)], .005, 't_gurt', n=6); k.box(s * .122 - .012, -.04, -.035, s * .122 + .012, .06, -.005, 'b_schwarz', .005)
+    v('muetze')                                             # Feldmütze, Ursprung wie beim Helm
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1)
+    bmesh.ops.delete(bm, geom=[p for p in bm.verts if p.co.z < -.15], context='VERTS')
+    for p in bm.verts:
+        c = p.co
+        p.co = V(c.x * .099, c.y * .121, min(c.z, .80 + .12 * c.z) * .115 - .006)
+    k.add(bm, 't_stoff')
+    k.dreh_([(.995, 0), (1.025, .0), (1.025, .16), (.995, .16)], 't_gurt', n=40, m=at(0, 0, -.030) @ Matrix.Diagonal((.099, .121, .16, 1)), zu=False, klein=True)
+    k.huelle([(sx * a, y, z + d) for sx in (-1, 1) for d in (0, .004) for a, y, z in ((.078, -.082, -.022), (.066, -.145, -.036), (.030, -.178, -.046))], 't_stoff', .002)
+    k.box(-.012, -.1225, .018, .012, -.112, .042, 'b_schwarz', .002)
     v('weste')
-    for s, y0, y1 in ((-1, -.165, -.105), (1, .105, .165)):
+    for s, y0, y1 in ((-1, -.165, -.105), (1, .085, .135)):
         k.huelle([(sx * a, y, z) for sx in (-1, 1) for y in (y0, y1) for a, z in ((.155, -.22), (.165, .0), (.155, .12), (.10, .19))], 't_stoff', .022, seg=3)
         for i in range(4):
             k.box(-.15, min(y0, y1) - .003 if s < 0 else y1 - .003, -.19 + i * .085, .15, (y0 + .003) if s < 0 else y1 + .003, -.168 + i * .085, 't_gurt', .002)

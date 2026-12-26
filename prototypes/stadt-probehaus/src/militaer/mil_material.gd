@@ -2,14 +2,14 @@ class_name MilMaterial
 extends RefCounted
 ## Materialien der Militärfahrzeuge und des Stützpunkts. Die Blender-Modelle bringen nur Namen mit.
 
-const GRUEN := Color(0.245, 0.270, 0.150)
-const BRAUN := Color(0.215, 0.145, 0.092)
-const SCHWARZ := Color(0.066, 0.068, 0.060)
+const GRUEN := Color(0.315, 0.345, 0.205)
+const BRAUN := Color(0.285, 0.205, 0.140)
+const SCHWARZ := Color(0.105, 0.108, 0.098)
 
 ## Name -> Werte für src/shaders/militaer.gdshader
 const LACK := {
 	"lack": {"grund": GRUEN, "tarn": 1.0, "rauh": 0.66},
-	"lack_b": {"grund": Color(0.180, 0.195, 0.110), "rauh": 0.6},
+	"lack_b": {"grund": Color(0.255, 0.275, 0.165), "rauh": 0.6},
 	"dunkel": {"grund": Color(0.020, 0.021, 0.021), "rauh": 0.7, "abrieb": 0.3},
 	"russ": {"grund": Color(0.026, 0.023, 0.021), "rauh": 0.9, "abrieb": 0.1, "staub": 0.3},
 	"gummi": {"grund": Color(0.026, 0.026, 0.027), "rauh": 0.84, "abrieb": 0.0, "fein": 5.0, "tiefe": 0.5},
@@ -17,8 +17,8 @@ const LACK := {
 	"kette": {"grund": Color(0.105, 0.088, 0.074), "metall": 0.75, "rauh": 0.52, "abrieb": 1.4, "blank": Color(0.46, 0.45, 0.43), "staub": 0.8},
 	"stoff": {"grund": Color(0.155, 0.150, 0.092), "rauh": 0.95, "abrieb": 0.0, "bump": "rough_linen", "fein": 5.0, "tiefe": 1.6},
 	"stoff_b": {"grund": Color(0.215, 0.180, 0.110), "rauh": 0.95, "abrieb": 0.0, "bump": "rough_linen", "fein": 5.0, "tiefe": 1.6},
-	"segel": {"grund": Color(0.128, 0.136, 0.078), "rauh": 0.93, "abrieb": 0.35, "blank": Color(0.17, 0.17, 0.12), "bump": "rough_linen", "fein": 3.0, "tiefe": 1.3},
-	"t_stoff": {"grund": Color(0.30, 0.32, 0.19), "tarn": 1.0, "rauh": 0.95, "abrieb": 0.0, "staub": 0.6, "bump": "rough_linen", "fein": 6.0, "tiefe": 1.4, "tarngroesse": 3.6},
+	"segel": {"grund": Color(0.27, 0.285, 0.18), "rauh": 0.93, "abrieb": 0.35, "blank": Color(0.33, 0.33, 0.24), "bump": "rough_linen", "fein": 3.0, "tiefe": 1.3},
+	"t_stoff": {"grund": Color(0.37, 0.39, 0.25), "tarn": 1.0, "rauh": 0.95, "abrieb": 0.0, "staub": 0.6, "bump": "rough_linen", "fein": 6.0, "tiefe": 1.4, "tarngroesse": 3.6},
 	"t_gurt": {"grund": Color(0.205, 0.205, 0.125), "rauh": 0.9, "abrieb": 0.0, "bump": "rough_linen", "fein": 9.0},
 	"gurt": {"grund": Color(0.060, 0.062, 0.038), "rauh": 0.9, "abrieb": 0.0, "bump": "rough_linen", "fein": 9.0},
 	"sitz": {"grund": Color(0.050, 0.054, 0.042), "rauh": 0.82, "abrieb": 0.0, "staub": 0.4, "bump": "fabric_leather_01", "fein": 3.0, "tiefe": 0.9},

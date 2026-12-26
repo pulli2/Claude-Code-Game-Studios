@@ -15,7 +15,7 @@ var _teile := {} ## Name -> Netz aus waffen.glb
 
 func _init() -> void:
 	var g := (load("res://assets/militaer/waffen.glb") as PackedScene).instantiate()
-	for n: String in ["helm", "weste", "gewehr"]:
+	for n: String in ["helm", "muetze", "weste", "gewehr"]:
 		_teile[n] = (g.find_child(n, true, false) as MeshInstance3D).mesh
 	g.free()
 
@@ -91,25 +91,28 @@ static func _masse(art: String, s: Node3D) -> Array:
 func soldat(art: String, bewegung: String, teile: Array, ab := 0.0) -> Node3D:
 	var s := person(art, bewegung, Color.WHITE, ab)
 	var helm := "helm" in teile
+	var bedeckt := helm or art != "m_sakko" # einer geht barhäuptig
 	var masse := _masse(art, s)
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		m.visibility_range_end = 170.0
 		for i in m.mesh.get_surface_count():
 			var alt := m.mesh.surface_get_material(i)
 			if alt and alt.resource_name != "": # das Telefon bleibt, wie es ist
-				m.set_surface_override_material(i, _soldatenstoff(alt.resource_name, helm))
+				m.set_surface_override_material(i, _soldatenstoff(alt.resource_name, bedeckt))
 	var sk := s.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var gr: float = masse[1] / 1.78
 	var kopf: Vector3 = masse[0]
 	if helm:
 		_dran(sk, "head", "helm", Transform3D(Basis(Vector3.RIGHT, -0.06).scaled(Vector3.ONE * 1.02), kopf + Vector3(0, -0.105, -0.004)))
+	elif bedeckt:
+		_dran(sk, "head", "muetze", Transform3D(Basis(Vector3.RIGHT, -0.05), kopf + Vector3(0, -0.085, -0.002)))
 	var brust := sk.get_bone_global_rest(sk.find_bone("spine02")).origin
 	brust = Vector3(0, masse[1] * 0.735, sk.get_bone_global_rest(sk.find_bone("spine01")).origin.z + 0.02)
 	if "weste" in teile:
 		_dran(sk, "spine02", "weste", Transform3D(Basis.from_scale(Vector3(1.10, 1.0, 1.0) * gr), brust))
 	if "gewehr" in teile: # quer vor der Brust am Riemen, Mündung nach unten
 		var b := Basis(Vector3.BACK, deg_to_rad(-38.0)) * Basis(Vector3.UP, deg_to_rad(90.0))
-		_dran(sk, "spine02", "gewehr", Transform3D(b, brust + Vector3(0.07, -0.02, 0.265 if "weste" in teile else 0.19)))
+		_dran(sk, "spine02", "gewehr", Transform3D(b, brust + Vector3(0.07, -0.02, 0.240 if "weste" in teile else 0.19)))
 	return s
 
 

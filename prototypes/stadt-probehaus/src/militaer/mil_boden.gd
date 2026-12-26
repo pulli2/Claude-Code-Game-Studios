@@ -118,8 +118,8 @@ func _striche(liste: Array) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s: Array in liste:
-		var a := Vector3(s[0], 0.006, s[1])
-		var b := Vector3(s[2], 0.006, s[3])
+		var a := Vector3(s[0], hoehe(s[0], s[1]) + 0.006, s[1])
+		var b := Vector3(s[2], hoehe(s[2], s[3]) + 0.006, s[3])
 		var q := (b - a).normalized().cross(Vector3.UP) * float(s[4]) / 2.0
 		st.set_color(Color(float(s[5]), 0, 0))
 		st.set_normal(Vector3.UP)

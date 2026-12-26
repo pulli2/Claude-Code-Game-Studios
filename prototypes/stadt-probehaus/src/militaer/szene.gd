@@ -24,6 +24,8 @@ func _ready() -> void:
 	stuetzpunkt = MilStuetzpunkt.new()
 	add_child(stuetzpunkt)
 	stuetzpunkt.bauen(zeit)
+	((env.environment.sky as Sky).sky_material as ShaderMaterial).set_shader_parameter("boden_licht", 0.9)
+	env.environment.ambient_light_energy = 2.4
 	zeit.stelle(zeit.stunde)
 	env.environment.sdfgi_enabled = false
 	env.environment.fog_density = 0.0006
