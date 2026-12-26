@@ -5,7 +5,7 @@ extends SceneTree
 const ANSICHTEN := { ## Welt: Auge x, Höhe über Boden, z; Ziel x, y, z; Blickfeld
 	"naht_dorf": [[2060, 2.0, -745], [2790, 90, -745], 65], "naht_sued": [[2120, 2.0, 700], [2900, 160, 300], 65], "naht_oben": [[1900, 160, -900], [2500, 60, -500], 65],
 	"kante": [[2120, 30, -300], [2300, 0, -240], 65], "bergstrasse": [[2466.6, 1.8, -1110.2], [2379, 26.5, -987], 68], "flug": [[1300, 420, 900], [2900, 150, -400], 62], "strasse": [[2360, 3.0, -1060], [2700, 90, -800], 65], "autobahn": [[2100, 14.0, 2380], [2900, 60, 2380], 65],
-	"dach": [[-30, 190, 0], [2790, 120, -745], 40], "ring": [[2380, 60, -1250], [2520, 40, -1050], 65]}
+	"dach": [[260, 150, -60], [2790, 260, -745], 50], "stadtrand": [[1250, 60, -300], [2790, 200, -745], 62], "ring": [[2380, 60, -1250], [2520, 40, -1050], 65]}
 
 
 func _init() -> void: _go.call_deferred()
@@ -37,7 +37,9 @@ func _go() -> void:
 		cam.look_at_from_position(Vector3(a[0][0], (0.0 if is_nan(h) else h) + a[0][1], a[0][2]), Vector3(a[1][0], a[1][1], a[1][2]))
 		if s.has_method("_umkreis"):
 			s.call("_umkreis", s.to_local(cam.position))
-		for i in 4: await process_frame
+		cam.attributes = (s.get("player") as StadtPlayer).eye.attributes.duplicate() # Belichtung sofort neu messen statt langsam nachführen
+		(cam.attributes as CameraAttributesPractical).auto_exposure_speed = 40.0
+		for i in 7: await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg(arg[0] + "/%s.jpg" % n, 0.92)
 		print(n, "  Boden ", h, "  Zeichenaufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "  Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))

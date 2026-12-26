@@ -20,6 +20,7 @@ static func an(ziel: Node3D, spieler: StadtPlayer) -> Skigebiet:
 	t.set_camera(spieler.eye)
 	t.collision_target = spieler
 	var s := Skigebiet.neu(t)
+	t.material.set_shader_param("stadt_ab", UmlandNaht.AB)
 	s.top_level = true
 	ziel.add_child(s)
 	ziel.add_child(Baumkoerper.neu(t, spieler))

@@ -108,17 +108,20 @@ class Modell(Teil):
                 for l in f.loops:
                     l[self.uv].uv = (l.vert.co.x, l.vert.co.z)
 
-    def huelle(self, ringe, mat, zu=True):
-        """Karosserie aus Querschnitten (ring), Laufrichtung +y. mat: Name oder Funktion(i, k)."""
+    def huelle(self, ringe, mat, zu=True, hoch=False):
+        """Karosserie aus Querschnitten (ring), Laufrichtung +y. mat: Name oder Funktion(i, k). hoch: Säule, das Bild läuft um den Umfang."""
+        um_ = [0.0]
+        for k in range(len(ringe[0])):
+            um_.append(um_[-1] + (ringe[0][(k + 1) % len(ringe[0])] - ringe[0][k]).length)
         v = [[self.bm.verts.new(p) for p in r] for r in ringe]
         n = len(v[0])
         for i in range(len(v) - 1):
             for k in range(n):
                 f = self.bm.faces.new([v[i][(k + 1) % n], v[i][k], v[i + 1][k], v[i + 1][(k + 1) % n]])
                 f.smooth, f.material_index = True, self.mat(mat(i, k) if callable(mat) else mat)
-                for l in f.loops:
+                for l, m in zip(f.loops, (k + 1, k, k, k + 1)):
                     c = l.vert.co
-                    l[self.uv].uv = (c.y, c.x + c.z)
+                    l[self.uv].uv = (um_[m], c.z) if hoch else (c.y, c.x + c.z)
         if zu:
             for r, um in ((v[0], False), (v[-1], True)):
                 f = self.bm.faces.new(r[::-1] if um else r)

@@ -15,7 +15,6 @@ func _ready() -> void:
 		UmlandNaht.senken(ski.gelaende)
 		UmlandNaht.strassenboden(netz)
 		(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
-		ski.gelaende.material.set_shader_param("stadt_ab", UmlandNaht.AB)
 
 
 func _gruen() -> void:

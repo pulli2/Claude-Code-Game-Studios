@@ -18,13 +18,25 @@ def haufen(name, b, l, h, keim, n=26):
     t = Modell(name)
     r = random.Random(keim)
     ph = [r.uniform(0, 6.28) for _ in range(6)]
-    R = []
-    for k in range(9):
-        f = k / 8
-        z = h * (.5 + .5 * math.cos(math.pi * min(1, f * 1.04))) ** .9 - .12 * f
-        R.append([V((b / 2 * f * (1 + .10 * math.sin(3 * a + ph[0]) + .07 * math.sin(5 * a + ph[1])) * math.cos(a), l / 2 * f * (1 + .09 * math.sin(4 * a + ph[2]) + .06 * math.sin(7 * a + ph[3])) * math.sin(a), z + h * .06 * math.sin(4 * a + ph[4] + f * 5) * f * (1 - f) * 4)) for a in [2 * math.pi * i / n for i in range(n)]])
-    t.netz(R[1:], "schnee_haufen", True)
-    t.flaeche(R[1], "schnee_haufen", None, True)
+    klumpen = [(r.uniform(-.38, .38) * b, r.uniform(-.38, .38) * l, r.uniform(.10, .26) * b, r.uniform(.10, .24) * h) for _ in range(16)]
+    n, stufen, R = n * 2, 20, []
+    for k in range(stufen + 1):
+        f = max(.006, (k / stufen) ** .85)
+        reihe = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            x = b / 2 * f * (1 + .10 * math.sin(3 * a + ph[0]) + .07 * math.sin(5 * a + ph[1])) * math.cos(a)
+            y = l / 2 * f * (1 + .09 * math.sin(4 * a + ph[2]) + .06 * math.sin(7 * a + ph[3])) * math.sin(a)
+            z = h * .82 * (1 - f * f) ** 1.25 - .14 * f ** 3
+            z += sum(q * math.exp(-((x - u) ** 2 + (y - w) ** 2) / (m * m)) for u, w, m, q in klumpen) * (1 - f ** 4) # geschaufelte Klumpen
+            reihe.append(V((x, y, z)))
+        R.append(reihe)
+    hoch = max(p.z for q in R for p in q)
+    for q in R:
+        for p in q:
+            p.z *= h * .8 / hoch if p.z > 0 else 1
+    t.netz(R, "schnee_haufen", True)
+    t.flaeche(R[0], "schnee_haufen", None, True)
     return t
 
 

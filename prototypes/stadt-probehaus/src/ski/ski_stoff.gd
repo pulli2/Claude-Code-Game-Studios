@@ -145,6 +145,10 @@ static func _neu(n: String) -> Material:
 		return m
 	var s := 1.0 / float(c.get("tile", 1.4))
 	m.uv1_scale = Vector3(s, s, 1)
+	if n == "schnee_haufen": # rundum gleichmäßig statt an den Flanken gezogen
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE * s
 	m.metallic = c.get("metal", 0.0)
 	m.roughness = c.get("rough", 1.0)
 	if c.has("tex"):

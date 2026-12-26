@@ -210,3 +210,13 @@ Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auc
 | 145 | Seitenstraßen im Zentrum mit anderem Asphalt als Allee und Uferstraße, Kante sichtbar | gleiche Fahrbahn überall, ab 330 m vom Platz trocken; Naht an der Uferstraße weg |
 | 146 | Abends war die Strandbar dunkel, Badegäste lagen nachts auf den Liegen | fünf Leuchten an Theke und Deck, Strandgäste gehen mit dem Einschalten der Straßenlampen (`StadtStrandleute.feierabend`), Bargäste bleiben |
 | 147 | Laufweg mit Wasser, Rettungsturm und Bar 0 Fehler; `pruefung.gd` Zentrum 0 unerreichbare Räume; `passantentest.gd` 49 Personen, 0 Befunde | in Ordnung. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/strand_*.jpg` |
+| 148 | Berggelände ragte auf der Ringstraße an 1.162 Stellen bis 58 cm durch die Fahrbahn, Boden von Straße und Bergen lag doppelt | Gelände unter Straße und Rand gesenkt, doppelter Boden entfernt (`src/umland_naht.gd`); Nachmessung an 30.371 Flächen: 0 Stellen |
+| 149 | Wald des Straßennetzes wuchs zusätzlich zum Bergwald, bis in die Felswände | ab dem Bergfuß nur noch Bäume nahe der Straße |
+| 150 | Luftbild: gerade Farbkante zwischen Stadtwiese und Bergwiese, Waldboden ohne Bäume an der Grenze | Farbton läuft über 400 m ineinander (`strassengelaende`, `bergland`); Waldboden an der Grenze begrünt |
+| 151 | Fahrgäste standen auf der Strecke im Sessel | Überblendung wurde beim Abschalten in der Ferne eingefroren; Haltung aller Fahrgäste nachgemessen, alle sitzen |
+| 152 | Gipfelkreuz von der Piste aus nur als Pfahl zu sehen | um 90 Grad gedreht |
+| 153 | Bäume im Bergwald ließen sich durchlaufen | feste Stämme rund um die Figur (`src/baumkoerper.gd`); Prüflauf: Figur bleibt vor dem Stamm stehen |
+| 154 | Prüflauf Skigebiet 200 s: Mitfahrt 170 s, 46 Skifahrer im Kreislauf | 0 Fehler, niemand schwebt. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/ski_*.jpg` |
+| 155 | Aus dem Stadtzentrum verschwanden die Berge im Dunst | mit Bergen weniger Dunst, Kamm in 5 km Entfernung klar zu sehen |
+| 156 | Beton an den Pfeilern der Liftstation schräg verzogen | Bild läuft jetzt um den Umfang der Säule |
+| 157 | Schneehaufen sahen aus wie kleine Vulkane, Bild an den Flanken gezogen | neu geformt mit geschaufelten Klumpen, Schnee liegt rundum gleichmäßig |

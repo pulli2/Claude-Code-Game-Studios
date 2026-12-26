@@ -120,7 +120,7 @@ def station():
         t.drehen([(0.0, -1.0), (1.5, -1.0), (1.5, 0.10), (1.45, 0.16), (0, 0.16)], (0, y, 0), "beton", 8, Matrix.Rotation(math.pi / 8, 3, 'Z'))
         R = [ring(0, 0.62 - 0.12 * k / 5, -0.85 + 0.1 * k / 5, 0.85 - 0.1 * k / 5, 5, 0, 28) for k in range(6)]
         z = [0.1, 0.9, 1.8, 2.7, 3.4, 4.0]
-        t.huelle([[V((p.x, y + p.z, z[k])) for p in r][::-1] for k, r in enumerate(R)], "beton")
+        t.huelle([[V((p.x, y + p.z, z[k])) for p in r][::-1] for k, r in enumerate(R)], "beton", hoch=True)
         t.klotz((0, y, 4.06), (1.5, 1.9, 0.12), "stahl_zink", fase=0.01)
         t.schrauben([(x, y + q, 4.12) for x in (-.65, .65) for q in (-.8, -.3, .3, .8)], .03, .05, "stahl_dunkel")
         for s in (-1, 1):

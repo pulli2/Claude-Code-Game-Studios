@@ -70,6 +70,7 @@ struct material {
 uniform sampler2D t_piste : filter_linear, repeat_disable;
 uniform sampler2D t_tritt : filter_linear_mipmap_anisotropic, repeat_enable; // Trittspuren als Höhenbild
 uniform float piste_an = 0.0;
+uniform vec3 stadt_ton = vec3(1.0); // Feinabgleich zum Boden der jeweiligen Szene
 uniform float stadt_ab = -1e9; // Welt x der Stadtgrenze: am Fuß der Berge gleichen die Wiesen dem Grün des Straßennetzes
 varying vec3 v_vertex;
 varying float v_vertex_xz_dist;
@@ -666,7 +667,7 @@ void fragment() {
 		float fleck = texture(t_tritt, v_vertex.xz * 0.0017).r * 0.6 + texture(t_tritt, v_vertex.zx * 0.0061).r * 0.4;
 		float streu = smoothstep(1.10, 1.35, ALBEDO.r / max(ALBEDO.g, 0.001)) * (1.0 - smoothstep(stadt_ab + 45.0, stadt_ab + 85.0, v_vertex.x + (fleck - 0.45) * 160.0));
 		ALBEDO *= mix(vec3(1.0), vec3(1.30, 1.76, 1.77), streu * fuss); // Waldboden erst dort, wo auch Bäume stehen
-		ALBEDO *= mix(vec3(1.0), mix(vec3(0.80, 1.06, 0.62), vec3(1.06, 1.16, 0.78), smoothstep(0.3, 0.6, fleck)), fuss);
+		ALBEDO *= mix(vec3(1.0), mix(vec3(0.80, 1.06, 0.62), vec3(1.06, 1.16, 0.78), smoothstep(0.3, 0.6, fleck)) * stadt_ton, fuss);
 	}
 
 	// Skipisten: Rillen der Pistenraupe, Bahnkanten der Fräse und Schwungspuren (Karte in lokalen Metern des Skigebiets)
