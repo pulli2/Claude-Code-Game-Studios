@@ -7,6 +7,7 @@ uniform vec3 grund : source_color = vec3(0.12, 0.15, 0.08);
 uniform vec3 fleck_a : source_color = vec3(0.10, 0.065, 0.04);
 uniform vec3 fleck_b : source_color = vec3(0.022, 0.024, 0.022);
 uniform float tarn = 0.0;
+uniform float tarngroesse = 1.0; // größer = kleinere Flecken (Uniformen)
 uniform float metall = 0.0;
 uniform float rauh = 0.62;
 uniform float abrieb = 1.0;
@@ -21,9 +22,9 @@ uniform sampler2D t_nor : hint_normal, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D t_grob : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler3D t_fleck : filter_linear_mipmap, repeat_enable;
 uniform sampler2D t_ao : hint_default_white, filter_linear_mipmap_anisotropic;
-instance uniform float hoehe = 0.0;   // Höhe des Bauteilursprungs über dem Boden
-instance uniform float dreck = 0.0;   // 1 = Laufwerk, rundum staubig
-instance uniform float versatz = 0.0; // anderes Fleckbild je Fahrzeug
+instance uniform float hoehe : instance_index(1) = 0.0;   // Höhe des Bauteilursprungs über dem Boden
+instance uniform float dreck : instance_index(2) = 0.0;   // 1 = Laufwerk, rundum staubig
+instance uniform float versatz : instance_index(0) = 0.0; // anderes Fleckbild je Fahrzeug
 
 varying vec3 p;
 varying vec3 n;
@@ -53,8 +54,8 @@ void fragment() {
 	float g2 = fn.g;
 	vec3 farbe = grund * mix(0.86, 1.14, COLOR.g);
 	if (tarn > 0.5) {
-		float a = texture(t_fleck, q * vec3(0.20, 0.27, 0.17)).r + (fn.r - 0.5) * 0.010;
-		float b = texture(t_fleck, q * vec3(0.23, 0.30, 0.19) + vec3(0.43, 0.21, 0.67)).r + (fn.r - 0.5) * 0.010;
+		float a = texture(t_fleck, q * tarngroesse * vec3(0.20, 0.27, 0.17)).r + (fn.r - 0.5) * 0.010;
+		float b = texture(t_fleck, q * tarngroesse * vec3(0.23, 0.30, 0.19) + vec3(0.43, 0.21, 0.67)).r + (fn.r - 0.5) * 0.010;
 		float weich = max(fwidth(a), 0.004);
 		farbe = mix(farbe, fleck_a, smoothstep(0.545 - weich, 0.545 + weich, a));
 		farbe = mix(farbe, fleck_b, smoothstep(0.585 - weich, 0.585 + weich, b));
@@ -76,7 +77,7 @@ void fragment() {
 	// Lackplatzer und Kratzer auf der Fläche: dunkle Grundierung, darin Rost, darunter Rostfahnen
 	float lack = min(abrieb, 1.0) * (1.0 - metall);
 	float pl = tri(q * 2.6 + 0.19, w).g;
-	float schwelle = 1.0 - 0.022 * smoothstep(0.6, 0.98, g) - 0.13 * COLOR.r - 0.012 * smoothstep(1.3, 0.5, h);
+	float schwelle = 1.0 - 0.035 * smoothstep(0.5, 0.95, g) - 0.13 * COLOR.r - 0.012 * smoothstep(1.3, 0.5, h);
 	float platz = smoothstep(schwelle, schwelle + 0.008, pl) * lack;
 	float kratz = fn.b * smoothstep(0.35, 0.8, g) * lack;
 	farbe = mix(farbe, farbe * 1.9 + 0.015, kratz * 0.55);

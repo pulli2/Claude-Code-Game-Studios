@@ -41,7 +41,7 @@ class Modell:
             self.vorlagen.append(name)
         if name not in self.gruppen:
             bm = bmesh.new()
-            bm.loops.layers.color.new("Farbe")
+            bm.loops.layers.float_color.new("Farbe")
             bm.loops.layers.uv.new("UVMap")
             bm.faces.layers.int.new("klein")
             self.gruppen[name] = bm
@@ -69,7 +69,7 @@ class Modell:
                 r = bmesh.ops.bevel(bm, geom=ed, offset=fase, segments=seg, profile=0.6, affect='EDGES', clamp_overlap=True)
                 kante = set(r['faces'])
         ziel = self.gruppen[self.g]
-        lc, uv, kl = ziel.loops.layers.color["Farbe"], ziel.loops.layers.uv["UVMap"], ziel.faces.layers.int["klein"]
+        lc, uv, kl = ziel.loops.layers.float_color["Farbe"], ziel.loops.layers.uv["UVMap"], ziel.faces.layers.int["klein"]
         mi = self._mat(mat)
         for spiegeln in ([False, True] if self.spiegel else [False]):
             vm = {}
@@ -491,7 +491,7 @@ class Modell:
             o.select_set(True)
             o.data.color_attributes.active_color_index = 0
         bpy.ops.export_scene.gltf(filepath=ziel + ".glb", export_format='GLB', use_selection=True, export_yup=True, export_apply=False,
-                                  export_materials='EXPORT', export_image_format='NONE', export_vertex_color='ACTIVE', export_normals=True, export_tangents=False)
+                                  export_materials='EXPORT', export_image_format='NONE', export_vertex_color="NAME", export_vertex_color_name="Farbe", export_all_vertex_colors=False, export_normals=True, export_tangents=False)
         return obj
 
     def _ao(self, obj, mats, ziel, gr, proben, dist):
