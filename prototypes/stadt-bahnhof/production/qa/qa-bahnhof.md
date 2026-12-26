@@ -62,6 +62,10 @@ Texturen 2,9 GB, Puffer 0,7 GB.
 | 28 | Dasselbe Modell mehrmals aufgestellt: Warnungen „Material fehlt“ | Materialien behalten ihren Namen |
 | 29 | Strandstationen lagen hinter einer geschlossenen Häuserzeile | offener Platz mit Wellenmosaik, Palmen, Bänken und Laternen bis zur Uferstraße |
 | 30 | Wiese neben dem Gleisfeld am Hauptbahnhof leer | Baumgruppen und Sträucher |
+| 31 | Gleise an den Flughafenstationen endeten offen in der Luft | Prellböcke und Abschlussmauer |
+| 32 | An Endstationen lagen Hin- und Rückgleis doppelt übereinander | wird nur einmal gebaut |
+| 33 | Schnee und Gras füllten die Tunnelöffnungen am Berg | Loch im Gelände, Betondecke dahinter, Erde darüber |
+| 34 | Kein Weg zwischen Flughafenstation und Terminal | gepflasterter Weg mit Laternen, Bänken und Bäumen |
 
 ## Tests (headless, `tools/linientest.gd`)
 | Abschnitt | Ergebnis |
