@@ -9,7 +9,8 @@ from gleishalle import noppen
 
 STR, SOK, LP, BP, GLEIS = -7.26, -.76, 30.0, 4.0, 5.65
 LOCH = [(-2.13, -1.05, .13, 1.18), (11.6, -1.36, 19.95, 1.36)]           # Aufzug, Treppe
-RAHMEN = [-27.0, -15.0, -4.5, 7.0, 23.0]
+XI = 22.0                                                                # halbe Länge der Insel: passt in ein Baufeld, Kreuzungen bleiben frei
+RAHMEN = [-20.6, -14.8, -4.5, 7.0, 20.9]
 SAEULEN = [-22.5, -12.5, -4.0, 3.5, 10.3, 21.6]
 
 
@@ -110,9 +111,9 @@ def glasgelaender(H, p0, p1, z, h=1.1):
 
 
 def vorplatz(H, belag="platz_stein", rand="platz_granit"):
-    """Insel unter dem Bahnsteig, 62 x 9,2 m, mit Bordstein."""
+    """Insel unter dem Bahnsteig, 44 x 9,2 m, mit Bordstein."""
     b = H.z("bau_insel")
-    X, Y = 31.0, 4.6
+    X, Y = XI, 4.6
     b.flat([(x, y, STR) for x, y in rrect(-X + .3, -Y + .3, X - .3, Y - .3, 2.2, 8)], belag, n=(0, 0, 1))
     A, I = rrect(-X, -Y, X, Y, 2.5, 8), rrect(-X + .3, -Y + .3, X - .3, Y - .3, 2.2, 8)
     n = len(A)
@@ -249,20 +250,22 @@ def stele(H, x, y, z, rz, titel="FAHRPLAN"):
     wand_T(H, T, -.6, -.14, 0, .6, .14, 2.3)
 
 
-def pavillon(H, aussen, sockel, innen, boden_mat, decke="decke_bretter", rahmen="lack_anthrazit", x0=-21.0, x1=-8.0, w=2.7, fensterh=2.1):
+def pavillon(H, aussen, sockel, innen, boden_mat, decke="decke_bretter", rahmen="lack_anthrazit", x0=-21.0, x1=-8.0, w=2.7, fensterh=2.1, plakate=("nizza", "alpen", "paris", "provence")):
     """Ladenpavillon unter dem Bahnsteig, begehbar: Schaufenster an den Längsseiten, Automatiktür nach Osten."""
     z0, z1, t = STR, STR + 3.25, .22
     L = x1 - x0
     fen = lambda: [loch(1.9 + k * 3.07, 2.55, z0 + .55, fensterh, laibung=rahmen) for k in range(4)]
     b = H.z("bau_pavillon")
     for p0, p1 in (((x0, -w), (x1, -w)), ((x1, w), (x0, w))):
-        lo = fen()
+        lo = fen() if p0[1] < 0 else []                                  # Nordseite: innen Regale, außen Schaukästen
         T = mauer(H, "bau_pavillon", p0, p1, z0, z1, t, aussen, innen, lo)
         for q in lo:
             fenster(H, T, q["c"], q["w"], q["u"], q["h"], 0, .10, rahmen, (3, 1))
         d = np.array(p1) - p0
         d = d / np.linalg.norm(d)
         gesims(b, p0, p1, z0, [(.05, 0), (.05, .42), (.02, .46)], sockel)
+    for k, d in enumerate(plakate):
+        plakat(H, x1 - 2.0 - k * 2.9, w + .005, z0 + 1.55, math.pi, d, 1.15, 1.65)
     mauer(H, "bau_pavillon", (x0, w), (x0, -w), z0, z1, t, aussen, innen, [])
     mauer(H, "bau_pavillon", (x1, -w), (x1, w), z0, z1, t, aussen, innen, [loch(w, 2.4, z0, 2.75, offen=True, laibung=rahmen)])
     schiebetuer(H, 0, x1 - .11, 0, z0, HALF, 2.36, 2.74)
@@ -299,7 +302,7 @@ def dach_strand(H):
         H.viel("bau_rippe", rippe, at(-XD + k * 2.5, 0, 0))
     for y in np.arange(-w + .12, w - .05, .165):                         # Latten längs
         g = math.atan((strand_z(y + .01) - strand_z(y - .01)) / .02)
-        b.add(Netz().rbox((0, 0, 0), (2 * XD + .5, .105, .026), "lamelle_holz", .004, 1), at(0, y, strand_z(y) + .016, 0, g))
+        b.add(Netz().rbox((0, 0, 0), (2 * XD + .5, .105, .026), "halt_latten", .004, 1), at(0, y, strand_z(y) + .016, 0, g))
     for off, up in ((.045, False), (.13, True)):
         G = np.array([[(x, y, strand_z(y) + off) for y in np.linspace(-w - .12, w + .12, 33)] for x in (-XD - .35, XD + .35)])
         t = Netz().grid(G, "x")
@@ -364,7 +367,7 @@ def dach_stadt(H):
                 g.flat([(x + .03, s * 1.0, zz(1.0) + .18), (x + 1.97, s * 1.0, zz(1.0) + .18), (x + 1.97, s * w, zz(w) + .18), (x + .03, s * w, zz(w) + .18)], "glas_dach", n=(0, 0, 1))
         b.rbox((0, s * 2.45, zz(2.45) - .02), (2 * XD - 1, .07, .05), "leucht_linie", .006, 1)
     b.rbox((0, 0, zz(0) + .22), (2 * XD + .2, 2.1, .05), "zink", .01, 1)
-    b.rbox((0, 0, zz(0) + .06), (2 * XD, .62, .03), "lamelle_holz", .006, 1)
+    b.rbox((0, 0, zz(0) + .06), (2 * XD, .62, .03), "halt_latten", .006, 1)
     for k in range(8):
         for s in (-1, 1):
             H.lampe(-21.5 + k * 6.1, s * 2.4, 3.3, .8, 6.5)

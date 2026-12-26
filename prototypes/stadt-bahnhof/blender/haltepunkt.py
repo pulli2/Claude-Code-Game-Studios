@@ -14,16 +14,98 @@ def aussenmoebel(H, z=STR, raeder=True):
     fahrkartenautomat(H, 2, -7.72, -2.0, HALF, z)
     stele(H, 1.95, -2.9, z, 0)
     if raeder:
-        radstaender(H, 11.0, .35, z, 6, 0)
-    for x in (12.0 + 2.6, 18.0):
-        holzbank(H, at(x, -3.75, z), 2.0, False, 3)
-    abfalltrio(H, 16.3, -3.8, z)
+        radstaender(H, 11.2, .45, z, 5, 0)
+    for x in (13.4, 17.6):
+        holzbank(H, at(x, -3.55, z, math.pi), 2.0, False, 3)
+        blumentrog(H, x, -3.0, z, 2.0)
+    abfalltrio(H, 15.5, -3.55, z)
     s = H.z("schilder")
     sign(s, .15, -2.35, z + 3.35, 0, [("icon", "pfeil", 0), ("text", "GLEIS 1 + 2", "schild_gelb")], .34, True, .9)
-    for x in (-2.0, 9.6, 15.0, 21.0, 27.0):                              # Licht unter dem Bahnsteig
+    for x in (-6.2, -2.0, 9.6, 15.0, 19.4):                              # Licht unter dem Bahnsteig
         for y in (-2.9, 2.9):
             s.rbox((x, y, -.985), (.9, .16, .05), "leucht_linie", .01, 1)
             H.lampe(x, y, -1.1, .9, 8.0)
+
+
+def blumentrog(H, x, y, z, l=1.6, farbe="halt_akzent", rz=0):
+    """Länglicher Pflanztrog mit dichtem Blütenbeet; Seitenflächen in der Kennfarbe."""
+    T = at(x, y, z, rz)
+    def netz():
+        q = Netz()
+        for e in (-1, 1):
+            q.rbox((0, e * .19, .24), (l, .025, .44), farbe, .008, 2)
+            q.rbox((e * (l / 2 - .0125), 0, .24), (.025, .36, .44), farbe, .008, 2)
+            q.rbox((0, e * .19, .465), (l + .04, .05, .025), "halt_leimholz", .006, 1)
+            q.rbox((e * (l / 2 - .01), 0, .465), (.05, .38, .025), "halt_leimholz", .006, 1)
+        q.flat([(-l / 2, -.18, .42), (l / 2, -.18, .42), (l / 2, .18, .42), (-l / 2, .18, .42)], "erde", n=(0, 0, 1))
+        for e in (-1, 1):
+            q.rbox((e * (l / 2 - .15), 0, .012), (.08, .34, .024), "gummi", .004, 1)
+        return q
+    H.viel(f"trog_{farbe}_{round(l * 10)}", netz, T)
+    r = random.Random(int(x * 7 + y * 31))
+    n = round(l / .27)
+    fa = ("bluete_rot", "bluete_gelb", "bluete_weiss", "bluete_rosa", "bluete_lila", "bluete_orange")
+    a = r.randrange(6)
+    for i in range(n):
+        m = fa[(a + (i // 2) * 2) % 6]
+        H.viel("staude_" + m, lambda m=m: staude(m), T @ at(-l / 2 + (i + .5) * l / n, r.uniform(-.03, .03), .40, r.uniform(0, 6)))
+    wand_T(H, T, -l / 2, -.21, 0, l / 2, .21, .5)
+
+
+def staude(m):
+    """Buschige Balkonpflanze: Blattwerk und offene Blüten."""
+    r = random.Random(m)
+    q = Netz()
+    for i in range(46):
+        a, k = r.uniform(0, TAU), math.sqrt(r.random())
+        f = np.array([.05 * math.cos(a), .05 * math.sin(a), 0])
+        p = np.array([.17 * k * math.cos(a), .17 * k * math.sin(a), .10 + .15 * (1 - k * k) + r.uniform(-.03, .03)])
+        d = p - f
+        d /= np.linalg.norm(d)
+        s = np.cross(d, [0, 0, 1])
+        s /= max(np.linalg.norm(s), 1e-6)
+        L, b = r.uniform(.05, .08), r.uniform(.016, .024)
+        v = np.array([math.cos(a) * .8, math.sin(a) * .8, .45])
+        v /= np.linalg.norm(v)
+        for o in (1, -1):
+            q.flat([tuple(p), tuple(p + v * L * .5 - s * b), tuple(p + v * L), tuple(p + v * L * .5 + s * b)], "stiel_gruen", n=tuple(o * np.cross(s, v)))
+        if i % 3 == 0:
+            q.tube([f, p], .002, "stiel_gruen", 4, False)
+    for i in range(13):
+        a, k = i * 2.4, math.sqrt((i + .5) / 13)
+        p = np.array([.165 * k * math.cos(a), .165 * k * math.sin(a), .20 + .09 * (1 - k * k) + r.uniform(-.015, .02)])
+        d = np.array([p[0], p[1], .16])
+        d /= np.linalg.norm(d)
+        M = frame(p, np.cross([0, 1, 0], d) if abs(d[1]) < .9 else [1, 0, 0], d)
+        for n, L, t in ((6, .034, .30), (5, .022, .85)):
+            for j in range(n):
+                g = j * TAU / n + t
+                c, e = math.cos(g), math.sin(g)
+                sp = np.array([L * math.cos(t) * c, L * math.cos(t) * e, L * math.sin(t)])
+                w = np.array([-e, c, 0]) * L * .42
+                mi = sp * .6
+                for o in (1, -1):
+                    q.add(Netz().flat([(0, 0, 0), tuple(mi - w), tuple(sp), tuple(mi + w)], m, n=(-c * .3 * o, -e * .3 * o, o)), M)
+        q.add(Netz().revolve([(.007, 0), (.005, .007), (.0005, .009)], "bluete_gelb" if m != "bluete_gelb" else "bluete_orange", 8, "z"), M)
+    return q
+
+
+def steigschmuck(H, motive):
+    """Blumentröge, Reiseplakate und Farbfelder beleben den Bahnsteig."""
+    for x in (-28.6, 28.9):
+        blumentrog(H, x, 0, 0, 2.4, rz=HALF)
+    for x in (-24.2, 21.3 + 2.9):
+        blumentrog(H, x, 0, 0, 1.6, rz=HALF) if x < 0 else None
+    for i, x in enumerate((-19.95, -14.85)):                             # Plakate auf den Stirnseiten des Wartehauses
+        pass
+    b = H.z("schilder")
+    for i, x in enumerate((-6.9, 3.0)):                                  # freistehende Schaukästen
+        b.rbox((x, 0, 1.13), (.10, 1.22, 1.72), "bahn_stahl", .015, 2)
+        for e in (-.45, .45):
+            b.rbox((x, e, .14), (.07, .07, .28), "bahn_stahl", .008, 1), b.rbox((x, e, .008), (.18, .18, .016), "bahn_stahl", .004, 1)
+        for s, rz in ((1, HALF), (-1, -HALF)):
+            plakat(H, x + s * .05, 0, 1.13, rz, motive[(i * 2 + (s > 0)) % len(motive)], .92, 1.32)
+        H.wand(x - .14, -.62, 0, x + .14, .62, 2.0)
 
 
 def fassadenname(H):
@@ -39,11 +121,12 @@ def fassadenname(H):
 def strand(H):
     bahnsteig(H, "halt_deck")
     hochbau(H, "halt_weiss", "halt_beton", "platz_granit")
-    vorplatz(H)
+    vorplatz(H, "halt_welle")
     h = dach_strand(H)
     steigmoebel(H, h, None)
+    steigschmuck(H, ("nizza", "bretagne", "provence", "alpen"))
     fassadenname(H)
-    pavillon(H, "halt_bretter_weiss", "bruchstein", "wand_weiss", "halt_deck", "lamelle_holz", "halt_akzent")
+    pavillon(H, "halt_bretter_weiss", "bruchstein", "wand_weiss", "halt_fliese_strand", "halt_latten", "halt_akzent")
     aussenmoebel(H)
     z = STR
     b = H.z("strandladen")
@@ -68,12 +151,12 @@ def strand(H):
         H.viel(f"surf_{i}", lambda m=m, c=c: surfbrett(m, c), at(-21.42, -1.6 + i * .78, z + .06, -HALF, .06))
     b.rbox((-21.5, -.42, z + .06), (.46, 3.3, .12), "halt_leimholz", .015), b.rbox((-21.26, -.42, z + 1.25), (.08, 3.3, .08), "halt_leimholz", .015)
     H.wand(-21.75, -2.1, z, -21.0, 1.3, z + 2.1)
-    for i, (x, y, r) in enumerate(((-26.2, -2.6, .25), (-24.7, -2.5, -.15), (-26.3, 2.5, math.pi - .2), (-24.8, 2.6, math.pi + .25))):
+    for i, (x, y, r) in enumerate(((-6.6, -3.3, .25), (-5.5, 3.5, math.pi + .15), (-6.9, 3.4, math.pi - .2))):
         m = ("halt_markise", "markise_gelb")[i % 2]
         H.viel("liege_" + m, lambda m=m: liegestuhl(m), at(x, y, z, r))
         merke(H, "sitze", p=at(x, y, z, r)[:3, :3] @ np.array([0, -.06, .33]) + np.array([x, y, z]), dreh=round(math.degrees(r), 1))
         H.wand(x - .3, y - .3, z, x + .3, y + .3, z + .28)
-    for x, y in ((-28.7, 0), (-23.6, 0), (23.0, 1.8), (28.6, 0), (25.6, -2.0)):
+    for x, y in ((21.0, .9), (20.9, -1.0), (8.6, -3.7), (8.9, 3.6)):
         pflanzkuebel(H, x, y, z)
     # Innen
     regalwand(H, b, at(-14.6, 2.46, z, 0), 9.6, 1)
@@ -88,10 +171,76 @@ def strand(H):
     H.ding("CashRegister_01", -9.7, 1.55, z + 1.075, 0, scale=.75, solid=False)
     vitrine(H, "strandladen", -19.75, -.1, z, HALF, 2.2, "brot")
     kuehltruhe(H, b, -9.95, -1.85, z)
+    fensterbank(H, b, z, "strand")
+    wimpel(H, b, z)
+    tafel_steller(H, -7.35, -1.9, z, HALF, ["Strandladen", "Eis und Limo", "Badesachen", "Surfkurse"])
+    postkarten(H, -8.75, 1.95, z, .4)
     tafelwand(H, -20.76, .0, z + 2.15, HALF, 1.7, 1.2, [("Limonade", "2,80"), ("Eiskaffee", "3,90"), ("Waffel", "3,50"), ("Badetuch", "14,00"), ("Surfkurs", "45,00")], "Heute am Strand")
     for i, (x, m) in enumerate(((-18.8, "dose_rot"), (-15.8, "halt_akzent"), (-12.7, "dose_gelb"))):
         H.viel("ring_" + m, lambda m=m: schwimmring(m), at(x, -.9 + i * .5, z + 2.45, .4 * i))
         b.tube([(x, -.9 + i * .5, z + 2.84), (x, -.9 + i * .5, z + 3.0)], .004, "seil", 5)
+
+
+def fensterbank(H, b, z, art):
+    """Auslage hinter den Fenstern: niedrige Truhen an der Südwand mit Ware."""
+    for k in range(3):
+        x = -18.0 + k * 3.07
+        b.rbox((x, -2.27, z + .24), (2.3, .40, .46), "halt_leimholz" if art != "flug" else "schild_weiss_matt", .012, 2)
+        b.rbox((x, -2.27, z + .485), (2.36, .44, .03), "halt_akzent", .008, 1)
+        H.wand(x - 1.15, -2.48, z, x + 1.15, -2.07, z + .5)
+        for i in range(6):
+            T = at(x - .95 + i * .38, -2.27, z + .50)
+            j = (i + k * 2) % 6
+            if art == "strand":
+                if j in (0, 3):
+                    H.viel("ball", ball, T @ at(0, 0, 0, i, .3))
+                elif j in (1, 4):
+                    m = ("dose_gelb", "dose_blau", "halt_akzent")[(i + k) % 3]
+                    H.viel("eimer_" + m, lambda m=m: eimer(m), T)
+                else:
+                    m = ("halt_markise", "markise_gelb", "stoff_rot", "stoff_sterne")[(i + k) % 4]
+                    H.viel("handtuch_" + m, lambda m=m: handtuch(m), T @ at(rz=HALF, s=.85))
+            elif art == "stadt":
+                if j in (0, 2, 4):
+                    [b.add(druck((i * 5 + k * 7 + e) % 24, "heft"), T @ at(0, 0, 0, .1 * (i - 3) + e * math.pi) @ at(0, -.035, 0, 0, -.12)) for e in (0, 1)]
+                elif j == 5:
+                    H.viel("strauss_bluete_gelb", lambda: strauss("bluete_gelb"), T @ at(s=.75))
+                else:
+                    b.add(schachtel((i + k * 3) % 12), T)
+            else:
+                m = ("koffer_blau", "koffer_rot", "koffer_gelb", "koffer_a")[(i + k) % 4]
+                H.viel("koffer_" + m, lambda m=m: suitcase(mat=m), T @ at(0, 0, 0, .15 * (-1) ** i, s=.62 if i % 2 else .8)) if i % 2 == 0 else b.add(schachtel((i + k * 2) % 12), T)
+
+
+def wimpel(H, b, z):
+    """Bunte Wimpelketten unter der Decke."""
+    fa = ("dose_rot", "halt_membran", "halt_akzent", "dose_gelb")
+    for s, (y0, y1) in enumerate(((-2.35, 2.35), (2.35, -2.35), (-2.35, 2.35))):
+        x0, x1 = -20.4 + s * 4.0, -16.6 + s * 4.0
+        P = [np.array([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z + 2.92 - 1.4 * u * (1 - u)]) for u in np.linspace(0, 1, 17)]
+        b.tube([tuple(p) for p in P], .003, "seil", 4)
+        for i in range(16):
+            p, q = P[i], P[i + 1]
+            m = (p + q) / 2 + (0, 0, -.20)
+            n = np.cross(q - p, (0, 0, 1))
+            for o in (1, -1):
+                b.flat([tuple(p + (q - p) * .08), tuple(q - (q - p) * .08), tuple(m)], fa[i % 4], n=tuple(o * n))
+
+
+def postkarten(H, x, y, z, rz):
+    """Drehständer mit Ansichtskarten."""
+    b = H.z("postkarten")
+    T = at(x, y, z, rz)
+    q = Netz().revolve([(.21, 0), (.21, .02), (.03, .04), (.018, .06), (.018, 1.62), (.03, 1.64), (.0005, 1.67)], "bahn_stahl", 20, "z")
+    b.add(q, T)
+    for f in range(4):
+        M = T @ at(0, 0, 0, f * HALF)
+        for k in range(5):
+            zz = .55 + k * .215
+            b.add(Netz().rbox((0, -.135, zz - .02), (.27, .035, .012), "bahn_stahl", .003, 1), M)
+            for e in (-1, 1):
+                b.add(druck((f * 7 + k * 5 + (e > 0) * 3) % 24, "buch", .004), M @ at(e * .066, -.135, zz - .01, 0, -.12) @ at(s=.62))
+    wand_T(H, T, -.2, -.2, 0, .2, .2, 1.65)
 
 
 def pflanzkuebel(H, x, y, z, r=.62):
@@ -171,13 +320,14 @@ def regalwand(H, b, T, L, seed):
 
 # ---- Stadt -------------------------------------------------------------------------------------------------------------------------------
 def stadt(H):
-    bahnsteig(H, "boden_bahnsteig")
+    bahnsteig(H, "halt_terrazzo_rot")
     hochbau(H, "bahn_gruen", "halt_beton")
-    vorplatz(H, "platz_stein")
+    vorplatz(H, "halt_wuerfel")
     h = dach_stadt(H)
     steigmoebel(H, h, None)
+    steigschmuck(H, ("paris", "elsass", "bordeaux", "normandie"))
     fassadenname(H)
-    pavillon(H, "halt_klinker", "granit", "wand_creme", "boden_terrazzo", "decke_bretter")
+    pavillon(H, "halt_klinker", "granit", "wand_creme", "halt_fliese_stadt", "decke_bretter")
     aussenmoebel(H)
     z = STR
     b = H.z("kiosk")
@@ -197,9 +347,14 @@ def stadt(H):
     vending(H, 2, -9.7, -2.02, z, math.pi)
     for x in (-12.6, -11.4):
         stehtisch(H, b, x, -1.55, z)
-    for x, y, n in ((-23.4, 0, "paris"), (22.6, 0, "nizza")):
+    blumenstand(H, "kiosk", -6.6, -3.3, z, 0, 2.2, 3, 4)
+    blumenstand(H, "kiosk", -6.6, 3.3, z, math.pi, 2.2, 3, 7)
+    tafel_steller(H, -7.3, -1.75, z, HALF, ["Kaffee", "frisch geröstet", "Croissant 1,80", "Blumen 6,00"])
+    postkarten(H, -8.75, 1.75, z, .4)
+    fensterbank(H, b, z, "stadt")
+    for x, y, n in ((20.6, 0, "paris"),):
         werbesaeule(H, x, y, z, n)
-    for x, y in ((-27.6, 0), (26.6, 1.6), (26.6, -1.6)):
+    for x, y in ((8.6, -3.7), (8.9, 3.6)):
         pflanzkuebel(H, x, y, z)
 
 
@@ -220,13 +375,14 @@ def werbesaeule(H, x, y, z, motiv):
 
 # ---- Flughafen ----------------------------------------------------------------------------------------------------------------------------
 def flughafen(H):
-    bahnsteig(H, "granit_hell")
+    bahnsteig(H, "halt_terrazzo")
     hochbau(H, "halt_weiss_glatt", "halt_weiss_glatt")
-    vorplatz(H, "platz_stein")
+    vorplatz(H, "halt_wuerfel")
     h = dach_flug(H)
     steigmoebel(H, h, None)
+    steigschmuck(H, ("nizza", "alpen", "paris", "provence"))
     fassadenname(H)
-    pavillon(H, "halt_weiss_glatt", "granit", "wand_weiss", "granit_hell", "kabine_decke", "lack_anthrazit")
+    pavillon(H, "halt_weiss_glatt", "granit", "wand_weiss", "halt_terrazzo", "kabine_decke", "lack_anthrazit")
     aussenmoebel(H, raeder=False)
     z = STR
     b = H.z("kiosk")
@@ -245,8 +401,10 @@ def flughafen(H):
     for i in range(5):                                                   # Gepäckwagen in der Reihe
         H.viel("gepaeckwagen", cart, at(11.4 + i * .42, 1.9, z, HALF))
     H.wand(10.9, 1.4, z, 14.0, 2.4, z + 1.0)
-    schliessfach(H, 0, 22.2, .0, HALF, 5, z)
-    for x, y in ((-24.0, 0), (-28.0, 0), (27.6, 0)):
+    schliessfach(H, 0, 20.9, .0, HALF, 4, z)
+    postkarten(H, -8.75, 1.75, z, .4)
+    fensterbank(H, b, z, "flug")
+    for x, y in ((8.6, -3.7), (-6.6, -3.5), (-6.6, 3.5)):
         pflanzkuebel(H, x, y, z)
     s = H.z("schilder")
     sign(s, 2.0, 2.9, z + 3.3, 0, [("icon", "pfeil", 0), ("text", "TERMINAL", "schild_gelb"), ("text", "ABFLUG")], .40, True, .95)
@@ -273,7 +431,7 @@ def kofferwand(H, b, T, L):
 
 if __name__ == "__main__":
     ziel = sys.argv[1]
-    arten = sys.argv[2:] or ["strand", "stadt", "flughafen", "berg", "strecke"]
+    arten = sys.argv[2:] or ["strand", "stadt", "flughafen", "berg", "berghaus", "strecke"]
     if len(arten) > 1:                                                   # jede Bauart in eigenem Lauf, sonst mischen sich die Farben
         import subprocess
         for a in arten:
@@ -281,10 +439,10 @@ if __name__ == "__main__":
         sys.exit()
     a = arten[0]
     H = Bau("halt_" + a)
-    if a in ("berg", "strecke"):
+    if a in ("berg", "berghaus", "strecke"):
         import haltberg
         import haltstrecke
-        {"berg": haltberg.berg, "strecke": haltstrecke.strecke}[a](H)
+        {"berg": haltberg.berg, "berghaus": haltberg.berghaus, "strecke": haltstrecke.strecke}[a](H)
     else:
         farben({"strand": {"bahn_gruen": "halt_weiss", "bronze": "halt_weiss", "bahn_stahl": "halt_stahl_hell", "eiche_dunkel": "halt_leimholz"},
                 "stadt": {"bronze": "lack_anthrazit", "bahn_gruen": "halt_gruen"},
