@@ -277,9 +277,21 @@ func _key(k: Key) -> int:
 
 ## Eingabe nach vorn (1), zurück (-1); im Test aus auto_dir.
 func _ahead() -> float:
-	if auto_dir == Vector3.INF:
+	if auto_dir != Vector3.INF:
+		return 1.0 if auto_dir.length() > 0.1 and auto_dir.dot(_vorn()) > 0.5 else 0.0
+	if ich or climbing or ride:
 		return _key(KEY_W) - _key(KEY_S)
-	return 1.0 if auto_dir.length() > 0.1 and auto_dir.dot(-global_basis.z) > 0.5 else 0.0
+	return 1.0 if wunsch.length() > 0.1 else 0.0
+
+
+## Wohin die Figur sich wendet: in der Ich-Sicht der Blick, von hinten die Laufrichtung und beim Klettern die Wand,
+## damit sich die Kamera dabei frei drehen lässt.
+func _vorn() -> Vector3:
+	if ich or figur == null:
+		return -global_basis.z
+	if climbing:
+		return -Basis(Vector3.UP, wand_yaw).z
+	return wunsch.normalized() if wunsch.length() > 0.1 else -Basis(Vector3.UP, figur.blick_yaw).z
 
 
 func _ride(dt: float) -> void:
@@ -294,16 +306,26 @@ func _ride(dt: float) -> void:
 # --- Klettern ---------------------------------------------------------------------------------------
 func _wall(height: float, reach := 0.85) -> Dictionary:
 	var a := global_position + Vector3.UP * height
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a - global_basis.z * reach, CLIMB_LAYER))
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + _vorn() * reach, CLIMB_LAYER))
 
 
 ## Gibt es vor der Figur, zwischen Fuß und Kopf, eine Fläche zum Daraufsteigen?
-func _ledge(ahead: Vector3) -> bool:
-	var a := global_position + ahead * 0.75
-	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.7, a + Vector3.UP * 0.05, 1, [get_rid()])
+func _ledge(ahead: Vector3, weit := 0.75, ebenen := 1) -> bool:
+	var a := global_position + ahead * weit
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.7, a + Vector3.UP * 0.05, ebenen, [get_rid()])
 	q.hit_from_inside = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return not hit.is_empty() and hit.normal.y > 0.7
+
+
+## Geht es oberhalb weiter: Wand in Griffhöhe, ein Absatz oder die Oberseite von Netz und Kuppel?
+func _oben_halt(ahead: Vector3) -> bool:
+	if _wall(1.5, 1.4):
+		return true
+	for weit: float in [0.75, 1.0, 1.3]:
+		if _ledge(ahead, weit, 1 | CLIMB_LAYER):
+			return true
+	return false
 
 
 func _climb() -> bool:
@@ -323,11 +345,13 @@ func _climb() -> bool:
 		climbing = false
 		_rest = 0.5
 		return false
+	if go > 0.0 and absf(n.y) < 0.35 and chest and not _oben_halt(-flat):
+		go = 0.0 # oben ist nichts mehr zum Festhalten
 	var up := (Vector3.UP - n * n.y).normalized()
 	if chest or n.y > 0.12: # Wand oder schräges Netz
 		velocity = up * 1.35 * go
 		if auto_dir == Vector3.INF:
-			velocity += global_basis.x * (_key(KEY_D) - _key(KEY_A)) * 0.9
+			velocity += _vorn().cross(Vector3.UP) * (_key(KEY_D) - _key(KEY_A)) * 0.9
 		var gap := (Vector3(hit.position.x, 0, hit.position.z) - Vector3(global_position.x, 0, global_position.z)).length()
 		velocity -= flat * clampf((gap - 0.42) * 6.0, -1.0, 1.0)
 	elif test_move(global_transform.translated(Vector3.UP * 0.1), -flat * 0.3): # Kante noch vor der Brust oder gar kein Absatz
@@ -347,7 +371,7 @@ func _find_slide() -> void:
 		var way := ((s[1] - s[0]) * Vector3(1, 0, 1)).normalized()
 		var d := global_position - s[0]
 		var along := d.dot(way)
-		if absf(d.y) < 0.4 and along > -0.6 and along < 0.4 and absf(d.dot(way.cross(Vector3.UP))) < 0.28 and way.dot(-global_basis.z) > 0.6:
+		if absf(d.y) < 0.4 and along > -0.6 and along < 0.4 and absf(d.dot(way.cross(Vector3.UP))) < 0.28 and way.dot(_vorn()) > 0.6:
 			_slide = s
 			rutsch_yaw = atan2(-way.x, -way.z)
 			_slid = along

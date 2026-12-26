@@ -42,6 +42,7 @@ var _dichte := 1.0
 var _von := Transform3D.IDENTITY ## Lage vor dem Hinsetzen oder Aufstehen
 var _wechsel := 0.0
 var _ruhig := 0.0
+var _kletterhand := 0.0 ## wie fest die Hände an der Wand liegen
 
 
 ## Sind Modell und Bewegungen da und lesbar? Beide liegen nicht im Git; ohne sie bleibt es bei der Ich-Sicht.
@@ -356,6 +357,29 @@ func _arme(dt: float) -> void:
 			var s := -1.0 if i == 0 else 1.0
 			haltung.hand[i].ziel = p.held.global_transform * p.held_mitte + quer * s * minf(p.held_breite, 0.32) + Vector3.DOWN * 0.03
 			haltung.hand[i].w = _hebt
+	_kletterhand = move_toward(_kletterhand, 1.0 if _zustand == "klettern" else 0.0, dt * 5.0)
+	if _kletterhand > 0.0 and _zustand == "klettern":
+		for i in 2:
+			var halt := _halt_an_wand(haltung.hand[i].roh)
+			if halt != Vector3.INF:
+				haltung.hand[i].ziel = (haltung.hand[i].ziel as Vector3).lerp(halt, 1.0 - exp(-dt * 14.0)) if haltung.hand[i].w > 0.0 else halt
+				haltung.hand[i].w = _kletterhand
+
+
+## Nächste Stelle an Wand, Netz oder Tau, an der die Hand Halt findet: auf ihrer Höhe, sonst zur Mitte hin, sonst darunter.
+func _halt_an_wand(h: Vector3) -> Vector3:
+	var vorn := -Basis(Vector3.UP, p.wand_yaw).z
+	var quer := vorn.cross(Vector3.UP)
+	var seit := (h - p.global_position).dot(quer)
+	var raum := p.get_world_3d().direct_space_state
+	for tiefer in 8:
+		for anteil: float in [1.0, 0.5, 0.0]:
+			var a := p.global_position + quer * seit * anteil
+			a.y = h.y - tiefer * 0.12
+			var t := raum.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + vorn * 1.1, StadtPlayer.CLIMB_LAYER))
+			if t:
+				return t.position
+	return Vector3.INF
 
 
 func _stelle(z: String) -> void:

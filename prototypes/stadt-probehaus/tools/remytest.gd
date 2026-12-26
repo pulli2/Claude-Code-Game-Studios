@@ -273,6 +273,14 @@ func _klettern() -> void:
 	await _warte(110)
 	await _bild("klettern")
 	_pruefe(p.climbing and p.global_position.y > 0.8, "klettert: %.2f m hoch" % p.global_position.y)
+	p.rotation.y += 1.2
+	await _warte(12)
+	await _bild("klettern_seite")
+	_pruefe(p.climbing, "Klettern: Kamera dreht sich, Remy bleibt an der Wand")
+	for i in 2:
+		var h: Dictionary = p.figur.haltung.hand[i]
+		var ist: Vector3 = p.figur.skelett.global_transform * p.figur.haltung.letzte["LeftHand" if i == 0 else "RightHand"]
+		_pruefe(h.w > 0.9 and ist.distance_to(h.ziel) < 0.16, "Klettern: Hand %d liegt %.2f m am Haltepunkt" % [i, ist.distance_to(h.ziel)])
 	_los()
 
 
@@ -337,7 +345,8 @@ func _rutsche() -> void:
 	await _bild("rutschen")
 	_pruefe(p.sliding() or p.global_position.z > 17.0, "Rutsche: rutscht bei %s" % p.global_position)
 	_los()
-	await _warte(90)
+	await _warte(150)
+	_pruefe(not p.sliding() and p.augenhoehe == StadtPlayer.EYE, "Rutsche: steht unten wieder auf")
 
 
 func _ich() -> void:

@@ -237,3 +237,5 @@ Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auc
 | 161 | Remy blieb an Gartenstühlen hängen, das Hochsteigen schob ihn in Möbel | Stühle werden weggeschoben, auf bewegliche Dinge wird nur gehoben. Offen: ein Stuhl, der am schweren Tisch klemmt, muss umgangen werden |
 | 162 | `walk_test` in Ich-Sicht hatte mit der neuen Beschleunigung 3 blockierte Wege | Ich-Sicht beschleunigt wieder wie vorher: 0 Fehler |
 | 163 | Ältere Tests mit neuer Steuerung: `walk_test`, `spieltest`, `strassentest`, `strandtest`, `wendeltest`, `terrain3d_gehtest`, `militaertest`, `flughafentest` (gross, klein, tower, fahren) | 0 Fehler |
+| 164 | Klettern: über Sprossenwand und Boulderwand hinaus griffen die Hände ins Leere, am Tau hingen die Arme herunter | Hände suchen Halt an Wand, Netz oder Tau; geht es oben nicht weiter, bleibt Remy hängen |
+| 165 | Kamera beim Klettern gedreht: Remy ließ die Wand los und fiel | Klettern und Rutschen richten sich nach der Laufrichtung und der Wand, nicht nach der Kamera; Prüfung in `remytest.gd` |
