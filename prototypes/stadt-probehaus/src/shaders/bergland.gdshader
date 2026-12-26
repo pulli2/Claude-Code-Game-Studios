@@ -66,6 +66,9 @@ struct material {
  float total_weight;
 };
 
+// Pistenkarte aus tools/ski_plan.py: r = gewalzt, g = Abstand von der Pistenmitte in m, b = Weg entlang der Piste in m
+uniform sampler2D t_piste : filter_linear, repeat_disable;
+uniform float piste_an = 0.0;
 varying vec3 v_vertex;
 varying float v_vertex_xz_dist;
 varying vec3 v_camera_pos;
@@ -656,5 +659,42 @@ void fragment() {
  AO = clamp(mat.ao, 0., 1.);
  AO_LIGHT_AFFECT = mat.ao_affect;
 
-}
 
+	// Skipisten: Rillen der Pistenraupe, Bahnkanten der Fräse und Schwungspuren (Karte in lokalen Metern des Skigebiets)
+	if (piste_an > 0.5) {
+		const vec2 GROSS = vec2(561.0, 1201.0);
+		vec2 q = vec2(v_vertex.z + 1005.0, 3850.0 - v_vertex.x) + 0.5;
+		if (q.x > 1.0 && q.y > 1.0 && q.x < GROSS.x - 1.0 && q.y < GROSS.y - 1.0) {
+			vec3 p = textureLod(t_piste, q / GROSS, 0.0).rgb;
+			if (p.r > 0.01) {
+				vec2 d = vec2(textureLod(t_piste, (q + vec2(1.0, 0.0)) / GROSS, 0.0).g, textureLod(t_piste, (q + vec2(0.0, 1.0)) / GROSS, 0.0).g) - p.g;
+				d = normalize(d + vec2(1e-5));
+				float bahn = p.g / 4.7;
+				float nr = floor(bahn);
+				float rille = p.g / 0.095;
+				float scharf = 1.0 - smoothstep(0.18, 0.5, fwidth(rille));
+				float kante = smoothstep(0.90, 1.0, abs(fract(bahn) * 2.0 - 1.0)) * (1.0 - smoothstep(0.15, 0.6, fwidth(p.g)));
+				// Spuren: geschwungene Doppellinien, je Fahrer mit eigenem Rhythmus
+				float spur = 0.0, seite = 0.0;
+				for (int k = 0; k < 7; k++) {
+					float f = float(k);
+					float mitte = (f - 3.0) * 2.9 + (3.0 + mod(f * 1.7, 2.6)) * sin(p.b / (8.0 + mod(f * 3.3, 5.0)) + f * 2.1);
+					float a = p.g - mitte;
+					float br = 0.11 + 0.10 * abs(cos(p.b / (8.0 + mod(f * 3.3, 5.0)) + f * 2.1 + 1.57));
+					float w = 1.0 - smoothstep(br * 0.6, br + max(fwidth(p.g), 0.02), abs(a));
+					spur = max(spur, w * br / (br + fwidth(p.g) * 0.7));
+					seite += w * sign(a);
+				}
+				float glatt = p.r * smoothstep(0.25, 0.7, mat.albedo_height.g * color_map.g + 0.12);
+				float neigung = cos(rille * TAU) * 0.42 * scharf * (1.0 - spur * 0.85) - seite * 0.20 + kante * 0.3 * sign(fract(bahn) - 0.5);
+				vec3 quer = normalize(vec3(-d.y, 0.0, d.x)); // lokal (x, z) nach Welt (-z, x)
+				NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * quer * neigung * glatt);
+				NORMAL_MAP_DEPTH *= 1.0 - 0.75 * glatt;
+				vec3 weiss = vec3(0.79, 0.825, 0.875) * (0.975 + 0.05 * fract(nr * 0.5) * 2.0 * step(0.0, 1.0)) * color_map.rgb;
+				weiss *= 1.0 - 0.10 * spur - 0.05 * scharf * (0.5 + 0.5 * sin(rille * TAU)) - 0.05 * kante;
+				ALBEDO = mix(ALBEDO, weiss, glatt * 0.85);
+				ROUGHNESS = mix(ROUGHNESS, 0.72 - 0.12 * spur, glatt);
+			}
+		}
+	}
+}
