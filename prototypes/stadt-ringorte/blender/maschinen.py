@@ -138,6 +138,19 @@ def auflieger(name, bild, art="koffer"):
         t.klotz((0, y0 - .30, 3.1), (1.7, .55, 1.0), "farbe_weiss", None, .06)
         for k in range(7):
             t.klotz((0, y0 - .585, 2.78 + k * .10), (1.3, .02, .05), "kunststoff_schwarz", None, .004)
+    elif art == "mulde":  # Kippmulde mit Schotter
+        for si in (-1, 1):
+            t.klotz((si * (B - .03), (y0 + y1) / 2, 1.98), (.06, y1 - y0, 1.60), "stahl_blank", None, .01)
+            t.klotz((si * B, (y0 + y1) / 2, 2.80), (.16, y1 - y0 + .06, .12), "aluminium", None, .015)
+            for k in range(12):
+                t.klotz((si * (B + .035), y0 + .15 + k * 1.21, 1.98), (.07, .12, 1.58), "aluminium", None, .01)
+        t.klotz((0, (y0 + y1) / 2, 1.20), (2 * B - .1, y1 - y0, .10), "stahl_blank", None, .01)
+        t.klotz((0, y0 + .04, 2.02), (2 * B - .06, .08, 1.72), "stahl_blank", None, .01)
+        t.klotz((0, y1 - .04, 1.96), (2 * B - .06, .08, 1.56), "lkw_gruen", None, .01)
+        t.rohr((0, y0 - .22, 1.0), (0, y0 - .22, 2.9), .13, .13, "stahl_blank", 18)
+        t.klotz((0, y0 - .1, 2.85), (.5, .3, .10), "stahl_dunkel", None, .01)
+        for k, yy in enumerate((1.0, 5.2, 9.6)):
+            haufen(t, (0, yy, 2.12), 1.18, 2.75, .82, "schotterhaufen", 20 + k)
     else:  # Plane oder Holz
         t.klotz((0, (y0 + y1) / 2, z0 - .02), (2 * B, y1 - y0, .12), "holz_alt", None, .008)
         t.klotz((0, y0 + .04, 2.1), (2 * B, .08, 2.0), "stahl_dunkel", None, .01)
@@ -241,7 +254,7 @@ def anhaenger():
     t.zug([(-.4, -2.3, .8), (0, -4.0, .55)], .05, "stahl_dunkel", 8); t.zug([(.4, -2.3, .8), (0, -4.0, .55)], .05, "stahl_dunkel", 8)
     t.zug([(.12 * math.cos(q * .52), -4.1 + .12 * math.sin(q * .52), .55) for q in range(12)], .025, "stahl_dunkel", 8, True, True)
     t.rohr((.25, -3.3, 0), (.25, -3.3, .72), .04, .04, "stahl_dunkel", 8)
-    haufen(t, (0, 0, 1.05), 1.08, 2.4, .85, "weizendecke", 7)
+    haufen(t, (0, 0, 1.05), 1.08, 2.4, .85, "getreide", 7)
 
 
 def haufen(t, c, rx, ry, h, mat, keim=1, rauh=.12, n=28, m=9):
@@ -596,6 +609,6 @@ if __name__ == "__main__":
         zugmaschine("zug_" + l[4:], l, 3.75 if k % 2 else 3.6)
     for k in (0, 2, 3):
         auflieger("auflieger_%d" % k, "bild_lkw_%d" % k)
-    auflieger("auflieger_holz", "", "holz")
+    auflieger("auflieger_holz", "", "holz"); auflieger("auflieger_mulde", "", "mulde")
     traktor(); anhaenger(); pflug(); bagger(); radlader(); muldenkipper(); foerderband(); brecher(); container(); waage(); bruchteile()
     schreiben(sys.argv[1])

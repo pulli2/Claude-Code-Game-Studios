@@ -23,6 +23,7 @@ func bauen(szene: StadtStrassen, boden: Callable) -> void:
 		if nur != "" and n != nur:
 			continue
 		var o := RingOrt.new(n, plan[n], boden)
+		o.zeit = szene.get("zeit") as StadtTageszeit
 		o.leute = StadtPassanten.new()
 		o.add_child(o.leute)
 		add_child(o)

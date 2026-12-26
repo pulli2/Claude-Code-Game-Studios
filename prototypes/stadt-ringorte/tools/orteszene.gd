@@ -1,6 +1,9 @@
 extends StadtUmland
 ## Prüfszene ohne Häuserzeilen, Stützpunkt und Flughäfen: nur Straßennetz, Verkehr, Berge und die Orte an der Ringstraße.
 
+var zeit: StadtTageszeit
+
+
 func _gruen() -> void:
 	if RingOrte.nur in ["skidorf", "aussicht"]:
 		super()
@@ -10,6 +13,11 @@ func _ready() -> void:
 	position = Vector3(WELT.x, 0, WELT.y)
 	base()
 	_stimmung()
+	if OS.has_environment("ZEIT"):
+		zeit = StadtTageszeit.new(self)
+		zeit.stunde = float(OS.get_environment("ZEIT"))
+		zeit.laeuft = false
+		add_child(zeit)
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strassen.json"))
 	_bauteile()
 	_muster()
@@ -17,6 +25,8 @@ func _ready() -> void:
 	row._flush()
 	start(406.4, 214.0, 0.2, 200.0)
 	player.eye.far = 6000.0
+	if zeit:
+		zeit.stelle(zeit.stunde)
 	var belichtung := player.eye.attributes as CameraAttributesPractical
 	belichtung.auto_exposure_scale = 0.41
 	belichtung.auto_exposure_min_sensitivity = 130.0

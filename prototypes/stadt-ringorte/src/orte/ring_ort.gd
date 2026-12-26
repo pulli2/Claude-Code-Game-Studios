@@ -9,6 +9,7 @@ const FELDZELLE := 16.0 ## Feldpflanzen in kleinen Stapeln, damit nur die nächs
 const INNEN_WEIT := 55.0
 const KLEIN := 0.34 ## Dinge unter dieser Höhe bekommen keinen Körper
 
+var zeit: StadtTageszeit ## schaltet die Laternen, fehlt in Szenen ohne Tag-Nacht-Wechsel
 var ort := ""
 var plan := {}
 var leute: StadtPassanten
@@ -253,10 +254,14 @@ func _haus(h: Array) -> void:
 
 func _lampen(liste: Array) -> void:
 	for l: Array in liste: # [x, z, Höhe, Reichweite, Stärke]
-		_lampe(Vector3(l[0], hoehe(l[0], l[1]) + l[2], l[1]), l[3], l[4], 0.5, 90.0)
+		var o := _lampe(Vector3(l[0], hoehe(l[0], l[1]) + l[2], l[1]), l[3], l[4], 0.5, 90.0)
+		if zeit:
+			zeit.lampe(o, l[4])
+		else:
+			o.visible = false # ohne Tageszeit ist immer Nachmittag
 
 
-func _lampe(p: Vector3, weit: float, kraft: float, warm: float, sicht: float) -> void:
+func _lampe(p: Vector3, weit: float, kraft: float, warm: float, sicht: float) -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.position = p
 	o.omni_range = weit
@@ -268,6 +273,7 @@ func _lampe(p: Vector3, weit: float, kraft: float, warm: float, sicht: float) ->
 	o.distance_fade_begin = sicht
 	o.distance_fade_length = 15.0
 	add_child(o)
+	return o
 
 
 # --- Autos, Pflanzen, Menschen -----------------------------------------------------------------------------------------------

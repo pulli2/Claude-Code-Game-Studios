@@ -121,6 +121,20 @@ def wohnhaus(name, b, tief, stock=2, putz="putz_creme", eg=None, laden="farbe_gr
     return t
 
 
+def vorhang(t, a, b, z0, z1, breit=.32, mat="gardine", stange="messing"):
+    """Zwei geraffte Vorhangschals an einer Stange zwischen a und b."""
+    a, b = V((*a, 0)), V((*b, 0))
+    d = (b - a).normalized()
+    nn = V((-d.y, d.x, 0))
+    t.zug([a - d * .12 + V((0, 0, z1)), b + d * .12 + V((0, 0, z1))], .012, stange, 8)
+    for p, r in ((a - d * .08, d), (b + d * .08, -d)):
+        n = 14
+        oben = [p + r * (breit * k / n) + nn * (.022 * (-1) ** k) for k in range(n + 1)]
+        unten = [p + r * (breit * .82 * k / n) + nn * (.030 * (-1) ** k) for k in range(n + 1)]
+        for k in range(n):
+            t.flaeche([unten[k] + V((0, 0, z0)), unten[k + 1] + V((0, 0, z0)), oben[k + 1] + V((0, 0, z1)), oben[k] + V((0, 0, z1))], mat)
+
+
 def gasthof():
     """Gasthof „Zum Goldenen Hirsch“: Gaststube mit Tresen, Kachelofen und Stammtisch."""
     random.seed(77)
@@ -192,13 +206,13 @@ def gasthof():
     for x in (.35, 2.25, -8.4, 8.4):
         t.laterne((x, 0, F + 2.15), (0, -1, 0), 1.25)
     # --- Gaststube
-    kasten_innen(i, -W + .35, W - .35, .35, L - .35, F, zt, "dielenboden", "putz_innen", "holz_fein")
+    kasten_innen(i, -W + .35, W - .35, .35, L - .35, F, zt, "dielen_stube", "putz_innen", "holzdecke")
     for y in (2.2, 4.4, 6.6):
-        i.balken((-W + .35, y, zt - .11), (W - .35, y, zt - .11), .20, .22, "eiche_dunkel")
+        i.balken((-W + .35, y, zt - .11), (W - .35, y, zt - .11), .20, .22, "eiche_stube")
     for x in (-3.0, 3.0):
-        i.klotz((x, 4.4, F + H / 2 - .1), (.24, .24, H - .2), "eiche_dunkel", None, .02)
+        i.klotz((x, 4.4, F + H / 2 - .1), (.24, .24, H - .2), "eiche_stube", None, .02)
         for s in (-1, 1):
-            i.balken((x, 4.4 + s * .1, zt - .75), (x, 4.4 + s * .75, zt - .2), .12, .12, "eiche_dunkel")
+            i.balken((x, 4.4 + s * .1, zt - .75), (x, 4.4 + s * .75, zt - .2), .12, .12, "eiche_stube")
     for a, b, oe in (((-W + .35, .35), (W - .35, .35), [(f[0] - .35, f[1] - .35) for f in fe]), ((W - .35, .35), (W - .35, 8.0), [(f[0] - .35, f[1] - .35) for f in re]), ((-W + .35, 8.0), (-W + .35, .35), [(f[0] - 3.0, f[1] - 3.0) for f in li])):  # Täfelung bis Brüstung
         a, b = V((*a, 0)), V((*b, 0))
         d = (b - a).normalized()
@@ -210,37 +224,49 @@ def gasthof():
             m = a + d * ((s + e) / 2) + nn * .02
             if not any(o[0] < e and o[1] > s for o in tueren):
                 R = Matrix((d, nn, V((0, 0, 1)))).transposed()
-                i.klotz(m + V((0, 0, F + .38)), (e - s - .004, .035, .76), "eiche", R, .004)
-                i.klotz(m + nn * .012 + V((0, 0, F + .40)), (e - s - .16, .025, .52), "eiche_dunkel", R, .008)
-                i.klotz(m + V((0, 0, F + .785)), (e - s, .06, .035), "eiche_dunkel", R, .008)
+                i.klotz(m + V((0, 0, F + .38)), (e - s - .004, .035, .76), "eiche_natur", R, .004)
+                i.klotz(m + nn * .012 + V((0, 0, F + .40)), (e - s - .16, .025, .52), "eiche_stube", R, .008)
+                i.klotz(m + V((0, 0, F + .785)), (e - s, .06, .035), "eiche_stube", R, .008)
             s = e
     # Trennwand zu Küche und WC, Tresen
     tw = i.wand((W - .35, 8.0), (-W + .35, 8.0), F, zt, .14, [(1.4, 2.35, F, F + 2.1), (12.2, 13.1, F, F + 2.1)], "fliesen_hell", "putz_innen")
-    for x0, x1 in ((-8.62, -4.5), (-3.5, -1.5)):  # Täfelung und Bilder an der Rückwand der Gaststube
+    for x0, x1 in ((-8.62, -4.5), (-3.5, .44)):  # Täfelung und Bilder an der Rückwand der Gaststube
         k = max(1, round((x1 - x0) / .16))
         for q in range(k):
-            i.klotz((x0 + (q + .5) * (x1 - x0) / k, 7.845, F + .60), ((x1 - x0) / k - .006, .03, 1.16), "holz_fein", None, .004)
-        i.klotz(((x0 + x1) / 2, 7.82, F + 1.20), (x1 - x0, .09, .05), "eiche_dunkel", None, .008); i.klotz(((x0 + x1) / 2, 7.825, F + .06), (x1 - x0, .05, .12), "eiche_dunkel", None, .006)
+            i.klotz((x0 + (q + .5) * (x1 - x0) / k, 7.845, F + .60), ((x1 - x0) / k - .006, .03, 1.16), "eiche_stube", None, .004)
+        i.klotz(((x0 + x1) / 2, 7.82, F + 1.20), (x1 - x0, .09, .05), "eiche_stube", None, .008); i.klotz(((x0 + x1) / 2, 7.825, F + .06), (x1 - x0, .05, .12), "eiche_stube", None, .006)
     for q, (n_, x) in enumerate((("hanging_picture_frame_02", -7.9), ("hanging_picture_frame_01", -6.6), ("hanging_picture_frame_03", -5.4), ("hanging_picture_frame_02", -2.7))):
         ding(n_, x, 7.845, F + 1.85, 0, 1)
+    i.klotz((-.25, 7.76, F + 1.62), (1.1, .20, .035), "eiche_stube", None, .006)  # Bord mit Steinkrügen
+    for k in range(6):
+        x = -.68 + k * .17
+        i.drehen([(.045, 0), (.05, .01), (.047, .12), (.043, .15), (.036, .15), (.036, .02), (0, .02)], (x, 7.76, F + 1.638), ("putz_kalk", "farbe_gruen", "ziegelwand")[k % 3], 16)
+        i.drehen([(.045, .152), (.02, .175), (.008, .19), (0, .192)], (x, 7.76, F + 1.638), "chrom", 16)
+    for q in fe:
+        if q[1] - q[0] > 1.5:
+            vorhang(i, (-W + q[0], .43), (-W + q[1], .43), F + .84, F + 2.38)
+    for q in re:
+        vorhang(i, (W - .43, q[0]), (W - .43, q[1]), F + .84, F + 2.38)
+    for q in li:
+        vorhang(i, (-W + .43, L - q[1]), (-W + .43, L - q[0]), F + .84, F + 2.38)
     pendel(i, -4.2, 6.2, zt, .8, "blech_gruen", .2); D["lampen"].append([-4.2, 6.1, F + 1.75, 5.0, 1.1, .75])
-    i.haustuer(tw, 12.2, 13.1, F, F + 2.1, "eiche", False, .07)
+    i.haustuer(tw, 12.2, 13.1, F, F + 2.1, "eiche_natur", False, .07)
     i.bild((-3.95, 7.93, F + 2.3), .5, .16, "bild_wc")
-    i.klotz((3.6, 6.35, F + .52), (6.2, .6, 1.04), "eiche", None, .012)
+    i.klotz((3.6, 6.35, F + .52), (6.2, .6, 1.04), "eiche_natur", None, .012)
     for k in range(9):
-        i.klotz((.85 + k * .69, 6.03, F + .52), (.58, .03, .80), "eiche_dunkel", None, .012)
-    i.klotz((3.6, 6.30, F + 1.07), (6.5, .82, .06), "eiche_dunkel", None, .015)
+        i.klotz((.85 + k * .69, 6.03, F + .52), (.58, .03, .80), "eiche_stube", None, .012)
+    i.klotz((3.6, 6.30, F + 1.07), (6.5, .82, .06), "eiche_stube", None, .015)
     i.zug([(.6, 5.92, F + .2), (6.6, 5.92, F + .2)], .025, "messing", 12)
-    i.klotz((.72, 7.2, F + .52), (.5, 1.6, 1.04), "eiche", None, .01)
-    i.klotz((.72, 7.2, F + 1.07), (.66, 1.6, .06), "eiche_dunkel", None, .012)
+    i.klotz((.72, 7.2, F + .52), (.5, 1.6, 1.04), "eiche_natur", None, .01)
+    i.klotz((.72, 7.2, F + 1.07), (.66, 1.6, .06), "eiche_stube", None, .012)
     fl = ["flasche_gruen", "flasche_braun", "flasche_klar", "flasche_bernstein"]
     for zz in (1.1, 1.5, 1.9):
-        i.klotz((4.2, 7.82, F + zz), (4.4, .30, .035), "eiche_dunkel", None, .005)
+        i.klotz((4.2, 7.82, F + zz), (4.4, .30, .035), "eiche_stube", None, .005)
         for k in range(42):
             if random.random() < .85:
                 q = random.uniform(.22, .32)
                 i.drehen([(.034, 0), (.037, .01), (.037, q * .58), (.03, q * .68), (.014, q * .76), (.013, q), (0, q)], (2.1 + k * .1, 7.82 + random.uniform(-.05, .05), F + zz + .018), random.choice(fl), 10)
-    i.klotz((4.2, 7.75, F + .5), (4.4, .45, 1.0), "eiche", None, .008)
+    i.klotz((4.2, 7.75, F + .5), (4.4, .45, 1.0), "eiche_natur", None, .008)
     for s in (0, .16, .32):  # Zapfanlage
         i.zug([(3.0 + s, 6.35, F + 1.52), (3.0 + s, 6.22, F + 1.52), (3.0 + s, 6.20, F + 1.45)], .013, "messing", 8)
         i.klotz((3.0 + s, 6.33, F + 1.60), (.025, .025, .14), ("farbe_rot", "farbe_gruen", "farbe_weiss")[int(s * 7)], None, .008)
@@ -264,11 +290,11 @@ def gasthof():
     i.klotz((ox, oy, F + 1.78), (1.86, 1.66, .10), "farbe_gruen", None, .03)
     i.klotz((ox, oy, F + 2.35), (1.0, .9, 1.1), "putz_kalk", None, .03)
     i.klotz((ox + .1, oy - .81, F + .55), (.42, .03, .36), "gusseisen", None, .01)
-    i.klotz((ox + 1.15, oy, F + .42), (.42, 1.7, .05), "eiche", None, .012)
+    i.klotz((ox + 1.15, oy, F + .42), (.42, 1.7, .05), "eiche_natur", None, .012)
     i.klotz((ox + 1.15, oy, F + .2), (.30, 1.5, .4), "putz_kalk", None, .01)
     # Tische: Eckbank vorn links, Tische rechts
     for x, y, ll in ((-6.9, 1.75, 2.4), (-6.9, 4.6, 2.4), (-2.0, 1.75, 1.8), (6.6, 1.75, 2.2), (4.0, 3.4, 1.8), (-.2, 4.4, 1.6), (7.2, 4.6, 1.8)):
-        tischplatte(i, x, y, F, ll, .85, .76, "eiche", "eiche_dunkel")
+        tischplatte(i, x, y, F, ll, .85, .76, "eiche_natur", "eiche_stube")
         i.klotz((x, y, F + .764), (ll * .3, .84, .005), "wolle_rot", None, .002)
         i.drehen([(.03, 0), (.045, .02), (.04, .11), (.03, .13), (.035, .15), (.028, .15)], (x, y, F + .768), "farbe_weiss", 14)
         for _ in range(16):
@@ -280,7 +306,7 @@ def gasthof():
             sx = x - ll / 2 + (k + .5) * ll / n_
             for s in (-1, 1):
                 if not (x < -5 and s < 0 and y < 3) and random.random() < .92:
-                    stuhl(i, sx, y + s * (.68 if s > 0 else .68), F, 0 if s > 0 else 180, "eiche", "eiche_dunkel")
+                    stuhl(i, sx, y + s * (.68 if s > 0 else .68), F, 0 if s > 0 else 180, "eiche_natur", "eiche_stube")
                 if random.random() < .55:
                     teller(i, sx, y + s * .24, F + .77)
                     i.klotz((sx + .02, y + s * .24, F + .80), (.09, .07, .03), random.choice(["brotkruste", "pommes"]), RZ(random.uniform(0, 90)).to_3x3(), .012)
@@ -292,7 +318,7 @@ def gasthof():
     i.klotz((0, .9, F + .012), (1.9, 1.0, .02), "gummi", None, .004)
     for x, y, zz, g, m in ((-W + .37, 3.45, 1.75, 90, "hanging_picture_frame_01"), (-W + .37, .75, 1.7, 90, "hanging_picture_frame_02"), (W - .37, 3.9, 1.75, -90, "hanging_picture_frame_03"), (W - .37, 7.1, 1.7, -90, "hanging_picture_frame_01")):
         ding(m, x, y, F + zz, g, 1)
-    ding("bull_head", -1.2, 7.86, F + 2.15, 0, .9)
+    ding("bull_head", -1.2, 7.69, F + 2.15, 0, .9)
     ding("dartboard", W - .38, 6.6, F + 1.75, -90, 1)
     ding("korean_fire_extinguisher_01", -2.6, 7.7, F, 0, .8)
     ding("mantel_clock_01", 6.0, 7.82, F + 1.92, 0, 1.0)
@@ -644,7 +670,7 @@ def kirche():
         i.drehen([(.035, 0), (.035, .42), (0, .43)], (s * 1.9, L - 2.6, F + 1.24), "wachs", 12)
         for y in (9.0, 13.0, 17.0):
             i.zug([(s * 2.35, y, zt), (s * 2.35, y, F + 3.1)], .008, "gusseisen", 6)
-            i.drehen([(.10, 0), (.14, .1), (.14, .3), (.10, .4)], (s * 2.35, y, F + 2.7), "leucht_warm", 12)
+            i.drehen([(.10, 0), (.14, .1), (.14, .3), (.10, .4)], (s * 2.35, y, F + 2.7), "leucht_warm", 28)
             D["lampen"].append([s * 2.35, y, F + 2.8, 6.0, .8, .8])
     i.klotz((2.9, L - 3.6, F + .75), (.6, .5, 1.2), "eiche", None, .01); i.klotz((2.9, L - 3.7, F + 1.4), (.72, .55, .04), "eiche_dunkel", RX(18).to_3x3(), .008)
     i.drehen([(.36, 0), (.38, .06), (.16, .2), (.14, .7), (.42, .92), (.45, 1.02), (.38, 1.02), (.30, .9), (0, .88)], (-3.0, L0 + 1.6, F), "quader", 24)

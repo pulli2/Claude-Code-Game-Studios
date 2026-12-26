@@ -660,7 +660,7 @@ def steinbruch():
         o.teil("maschinen/haufen_grob", 1838 + k * 8.5 + o.q.uniform(-2, 2), 2866 + 5 * math.sin(k * 1.9) + (4 if k > 5 else 0), o.q.uniform(0, 360), o.q.uniform(.5, .9), -.3, None, False)
     for k in range(6):
         o.teil("maschinen/steinplatten", 1886 + (k % 3) * 5.4, 2739 + (k // 3) * 3.6, 0)
-    o.teil("maschinen/zug_gruen", 1908, 2728, 0); o.p["teile"].append(["maschinen/auflieger_2", 1908, 2725.9, 0, 1, 0]); o.belegt.append(box(1906, 2712, 1910, 2732))
+    o.teil("maschinen/zug_gruen", 1908, 2728, 0); o.p["teile"].append(["maschinen/auflieger_mulde", 1908, 2725.9, 0, 1, 0]); o.belegt.append(box(1906, 2712, 1910, 2732))
     for x, z, d in ((1884, 2722.5, 90), (1888.5, 2722.6, 270), (1901, 2722.8, 90)):
         o.auto(x, z + 1.5, d if False else 0, None if x != 1901 else "mercedes_sprinter")
     # Blöcke an der Absturzkante der Rampe
