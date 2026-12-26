@@ -88,7 +88,7 @@ const BAU := {
 	"b_papier": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.0, "ton": Color(0.82, 0.80, 0.74), "satt": 0.0, "schmutz": 0.3},
 	"b_porzellan": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.6, "ton": Color(0.85, 0.85, 0.83), "satt": 0.0, "rauh": 0.25, "relief": 0.1, "schmutz": 0.2},
 	"b_plastik": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.0, "ton": Color(0.30, 0.42, 0.46), "satt": 0.0, "schmutz": 0.3},
-	"b_hell": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.6, "ton": Color(0.68, 0.64, 0.54), "satt": 0.0, "rauh": 0.8, "relief": 0.2, "abrieb": 0.5},
+	"b_hell": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.6, "ton": Color(0.68, 0.64, 0.54), "satt": 0.0, "rauh": 0.8, "relief": 0.2, "abrieb": 0.3, "schmutz": 0.15},
 	"b_blau": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.6, "ton": Color(0.08, 0.17, 0.32), "satt": 0.0, "abrieb": 1.0},
 	"b_orange": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.0, "ton": Color(0.85, 0.22, 0.03), "satt": 0.0, "abrieb": 0.6},
 	"b_oel": {"tex": "eigen_blech", "mittel": 0.474, "kachel": 1.0, "ton": Color(0.02, 0.016, 0.012), "satt": 0.0, "rauh": 0.12, "relief": 0.05},

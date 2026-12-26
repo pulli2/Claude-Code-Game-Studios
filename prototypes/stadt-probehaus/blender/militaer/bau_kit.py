@@ -35,7 +35,7 @@ class Bau(Modell):
         n = V(t.y, -t.x, 0)
         band = [q for q in self.oelsockel if q[0] >= z0 - .5 and q[1] < z1] if innen == 'b_wand' or aussen == 'b_wand' else []
         S = sorted({0, L, *[x for o in oeffn for x in o[:2]]})
-        Z = sorted({z0, z1, *[z for o in oeffn for z in o[2:]], *[q[1] for q in band]})
+        Z = sorted({z0, z1, *[z for o in oeffn for z in o[2:]], *[q[1] for q in band], *[q[0] - .15 for q in band if q[0] - .15 > z0 + .3]})
         P = lambda s, z, d: a + t * s - n * d + V(0, 0, z)
         drin = lambda s, z: any(o[0] < s < o[1] and o[2] < z < o[3] for o in oeffn)
         for d, mat in ((0, aussen), (dick, innen)):
@@ -44,7 +44,7 @@ class Bau(Modell):
                 for j in range(len(Z) - 1):
                     if not drin((S[i] + S[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2):
                         zm = (Z[j] + Z[j + 1]) / 2
-                        ma = 'b_oelfarbe' if mat == 'b_wand' and any(q[0] - .5 < zm < q[1] for q in band) else mat
+                        ma = 'b_oelfarbe' if mat == 'b_wand' and any((q[0] - .16 if q[0] > z0 + .5 else z0) < zm < q[1] for q in band) else mat
                         bm, vs = gruppen.setdefault(ma, (bmesh.new(), {}))
                         f = []
                         for u, w in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):

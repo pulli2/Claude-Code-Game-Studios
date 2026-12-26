@@ -317,7 +317,7 @@ func _physics_process(dt: float) -> void:
 	var schwer := global_transform * center_of_mass
 	for q: MilLaufwerk.Rad in _aufstand:
 		var anker := global_transform * (q.ort + Vector3.UP * 0.35)
-		var lang := 0.35 + q.r + HUB
+		var lang := 0.35 + q.ort.y + HUB # Radmitte über dem Boden in Ruhe: Halbmesser und Dicke der Kette
 		var hit := welt.intersect_ray(PhysicsRayQueryParameters3D.create(anker, anker - b.y * lang, 1, [get_rid()]))
 		if hit.is_empty():
 			q.tief = move_toward(q.tief, -HUB, dt * 2.0)
@@ -326,7 +326,7 @@ func _physics_process(dt: float) -> void:
 		var p: Vector3 = hit.position
 		var norm: Vector3 = hit.normal
 		var abst := anker.distance_to(p)
-		var neu := clampf(0.35 + q.r - abst, -HUB, 0.30)
+		var neu := clampf(0.35 + q.ort.y - abst, -HUB, 0.30)
 		q.tief = lerpf(q.tief, neu, minf(1.0, dt * 30.0))
 		var arm := p - schwer
 		var v := linear_velocity + angular_velocity.cross(arm)

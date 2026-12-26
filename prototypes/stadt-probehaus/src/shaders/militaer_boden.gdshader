@@ -57,8 +57,8 @@ void fragment() {
 		vec3 g = texture(gras, u / 2.6).rgb;
 		vec3 g2 = texture(gras, u / 7.9 + 0.3).rgb;
 		g = mix(g, g2, 0.4);
-		float trocken = smoothstep(0.35, 0.75, wolke.x * 0.6 + wolke.y * 0.4);
-		g *= mix(vec3(0.42, 0.60, 0.33), vec3(0.68, 0.70, 0.43), trocken);
+		float trocken = smoothstep(0.25, 0.85, texture(spur, u / 187.0 + 0.2).r * 0.55 + wolke.x * 0.25 + wolke.y * 0.2);
+		g *= mix(vec3(0.42, 0.60, 0.33), vec3(0.62, 0.66, 0.41), trocken);
 		farbe = g * (0.7 + 0.5 * wolke.y);
 		n = (texture(gras_n, u / 2.6).rg * 2.0 - 1.0) * 0.9;
 		float w_s = a.b;

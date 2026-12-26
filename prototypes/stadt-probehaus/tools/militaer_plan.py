@@ -227,8 +227,10 @@ for i, z in enumerate((30.8, 35.7, 40.6, 50.3, 60.2)):
 for i, z in enumerate((79.2, 84.0, 93.6, 98.4)):
     F.append([["gelaendewagen", "gelaendewagen", "radpanzer", "lkw"][i], -106.0, z, -90, {}])
 F += [["kampfpanzer", -112, -129.2, -90, dict(turm=35)], ["kampfpanzer", -126, -118.8, -90, dict(auf=["luke_fahrer"])], ["schuetzenpanzer", -113, -91.2, -90, dict(auf=["luke_fahrer"])], ["leichtpanzer", -112, -42.8, -90, {}], ["leichtpanzer", -121, -42.8, -90, {}], ["radpanzer", -114, -53.2, -90, dict(auf=["rampe"])]]
-F += [["kampfpanzer", -84, 172, 60, dict(hang=1)], ["gelaendewagen", 124, -9, 90, {}], ["lkw", 113.5, 54.4, 90, {}], ["gelaendewagen", 62, 34, 0, {}], ["lkw", 90, 160, 90, {}], ["schuetzenpanzer", 180, -7.5, -90, {}]]
+F += [["kampfpanzer", -84, 172, 60, dict(hang=1)], ["gelaendewagen", 124, -9, 90, {}], ["lkw", 113.5, 54.4, 90, {}], ["gelaendewagen", 62.5, 26, 0, {}], ["lkw", 90, 160, 90, {}], ["schuetzenpanzer", 199, -8.2, -90, {}]]
 
+# fährt seine Runden auf dem Übungsgelände
+F.append(["schuetzenpanzer", -58, 152, 60, dict(runde=[list(p) for p in FAHR[1:9]], tempo=6.5)])
 # Kolonne beim Beladen mitten auf dem Vorfeld, zweite Reihe Panzer Rücken an Rücken
 for i, n in enumerate(("gelaendewagen", "lkw", "lkw", "radpanzer", "lkw", "gelaendewagen")):
     F.append([n, -58 + (i % 2) * .3, 24 + i * 12.5, 0, {}])
@@ -404,7 +406,7 @@ for x, z, w, b, a in ((-23, -120, 90, "reden", []), (-22, -121.4, 0, "zuhoeren",
                       (92, 157.5, 90, "umschauen", W), (108, 148, 200, "reden", []), (106.8, 146.8, 30, "zuhoeren", []), (-62, -158.2, 180, "stehen", ["helm", "weste"]), (-55, -158.2, 180, "umschauen", ["helm", "weste"]), (-58, -155, 180, "reden", ["helm"]),
                       (-61, 40.5, 90, "zuhoeren", ["helm"]), (-60.8, 42, 200, "reden", ["helm"]), (-54.5, 53, -90, "umschauen", ["helm", "weste"]), (-61.2, 91, 90, "reden", []), (-54.9, 90.2, -80, "zuhoeren", ["helm", "weste"]), (-55, 27, -60, "reden", W), (-54, 28.2, 200, "zuhoeren", W), (-66, -26, -30, "umschauen", []), (-68, -19.8, -90, "reden", []), (-69, -21, 60, "zuhoeren", []), (-52, -128, -90, "reden", ["helm"]), (-52.6, -126.6, 160, "zuhoeren", ["helm"]), (-52, -96, -90, "handy", []),
                       (24, -104, 180, "umschauen", ["helm"]), (44, -124, -90, "reden", ["helm"]), (106, -26.5, 0, "reden", []), (107.4, -26, -100, "zuhoeren", []), (88, -181, 90, "handy", []), (104, -182, 180, "reden", []), (105.5, -183, 330, "zuhoeren", []),
-                      (-80, 163, 200, "umschauen", ["helm", "weste"]), (24, 160, 0, "zuhoeren", ["helm"])):
+                      (-74, 176, 30, "umschauen", ["helm", "weste"]), (24, 160, 0, "zuhoeren", ["helm"])):
     P_.append([b, x, z, w, a])
 plan["wege"] = [
     dict(punkte=[[-150, -226], [150, -226], [150, -40], [150, -20]], art=W, n=2), dict(punkte=[[-150, 0], [-150, 226], [0, 226], [150, 226], [150, 30]], art=W, n=2), dict(punkte=[[-150, -226], [-150, 0]], art=W, n=1),

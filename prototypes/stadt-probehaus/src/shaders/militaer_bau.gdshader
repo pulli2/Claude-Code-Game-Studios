@@ -75,7 +75,7 @@ void fragment() {
 	float r = arm.g * rauh;
 	farbe = min(farbe, vec3(0.88));
 	float m = max(metall, arm.b * metall);
-	float ao = mix(1.0, texture(t_ao, UV).r, COLOR.b);
+	float ao = mix(1.0, max(texture(t_ao, UV).r, 0.22), COLOR.b);
 	float lauf = 0.0;
 	if (!oben) {
 		float s = uv.x;

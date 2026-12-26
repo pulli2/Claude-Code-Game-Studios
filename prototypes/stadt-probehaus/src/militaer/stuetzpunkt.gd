@@ -270,7 +270,7 @@ func _leuchten() -> void:
 		s.spot_attenuation = 0.7
 		s.shadow_enabled = mast
 		s.distance_fade_enabled = true
-		s.distance_fade_begin = 220.0 if mast else 120.0
+		s.distance_fade_begin = 480.0 if mast else 260.0
 		s.distance_fade_shadow = 70.0
 		s.distance_fade_length = 30.0
 		if zeit:
@@ -415,7 +415,27 @@ func _fahrzeuge() -> void:
 			m.luke_sofort(l, 1.0)
 		if f[4].has("turm") and m.waffe:
 			m.waffe.turm().rotation.y = deg_to_rad(f[4].turm)
+		if f[4].has("runde"):
+			m.fahrer = MilFahrer.new(_runde(f[4].runde), float(f[4].tempo))
 		fahrzeuge.append(m)
+
+
+## Geschlossene, weich gerundete Strecke in Weltkoordinaten, ein Punkt etwa alle 3 m.
+func _runde(ecken: Array) -> PackedVector3Array:
+	var c := Curve3D.new()
+	var n := ecken.size()
+	for i in n + 1:
+		var p := Vector3(ecken[i % n][0], 0, ecken[i % n][1])
+		var a := Vector3(ecken[(i - 1 + n) % n][0], 0, ecken[(i - 1 + n) % n][1])
+		var b := Vector3(ecken[(i + 1) % n][0], 0, ecken[(i + 1) % n][1])
+		var t := (b - a).normalized() * minf(p.distance_to(a), p.distance_to(b)) * 0.33
+		c.add_point(p, -t, t)
+	var aus := PackedVector3Array()
+	var lang := c.get_baked_length()
+	for i in int(lang / 3.0):
+		var p := c.sample_baked(i * 3.0, true)
+		aus.append(to_global(Vector3(p.x, boden.hoehe(p.x, p.z), p.z)))
+	return aus
 
 
 func _soldaten() -> void:
