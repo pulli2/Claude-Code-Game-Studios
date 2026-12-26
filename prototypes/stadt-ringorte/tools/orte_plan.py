@@ -213,6 +213,12 @@ class Ort:
     def weg_(s, art, pts, rund=False, seite=0.0, handy=False):
         s.p["wege"].append([art if isinstance(art, list) else [art], [[round(a, 2), round(b, 2)] for a, b in pts], rund, seite, handy])
 
+    def flecken(s, k, f, gross, anteil, stark, keim, weich=.12):
+        """Unregelmäßige Flecken eines Belags in einer Fläche; gross = Fleckengröße in m, anteil 0 bis 1."""
+        r = cv2.GaussianBlur(np.random.default_rng(keim).random((s.nz, s.nx)).astype(np.float32), (0, 0), gross * 2) + .35 * cv2.GaussianBlur(np.random.default_rng(keim + 1).random((s.nz, s.nx)).astype(np.float32), (0, 0), gross * .6) * .3
+        g = np.quantile(r, 1 - anteil); b = r.std() * weich * 4
+        s.k[k] = np.maximum(s.k[k], np.clip((r - g) / b, 0, 1) * s.bild(f, 1.0) * stark)
+
     def spiegel(s, x, z, b, t, h=14):
         s.p.setdefault("spiegel", []).append([x, z, b, t, h])
 
@@ -282,7 +288,7 @@ def raststaette():
         if k < 16:
             o.teil("rast/parkstein", x + 1.3, 2625.6, 0)
             if k in belegt:
-                o.auto(x + 1.3 + o.q.uniform(-.12, .12), 2622.9 + o.q.uniform(-.2, .2), o.q.choice((0, 180, 180)) + o.q.uniform(-1.5, 1.5), None if k not in (4, 5, 9) else "skoda_octavia")
+                o.auto(x + 1.3 + o.q.uniform(-.12, .12), 2622.9 + o.q.uniform(-.2, .2), o.q.choice((0, 180, 180)) + o.q.uniform(-1.5, 1.5), ("bmw_e30", "skoda_octavia")[k % 3 == 1])
     for k in range(22):
         o.teil("rast/bord", 1043.5 + k * 2, 2626.15, 0, 1, 0, None, False)
     for x in (1080, 1052):
@@ -445,7 +451,7 @@ def dorf():
                 if o.frei(f, .1):
                     o.teil(f"dorf/grab_{k % 3}", x + o.q.uniform(-.1, .1), z, o.q.uniform(-2, 2)); k += 1
                     if o.q.random() < .5:
-                        o.ding(o.q.choice(["flower_gazania", "flower_empodium", "planter_pot_clay", "celandine_01"]), x + .15, z + 1.0, o.q.uniform(0, 360), 1, 0, .2)
+                        o.teil(f"markt/kuebel_{k % 3}", x, z + .75, k * 50, .42, 0, None, False)
     for x, z, a in ((1983.5, 1657, "linde_strasse_a"), (2023.8, 1656.6, "ahorn_strasse_a"), (1982.6, 1638, "buche_park_a"), (2024, 1624, "linde_strasse_b")):
         o.baum(a, x, z, .95, 1.2)
     o.teil("dorf/bank", 2020.4, 1651, 180); o.teil("dorf/bank", 2003, 1650.6, 0) if False else None
@@ -499,7 +505,7 @@ def hof():
     o = Ort("hof", 21)
     o.spiegel(966, 2470, 74, 66)
     # Hofplatz: Kopfsteinpflaster, betonierte Fahrspuren, Matsch am Stall
-    o.belag(1, Polygon([(934.5, 2449), (1000, 2449), (1000, 2492), (934.5, 2492)])); o.belag(2, Polygon([(932, 2464), (985, 2464), (985, 2476), (932, 2476)])); o.belag(2, box(960, 2476, 976, 2500)); o.belag(2, box(954, 2440, 982, 2449.5)); o.belag(1, box(980, 2418, 998, 2449.5)); o.belag(2, Point(990, 2430).buffer(3.4)); o.belag(2, Point(990, 2422).buffer(3.0))
+    o.belag(1, Polygon([(934.5, 2456), (944, 2450), (1000, 2449), (1000, 2491), (960, 2491), (952, 2488), (934.5, 2480)]).difference(Point(953.5, 2479).buffer(5.2)).difference(Point(979, 2464).buffer(4.2))); o.belag(2, Polygon([(932, 2464), (985, 2464), (985, 2476), (932, 2476)])); o.belag(2, box(960, 2476, 976, 2500)); o.belag(2, box(954, 2440, 982, 2449.5)); o.belag(1, box(980, 2418, 998, 2449.5)); o.belag(2, Point(990, 2430).buffer(3.4)); o.belag(2, Point(990, 2422).buffer(3.0))
     o.spur([(932, 2467), (962, 2468), (968, 2499)], 1.7, .8); o.spur([(932, 2472), (988, 2471), (990, 2436)], 1.7, .7); o.spur([(935, 2456), (955, 2453), (980, 2453)], 1.6, .8)
     o.belag(4, Polygon([(938, 2446), (985, 2450), (985, 2455), (940, 2457)]), 1.2, .55)
     o.haus("hof", "scheune", 968, 2500, 180); o.haus("hof", "stall", 968, 2440, 0); o.haus("dorf", "bauernhaus", 1003, 2470, 270)
@@ -527,6 +533,22 @@ def hof():
     for k in range(18):
         o.teil("hof/kuerbis", 951.2 + (k % 6) * .5, 2500.4 + (k // 6) * .5, k * 47, o.q.uniform(.8, 1.5), 0, None, False)
     o.belegt.append(box(950.6, 2499.8, 955, 2502.2))
+    # Mitte des Hofs: Brunnen im Rasenrund, Linde mit Bänken, Holzstapel, Heuwagen, Blumen
+    o.teil("dorf/brunnen", 979, 2464, 20, .82); o.reihe("rast/bord", [(979 + 4.3 * math.cos(a), 2464 + 4.3 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 15)], 2.0); o.reihe("rast/bord", [(953.5 + 5.3 * math.cos(a), 2479 + 5.3 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 18)], 2.0)
+    for k, w in enumerate((30, 150, 270)):
+        a = math.radians(w); o.teil("dorf/bank", 953.5 + 2.2 * math.sin(a), 2479 + 2.2 * math.cos(a), w)
+    for k in range(8):
+        a = k * math.pi / 4 + .2; o.pflanze(("hartriegel", "buchskugel", "lorbeer")[k % 3], 979 + 3.4 * math.sin(a), 2464 + 3.4 * math.cos(a), .45, 0, None, .3)
+    for k, (x, z) in enumerate(((999.3, 2467.4), (999.3, 2472.8), (959.4, 2497.6 + 1), (976.4, 2498.6), (974.4, 2464), (956.2, 2470.5))):
+        o.teil(f"markt/kuebel_{k % 3}", x, z, k * 60, .9)
+    for r_ in range(4):  # Strohballen als Treppe
+        for k in range(6 - r_):
+            o.teil("hof/strohballen", 944.2 + k * 1.05 + r_ * .52, 2487.4, o.q.uniform(-2, 2), 1, r_ * .37, None, False)
+    o.belegt.append(box(943.4, 2486.8, 950.4, 2488)); o.hart.append(("Strohtreppe", box(943.8, 2487, 950, 2487.8)))
+    o.teil("maschinen/kippanhaenger", 945.6, 2462.5, 75); o.teil("markt/fahrradstaender", 996.6, 2480, 90); o.teil("markt/fahrrad_b", 996.4, 2479.6, 2, 1, 0, None, False)
+    for k, (x, z) in enumerate(((964, 2454.6), (965, 2454.8), (964.5, 2455.7), (988, 2476.4), (989.2, 2476.2))):
+        o.ding("wine_barrel_01", x, z, k * 50, 1, 0, .4)
+    o.person("m_pulli", "umschauen", 981.6, 2460.4 - .6, 190); o.person("f_kleid", "reden", 951.6, 2484.6 + .8, 60); o.person("m_shirt", "zuhoeren", 952.9, 2486.2, 240)
     # Hühner mit Auslauf
     o.reihe("hof/maschendraht", [(940, 2512), (956, 2512), (956, 2528), (940, 2528)], 2.0, True); o.belag(4, box(941, 2513, 955, 2527), 1.0, .8); o.belag(7, box(941, 2513, 955, 2527), 1.0, .4); o.teil("hof/huehnerhaus", 951, 2524, 180); o.pflanze("apfelbaum", 944.5, 2523, .9, 0, None, .6)
     huhn = ["lose_huhn_weiss", "lose_huhn_braun", "lose_huhn_pickt", "lose_huhn_pickt_w"]
@@ -549,9 +571,8 @@ def hof():
         o.ding(m, x, z, d)
     o.teil("aussicht/steinbank", 958.8, 2491.4, 180) if False else None
     for x, z in ((953.5, 2479), (998.4, 2459)):
-        o.baum("linde_strasse_a", x, z, 1.05, 1.0); o.teil("rast/sandkasten", x, z, 0, .7, 0, None, False)
-    o.teil("dorf/bank", 951.2, 2479, 270)
-    for x, z in ((958, 2478.4), (985, 2464 - 1.2), (946, 2491), (978, 2447.6 + 1)):
+        o.baum("linde_strasse_a", x, z, 1.05, 1.0)
+    for x, z in ((958, 2478.4), (986.6, 2461), (946, 2491), (978, 2447.6 + 1)):
         o.ding("street_lamp_01", x, z, 0, 1, 0, .3); o.lampe(x, z, 3.4, 10, 1.6)
     # Weide mit Kühen
     W = [(702, 2372), (922, 2372), (922, 2474), (700, 2474)]
@@ -617,7 +638,7 @@ def steinbruch():
     o.spiegel(1788, 2846, 40, 40, 12); o.spiegel(1885, 2722, 50, 36)
     import orte_form
     platz = orte_form.SOHLE
-    o.belag(5, platz.buffer(-1), 3.0, .35); o.belag(3, platz.buffer(-5), 4, .45)
+    innen = platz.buffer(-1); o.belag(3, innen, 3.0, .8); o.flecken(5, innen, 5, .42, .95, 7); o.flecken(4, innen, 7, .20, .8, 17); o.flecken(8, innen, 3, .22, .75, 27, .3); o.flecken(2, innen, 9, .25, .7, 37)
     kreis = [(1850 + 13 * math.sin(a), 2740 + 13 * math.cos(a)) for a in np.linspace(math.pi, 3 * math.pi, 40)]
     fahr = [(1850, 2700), (1850, 2727)]; bagger = [(1850, 2753), (1862, 2790), (1874, 2830), (1872, 2846)]; brech = [(1838, 2742), (1816, 2752), (1804, 2756)]; rampe = [(1862, 2738), (1900, 2722), (1935, 2712)] + [p for p, _ in orte_form.RAMPE]
     for l, b in ((fahr, 9), (kreis, 8), (bagger, 9), (brech, 8), (rampe, 7.5), ([(1838, 2748), (1836, 2765), (1826, 2790), (1800, 2800)], 8)):
@@ -650,6 +671,15 @@ def steinbruch():
             s_ = -1
         for k in range(int(L / 2.4)):
             p = (a[0] + r[0] * (k + .5) * 2.4 + n[0] * 4.3 * s_, a[1] + r[1] * (k + .5) * 2.4 + n[1] * 4.3 * s_); o.teil("maschinen/betonblock", *p, math.degrees(math.atan2(-r[1], r[0])), 1, -.04, None, False); o.belegt.append(Point(p).buffer(.9))
+    # Vorratshalden, Blockreihen und wartende Maschinen auf der Sohle
+    for x, z, n, g in ((1930, 2742, "haufen_kies", 1.25), (1918, 2752, "haufen_grob", 1.1), (1938, 2762, "haufen_fein", 1.3), (1928, 2782, "haufen_grob", 1.2), (1940, 2800, "haufen_kies", 1.0), (1778, 2808, "haufen_grob", 1.2), (1790, 2818, "haufen_kies", .9), (1908, 2856, "haufen_grob", 1.3), (1920, 2846, "haufen_grob", .9), (1896, 2866, "haufen_grob", 1.0)):
+        o.teil("maschinen/" + n, x, z, o.q.uniform(0, 360), g, -.05)
+    o.teil("maschinen/radlader", 1914, 2768, 60); o.teil("maschinen/muldenkipper", 1904, 2786, 230); o.teil("maschinen/zug_weiss", 1918, 2733, 285); o.belegt.append(box(1906, 2728, 1930, 2740))
+    for k in range(18):
+        o.teil("maschinen/betonblock", 1908.5 + (k % 9) * 1.66, 2772.5 + 6 * 0, 0, 1, (k // 9) * .8, None, False)
+    o.belegt.append(box(1907, 2771.6, 1923, 2773.4))
+    for k in range(5):
+        o.teil("maschinen/steinplatten", 1846 + k * 5.0, 2801 + (k % 2) * .6, 8 * (-1) ** k)
     # Kram, Felsbrocken, Licht
     for m, x, z, d in (("wooden_crate_02", 1894, 2716.6, 10), ("metal_jerrycan", 1885.8, 2716.4, 40), ("cement_bag", 1900.6, 2717, 0), ("metal_tool_chest", 1886.2, 2713.4 + 1.6, 0)):
         o.ding(m, x, z, d)

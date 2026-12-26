@@ -3,6 +3,9 @@ render_mode diffuse_burley;
 // Boden der Orte an der Ringstraße. Unten liegt dieselbe Wiese wie in strassengelaende.gdshader, darüber sieben Beläge.
 // karte_a, karte_b aus tools/orte_boden.py: wie stark gilt welcher Belag (rgba = 1 bis 4, rgb = 5 bis 7), b.a = Spuren und Abnutzung.
 // Belag 6 ist Fels und wird von der Seite projiziert.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+#define SPARSAM // OpenGL erlaubt nur 16 Texturen: dort ohne die Reliefbilder der Beläge
+#endif
 uniform sampler2D karte_a : filter_linear, repeat_disable;
 uniform sampler2D karte_b : filter_linear, repeat_disable;
 uniform vec4 feld; // x0, z0, Breite, Tiefe in Weltmetern
@@ -10,19 +13,33 @@ uniform sampler2D t_gras : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D t_gras_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_kurz : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n1 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n2 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t3 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n3 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t4 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n4 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t5 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n5 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t6 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n6 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D t7 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef SPARSAM
 uniform sampler2D n7 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform vec4 ton[7];       // Farbton, w = Kantenlänge der Kachel in m
 uniform vec4 art[7];       // x = Rauheit, y = Schärfe des Übergangs, z = Farbsättigung, w = nimmt Pfützen an
 uniform float fels_ab = 0.0;   // Neigung (Normale y), unter der von selbst Fels erscheint; 0 = nie
@@ -96,11 +113,16 @@ void fragment() {
 	b.rgb = mix(b.rgb, b0.rgb, vec3(art[4].y, art[5].y, art[6].y));
 	float spur = b0.a;
 	float mix2 = 0.30 + 0.35 * far;
+	#ifdef SPARSAM
+	#define RELIEF(n, q) vec3(0.5, 0.5, 1.0)
+	#else
+	#define RELIEF(n, q) texture(n, q).rgb
+	#endif
 	#define BELAG(t, n, i) \
 		vec3 s = texture(t, p / ton[i].w).rgb; \
 		s = mix(s, texture(t, p.yx / (ton[i].w * 2.7) + 0.37).rgb, mix2 * (1.0 - art[i].y)); \
 		s = mix(vec3(lum(s)), s, art[i].z) * ton[i].rgb * (0.80 + 0.40 * mix(m2, m1, 0.4)); \
-		vec3 sn = texture(n, p / ton[i].w).rgb;
+		vec3 sn = RELIEF(n, p / ton[i].w);
 	if (a.a > 0.004) { BELAG(t4, n4, 3) drauf(c, nm, rauh, s, sn, a.a, art[3]); }
 	if (b.b > 0.004) { BELAG(t7, n7, 6) drauf(c, nm, rauh, s, sn, b.b, art[6]); }
 	if (a.b > 0.004) { BELAG(t3, n3, 2) drauf(c, nm, rauh, s, sn, a.b, art[2]); }
@@ -115,7 +137,7 @@ void fragment() {
 		vec3 s = texture(t6, world.zy / l).rgb * q.x + texture(t6, world.xz / l).rgb * q.y + texture(t6, world.xy / l).rgb * q.z;
 		vec3 s2 = texture(t6, world.zy / (l * 3.9) + 0.2).rgb * q.x + texture(t6, world.xz / (l * 3.9) + 0.2).rgb * q.y + texture(t6, world.xy / (l * 3.9) + 0.2).rgb * q.z;
 		s = mix(s, s2, 0.45);
-		vec3 sn = texture(n6, world.zy / l).rgb * q.x + texture(n6, world.xz / l).rgb * q.y + texture(n6, world.xy / l).rgb * q.z;
+		vec3 sn = RELIEF(n6, world.zy / l) * q.x + RELIEF(n6, world.xz / l) * q.y + RELIEF(n6, world.xy / l) * q.z;
 		float y = world.y + 1.6 * noise(p * 0.045) + 0.35 * noise(p * 0.4);
 		float band = noise(vec2(y * 0.85, 3.0)) * 0.65 + noise(vec2(y * 3.1, 9.0)) * 0.35;
 		s = mix(vec3(lum(s)), s, art[5].z) * ton[5].rgb;

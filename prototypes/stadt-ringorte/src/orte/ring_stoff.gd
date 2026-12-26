@@ -36,7 +36,7 @@ const T := {
 	"mist": {"tex": "brown_mud_leaves_01", "tile": 1.3, "tint": Color(0.62, 0.52, 0.36), "tri": true},
 	"schiefertafel": {"color": Color(0.045, 0.055, 0.05), "rough": 0.85},
 	# Holz und Stroh
-	"stroh": {"tex": "withered_grass", "tile": 0.9, "tint": Color(1.75, 1.35, 0.68), "satt": 0.9},
+	"stroh": {"tex": "withered_grass", "tile": 0.9, "tint": Color(1.25, 0.95, 0.46), "satt": 0.9},
 	"heu": {"tex": "withered_grass", "tile": 1.0, "tint": Color(1.05, 0.98, 0.52), "satt": 0.9, "tri": true},
 	"halm": {"color": Color(0.72, 0.55, 0.24), "rough": 0.8, "beidseitig": true},
 	"aehre": {"color": Color(0.80, 0.60, 0.25), "rough": 0.85, "beidseitig": true},

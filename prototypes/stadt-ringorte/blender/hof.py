@@ -82,7 +82,7 @@ def scheune():
         i.klotz((s * 5.15, 13.2, H + .10), (3.4, 17.3, .08), "scheunenholz", None, .006)
         for k in range(7):
             for q in range(3):
-                for z in range(random.randint(2, 4)):
+                for z in range((random.randint(3, 4), random.randint(2, 3), 1)[q]):
                     if s > 0 or k > 1:
                         ballen(i, s * (4.1 + q * .98), 6.4 + k * 2.2 + (z % 2) * .1, H + .15 + z * .385, 1.0, 1.9, .38, 0)
     for r_ in range(5):  # Ballenstapel unten hinten rechts, Stufen zum Klettern
@@ -100,9 +100,9 @@ def scheune():
         i.klotz((-6.3, y, F + .42), (.75, .09, .84), "holz_braun", None, .01)
     i.klotz((-6.80, 3.4, F + 1.9), (.03, 3.2, 1.3), "holz_alt", None, .006)
     for k, m in enumerate(("handsaw_wood", "wooden_hammer_01", "hatchet")):
-        ding(m, -6.35, 2.3 + k * .5, F + .9, 30 + k * 60, 1)
+        ding(m, -6.35, 2.3 + k * .5, F + (.985, 1.02, .965)[k], 30 + k * 60, 1)
     ding("bench_vice_01", -6.15, 4.6, F + .895, 90, 1); ding("metal_toolbox", -6.3, 3.9, F + .895, 80, 1); ding("drill_press_01", -6.3, 5.8, F, 90, 1); ding("tool_cart", -5.9, 7.2, F, 90, 1); ding("metal_jerrycan", -5.4, 1.2, F, 20, 1); ding("metal_jerrycan", -5.0, 1.25, F, 70, 1)
-    ding("wooden_ladder", 6.4, 3.6, F, 90, 1); ding("rusted_spade_01", 6.6, 2.4, F, 0, 1); ding("wooden_broom", 6.6, 1.6, F, 0, 1)
+    ding("wooden_ladder", 6.4, 3.6, F, 90, 1); ding("rusted_spade_01", 6.6, 2.4, F + .5, 0, 1); ding("wooden_broom", 6.6, 1.6, F + .12, 0, 1)
     for k in range(3):
         ding("wine_barrel_01", 6.0, 6.0 + k * 1.0, F, k * 70, 1)
     for k in range(4):

@@ -215,7 +215,15 @@ def gasthof():
                 i.klotz(m + V((0, 0, F + .785)), (e - s, .06, .035), "eiche_dunkel", R, .008)
             s = e
     # Trennwand zu Küche und WC, Tresen
-    tw = i.wand((W - .35, 8.0), (-W + .35, 8.0), F, zt, .14, [(1.4, 2.35, F, F + 2.1), (12.2, 13.1, F, F + 2.1)], "putz_innen", "fliesen_hell")
+    tw = i.wand((W - .35, 8.0), (-W + .35, 8.0), F, zt, .14, [(1.4, 2.35, F, F + 2.1), (12.2, 13.1, F, F + 2.1)], "fliesen_hell", "putz_innen")
+    for x0, x1 in ((-8.62, -4.5), (-3.5, -1.5)):  # Täfelung und Bilder an der Rückwand der Gaststube
+        k = max(1, round((x1 - x0) / .16))
+        for q in range(k):
+            i.klotz((x0 + (q + .5) * (x1 - x0) / k, 7.845, F + .60), ((x1 - x0) / k - .006, .03, 1.16), "holz_fein", None, .004)
+        i.klotz(((x0 + x1) / 2, 7.82, F + 1.20), (x1 - x0, .09, .05), "eiche_dunkel", None, .008); i.klotz(((x0 + x1) / 2, 7.825, F + .06), (x1 - x0, .05, .12), "eiche_dunkel", None, .006)
+    for q, (n_, x) in enumerate((("hanging_picture_frame_02", -7.9), ("hanging_picture_frame_01", -6.6), ("hanging_picture_frame_03", -5.4), ("hanging_picture_frame_02", -2.7))):
+        ding(n_, x, 7.845, F + 1.85, 0, 1)
+    pendel(i, -4.2, 6.2, zt, .8, "blech_gruen", .2); D["lampen"].append([-4.2, 6.1, F + 1.75, 5.0, 1.1, .75])
     i.haustuer(tw, 12.2, 13.1, F, F + 2.1, "eiche", False, .07)
     i.bild((-3.95, 7.93, F + 2.3), .5, .16, "bild_wc")
     i.klotz((3.6, 6.35, F + .52), (6.2, .6, 1.04), "eiche", None, .012)
@@ -290,7 +298,7 @@ def gasthof():
     ding("mantel_clock_01", 6.0, 7.82, F + 1.92, 0, 1.0)
     ding("standing_chalkboard_01", 3.3, -1.5, -F + F, 200, .9)
     D["raeume"].append([-W + .35, .35, F, W - .35, 8.0, zt, .55])
-    D["leute"] = [[["m_hemd", "wm_gast"], "stehen", 4.6, 7.0, F, 0], [["f_alt"], "sitzen", -7.4, 1.02, F, 180], [["m_pulli"], "sitzen", 5.95, 2.45, F, 0], [["f_rock"], "sitzen", 6.7, 1.05, F, 180], [["m_anzug"], "reden", 2.8, 5.45, F, 180]]
+    D["leute"] = [[["m_hemd"], "stehen", 4.6, 7.0, F, 0], [["f_alt"], "sitzen", -7.4, 1.02, F, 180], [["m_pulli"], "sitzen", 5.95, 2.45, F, 0], [["f_rock"], "sitzen", 6.7, 1.05, F, 180], [["m_anzug"], "reden", 2.8, 5.45, F, 180]]
 
 
 def backwaren(i, x, y, z, b, art):
@@ -477,7 +485,7 @@ def laden():
         pendel(i, x, y, zt, .55, "blech_gruen", .18)
         D["lampen"].append([x, y, zt - .8, 5.0, 1.1, .45])
     D["raeume"].append([-W + .3, .3, F, W - .3, 7.0, zt, .6])
-    D["leute"] = [[["f_sport", "kl_a"], "stehen", -1.6, 5.95, F, 0], [["f_kleid", "wf_gast"], "umschauen", -2.4, 3.7, F, 180], [["m_shirt"], "stehen", 4.35, 3.3, F, 90]]
+    D["leute"] = [[["f_sport", "kl_a"], "stehen", -1.6, 5.95, F, 0], [["f_kleid"], "umschauen", -2.4, 3.7, F, 180], [["m_shirt"], "stehen", 4.35, 3.3, F, 90]]
 
 
 def kirche():

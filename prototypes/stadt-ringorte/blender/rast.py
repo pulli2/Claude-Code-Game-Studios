@@ -92,7 +92,7 @@ def restaurant():
         i.klotz((-.6 + k * .5, 13.55, F + .93), (.42, .5, .06), "gusseisen", None, .01); i.klotz((2.4 + k * .4, 13.5, F + .95), (.34, .5, .05), "pommes", None, .02)
     for k in range(7):
         teller(i, -1.6 + k * .62, 11.5, F + .91); i.drehen([(.05, .015), (.055, .035), (.052, .06), (.03, .08), (0, .085)], (-1.6 + k * .62, 11.5, F + .91), "brotkruste", 14)
-    ding("steel_frame_shelves_01", 7.4, 13.9, F, 180, 1.0); ding("brass_pan_01", 4.4, 13.5, F + .92, 30, 1); ding("brass_pot_01", 5.0, 13.5, F + .92, 0, 1)
+    ding("steel_frame_shelves_01", 7.4, 13.9, F, 180, .1); ding("brass_pan_01", 4.4, 13.5, F + .92, 30, 1); ding("brass_pot_01", 5.0, 13.5, F + .92, 0, 1)
     # Sitznischen an den Fenstern
     def nische(x, y, g):
         M = T(x, y, F) @ RZ(g)
@@ -133,7 +133,7 @@ def restaurant():
     i.klotz((-6.1, 8.9, F + 1.0), (.95, .8, 1.95), "farbe_blau", None, .03); i.bild((-6.1, 8.495, F + 1.02), .88, 1.85, "leuchtbild_automat_b")
     i.bild((9.4, 9.988, F + 1.95), 2.0, 1.25, "bild_karte"); i.klotz((0, 1.0, F + .012), (2.6, 1.3, .02), "gummi", None, .004)
     i.bild((-12.68, 9.3, F + 2.0), 1.0, .6, "bild_info_1", 90)
-    for m, x, y, g in (("pachira_aquatica_01", -12.0, 9.2, 0), ("pachira_aquatica_01", 12.0, 9.2, 60), ("potted_plant_04", 2.2, .8, 0)):
+    for m, x, y, g in (("potted_plant_01", -12.0, 9.2, 0), ("potted_plant_01", 12.0, 9.2, 60), ("potted_plant_04", 2.2, .8, 0)):
         ding(m, x, y, F, g, 1)
     D["raeume"] += [[-W + .3, .3, F, W - .3, 10.0, zt, .6], [-W + .3, 10.14, F, W - .3, L - .3, zt, .6]]
     D["leute"] = [[["f_jeans"], "stehen", -.6, 8.6, F, 0], [["m_hemd"], "umschauen", 2.6, 8.6, F, 0], [["m_blau"], "stehen", -1.2, 6.2, F, 180], [["f_sport"], "handy", .1, 5.7, F, 180], [["m_shirt"], "sitzen", -8.4 - .95 + .02, 1.7, F, 270 + 180], [["f_kleid"], "sitzen", -8.4 + .93, 1.7, F, 270], [["m_pulli"], "sitzen", 11.7, 4.9 - .93, F, 180], [["m_sakko"], "sitzen_handy", 5.6 + .93, 1.8, F, 270], [["m_anzug"], "umschauen", 9.3, 8.9, F, 180]]
