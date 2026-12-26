@@ -998,7 +998,7 @@ func _ranges() -> void:
 
 # --- Spieler -------------------------------------------------------------------------------------------------
 func _player_setup() -> void:
-	spieler = FlugSpieler.new()
+	spieler = BahnSpieler.new() # wie überall in der Stadt, damit man auch in Autos und Züge kommt
 	player = spieler
 	add_child(spieler)
 	spieler.position = v(-4.0, -9.0, 0.05)

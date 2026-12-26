@@ -42,7 +42,7 @@ func _go() -> void:
 	await _step(4)
 	var alle: Dictionary = {"militaer": {"heran": _heran, "panzer": _panzer, "luke": _luke, "jeep": _jeep, "jeep_remy": _jeep_remy, "jeep_nah": _jeep_nah, "lkw": _lkw, "schuetze": _schuetze, "transport": _transport},
 		"bergland": {"schnee": _schnee, "schnee_ich": _schnee_ich, "raupe": _raupe, "raupe_ich": _raupe_ich},
-		"bahnhof": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "strassen": {"auto_steht": _auto_steht, "auto_remy": _auto_remy, "auto": _auto, "auto_ich": _auto_ich, "transporter_ich": _transporter_ich, "bmw_ich": _bmw_ich, "karte": _karte},
+		"flughafen": {"berg_vorfeld": _berg_vorfeld, "cockpit": _cockpit, "flug": _flug, "kabine": _kabine}, "bahnhof": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "strassen": {"auto_steht": _auto_steht, "auto_remy": _auto_remy, "auto": _auto, "auto_ich": _auto_ich, "transporter_ich": _transporter_ich, "bmw_ich": _bmw_ich, "karte": _karte},
 		"umland": {"karte": _karte, "berg_vorfeld": _berg_vorfeld, "cockpit": _cockpit, "flug": _flug, "kabine": _kabine}}[a[1]]
 	for n: String in alle:
 		if a.size() > 2 and not n in a.slice(2):
@@ -244,12 +244,12 @@ func _lok() -> void:
 
 # --- Flug ------------------------------------------------------------------------------------------------------------
 func _flieger(n := 0) -> Flugzeug:
-	return s.flugverkehr.dienst.keys()[n]
+	return s.flugverkehr.dienst.keys()[n] if "flugverkehr" in s and s.flugverkehr else s.flotte[n]
 
 
 func _berg_vorfeld() -> void:
 	_dritte()
-	var b: StadtFlughafen = s.flughafen_berg
+	var b: StadtFlughafen = s if s is StadtFlughafen else s.flughafen_berg
 	p.global_position = b.to_global(Vector3(10, 0.2, -108))
 	p.rotation.y = b.global_rotation.y + 2.6
 	p.eye.rotation.x = -0.05
@@ -269,7 +269,7 @@ func _flug() -> void:
 	p.ich_sicht(true)
 	var f := _flieger()
 	p.einsteigen(f, p.pilot_seat(f))
-	f.global_position = Vector3(1500, 420, -300)
+	f.global_position = Vector3(1500, 420, -300) if s is StadtUmland else Vector3(-500, 160, 900)
 	f.global_basis = Basis(Vector3.UP, PI)
 	f.on_ground = false
 	f.velocity = Vector3(0, 0, 105)
