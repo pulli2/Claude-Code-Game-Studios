@@ -304,7 +304,7 @@ func _gras() -> void:
 	_halm_stoff = ShaderMaterial.new()
 	_halm_stoff.shader = load("res://src/shaders/strassengras.gdshader")
 	_halm_stoff.set_shader_parameter("karte", ImageTexture.create_from_image(bild))
-	_halm_stoff.set_shader_parameter("lage", Vector4(h.x0, h.y1, h.mass, h.unten))
+	_halm_stoff.set_shader_parameter("lage", Vector4(float(h.x0) + global_position.x, float(h.y1) - global_position.z, h.mass, float(h.unten) + global_position.y)) # der Shader rechnet in Weltmetern
 	_halm_stoff.set_shader_parameter("umfang", h.umfang)
 	_halme = Node3D.new()
 	add_child(_halme)
