@@ -1,4 +1,35 @@
-# Berge und Schneegebiet (Zwischenstand 25.12.2026, pausiert)
+# Berge und Skigebiet
+
+**Starten:** `src/bergland.tscn` (nur Berge und Skigebiet), `src/umland.tscn` (Straßennetz und Berge zusammen), `src/zentrum.tscn` (ganze Stadt). F6 startet die geöffnete Szene, F1 springt in den ersten beiden zwischen Messpunkten. Voraussetzungen: `tools/erweiterungen_holen.sh`, `werkzeuge.zip` und `skigebiet.zip` (siehe unten).
+
+**Bedienen:** Am Einstieg der Talstation den Sessel ansehen und E drücken, oben setzt der Lift die Figur von selbst ab. Auf der Strecke lässt sich nicht aussteigen.
+
+| Teil | Datei |
+|---|---|
+| Anhängen an einen Ort der Stadt | `src/stadt_berge.gd`: `StadtBerge.an(ort, spieler)` |
+| Aufstellung, Fahrzeuge, Schneekanonen, Feuer | `src/ski/skigebiet.gd`, Plan `src/ski/plan.json` aus `tools/ski_plan.py` |
+| Sessellift mit Fahrplan und Mitfahren | `src/ski/ski_lift.gd`, `src/ski/ski_lift_sitz.gd`, `ausstieg()` in `src/player.gd` |
+| Skifahrer und Gäste | `src/ski/ski_leute.gd`, Personen aus `tools/wintergaeste.py` |
+| Häuser mit Einrichtung | `src/ski/ski_haus.gd`, Modelle `blender/ski/haeuser.py` |
+| Oberflächen | `src/ski/ski_stoff.gd`, Bilder aus `tools/ski_bilder.py` |
+| Pistenrillen, Schwungspuren, Trittschnee | `src/shaders/bergland.gdshader`, Karte `assets/ski/piste.res` aus `tools/ski_plan.py` und `tools/ski_backen.gd` |
+| Feste Baumstämme um die Figur | `src/baumkoerper.gd` |
+| Naht zum Straßennetz (Gelände unter der Straße, Boden, Wald, Farbton) | `src/umland.gd`, `src/umland_naht.gd`, Punkte `src/umland_naht.res` aus `tools/umland_backen.gd` |
+
+**Neu erzeugen, in dieser Reihenfolge:**
+1. `godot -s tools/ski_hoehen.gd` schreibt die Geländehöhen, daraus `python3 -I tools/ski_plan.py <hoehen.raw> .` und `godot --headless -s tools/ski_backen.gd`
+2. `python3 -I tools/ski_bilder.py <polyhaven> <hoehen.raw> .`, Riffelblech mit `blender/militaer/blech.py assets/ski/tex/blech`
+3. `python3 blender/ski/<lift|fahrzeuge|haeuser|klein>.py assets/ski/<name>.glb`, `python3 blender/ski/leute.py assets/ski/ausruestung.glb`
+4. `python3 tools/wintergaeste.py <ara3d-data/assets> assets/menschen assets/ski`
+5. Nach Änderungen an Straßennetz oder Gelände: `godot --headless -s tools/umland_backen.gd`
+
+**Prüfen:** `tools/ski_probe.gd` (Bilder), `tools/ski_probe_lauf.gd` (Mitfahrt, Fahrer, Bäume; ohne Bild), `tools/umland_probe.gd` (Übergang zur Stadt), `tools/skischau.gd`, `tools/skihausschau.gd`, `tools/gastschau.gd` (einzelne Modelle).
+
+**Lift:** 726 m lang, 246 m Höhenunterschied, 11 Stützen, Vierersessel mit Bügel, 4,5 m/s auf der Strecke und 1 m/s in den Stationen, alle 6 s ein Sessel. Seil mindestens 7,4 m über dem Schnee, Mitfahrt rund 170 s.
+
+**Noch offen:** Pistenraupe und Schneemobile fährt die Figur noch nicht selbst, das kommt mit dem Punkt „alle Fahrzeuge fahren“. Die schwarze Piste beginnt oberhalb des Lifts und ist zu Fuß erreichbar. Bildrate auf echter Grafikkarte noch nicht gemessen.
+
+## Lage und Gelände
 
 **Raum der Szene:** eigene Koordinaten in m, -z bergauf, Ursprung am Dorfplatz neben der Talstation des Lifts. In `src/zentrum.tscn` gilt Welt x = 2790 - z, Welt z = -745 + x (Drehung -90 Grad um die Hochachse, Verschiebung (2790, -0.1, -745)). Chris hat die Lage noch nicht bestätigt.
 
@@ -8,7 +39,6 @@
 | `assets/berge/berge.json` | Lift, Pisten, Bahntrasse, Schneegrenze, Raster |
 | `tools/berge_backen.gd` | geschrieben, noch nicht gelaufen: Rohdaten zu Godot-Ressourcen |
 | `src/shaders/berg.gdshader` | geschrieben, noch nicht übersetzt oder angesehen: Fels, Wald, Schnee, gewalzte Pisten |
-| `src/berge.gd`, Lift, Schneemobil, Pistenraupe, Hütte, Skiverleih, verschneite Tannen | noch nicht begonnen |
 
 Schnee: einzelne Flecken ab 42 m, geschlossen ab 76 m. Dorf 62 m, Bergstation des Lifts 308 m, höchste Gipfel rund 1590 m.
 

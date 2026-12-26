@@ -71,7 +71,12 @@ func _laenge(f: Dictionary) -> float:
 func _spiele(f: Dictionary, clip: String, tempo := 1.0) -> void:
 	var a := f.anim as AnimationPlayer
 	if a.current_animation != clip:
-		a.play(clip, 0.45)
+		if a.active:
+			a.play(clip, 0.45)
+		else: # in der Ferne steht die Bewegung still, die Haltung muss trotzdem stimmen
+			a.active = true
+			a.play(clip, 0.0)
+			a.advance(0.0)
 	a.speed_scale = tempo
 
 
@@ -273,7 +278,12 @@ func _process(dt: float) -> void:
 				if _geh_zu(f, f.weg[0], 2.6, dt):
 					_auf_piste(f)
 		if cam:
-			(f.anim as AnimationPlayer).active = cam.global_position.distance_squared_to((f.node as Node3D).global_position) < 140.0 * 140.0
+			var a := f.anim as AnimationPlayer
+			var nah := cam.global_position.distance_squared_to((f.node as Node3D).global_position) < 140.0 * 140.0
+			if a.active and not nah:
+				a.advance(0.5) # Überblendung beenden, bevor die Haltung einfriert; erst der zweite Schritt zeigt sie ohne Rest
+				a.advance(0.01)
+			a.active = nah
 
 
 # --- Gäste -----------------------------------------------------------------------------------------------------------------

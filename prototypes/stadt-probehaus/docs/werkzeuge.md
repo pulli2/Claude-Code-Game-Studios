@@ -22,7 +22,7 @@ Neu erzeugen: `tools/berge_gelaende.py <roh>`, `tools/terrain3d_daten.py <roh> <
 - Eigener Shader `src/shaders/bergland.gdshader`: Das Original liest außerhalb der Gebiete neben die Felder, der Software-Treiber der Prüfumgebung stürzt dabei ab.
 - 57.631 Bäume über den Instancer: drei Netzstufen bis 85 m, danach eine Fläche bis 2600 m. Schnee auf den Zweigen richtet sich nach der Höhe des Baums.
 - Zeichenlast mit den Prüfbildern: 2.250 bis 5.500 Aufrufe, 0,6 bis 7,9 Mio. Dreiecke, rund 980 MB Grafikspeicher. **Bildrate auf echter Grafikkarte noch nicht gemessen.**
-- Fehlt noch: Gras und Kleinteile auf den Wiesen, Rillen der Pistenraupe, Kollision der Baumstämme, Übergang zum flachen Land der Stadt.
+- Fehlt noch: Gras und Kleinteile auf den Wiesen. Pistenrillen, feste Baumstämme (`src/baumkoerper.gd`) und der Anschluss an die Stadt (`src/stadt_berge.gd`) sind da.
 
 ## Effekseer
 Effekte (`.efkefc`) kommen aus dem kostenlosen Editor von Effekseer und laufen im Knoten `EffekseerEmitter3D`. Getestet mit fünf Beispielen, davon Feuer, Eis und Blitz im Bild geprüft. Die Beispiele sehen nach Fantasy aus und sind nicht übernommen.

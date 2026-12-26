@@ -18,6 +18,8 @@ func _ready() -> void:
 	add_child(gelaende)
 	gelaende.set_camera(figur.eye)
 	gelaende.collision_target = figur
+	add_child(Baumkoerper.neu(gelaende, figur))
+	add_child(Skigebiet.neu(gelaende))
 	licht(self)
 	_text = Label.new()
 	_text.position = Vector2(16, 12)

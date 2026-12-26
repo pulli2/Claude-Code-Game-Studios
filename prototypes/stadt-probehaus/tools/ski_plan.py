@@ -178,7 +178,7 @@ for x, z, g in ((-31, 16.5, 80), (-31.6, 18.0, 60), (9.5, 24, 130), (10.2, 28.6,
     st("schlitten", x, z, g)
 netz([(-66, 38), (-66, -30)], "holzzaun"); netz([(70, -26), (70, 36)], "holzzaun"); netz([(-66, 42), (-12, 42)], "holzzaun"); netz([(12, 44), (70, 44)], "holzzaun")
 # Gipfel: Hütte bei (66, -751,5), Terrasse nach Süden bis z -744,5
-st("weg_gipfel", 84, -765, -30); st("gipfelkreuz", 143, -806, 40); st("tafel_lawine", 136, -794, 0); st("tafel_lawine", 40, -790, 40); st("plantafel", 112, -757, -35)
+st("weg_gipfel", 84, -765, -30); st("gipfelkreuz", 143, -806, -50); st("tafel_lawine", 136, -794, 0); st("tafel_lawine", 40, -790, 40); st("plantafel", 112, -757, -35)
 for x, z, g, v in ((78, -741.6, 0, 0), (81.5, -757, 90, 1), (50, -748, 90, 2), (81.5, -763, 90, 2)):
     st("skistaender_%d" % v, x, z, g)
 for x, z, g, a in ((52, -768, 40, "c"), (90, -800, 100, "c"), (146, -770, 80, "c"), (47, -757, 80, "a"), (86, -746, 30, "b"), (120, -748, 0, "a"), (108, -801, 0, "b")):

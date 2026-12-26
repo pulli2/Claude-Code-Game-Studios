@@ -22,5 +22,6 @@ static func an(ziel: Node3D, spieler: StadtPlayer) -> Skigebiet:
 	var s := Skigebiet.neu(t)
 	s.top_level = true
 	ziel.add_child(s)
+	ziel.add_child(Baumkoerper.neu(t, spieler))
 	spieler.eye.far = maxf(spieler.eye.far, WEIT)
 	return s

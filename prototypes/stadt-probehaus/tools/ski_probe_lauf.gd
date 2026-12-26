@@ -48,7 +48,7 @@ func _go() -> void:
 			if f.zustand != vorher.get(k, ""):
 				gestiegen[f.zustand] = int(gestiegen.get(f.zustand, 0)) + 1
 				vorher[k] = f.zustand
-			if i % 60 == 0 and f.zustand != "lift":
+			if i > 0 and i % 60 == 0 and f.zustand != "lift":
 				var o := (f.node as Node3D).position
 				var d := o.y - g.hoehe(o.x, o.z)
 				if absf(d) > 0.35 or is_nan(d):
@@ -65,5 +65,30 @@ func _go() -> void:
 		fehler += 1
 	for i in 30: await physics_frame
 	print("Figur steht %.2f m über dem Schnee" % (p.position.y - Bergland.hoehe(t, p.position.x, p.position.z)))
+	fehler += await _baumtest(t, p)
 	print("FEHLER ", fehler)
 	OS.kill(OS.get_process_id())
+
+
+## Läuft auf den nächsten Baum zu und muss am Stamm hängen bleiben.
+func _baumtest(t: Terrain3D, p: StadtPlayer) -> int:
+	var b := Baumkoerper.neu(t, p)
+	root.add_child(b)
+	p.global_position = Vector3(3010, Bergland.hoehe(t, 3010, -560) + 0.3, -560)
+	for i in 40: await physics_frame
+	var ziel := Vector3.INF
+	for c in b._formen:
+		if not c.disabled and (ziel == Vector3.INF or c.position.distance_to(p.global_position) < ziel.distance_to(p.global_position)):
+			ziel = c.position
+	if ziel == Vector3.INF:
+		print("FEHLER kein Baum in der Nähe")
+		return 1
+	var start := p.global_position
+	p.auto_dir = ((ziel - start) * Vector3(1, 0, 1)).normalized()
+	var nah := 99.0
+	for i in 400:
+		await physics_frame
+		nah = minf(nah, Vector2(p.global_position.x - ziel.x, p.global_position.z - ziel.z).length())
+	var hin := (p.global_position - start).dot(p.auto_dir)
+	print("Baum in %.1f m, geringster Abstand zur Stammmitte %.2f m, gelaufen %.1f m, Höhe des Fußpunkts %.2f m über Grund" % [Vector2(start.x - ziel.x, start.z - ziel.z).length(), nah, hin, ziel.y - 2.0 - Bergland.hoehe(t, ziel.x, ziel.z)])
+	return 0 if nah > 0.3 else 1

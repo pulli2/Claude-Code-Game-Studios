@@ -11,6 +11,17 @@ func _ready() -> void:
 	position = Vector3(WELT.x, 0, WELT.y)
 	super()
 	ski = StadtBerge.an(self, player)
+	if ski:
+		UmlandNaht.senken(ski.gelaende)
+		UmlandNaht.strassenboden(netz)
+		(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
+		ski.gelaende.material.set_shader_param("stadt_ab", UmlandNaht.AB)
+
+
+func _gruen() -> void:
+	if StadtBerge.da():
+		UmlandNaht.wald(plan)
+	super()
 
 
 ## Bodenhöhe an einem Weltort: Gelände der Berge, sonst feste Körper darunter.

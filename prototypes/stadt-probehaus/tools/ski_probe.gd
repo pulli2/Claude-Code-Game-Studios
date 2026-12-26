@@ -28,6 +28,7 @@ func _go() -> void:
 	for i in 40: # Anlauf ohne Bild
 		g.leute._process(0.05)
 		g.lift._process(0.05)
+		g._process(0.05)
 	for k: Node in [g, g.leute, g.lift]: # Standbild: sonst läuft das Motiv zwischen Zielen und Auslösen weg
 		k.set_process(false)
 	print("Aufbau ms ", Time.get_ticks_msec() - t0)
