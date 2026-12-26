@@ -462,4 +462,6 @@ static func dress_mesh(mesh: Mesh) -> void:
 		if mat and not has(mat.resource_name):
 			push_warning("Material fehlt: " + mat.resource_name)
 		elif mat and mat != _cache.get(mat.resource_name):
-			mesh.surface_set_material(i, get_mat(mat.resource_name))
+			var neu := get_mat(mat.resource_name)
+			neu.resource_name = mat.resource_name # dasselbe Modell kann mehrmals aufgestellt werden
+			mesh.surface_set_material(i, neu)

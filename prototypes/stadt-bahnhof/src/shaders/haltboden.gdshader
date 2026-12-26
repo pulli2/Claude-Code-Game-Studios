@@ -113,7 +113,7 @@ void fragment() {
 	} else if (art == 3) {
 		vec3 s = stein(p, 0.034, 0.95);
 		vec3 s2 = stein(p + 5.0, 0.013, 0.9);
-		fein = 1.0 - smoothstep(0.014, 0.055, px);
+		fein = 1.0 - smoothstep(0.020, 0.090, px);
 		float h = hash(s.xy * 77.0);
 		vec3 korn = h > 0.80 ? c : (h > 0.55 ? b : (h > 0.35 ? a * 1.18 : a * 0.80));
 		vec3 grund = a * (0.90 + 0.18 * hash(s2.xy * 91.0));

@@ -5,7 +5,7 @@ extends Node3D
 ## In Querschnitten zählt x nach links der Fahrtrichtung und y ab Schienenoberkante.
 
 const BREIT := 2.6 ## halbe Trägerbreite je Gleis
-const BETT := -0.205
+const BETT := -0.235
 const UNTEN := -1.35 ## Unterkante des Trägers
 const ERDE := -0.62 ## Planum unter dem Schotter
 const NAH := 170.0
@@ -275,7 +275,7 @@ func _ausstattung(t: Array[Transform3D], weg: PackedFloat32Array, b: Dictionary,
 		_strang(t, a, e, weg, func(_i: int) -> Array: return [Vector2(s - 0.13, 0.20), Vector2(s - 0.13, 0.235), Vector2(s + 0.13, 0.235), Vector2(s + 0.13, 0.20), Vector2(s - 0.13, 0.20)], "stromdeckel")
 		var x := weg[a] + 1.0
 		while x < weg[e] - 0.3:
-			halter.append(_bei(t, weg, x) * Transform3D(Basis(Vector3.UP, PI / 2.0 if s < 0.0 else -PI / 2.0), Vector3.ZERO))
+			halter.append(_bei(t, weg, x) * Transform3D(Basis(Vector3.UP, -PI / 2.0 if s < 0.0 else PI / 2.0), Vector3.ZERO))
 			x += 3.0
 		a = e
 	_stapel("halter", halter, 46.0)
@@ -341,7 +341,7 @@ static func _strom(p: Vector3, frei: Array) -> int:
 func _zaun(p: Vector3) -> bool:
 	if p.x > 2200.0:
 		return false
-	return absf(p.z - 22.0) > 115.0 or p.x > 1100.0 or p.x < 1000.0
+	return absf(p.z - 22.0) > 222.0 or p.x > 1100.0 or p.x < 1000.0
 
 
 func _tunnellampen(l: Array, _bl: PackedFloat32Array) -> void:
@@ -442,14 +442,28 @@ func _portale() -> void:
 func _hauptbahnhof() -> void:
 	var t: Array[Transform3D] = []
 	var weg := PackedFloat32Array()
+	var l: Array = netz.bau.loecher[0]
 	for i in 43:
-		var z := 232.0 - i * 10.0
+		var z := lerpf(l[3], l[1], i / 42.0)
 		t.append(Transform3D(Basis.IDENTITY, Vector3(1010, -0.76, z)))
-		weg.append(i * 10.0)
+		weg.append(i * (float(l[3]) - float(l[1])) / 42.0)
 	_mitte = t[21].origin
-	for g: Array in [[28.0, 34.0], [45.5, 52.0], [63.4, 71.0]]:
-		_strang(t, 0, 42, weg, func(_i: int) -> Array: return [Vector2(-g[1] - 0.9, -0.36), Vector2(-g[0] + 0.9, -0.36)], "schotter", true)
 	_strang(t, 0, 42, weg, func(_i: int) -> Array: return [Vector2(-80.0, -0.40), Vector2(-18.0, -0.40)], "schotter", true)
+	# Einfassung: hält das Gelände rund um das tiefer liegende Gleisfeld
+	var mauer := BoxMesh.new()
+	mauer.material = BahnMaterial.get_mat("halt_beton")
+	var teile := []
+	for x: float in [float(l[0]) + 0.15, float(l[2]) - 0.15]:
+		for i in 14:
+			var z := lerpf(l[1], l[3], (i + 0.5) / 14.0)
+			teile.append(Transform3D(Basis.from_scale(Vector3(0.3, 1.5, (float(l[3]) - float(l[1])) / 14.0)), Vector3(x, -0.85, z)))
+	for z: float in [float(l[1]) + 0.15, float(l[3]) - 0.15]:
+		for i in 4:
+			var b := (float(l[2]) - float(l[0])) / 4.0
+			teile.append(Transform3D(Basis.from_scale(Vector3(b, 1.5, 0.3)), Vector3(float(l[0]) + (i + 0.5) * b, -0.85, z)))
+	bau.meshes["mauer"] = mauer
+	_stapel("mauer", teile, 900.0)
+	_kasten(Transform3D(Basis.IDENTITY, Vector3((float(l[0]) + float(l[2])) / 2.0, -1.66, (float(l[1]) + float(l[3])) / 2.0)), Vector3(float(l[2]) - float(l[0]), 1.0, float(l[3]) - float(l[1])))
 	for y: float in [BahnGleis.GLEISE[5], BahnGleis.GLEISE[6]]:
 		var q: Array[Transform3D] = []
 		for i in 43:
