@@ -262,13 +262,60 @@ static func _zwischen(f: Array, t: Array, g: Vector3) -> void:
 	f[0] = p
 
 
+## Öffnet das Gelände hinter einem Tunnelportal: Loch in der Röhre, dahinter Erde über der Decke, Betonplatte über der Naht.
+func _tunnelmund(t: Terrain3D, tor: Vector3, rein: Vector3) -> void:
+	var quer := rein.cross(Vector3.UP)
+	var r := t.vertex_spacing
+	for i in range(-16, 17):
+		for k in range(-16, 17):
+			var p := Vector3(roundf(tor.x / r) + i, 0, roundf(tor.z / r) + k) * r
+			var tief := (p - tor).dot(rein)
+			var seite := absf((p - tor).dot(quer))
+			if seite > 7.0 or tief < -0.6:
+				continue
+			if tief < 1.5:
+				if seite < 5.2:
+					t.data.set_control_hole(p, true)
+			elif tief < 26.0:
+				p.y = t.data.get_height(p)
+				t.data.set_height(p, maxf(p.y, tor.y + 7.4 + 0.05 * tief))
+	var b := Basis(quer, Vector3.UP, -rein)
+	var oben := "halt_plattenschnee" if tor.y > 40.0 else "hof_beton" # nur oben am Berg liegt Schnee
+	# Decke und zwei Wangen: Mitte quer, Mitte hoch, Größe
+	for q: Array in [[0.0, 7.1, Vector3(17.6, 0.5, 5.0), oben], [-7.0, 3.0, Vector3(3.6, 8.2, 4.6), "hof_beton"], [7.0, 3.0, Vector3(3.6, 8.2, 4.6), "hof_beton"]]:
+		var m := MeshInstance3D.new()
+		var f := BoxMesh.new()
+		f.size = q[2]
+		m.mesh = f
+		m.transform = Transform3D(b, tor + rein * 3.1 + quer * float(q[0]) + Vector3.UP * float(q[1]))
+		m.material_override = BahnMaterial.get_mat(q[3])
+		add_child(m)
+		var s := BoxShape3D.new()
+		s.size = f.size
+		_static(s, m.position, b)
+	# Schotterboden, wo das Loch bis vor das Portal reicht
+	var g := MeshInstance3D.new()
+	var e := PlaneMesh.new()
+	e.size = Vector2(10.4, 6.0)
+	g.mesh = e
+	g.transform = Transform3D(b, tor + rein * 0.5 + Vector3.DOWN * 0.60)
+	g.material_override = BahnMaterial.get_mat("schotter")
+	add_child(g)
+	var u := BoxShape3D.new()
+	u.size = Vector3(10.4, 0.4, 6.0)
+	_static(u, g.position + Vector3.DOWN * 0.2, b)
+
+
 # --- Berge -------------------------------------------------------------------------------------------------------------------
 ## Einschnitt und Damm der Bergbahn: Höhen setzen, Bäume auf der Trasse entfernen.
 func _berg(t: Terrain3D) -> void:
 	if ResourceLoader.exists(GELAENDE):
 		for p: Vector3 in load(GELAENDE).get_meta("punkte"):
 			t.data.set_height(p, p.y)
-		t.data.update_maps(0, true, false)
+	for q: Array in _netz.bau.portale:
+		if q[0] > 2200.0:
+			_tunnelmund(t, Vector3(q[0], q[1], q[2]), Vector3(q[3], 0, q[4]).normalized())
+	t.data.update_maps(Terrain3DRegion.TYPE_MAX, true, false)
 	var weite := float(t.region_size) * t.vertex_spacing
 	var bahnhof := Vector2(_netz.stationen.berg.p[0], _netz.stationen.berg.p[-1])
 	for ort_: Vector2i in t.data.get_region_locations():

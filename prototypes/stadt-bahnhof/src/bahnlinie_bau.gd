@@ -32,9 +32,14 @@ func aufbauen(o: StadtOrt, daten: Dictionary) -> void:
 			var q: Dictionary = netz.stationen[n]
 			stationen.append([Vector2(q.p[0], q.p[-1]), Vector2(cos(deg_to_rad(q.dreh)), -sin(deg_to_rad(q.dreh)))])
 	var i := 0
+	var da := {}
 	for b: Dictionary in netz.bloecke:
-		_block(b, i)
+		var hin := "%s %s" % [b.p[0], b.p[-1]]
+		if not da.has("%s %s" % [b.p[-1], b.p[0]]): # am Endbahnhof liegen Hin- und Rückweg auf demselben Gleis
+			_block(b, i)
+		da[hin] = true
 		i += 1
+	_gleisenden()
 	_pfeiler()
 	_portale()
 	_hauptbahnhof()
@@ -387,6 +392,40 @@ func _tunnellampen(l: Array, _bl: PackedFloat32Array) -> void:
 
 
 # --- Pfeiler ---------------------------------------------------------------------------------------------------------------------
+## Prellbock und Abschlussmauer, wo die Hochbahn aufhört.
+func _gleisenden() -> void:
+	var enden := {}
+	for b: Dictionary in netz.bloecke:
+		for i: int in [0, -1]:
+			var k := str(b.p[i])
+			enden[k] = [b, i]
+	for k: String in enden:
+		var b: Dictionary = enden[k][0]
+		var i: int = enden[k][1]
+		var gegen: Array = b.p[1 if i == 0 else -2]
+		var ort_ := Vector3(b.p[i][0], b.p[i][1], b.p[i][2])
+		var raus := (ort_ - Vector3(gegen[0], gegen[1], gegen[2])).normalized()
+		# Hin- und Rückweg enden im selben Punkt, von derselben Seite
+		var frei: bool = (b.m as String)[i] == "h"
+		for c: Dictionary in netz.bloecke:
+			for j: int in [0, -1]:
+				if str(c.p[j]) == k:
+					var g: Array = c.p[1 if j == 0 else -2]
+					frei = frei and (ort_ - Vector3(g[0], g[1], g[2])).normalized().dot(raus) > 0.9
+		if not frei:
+			continue
+		var t := Transform3D(Basis(raus.cross(Vector3.UP).normalized(), Vector3.UP, -raus), ort_)
+		_mitte = ort_
+		_quader("halt_beton", t * Transform3D(Basis.IDENTITY, Vector3(0, (0.95 + UNTEN) / 2.0, 0.15)), Vector3(BREIT * 2.0, 0.95 - UNTEN, 0.3))
+		_kasten(t * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 0.15)), Vector3(BREIT * 2.0, 3.0, 0.3))
+		_fertig({})
+		var m := MeshInstance3D.new()
+		m.mesh = bau.meshes.prellbock
+		m.transform = t * Transform3D(Basis.IDENTITY, Vector3(0, 0, 3.2))
+		add_child(m)
+		print_verbose("Gleisende ", ort_)
+
+
 func _pfeiler() -> void:
 	var felder := {} # Pfeiler in Feldern von 200 m, damit nur Sichtbares gezeichnet wird
 	for q: Array in netz.bau.pfeiler:
