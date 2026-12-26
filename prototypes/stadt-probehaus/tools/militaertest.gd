@@ -54,7 +54,7 @@ func _go() -> void:
 		for b in p.find_children("*", "CollisionObject3D", true, false):
 			ohne.append(b.get_rid())
 		var t := strahl(p.global_position + Vector3.UP * 0.5, p.global_position + Vector3.DOWN * 3, 3, ohne)
-		if t.is_empty() or absf(t.position.y - p.global_position.y) > 0.07:
+		if t.is_empty() or absf(t.position.y - p.global_position.y - (0.46 if p.find_children("*", "AnimationPlayer", true, false)[0].current_animation.begins_with("sitzen") else 0.0)) > 0.07: # Bank 0,46 m
 			schwebt.append([p.position.snapped(Vector3.ONE * 0.1), t.get("position", Vector3.INF).y])
 	pruefe(schwebt.is_empty(), "Soldaten stehen auf dem Boden %s" % [schwebt])
 	# Spieler läuft durch das Tor, die Straße entlang und in eine offene Halle

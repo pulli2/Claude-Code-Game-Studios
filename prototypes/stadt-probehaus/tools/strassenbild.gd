@@ -32,6 +32,9 @@ func _go() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	cam.attributes = s.player.eye.attributes
+	if OS.has_environment("BEL"): # feste Belichtung für vergleichbare Bilder
+		cam.attributes = CameraAttributesPractical.new()
+		(cam.attributes as CameraAttributesPractical).exposure_multiplier = float(OS.get_environment("BEL"))
 	for i in 12: await process_frame
 	for n: String in (CAMS.keys() if a[1] == "alle" else Array(a[1].split(","))):
 		var c: Array
@@ -61,7 +64,7 @@ func _go() -> void:
 		root.size = Vector2i(160, 90)
 		var belichtung: CameraAttributesPractical = cam.attributes
 		belichtung.auto_exposure_speed = 0.4 # langsame Bilder (Softwaregrafik) lassen die Belichtung sonst aufschaukeln
-		for i in 30: await process_frame
+		for i in (4 if OS.has_environment("BEL") else 30): await process_frame
 		belichtung.auto_exposure_speed = 0.001
 		for w: Dictionary in s.verkehr.wagen: # kein Auto mitten in der Kamera
 			w.node.visible = w.node.global_position.distance_to(p) > 7.0

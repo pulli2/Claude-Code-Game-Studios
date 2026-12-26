@@ -1,27 +1,40 @@
-# Militärstützpunkt: Zwischenstand (25.12.2026, angehalten)
+# Militärstützpunkt (Stand 26.12.2026)
 
-**Achtung: Der Godot-Code ist noch nie gelaufen**, auch das Aussehen des Panzers ist noch nicht geprüft. Der erste
-Godot-Import der Texturen brach nach 8 Minuten ohne Ergebnis ab (Zeitgrenze), Ursache noch offen.
+Gelände 320 x 480 m an der Weststraße, Weltlage (410, 0, -1770), Tor zur Straße. Eigene Szene zum Ausprobieren: `src/militaer.tscn` (F6).
+In der Karte steht er in `src/strassen.tscn`; dort hält `MilStuetzpunkt.freihalten` Bäume, Büsche und Leitpfosten und `halme_frei` die Wiese von der Fläche fern.
 
-| Datei | Stand |
+## In eine andere Szene einsetzen
+    var s := MilStuetzpunkt.new()
+    s.position = MilStuetzpunkt.ORT   # Weltmeter der Karte, in einer Teilszene deren Ursprung abziehen
+    add_child(s)
+    s.bauen(zeit)                      # StadtTageszeit oder nichts; ohne Uhr bleiben die Außenlampen aus
+
+## Dateien
+| Datei | Inhalt |
 |---|---|
-| `blender/militaer/mil_kit.py` | Baukasten: gefaste Platten, Räder, Ketten, Kleinteile, gebackene Verschattung, glTF. Läuft. |
-| `blender/militaer/kampfpanzer.py` | Kampfpanzer, eigener Entwurf. Erzeugt glb, json und AO-Karte in rund 40 s: `python3 blender/militaer/kampfpanzer.py assets/militaer` (braucht `bpy`) |
-| `src/shaders/militaer.gdshader`, `src/militaer/mil_material.gd` | Tarnlack, Abrieb, Staub. Ungetestet. |
-| `src/militaer/mil_laufwerk.gd` | Räder und einzeln laufende Kettenglieder. Ungetestet. |
-| `src/militaer/mil_fahrzeug.gd`, `mil_fahrer.gd` | Fahrphysik, Luken, Licht, Alleinfahrt auf einer Strecke. Ungetestet. |
-| `src/militaer/mil_waffe.gd`, `mil_geschoss.gd`, `mil_effekt.gd` | Turm, Schuss; die Effekte sind noch leer. Ungetestet. |
-| `tools/milschau.gd` | Prüfbilder eines Fahrzeugs. Ungetestet. |
+| `tools/militaer_plan.py` | **Lageplan, die eine Quelle**: Straßen, Bodenkarten, Höhen, Gebäude, Fahrzeuge, Ausrüstung, Zaun, Lampen, Soldaten und ihre Wege. Schreibt `src/militaer/plan.json` und `assets/militaer/boden_*` |
+| `src/militaer/stuetzpunkt.gd` | stellt alles auf, Kollision, Sichtweiten, Licht |
+| `src/militaer/mil_boden.gd`, `shaders/militaer_boden`, `_gras`, `_strich` | Gelände mit Beton, Asphalt, Schotter, Matsch, Gras, Markierungen und Halmen |
+| `src/militaer/mil_soldaten.gd`, `shaders/uniform` | Personen der Stadt im Feldanzug mit Helm, Mütze, Weste, Gewehr. `subsurf_scatter` ist aus, es füllt sonst den Grafikspeicher |
+| `src/militaer/mil_fahrzeug.gd`, `mil_laufwerk`, `mil_fahrer`, `mil_waffe` | Fahrzeuge mit Fahrphysik, Alleinfahrt, Turm |
+| `blender/militaer/*.py` | alle Modelle, zum Beispiel `python3 blender/militaer/haeuser.py assets/militaer stab`; mit `schnell` ohne gebackene Schatten |
+| `blender/militaer/abnutzung.py`, `blech.py` | eigene Texturen für Gebrauchsspuren und Blech |
 
-Offen: Schützenpanzer, kleiner Panzer, Lkw, Radpanzer, Geländewagen, Stützpunkt (320 x 480 m, Tor zur Stadt, eigene Szene),
-Klänge, Soldaten, Prüfung. Texturen kommen aus den Stadt-Zips und von Poly Haven (CC0, 2K) und liegen nicht im Repo.
+## Neu erzeugen und prüfen
+    python3 tools/militaer_plan.py assets/militaer src/militaer
+    godot --headless --import
+    godot --headless --fixed-fps 60 -s tools/militaertest.gd      # 12 Prüfungen, rund 15 s
+    godot -s tools/milstuetzschau.gd -- <ausgabe> 15.5 alle       # feste Kameras, zweite Angabe ist die Uhrzeit
 
-## Schnittstelle (mit dem Thread „Flugzeuge und Züge steuerbar machen“ abgestimmt)
-Spielerseite: `FahrSpieler` in `src/fahr_spieler.gd`, Zweig `claude/project-thread-16skiq`, Ordner `prototypes/stadt-steuern`.
-Jedes Fahrzeug ist ein Node3D in der Gruppe `fahrzeuge` mit Kollision auf Ebene 1 oder 2 und:
+Texturen und Modelle liegen nicht im Repo, sondern in `stadt/militaer/militaer_assets.zip` im Projektordner. Zusätzlich nötig: Pflanzen, Menschen und Texturen der Stadt.
+
+## Schnittstelle zum Fahren (mit dem Thread „Flugzeuge und Züge steuerbar machen“ abgestimmt)
+Spielerseite: `FahrSpieler`, Zweig `claude/project-thread-16skiq`. Jedes Fahrzeug ist in der Gruppe `fahrzeuge` und hat:
 `titel`, `laenge`, `hoehe`, `plaetze` (name, art fahrer/mitfahrer/schuetze, pos, dreh, ausstieg, freiwillig blick und knoten),
 `selbst_steuern(an) -> String`, `eingabe(e, dt)` (gas, lenken + = rechts, bremse, turm, feuer), `darf_aussteigen() -> String`,
-`hilfe()`, `werte()`, `taste(k) -> bool`, freiwillig `eingestiegen` und `ausgestiegen`.
-Vom Spieler belegt: E, T, 1 bis 9, C, H.
+`hilfe()`, `werte()`, `taste(k) -> bool`, freiwillig `eingestiegen` und `ausgestiegen`. Vom Spieler belegt: E, T, 1 bis 9, C, H.
 
-Lage: `stadt/karte/lage.md` im Projektordner (Vorschlag, noch nicht bestätigt).
+## Offen
+- Einsteigen und Selbstfahren (To-do Punkt „Fahrzeuge steuern“), Schusseffekte und Klänge.
+- Die Bildrate auf einer echten Grafikkarte ist nicht gemessen; je Blick 0,7 bis 2,8 Millionen Dreiecke und 350 bis 2500 Zeichenaufrufe.
+- Türen der Gebäude sind fest geöffnet oder geschlossen.

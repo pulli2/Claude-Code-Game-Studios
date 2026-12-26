@@ -357,7 +357,7 @@ func _flagge(mast: Node3D, art: int) -> void:
 	var farben: Array = [
 		[Color(0.02, 0.12, 0.30), Color(0.85, 0.84, 0.80), Color(0.02, 0.12, 0.30), 0.20],
 		[Color(0.10, 0.17, 0.07), Color(0.10, 0.17, 0.07), Color(0.10, 0.17, 0.07), 0.17],
-		[Color(0.70, 0.15, 0.03), Color(0.85, 0.84, 0.80), Color(0.02, 0.22, 0.27), 0.0]][art]
+		[Color(0.02, 0.24, 0.27), Color(0.86, 0.62, 0.14), Color(0.02, 0.24, 0.27), 0.0]][art]
 	for i in 3:
 		m.set_shader_parameter(["oben", "mitte", "unten"][i], farben[i])
 	m.set_shader_parameter("sonne", farben[3])
@@ -443,7 +443,7 @@ func _soldaten() -> void:
 	add_child(soldaten)
 	var i := 0
 	for p: Array in plan.leute:
-		soldaten.posten(MilSoldaten.TRUPPE[(i * 7 + i / 3) % 4], p[0], Vector3(p[1], maxf(boden.hoehe(p[1], p[2]), 0.02 if absf(p[1] + 119.0) < 21.0 else -1.0), p[2]), p[3], p[4])
+		soldaten.posten(MilSoldaten.TRUPPE[(i * 7 + i / 3) % 4], p[0], Vector3(p[1], float(p[5]) if p.size() > 5 else maxf(boden.hoehe(p[1], p[2]), 0.02 if absf(p[1] + 119.0) < 21.0 else -1.0), p[2]), p[3], p[4])
 		i += 1
 	for g: Array in plan.gebaeude: # Posten auf den Türmen
 		if g[0] == "turm":
