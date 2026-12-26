@@ -770,6 +770,8 @@ static func zeile(ort: StadtOrt, info: Dictionary, echt: Callable, fern: Callabl
 		ort.box(STRASSE[1], y0 - 25, -0.5, -149.0, y0 + 25, -0.06, "gehweg", true)
 		for q: Array in [[STRASSE[1], y0 - 25, STRASSE[1] + 0.16, y0 + 25], [STRASSE[1], y0 - 25, -149, y0 - 24.84], [STRASSE[1], y0 + 24.84, -149, y0 + 25]]:
 			ort.box(q[0], q[1], -0.5, q[2], q[3], -0.045, "granit", false)
+		if StadtRand.bahn and Vector2i(-105, int(y0)) in BAHNHOF: # Strandplatz vor der Station, baut src/bahn_welt.gd
+			continue
 		var unten := y0 - (20.0 if y0 == 9.0 else 24.0) # an der Allee breiterer Gehweg
 		var oben := y0 + (19.6 if y0 == -53.0 else 23.4)
 		ort.box(-159.4, unten + 1, -0.3, -151.0, oben - 0.4, -0.02, "pflaster", false)

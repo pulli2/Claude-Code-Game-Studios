@@ -32,6 +32,7 @@ const MASS := {"klinker": Vector2(10.4, 9.2), "flachdach": Vector2(14.0, 10.0)}
 const BODEN := 0.24 ## Fußboden über dem Rasen der Gärten
 const STRASSE := -0.15
 
+static var bahn: GDScript = load("res://src/bahntrasse.gd") if ResourceLoader.exists("res://src/bahntrasse.gd") else null ## Gleise der Bahnlinien aus prototypes/stadt-bahnhof
 static var _stoff: ShaderMaterial
 static var _belag: ShaderMaterial
 
@@ -46,6 +47,8 @@ var _bebaut := {} # Felder mit einzelnen Häusern
 
 ## Was auf dem Baufeld mit der Mitte c steht.
 static func art(c: Vector2) -> int:
+	if bahn and bahn.feld(c):
+		return FREI
 	for n: String in PLAETZE:
 		var p: Array = PLAETZE[n]
 		if c.x > p[0] and c.x < p[2] and c.y > p[1] and c.y < p[3]:
@@ -86,6 +89,8 @@ func wiese(x: float, y: float, halb: float) -> bool:
 
 ## Steht hier ein Bauplatz oder eine Straße, auf der keine Bäume wachsen dürfen?
 static func frei(x: float, y: float) -> bool:
+	if bahn and bahn.abstand(x, -y) < 9.0:
+		return false
 	for n: String in PLAETZE:
 		var p: Array = PLAETZE[n]
 		if not p[4] and x > p[0] - 8.0 and x < p[2] + 8.0 and y > p[1] - 8.0 and y < p[3] + 8.0:
