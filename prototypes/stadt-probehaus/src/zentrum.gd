@@ -9,6 +9,7 @@ const TOWERS := {"deco": [-30.0, 0.0, 0.0], "glas": [30.0, 0.0, 0.0], "kontor": 
 var zeit: StadtTageszeit
 var platz: StadtPlatz
 var rand: StadtRand
+var wachen: GDScript = load("res://src/wachen_stadt.gd") if ResourceLoader.exists("res://src/wachen_stadt.gd") else null ## Einsatzgebäude aus prototypes/stadt-blaulicht
 
 
 func _ready() -> void:
@@ -28,6 +29,8 @@ func _ready() -> void:
 	add_child(zeit)
 	platz = StadtPlatz.new(self, zeit)
 	StadtKueste.new(self, platz)
+	if wachen and not "wachen" in StadtPlatz.ohne:
+		wachen.new(self)
 	add_child(StadtNah.new())
 	if not "gruen" in StadtPlatz.ohne:
 		add_child(StadtWiesenring.new(rand))
@@ -108,6 +111,8 @@ func _blocks() -> void:
 				plates[3].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 			else:
 				rand.merke(c, typ)
+				continue
+			if wachen and wachen.belegt(c): # Grundstück mit eigenem Belag
 				continue
 			var near := c.distance_to(Vector2(0, -20)) < 130.0 or (x0 == -105 and y0 > -120 and y0 < 130)
 			if near:

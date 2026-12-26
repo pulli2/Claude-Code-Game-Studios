@@ -66,3 +66,22 @@ func aufstellen(liste: Array) -> void:
 			geht(e[0], p, fposmod(float(p[0].x) * 0.37, 1.0), false, 0.0, int(e[3]) if e.size() > 3 else 0)
 		else:
 			steht(e[0], e[1], Vector3(e[2], e[4], -e[3]), e[5], int(e[6]) if e.size() > 6 else 0)
+
+
+## „liegen:0.3“ legt die Figur auf den Rücken, Oberkörper um 0,3 rad aufgerichtet. Ort = Fersen auf der Liegefläche, Grad wie beim Bett (0: Kopf nach hinten).
+func steht(art: String, bewegung: String, ort: Vector3, deg: float, ton := 0) -> Node3D:
+	if not bewegung.begins_with("liegen"):
+		return super(art, bewegung, ort, deg, ton)
+	var s := person(art, "stehen", TOENE[ton % TOENE.size()], 0.0)
+	var k := s.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	(s.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer).active = false
+	var beuge := bewegung.get_slice(":", 1).to_float()
+	for n: String in ["spine05", "spine04"]: # Becken bleibt liegen, die Lendenwirbel richten den Oberkörper auf
+		var b := k.find_bone(n)
+		if b >= 0:
+			var t := k.get_bone_global_pose(b)
+			t.basis = Basis(Vector3.RIGHT, beuge * 0.5) * t.basis
+			k.set_bone_global_pose(b, t)
+	s.position = ort + Vector3(0, 0.115, 0)
+	s.basis = Basis(Vector3.UP, deg_to_rad(deg)) * Basis(Vector3.RIGHT, -PI / 2)
+	return s

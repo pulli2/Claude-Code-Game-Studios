@@ -72,6 +72,13 @@ func load_from(place: StadtOrt, file: String) -> void:
 		ort.row._item(q[0], q[1], q[2], q[3], q[4], q[5])
 
 
+## Der Schriftzug darf auch Farben der Einsatzgebäude tragen.
+func _name(n: Dictionary) -> void:
+	var mat: String = n.mat
+	super(n.merged({"mat": "schrift_weiss"}, true) if WacheMaterial.T.has(mat) else n)
+	((get_child(-1) as MeshInstance3D).mesh as TextMesh).material = WacheMaterial.get_mat(mat)
+
+
 func _part(t: Dictionary) -> void:
 	super(t)
 	if t.has("offen") and float(t.offen) > 0.0:

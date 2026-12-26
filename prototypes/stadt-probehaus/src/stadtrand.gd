@@ -255,6 +255,9 @@ func _kante(name: String, x: float, y: float) -> void:
 	if _kanten.has(k):
 		return
 	_kanten[k] = true
+	var h: Array = PLAETZE.krankenhaus # das Klinikgelände liegt über vier Feldern, die Straßen dazwischen entfallen
+	if x > h[0] + 5.0 and x < h[2] - 5.0 and y > h[1] + 5.0 and y < h[3] - 5.0:
+		return
 	if name == "laengs" and absf(y + 22.0) < 2.0: # die Allee ist breiter und gehört zu den Feldern auf beiden Seiten
 		_kanten["laengs|%d,-21" % roundi(x)] = true
 		_kanten["laengs|%d,-23" % roundi(x)] = true

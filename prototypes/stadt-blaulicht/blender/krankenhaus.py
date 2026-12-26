@@ -4,6 +4,7 @@ Erdgeschoss begehbar: Eingangshalle, Café, Blutspende, Sprechzimmer, Notaufnahm
 Labor, OP mit Waschraum, zwei Krankenzimmer, Kinderzimmer, Stationsstützpunkt, Treppenhaus. Darüber fünf Bettengeschosse und Hubschrauberplatz.
 """
 from klinikteile import *  # noqa: F401,F403
+from leben import aktenkoffer, aktenstapel, aushang, blumenkuebel, fahrrad, flasche, garderobe, geher, notizen, person, rucksack, snackautomat, teppich, wimpel, zeitschriften
 from polizei import antennenmast, container, fahnenmast, fahrradbuegel, kamera, laborhocker, lampe_aussenwand, sitzbank, zwei
 
 W = .36
@@ -267,7 +268,7 @@ def waende(H):
 
 
 def flur(H):
-    zimmerflaeche(H, -XI, F1, XI, F2, HR, "linoleum_hell", licht=[(x, -10.7) for x in np.arange(-43.2, 45, 4.8)], e=.95, r=6.5, sockel=None)
+    zimmerflaeche(H, -XI, F1, XI, F2, HR, "boden_kl_flur", licht=[(x, -10.7) for x in np.arange(-43.2, 45, 4.8)], e=.95, r=6.5, sockel=None, fries=("fries_tuerkis", .16, .16))
     b = H.z("flur")
     for y, m, x0, x1 in ((-10.95, "leitlinie_rot", -XI, -17.0), (-10.70, "leitlinie_tuerkis", -17.0, 45.0), (-10.45, "leitlinie_gelb", -40.0, 0)):
         b.flat([(x0, y - .045, .003), (x1, y - .045, .003), (x1, y + .045, .003), (x0, y + .045, .003)], m, n=(0, 0, 1))
@@ -319,7 +320,7 @@ def flur(H):
 # ---- Eingangshalle und Süden --------------------------------------------------------------------------------------------------------
 def halle(H):
     x0, x1 = -11.84, 12.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HL, "boden_halle", licht=[], sockel=None)
+    zimmerflaeche(H, x0, YI0, x1, S0, HL, "boden_kl_halle", licht=[], sockel=None, fries=("fries_tuerkis", .35, .24))
     b = H.z("halle")
     for i, (x, y, r) in enumerate(((-6.5, -17.6, 1.5), (0, -16.2, 1.9), (6.5, -17.6, 1.5), (-3.2, -19.6, .8), (3.4, -19.4, .8))):   # Ringleuchten
         z = 3.55 - .12 * (i % 3)
@@ -414,7 +415,7 @@ def kuebel_gross(H, x, y, s=1.0):
 
 def cafe(H):
     x0, x1 = 12.16, 26.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HL, "boden_eiche", licht=[(24.0, -14.0), (20.2, -14.0)], e=.8, r=6.5, tueren=[("n", 14.9, 17.9), ("w", -19.8, -14.2)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HL, [("parkett_fisch", x0, YI0, x1, -16.0), ("boden_kl_cafe", x0, -16.0, x1, S0)], licht=[(24.0, -14.0), (20.2, -14.0)], e=.8, r=6.5, tueren=[("n", 14.9, 17.9), ("w", -19.8, -14.2)])
     b = H.z("cafe")
     b.rbox((22.8, S0 - .03, 2.2), (6.2, .05, 3.0), "schild_tuerkis", .008, 1)
     text(b, "CAFÉ SONNENDECK", FETT, .30, "leuchtweiss_hell", at(22.8, S0 - .062, 3.05), .015, space=.03)
@@ -455,7 +456,7 @@ def cafe(H):
 
 def blutspende(H):
     x0, x1 = 26.16, 36.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HR, "linoleum_hell", licht=[(x, y) for x in (28.6, 33.4) for y in (-19.4, -14.6)], e=.95, r=6.0, tueren=[("n", 30.4, 31.6)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HR, [("linoleum_hell", x0, -18.6, x1, S0), ("fries_tuerkis", x0, -18.9, x1, -18.6), ("linoleum_op", x0, YI0, x1, -18.9)], licht=[(x, y) for x in (28.6, 33.4) for y in (-19.4, -14.6)], e=.95, r=6.0, tueren=[("n", 30.4, 31.6)])
     b = H.z("blut")
     for i, x in enumerate((27.9, 30.2, 32.5, 34.8)):
         T = at(x, YI0 + .75, 0, math.pi)
@@ -473,7 +474,7 @@ def blutspende(H):
 
 def sprechzimmer(H):
     x0, x1 = 36.16, XI
-    zimmerflaeche(H, x0, YI0, x1, S0, HR, "linoleum_hell", licht=[(x, y) for x in (38.6, 43.2) for y in (-19.2, -14.8)], e=.9, r=6.0, tueren=[("n", 40.4, 41.6)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HR, [("teppich_wach_petrol", 38.0, YI0, x1, -15.9), ("linoleum_hell", x0, -15.9, x1, S0), ("linoleum_hell", x0, YI0, 38.0, -15.9)], licht=[(x, y) for x in (38.6, 43.2) for y in (-19.2, -14.8)], e=.9, r=6.0, tueren=[("n", 40.4, 41.6)])
     b = H.z("arzt")
     arbeitsplatz(H, at(43.9, -18.4, 0, -HALF), ("mon_kl_akte", "mon_kl_thorax"), 8, "stuhl_schwarz", 1.8)
     for y in (-17.8, -19.1):
@@ -494,7 +495,7 @@ def sprechzimmer(H):
 
 def warten(H):
     x0, x1 = -21.84, -12.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HR, "linoleum_hell", licht=[(x, y) for x in (-19.4, -14.6) for y in (-19.4, -14.8)], e=.95, r=6.0, tueren=[("n", -19.5, -14.5)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HR, "boden_kl_warten", licht=[(x, y) for x in (-19.4, -14.6) for y in (-19.4, -14.8)], e=.95, r=6.0, tueren=[("n", -19.5, -14.5)])
     b = H.z("warten")
     # Anmeldung Notaufnahme an der Westwand
     T = at(x0 + 1.55, -15.4, 0, HALF)
@@ -520,7 +521,7 @@ def warten(H):
 
 def behandlung(H):
     x0, x1 = -35.84, -22.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HR, "linoleum_hell", licht=[(x, y) for x in (-34.0, -30.6, -27.2, -23.8) for y in (-19.4, -14.6)], e=.95, r=5.5, tueren=[("n", -29.6, -28.4)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HR, [("linoleum_op", x0, YI0, x1, YI0 + 3.1), ("fries_tuerkis", x0, YI0 + 3.1, x1, YI0 + 3.4), ("linoleum_hell", x0, YI0 + 3.4, x1, S0)], licht=[(x, y) for x in (-34.0, -30.6, -27.2, -23.8) for y in (-19.4, -14.6)], e=.95, r=5.5, tueren=[("n", -29.6, -28.4)])
     b = H.z("behandlung")
     w = (x1 - x0) / 4
     for i in range(4):                                           # vier Kojen an der Fensterseite
@@ -653,7 +654,7 @@ def himmelsdecke(H, x, y):
 
 def labor(H):
     x0, x1 = -5.84, 5.0
-    zimmerflaeche(H, x0, N0, x1, YI1, HR, "linoleum_op", licht=[(x, y) for x in (-3.4, 2.6) for y in (-7.0, -3.8, -.6)], e=.95, r=6.0, tueren=[("s", -1.0, .2)])
+    zimmerflaeche(H, x0, N0, x1, YI1, HR, "boden_kl_labor", licht=[(x, y) for x in (-3.4, 2.6) for y in (-7.0, -3.8, -.6)], e=.95, r=6.0, tueren=[("s", -1.0, .2)])
     b = H.z("labor")
     laborzeile(H, at(x0, -3.6, 0, HALF), 6.3), laborzeile(H, at(x1, -4.4, 0, -HALF), 4.9)
     # Mittelinsel
@@ -718,11 +719,11 @@ def kittel():
 
 def zimmer(H):
     for i, (x0, x1, k) in enumerate(((19.16, 26.0, "zimmer1"), (26.16, 33.0, "zimmer2"))):
-        zimmerflaeche(H, x0, N0, x1, YI1, HR, "laminat_hell", licht=[(x0 + 1.7, -7.4), (x1 - 1.7, -7.4), ((x0 + x1) / 2, -3.2)], e=.7, r=6.0, tueren=[("s", TUEREN_N[k] - .75, TUEREN_N[k] + .75)])
+        zimmerflaeche(H, x0, N0, x1, YI1, HR, "parkett_fisch", licht=[(x0 + 1.7, -7.4), (x1 - 1.7, -7.4), ((x0 + x1) / 2, -3.2)], e=.7, r=6.0, tueren=[("s", TUEREN_N[k] - .75, TUEREN_N[k] + .75)])
         b = H.z(k)
         for n, y in enumerate((-5.7, -1.7)):                     # zwei Betten an der Westwand
             T = at(x0, y, 0, HALF)
-            H.viel("kl_bett", bett, T @ at(0, -.06, 0)) if (i, n) != (0, 1) else H.viel("kl_bett_leer", lambda: bett(False), T @ at(0, -.06, 0))
+            H.viel("kl_bett_leer", lambda: bett(False), T @ at(0, -.06, 0)) if (i, n) != (0, 0) else H.viel("kl_bett", bett, T @ at(0, -.06, 0))
             wand_T(H, T, -.5, -2.2, 0, .5, 0, .85)
             b.add(Netz().rbox((0, -.012, 1.25), (3.5, .024, 2.0), "laminat_eiche", .004, 1), T)
             medienleiste(H, T @ at(.1, -.024, 1.62), 1.9)
@@ -759,7 +760,7 @@ def vorhangpaar(H, x, y, w, mat):
 
 def station(H):
     x0, x1 = 33.16, 38.5
-    zimmerflaeche(H, x0, N0, x1, YI1, HR, "linoleum_hell", licht=[(35.0, -7.4), (35.8, -4.0), (35.8, -.6)], e=.9, r=5.5, tueren=[("s", 37.4, 38.5)])
+    zimmerflaeche(H, x0, N0, x1, YI1, HR, [("boden_kl_flur", x0, N0, x1, -4.2), ("fries_tuerkis", x0, -4.2, x1, -4.0), ("parkett_fisch", x0, -4.0, x1, YI1)], licht=[(35.0, -7.4), (35.8, -4.0), (35.8, -.6)], e=.9, r=5.5, tueren=[("s", 37.4, 38.5)])
     b = H.z("station")
     # Tresen im Durchblick zum Flur
     b.rbox((35.8, F2 + .08, 1.07), (3.9, .62, .05), "eiche", .012, 2), b.rbox((35.8, F2 - .016, .54), (3.8, .03, 1.0), "platte_petrol", .006, 1)
@@ -789,7 +790,7 @@ def station(H):
 
 def kinder(H):
     x0, x1 = 38.66, XI
-    zimmerflaeche(H, x0, N0, x1, YI1, HR, "linoleum_gruen", licht=[(40.6, -7.4), (43.8, -7.4), (42.2, -3.2)], e=.85, r=6.0, tueren=[("s", 41.3, 42.9)])
+    zimmerflaeche(H, x0, N0, x1, YI1, HR, "boden_kl_kind", licht=[(40.6, -7.4), (43.8, -7.4), (42.2, -3.2)], e=.85, r=6.0, tueren=[("s", 41.3, 42.9)])
     b = H.z("kinder")
     for n, y in enumerate((-5.8, -1.9)):
         T = at(x0, y, 0, HALF)
@@ -829,6 +830,135 @@ def bett_kind():
     q = bett(True)
     q.mats = [{"bettdecke": "bettdecke_kind", "laminat_hell": "sonne_gelb"}.get(m, m) for m in q.mats]
     return q
+
+
+# ---- Leben ---------------------------------------------------------------------------------------------------------------------------
+def liegt(H, art, T, fersen, z, beuge=0.0, stoff=None, breit=.43, bis=.98, ton=0):
+    """Mensch auf Bett, Trage oder Tisch. T: Kopf nach +y; fersen: y der Fersen; z: Höhe der Liegefläche. Mit Decke, wenn stoff gesetzt ist."""
+    T = np.asarray(T, float)
+    p = T @ np.array([0, fersen, z, 1.0])
+    person(H, art, f"liegen:{beuge}", p[0], p[1], math.degrees(math.atan2(T[1, 0], T[0, 0])), float(p[2]), ton)
+    if not stoff:
+        return
+    B = np.linspace(-.14, bis, 57)                               # Decke liegt über Füßen, Beinen, Becken
+    hoch = lambda v: np.interp(v, (-.14, -.07, 0, .06, .20, .50, .80, 1.0), (.02, .16, .285, .25, .165, .20, .245, .26))
+    weit = lambda v: np.interp(v, (-.14, .2, .7, 1.0), (.17, .19, .30, .33))
+    G = []
+    for v in B:
+        r = []
+        for u in np.linspace(-1, 1, 45):
+            x = u * (breit + .26)
+            f = .009 * math.sin(11 * v + 5 * u) + .007 * math.sin(23 * v - 9 * u) + .008 * math.sin(7 * u + 3 * v)
+            h = hoch(v) * math.exp(-(abs(x) / weit(v)) ** 3.2) + .018
+            if abs(x) < breit:
+                r.append((x, fersen + v, z + h + f))
+            else:
+                s = abs(x) - breit
+                r.append((math.copysign(breit + .012 + .014 * math.sin(16 * v), x), fersen + v, z + .018 + f * .5 - s))
+        G.append(r)
+    q = Netz()
+    t = Netz().grid(G, stoff)
+    a = bool(np.concatenate(t.N)[len(np.concatenate(t.N)) // 2][2] < 0)
+    q.grid(G, stoff, flip=a), q.grid(G, stoff, flip=not a)
+    if stoff.startswith("bettdecke"):                            # umgeschlagenes Laken am oberen Rand
+        U = [[(x * 1.004, fersen + bis - .17 + .18 * k / 4, zz + .012 + .012 * math.sin(math.pi * k / 4)) for x, _, zz in G[-1]] for k in range(5)]
+        q.grid(U, "bettwaesche", flip=a), q.grid(U, "bettwaesche", flip=not a)
+    H.z("decken").add(q, T)
+
+
+def lebendig(H):
+    """Patienten, Pflege, Ärzte, Besucher und alles, was sie liegen lassen."""
+    # Eingangshalle
+    person(H, "kl_a", "sitzen", -5.3, -13.35, 20), person(H, "kl_b", "sitzen", -3.2, -13.35, -15)
+    person(H, "f_alt", "reden", -4.9, -15.75, 175), person(H, "m_shirt", "zuhoeren", -3.4, -16.0, 170), person(H, "f_jeans", "handy", 5.3, -14.6, 215)
+    person(H, "m_hemd", "sitzen", 7.05, -19.45, 90), person(H, "f_kleid", "sitzen", 8.2, -17.95, 0), person(H, "m_pulli", "sitzen", -8.15, -18.4, 270)
+    person(H, "kl_d", "reden", 1.6, -17.3, 80), person(H, "f_kostuem", "zuhoeren", 2.7, -17.1, 265)
+    geher(H, "m_sakko", [[.7, -20.9], [.6, -15.4], [6.0, -11.2]]), geher(H, "f_sport", [[-1.2, -15.6], [-1.0, -20.8]])
+    zeitschriften(H, at(8.2, -19.05, .47, .3), 4, 3), zeitschriften(H, at(-9.3, -18.95, .47, 1.1), 3, 5), rucksack(H, 6.6, -18.5, 0, .4, "stoff_senf")
+    aktenstapel(H, at(-4.2, -14.42, .74, .2), 5, 2), aushang(H, at(-11.84, -19.6, 1.65, HALF), 1.5, 1.0, 51)
+    snackautomat(H, at(11.95, -13.0, 0, -HALF), "platte_petrol", "PAUSE"), H.wand(11.1, -13.6, 0, 12.0, -12.4, 1.95)
+    blumenkuebel(H, -2.9, -21.1, .5), blumenkuebel(H, 2.9, -21.1, .5)
+    # Café
+    TI = ((14.4, -20.2), (17.6, -20.3), (20.9, -20.2), (24.2, -20.2), (15.9, -17.6), (19.2, -17.7), (24.4, -17.6))
+    for i, k, art, tut in ((0, 0, "f_rock", "sitzen"), (0, 1, "m_sakko", "sitzen"), (2, 1, "kl_c", "sitzen"), (2, 0, "kl_d", "sitzen"), (3, 2, "m_blau", "sitzen"), (4, 0, "f_alt", "sitzen"), (5, 1, "f_jeans", "sitzen")):
+        x, y = TI[i]
+        a = i * .9 + k * (math.pi if i % 3 else TAU / 3)
+        person(H, art, tut, x + .68 * math.sin(a), y - .68 * math.cos(a), math.degrees(a) + 180, ton=i)
+    person(H, "m_shirt", "reden", 23.3, -13.6, 0, ton=2), person(H, "f_sport", "zuhoeren", 23.4, -15.7, 180), person(H, "kl_a", "handy", 22.2, -15.9, 200)
+    H.ding("strawberry_chocolate_cake", 17.6, -20.3, .755, 20, solid=False), H.ding("croissant", 24.2, -20.25, .755, 70, solid=False), zeitschriften(H, at(19.2, -17.7, .752, .5), 2, 7)
+    wimpel(H, (12.3, -16.0, 3.75), (25.9, -16.0, 3.75), ("fries_stoff_tuerkis", "stoff_weiss", "stoff_gold"), .35)
+    # Blutspende: zwei spenden, eine nimmt auf
+    person(H, "kl_b", "reden", 29.0, -19.9, 250), person(H, "kl_a", "sitzen", 33.6, -12.97, 0), person(H, "m_blau", "sitzen", 33.4, -15.0, 180, ton=1)
+    schalenstuhl(H, at(33.4, -15.0, 0, math.pi), "sitz_tuerkis"), garderobe(H, at(26.16, -19.3, 1.72, HALF), 5, (0, 2, 3)), aushang(H, at(36.0, -18.8, 1.65, -HALF), 1.4, 1.0, 53)
+    H.ding("bananas", 28.7, S0 - .35, .91, 40, solid=False), flasche(H, at(29.05, S0 - .3, .91)), aktenstapel(H, at(33.0, -13.7, .741, .3), 5, 6)
+    teppich(H, 32.3, -17.6, 35.2, -14.4, "teppich_petrol", "fries_tuerkis")
+    # Sprechzimmer
+    person(H, "kl_c", "sitzen", 44.62, -18.4, 270), schalenstuhl(H, at(42.3, -19.0, 0, HALF), "sitz_senf"), person(H, "f_kleid", "sitzen", 42.3, -19.0, 90, ton=3)
+    aktenstapel(H, at(43.9, -17.75, .741, .4), 7, 1), notizen(H, at(43.75, -18.9, .7415, -1.4))
+    garderobe(H, at(XI, -13.6, 1.72, -HALF), 4, (0, 2)), H.ding("anthurium_botany_01", 44.2, -19.15, .741, 0, solid=False)
+    # Notaufnahme: Anmeldung und Wartende
+    T = at(-20.29, -15.4, 0, HALF)
+    for e, art in ((-.9, "kl_a"), (.9, "kl_b")):
+        p = T @ np.array([e, 1.15, 0, 1])
+        drehstuhl(H, at(p[0], p[1], 0, HALF), "stuhl_schwarz"), person(H, art, "sitzen", p[0], p[1], 90)
+    person(H, "f_rock", "reden", -19.2, -14.6, 270, ton=1), person(H, "m_pulli", "sitzen", -13.2, -19.44, 270, z=-.02), person(H, "f_jeans", "handy", -15.2, -20.3, 40, ton=2)
+    person(H, "m_hemd", "sitzen", -12.45, -14.76, 270, z=-.02), person(H, "f_alt", "sitzen", -12.45, -15.88, 270, z=-.02), person(H, "m_shirt", "sitzen", -20.6, -18.8, 90, z=-.02, ton=3)
+    H.ding("side_table_01", -20.75, -17.55, 0, 90), zeitschriften(H, at(-20.75, -17.55, .56), 4, 9), rucksack(H, -13.7, -18.9, 0, 2.0, "stoff_grau"), aushang(H, at(-21.84, -20.6, 1.65, HALF), .9, .9, 55)
+    # Behandlung
+    w = 13.84 / 4
+    for i, art, ton in ((0, "m_shirt", 1), (1, "f_sport", 0), (3, "m_blau", 2)):
+        T = at(-35.84 + (i + .5) * w, YI0 + .01, 0, math.pi)
+        liegt(H, art, T, -1.84, .825, .30, "bettdecke" if i != 1 else None, .31, .95, ton)
+    person(H, "kl_c", "reden", -34.5, -18.9, -20), person(H, "kl_a", "umschauen", -29.6, -19.4, 100), person(H, "f_kostuem", "sitzen", -24.95, -20.1, 90)
+    schalenstuhl(H, at(-24.95, -20.1, 0, HALF), "sitz_tuerkis")
+    person(H, "kl_d", "sitzen", -32.6, -13.55, 0), person(H, "kl_b", "sitzen", -25.6, -13.55, 0), geher(H, "kl_a", [[-34.4, -16.6], [-22.9, -16.4]])
+    for x, k in ((-33.2, 1), (-26.2, 2), (-25.0, 5)):
+        aktenstapel(H, at(x, -14.25, .741, .3 * k), 3 + k, k)
+    aushang(H, at(-22.0, -17.6, 1.65, -HALF), 1.2, .9, 57)
+    # Schockraum: Patient wird versorgt
+    liegt(H, "m_hemd", at(-40.8, -17.65, 0, math.pi), -1.84, .825, .30, "op_tuch", .31, .85)
+    person(H, "kl_d", "reden", -41.65, -16.4, 90), person(H, "kl_b", "zuhoeren", -39.95, -16.3, 270), person(H, "kl_a", "umschauen", -40.0, -18.3, 300)
+    # Röntgen, CT, Schaltraum
+    person(H, "kl_b", "stehen", -35.75, -5.4, 250), person(H, "m_pulli", "stehen", -37.2, .95, 180, ton=2)
+    liegt(H, "f_kleid", at(-30.6, -1.2, 0), -2.42, .79, 0.0, "op_tuch", .235, .80)
+    person(H, "kl_a", "reden", -29.75, -2.3, 285)
+    person(H, "kl_d", "sitzen", -24.04, -5.25, 270), person(H, "kl_c", "sitzen", -24.04, -3.2, 270), aktenstapel(H, at(-24.95, -4.75, .75, HALF), 5, 4), notizen(H, at(-24.8, -2.5, .751, 1.3)), flasche(H, at(-24.75, -2.35, .75))
+    # Labor
+    person(H, "kl_c", "stehen", -4.6, -4.05, 270), person(H, "kl_d", "sitzen", 3.85, -4.4, 90, z=.17), person(H, "kl_a", "umschauen", .85, -2.4, 270)
+    aktenstapel(H, at(-.6, -3.3, .91, .4), 4, 8), notizen(H, at(4.55, -3.9, .912, -1.4))
+    # OP: Vorbereitung
+    liegt(H, "f_alt", at(14.2, -3.9, 0), -.90, .89, 0.0, "op_tuch", .29, 1.18)
+    person(H, "kl_b", "reden", 14.95, -3.7, 270), person(H, "kl_a", "zuhoeren", 13.4, -3.3, 90), person(H, "kl_b", "umschauen", 12.1, -5.5, 60), person(H, "kl_a", "stehen", 7.95, -1.95, 90)
+    # Krankenzimmer
+    for x0, y, art, b in ((19.16, -1.7, "f_alt", "bettdecke"), (26.16, -5.7, "m_hemd", "bettdecke"), (26.16, -1.7, "m_pulli", "bettdecke")):
+        liegt(H, art, at(x0, y, 0, HALF) @ at(0, -.06, 0), -1.86, .69, .29, b, ton=int(x0) % 3)
+    person(H, "f_jeans", "sitzen", 25.25, -1.85, 180, ton=1), person(H, "kl_a", "reden", 20.9, -7.0, 340), person(H, "kl_c", "reden", 28.5, -7.0, 330), person(H, "kl_b", "zuhoeren", 29.3, -6.9, 300)
+    person(H, "f_kostuem", "sitzen", 32.25, -1.85, 180), person(H, "f_rock", "sitzen", 20.35, -5.92, 0, z=.25, ton=2)
+    for x in (24.95, 31.95):
+        teppich(H, x - 1.25, -2.6, x + .95, .4, "teppich_petrol", "fries_tuerkis"), zeitschriften(H, at(x + .3, -.9, .745, .4), 3, int(x))
+    rucksack(H, 24.4, -2.2, 0, .5, "stoff_oliv"), H.ding("croissant", 32.0, -.6, .745, 30, solid=False)
+    # Station
+    person(H, "kl_a", "sitzen", 34.9, N0 + 1.35, 10), person(H, "kl_b", "reden", 36.6, F2 - .75, 170), person(H, "kl_c", "sitzen", 34.95, -2.0, 90), person(H, "kl_d", "sitzen", 36.45, -2.0, 270)
+    aktenstapel(H, at(36.0, N0 + .62, .745, 2.9), 7, 3), notizen(H, at(35.4, N0 + .66, .7455, math.pi)), H.ding("croissant", 35.75, -1.7, .745, 0, solid=False), garderobe(H, at(33.16, -.4, 1.72, HALF), 4, (0, 1, 3))
+    # Kinderzimmer
+    person(H, "f_kleid", "sitzen", 41.2, -3.9, 90 + 17, ton=2), person(H, "kl_a", "reden", 41.4, -6.4, 285)
+    wimpel(H, (38.8, -3.6, 3.05), (45.5, -3.6, 3.05), ("stoff_rot", "stoff_gold", "ordner_blau", "stoff_weiss")), H.ding("football", 42.3, -4.9, .02, 40), H.ding("rubber_duck_toy", 42.7, -1.5, .02, 80, solid=False)
+    # Flur
+    for a, p in (("kl_b", [[-42.0, -10.9], [-24.0, -10.8], [-13.0, -10.9]]), ("kl_c", [[14.0, -10.5], [30.0, -10.6], [44.0, -10.5]]), ("m_sakko", [[-9.0, -11.0], [9.0, -10.9], [24.0, -11.1]])):
+        geher(H, a, p)
+    person(H, "f_kostuem", "handy", -11.0, -10.3, 160), person(H, "kl_d", "reden", 18.9, -10.3, 265), person(H, "f_jeans", "zuhoeren", 17.9, -10.35, 85, ton=3), person(H, "m_shirt", "sitzen", 9.9, F1 + .52, 200, z=.02, ton=1)
+    for x, k in ((-25.6, 61), (33.6, 63), (12.0 + 1.3, 65)):
+        aushang(H, at(x, F1, 1.65, math.pi), 1.4, .95, k)
+    # Vorplatz, Garten
+    for i, (x, f, k) in enumerate(((-14.35, "rad_gruen", False), (-13.4, "rad_rot", True), (13.05, "rad_weiss", False), (14.0, "rad_blau", True))):
+        fahrrad(H, x, -28.75, math.pi * (i % 2), f, k)
+    for x in (-5.4, 5.4):
+        for y in (-46.0, -39.5, -33.0):
+            blumenkuebel(H, x, y, .7)
+    person(H, "f_alt", "sitzen", -7.6, -41.8, 90), person(H, "m_hemd", "sitzen", 7.6, -36.9, 270, ton=1), person(H, "kl_b", "handy", 9.4, -24.6, 210), person(H, "f_rock", "reden", -3.6, -28.0, 60), person(H, "m_pulli", "zuhoeren", -2.7, -27.5, 235, ton=2)
+    geher(H, "f_jeans", [[-1.5, -53.0], [-1.2, -26.0]]), geher(H, "m_shirt", [[2.2, -27.0], [2.4, -52.0]]), geher(H, "f_sport", [[-12.5, 45.0], [-12.4, 6.0]]), geher(H, "m_hemd", [[21.0, 7.0], [21.4, 20.5]])
+    person(H, "m_blau", "umschauen", -57.6, -11.0, 40), person(H, "kl_a", "reden", -50.6, -9.6, 280)
+    person(H, "f_alt", "sitzen", 16.9, 25.2, 90), person(H, "kl_a", "sitzen", 16.9, 25.9, 90), person(H, "f_kleid", "sitzen", 62.2, 2.2, 90)
 
 
 # ---- Außenanlagen --------------------------------------------------------------------------------------------------------------------
@@ -985,5 +1115,5 @@ def stele(H, x, y, notfall=False):
 if __name__ == "__main__":
     H = Bau("krankenhaus")
     huelle(H), waende(H), flur(H), halle(H), cafe(H), blutspende(H), sprechzimmer(H), warten(H), behandlung(H), schockraum(H)
-    diagnostik(H), labor(H), operation(H), zimmer(H), station(H), kinder(H), aussen(H)
+    diagnostik(H), labor(H), operation(H), zimmer(H), station(H), kinder(H), aussen(H), lebendig(H)
     H.fertig(sys.argv[1], "krankenhaus")

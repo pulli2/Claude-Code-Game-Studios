@@ -330,7 +330,7 @@ def zentrale(H):
     b.rbox((-14.18, -14.2, 1.75), (.02, 5.6, 2.2), "platte_nacht", .004, 1)
     b.rbox((-14.15, -14.2, .84), (.03, 4.6, .02), "leuchtblau", .004, 1)
     for i, (x, y) in enumerate(((-11.4, -15.75), (-11.4, -13.2), (-8.9, -14.5))):
-        konsole(H, at(x, y, 0, -HALF), i)
+        konsole(H, at(x, y, 0, HALF), i)
     H.ding("potted_plant_02", -7.75, -17.1, 0, 60, scale=.9)
     regal(H, at(-8.6, F1 - .39, 0) @ at(0, 0, 0), 1.0, 2.05, seed=4)
     wanduhr(H, -12.6, F1 - .004, 2.6, 0, .17)
@@ -417,7 +417,7 @@ def leitung(H):
     drehstuhl(H, T @ at(.05, -.80, 0, math.pi + .15))
     for y in (-15.1, -14.1):
         schalenstuhl(H, T @ at(y + 14.6, 1.0, 0, .15 * (1 if y < -14.6 else -1)), "stuhl_schwarz")
-    b.rbox((21.0, -14.6, .006), (4.6, 3.4, .012), "teppich_blau", .004, 1)
+    b.rbox((21.0, -14.6, .006), (4.6, 3.4, .012), "teppich_blau", .004, 1), b.rbox((21.0, -14.6, .005), (4.9, 3.7, .010), "fries_nacht", .003, 1)
     for i, y in enumerate((-16.6, -15.58)):
         regal(H, at(18.16, y, 0, HALF) @ at(0, -.38, 0), 1.0, 2.05, seed=20 + i, mat="eiche_dunkel")
     H.ding("potted_plant_01", 24.2, -17.0, 0, 70, scale=1.1)
@@ -803,6 +803,10 @@ def lebendig(H):
     aushang(H, at(12.7, F1 + .16, 1.6, math.pi), 1.5, 1.0, 31), aushang(H, at(-14.1, F1 + .16, 1.6, math.pi), 1.3, .9, 33), pokalregal(H, at(7.0, F1 + .16, 1.45, math.pi), 1.2, 4)
     H.ding("potted_plant_02", -17.4, -8.75, 0, 0, scale=.9), H.ding("cardboard_box_01", 19.0, -8.72, 0, 12), aktenstapel(H, at(19.05, -8.72, .33, .4), 4, 3)
     geher(H, "pol_b", [[-21.0, -9.6], [-6.5, -9.3], [8.0, -9.6], [22.0, -9.4]]), person(H, "pol_a", "zuhoeren", 15.0, -9.2, 280), person(H, "f_kostuem", "reden", 14.1, -9.35, 100)
+    for x, m in ((-21.3, "foto_wache_5"), (-20.0, "foto_wache_7"), (-18.7, "foto_wache_9")):
+        tafelbild(H, at(x, F2, 1.62), 1.0, .70, m, "eiche", ablage=False)
+    tafelbild(H, at(-22.4, F1 + .16, 1.62, math.pi), .70, 1.0, "plakat_jugend", ablage=False), tafelbild(H, at(-16.6, F1 + .16, 1.62, math.pi), .70, 1.0, "plakat_schutz", ablage=False)
+    wartebank(H, at(-20.0, F2 - .32, 0), 3), person(H, "m_shirt", "sitzen", -20.0, F2 - .32, 0, z=-.02, ton=2), rucksack(H, -19.0, F2 - .35, 0, .3, "stoff_oliv")
     # Einsatzzentrale
     person(H, "pol_c", "sitzen", -10.6, -15.75, 270), person(H, "pol_b", "sitzen", -10.6, -13.2, 270), person(H, "pol_a", "umschauen", -8.0, -13.0, 285)
     garderobe(H, at(-9.24, F1, 1.72), 3, (0, 2)), aushang(H, at(-7.28, -15.9, 1.7, -HALF), 1.1, .9, 35), flasche(H, at(-11.35, -15.15, .745))
@@ -823,7 +827,7 @@ def lebendig(H):
     person(H, "f_kostuem", "handy", 11.3, -12.2, 20), aushang(H, at(18.0, -16.3, 1.65, -HALF), 1.4, 1.0, 39), garderobe(H, at(7.28, -14.9, 1.72, HALF), 5, (1, 2, 4))
     H.ding("cardboard_box_01", 17.3, -11.5, 0, 80), H.ding("cardboard_box_01", 17.25, -11.55, .32, 60), verlaengerung(H, [(12.8, -15.8), (12.6, -16.6), (12.0, -17.3), (11.2, YS + T_ + .05)])
     # Leitung
-    person(H, "f_kostuem", "sitzen", 23.52, -14.55, 270), person(H, "m_anzug", "sitzen", 21.7, -15.1, 90), aktenstapel(H, at(22.5, -15.3, .741, .3), 6, 2), aktenkoffer(H, at(21.35, -15.55, 0, 1.2)), notizen(H, at(22.4, -14.2, .7415, 1.4))
+    person(H, "f_kostuem", "sitzen", 23.68, -14.1, 270), person(H, "m_anzug", "sitzen", 21.9, -14.65, 90), aktenstapel(H, at(22.5, -15.3, .741, .3), 6, 2), aktenkoffer(H, at(21.35, -15.55, 0, 1.2)), notizen(H, at(22.4, -14.2, .7415, 1.4))
     H.ding("standing_picture_frame_01", 22.9, -13.75, .741, 250, solid=False), H.ding("anthurium_botany_01", 23.6, F1 - .22, .82, 0, solid=False)
     # Hinten: Vernehmung, Beobachtung, Gewahrsam, Aufenthalt, Umkleide, Ausgabe, Spuren
     person(H, "m_shirt", "sitzen", -5.95, -4.35, 0), person(H, "pol_a", "sitzen", -6.35, -6.05, 180), person(H, "f_kostuem", "sitzen", -5.45, -6.05, 180), person(H, "pol_c", "umschauen", -9.75, -6.2, 90)
