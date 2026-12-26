@@ -23,8 +23,8 @@ func _go() -> void:
 	p.ich_sicht(false)
 	var pl: Transform3D = s.frames.spielplatz
 	for q: Array in [["sprossenwand", Transform3D.IDENTITY, [45.7, 20.0, 0.0], [1, 0], 2.2], ["klettertau", Transform3D.IDENTITY, [43.4, 17.0, 0.0], [0, 1], 3.0],
-			["boulderwand", Transform3D.IDENTITY, [35.0, 23.6, 0.0], [0, 1], 3.0], ["turmleiter", pl, [10.05, 7.4, 1.54], [1, 0], 1.3],
-			["kuppel", pl, [4.6, 20.2, 0.0], [0, -1], 1.6], ["seilpyramide", pl, [12.6, 22.2, 0.0], [0, -1], 2.4]]:
+			["boulderwand", Transform3D.IDENTITY, [35.0, 23.6, 0.0], [0, 1], 3.0], ["turmleiter", pl, [10.05, 7.4, 1.54], [1, 0], 1.3, -60.0],
+			["kuppel", pl, [4.6, 20.2, 0.0], [0, -1], 1.6], ["seilpyramide", pl, [12.6, 22.2, 0.0], [0, -1], 2.0, -60.0]]:
 		if nur and not q[0] in nur: continue
 		var f: Transform3D = q[1]
 		await _hin(f * Vector3(q[2][0], q[2][2] + 0.05, -q[2][1]))
@@ -33,7 +33,7 @@ func _go() -> void:
 		p.auto_dir = d
 		await _warte(q[4])
 		print("%s: klettert %s, %.2v, Hände %.2v %.2v" % [q[0], p.climbing, p.position, p.figur.haltung.hand[0].ziel, p.figur.haltung.hand[1].ziel])
-		await _bild(q[0], 55.0)
+		await _bild(q[0], q[5] if q.size() > 5 else 55.0)
 	if nur:
 		OS.kill(OS.get_process_id())
 	var r := p.slides[0]

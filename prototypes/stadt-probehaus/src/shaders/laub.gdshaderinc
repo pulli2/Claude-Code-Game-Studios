@@ -7,7 +7,9 @@ uniform float glanz : hint_range(0.0, 1.0) = 0.2;
 uniform float rau : hint_range(0.0, 1.0) = 0.66;
 uniform float durchlass : hint_range(0.0, 2.0) = 0.7;
 uniform float wind = 1.0;
+global uniform float blatt_frei; // von hinten gesehen (src/kamera_hinten.gd): Blätter bis zu dieser Entfernung vor der Kamera lösen sich auf
 varying vec4 blatt;
+varying float nah;
 #ifdef SCHNEE // Schneelast nach Höhe des Baums, liegt oben auf den Trieben
 uniform vec2 schneegrenze = vec2(46.0, 92.0);
 uniform float schnee_fest = -1.0; // 0 bis 1 erzwingt die Menge (tools/terrain3d_backen.gd)
@@ -28,12 +30,16 @@ void vertex() {
 	vec3 zug = vec3(sin(t * 1.1 + w.x * 0.35), 0.35 * sin(t * 1.7 + w.z * 0.6), cos(t * 0.9 + w.z * 0.35)) * 0.030;
 	vec3 zittern = vec3(sin(t * 5.3 + COLOR.a * 40.0 + VERTEX.y * 9.0), cos(t * 6.1 + COLOR.a * 60.0), sin(t * 4.7 + COLOR.a * 50.0 + VERTEX.x * 9.0)) * 0.005;
 	VERTEX += (zug + zittern) * COLOR.b * boe * wind;
+	nah = IN_SHADOW_PASS || blatt_frei <= 0.0 ? 1.0 : smoothstep(0.45, 1.0, length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) / blatt_frei);
 	if (IN_SHADOW_PASS) { // Schatten etwas hinter das Blatt rücken, sonst beschattet es sich selbst
 		VERTEX -= (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[2].xyz * 0.055, 0.0)).xyz;
 	}
 }
 
 void fragment() {
+	if (nah < 0.999 && nah <= fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;
+	}
 	vec4 c = texture(bild, UV);
 	c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.6, 0.1))), c.rgb, 0.86); // im Sonnenlicht sonst zu satt
 	// kleine Mip-Stufen verlieren Deckung: Alpha nachziehen, damit ferne Kronen nicht ausdünnen

@@ -83,6 +83,7 @@ func ich_sicht(an: bool) -> void:
 		return
 	ich = an
 	figur.nur_schatten(an)
+	kamera.blaetter(not an)
 	if an:
 		figur.dichte(1.0)
 		eye.fov = 72.0

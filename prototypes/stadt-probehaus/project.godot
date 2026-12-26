@@ -39,6 +39,10 @@ ampelzeit={
 "type": "float",
 "value": 0.0
 }
+blatt_frei={
+"type": "float",
+"value": 0.0
+}
 
 [editor_plugins]
 enabled=PackedStringArray("res://addons/effekseer/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")

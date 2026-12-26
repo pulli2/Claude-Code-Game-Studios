@@ -361,9 +361,10 @@ func _arme(dt: float) -> void:
 	if _kletterhand > 0.0 and _zustand == "klettern":
 		for i in 2:
 			var halt := _halt_an_wand(haltung.hand[i].roh)
-			if halt != Vector3.INF:
-				haltung.hand[i].ziel = (haltung.hand[i].ziel as Vector3).lerp(halt, 1.0 - exp(-dt * 14.0)) if haltung.hand[i].w > 0.0 else halt
-				haltung.hand[i].w = _kletterhand
+			if halt == Vector3.INF: # nichts erreichbar: Hand vor der Brust statt in der Luft
+				halt = p.global_position + Basis(Vector3.UP, p.wand_yaw) * Vector3(-0.18 if i == 0 else 0.18, 1.15, -0.42)
+			haltung.hand[i].ziel = (haltung.hand[i].ziel as Vector3).lerp(halt, 1.0 - exp(-dt * 14.0)) if haltung.hand[i].w > 0.0 else halt
+			haltung.hand[i].w = _kletterhand
 
 
 ## Nächste Stelle an Wand, Netz oder Tau, an der die Hand Halt findet: auf ihrer Höhe, sonst zur Mitte hin, sonst darunter.
@@ -379,6 +380,12 @@ func _halt_an_wand(h: Vector3) -> Vector3:
 			var t := raum.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + vorn * 1.1, StadtPlayer.CLIMB_LAYER))
 			if t:
 				return t.position
+	# oben angekommen: auf der Kante oder Plattform abstützen
+	for weit: float in [0.55, 0.8]:
+		var b := p.global_position + vorn * weit + quer * seit * 0.7
+		var t := raum.intersect_ray(PhysicsRayQueryParameters3D.create(b + Vector3.UP * 1.6, b + Vector3.UP * 0.1, 1 | StadtPlayer.CLIMB_LAYER, [p.get_rid()]))
+		if t:
+			return t.position
 	return Vector3.INF
 
 

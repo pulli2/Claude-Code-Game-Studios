@@ -69,6 +69,11 @@ func _ohne() -> Array[RID]:
 	return [p.get_rid()] if p.held == null else [p.get_rid(), p.held.get_rid()]
 
 
+## Blätter direkt vor der Kamera verdecken Remy sonst; in der Ich-Sicht bleiben sie stehen.
+func blaetter(an: bool) -> void:
+	RenderingServer.global_shader_parameter_set("blatt_frei", 1.7 if an else 0.0)
+
+
 ## Sofort an den richtigen Ort, ohne Gleiten.
 func springen() -> void:
 	_physics_process(0.0)

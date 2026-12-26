@@ -239,3 +239,5 @@ Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auc
 | 163 | Ältere Tests mit neuer Steuerung: `walk_test`, `spieltest`, `strassentest`, `strandtest`, `wendeltest`, `terrain3d_gehtest`, `militaertest`, `flughafentest` (gross, klein, tower, fahren) | 0 Fehler |
 | 164 | Klettern: über Sprossenwand und Boulderwand hinaus griffen die Hände ins Leere, am Tau hingen die Arme herunter | Hände suchen Halt an Wand, Netz oder Tau; geht es oben nicht weiter, bleibt Remy hängen |
 | 165 | Kamera beim Klettern gedreht: Remy ließ die Wand los und fiel | Klettern und Rutschen richten sich nach der Laufrichtung und der Wand, nicht nach der Kamera; Prüfung in `remytest.gd` |
+| 166 | Baumkronen: ein Blatt direkt vor der Kamera verdeckte das halbe Bild | Blätter bis 1,7 m vor der Kamera lösen sich auf, nur von hinten gesehen (`blatt_frei` in `laub.gdshaderinc`) |
+| 167 | Alle Prüfläufe mit dem fertigen Stand wiederholt | 0 Fehler, nur der Stuhl aus 161 bleibt. Bildrate auf echter Grafikkarte noch offen; Bilder hier mit Texturen in 1K gezeichnet. Bilder: `production/qa/evidence/remy_*.jpg` |
