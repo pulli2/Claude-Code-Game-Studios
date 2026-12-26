@@ -6,6 +6,12 @@ extends StadtZentrum
 const GELAENDE := "res://src/bahnlinie_gelaende.res" ## Höhen entlang der Bergbahn, aus tools/bahnlinie_plan.py
 const BODEN := Rect2(-141, -3400, 2400, 6800) ## fester Stadtboden wie in StadtZentrum._ground_plan
 
+## Fußwege von den Flughafenstationen zu den Vorplätzen der Terminals, Welt x, z; dazu die Pflanzen am Rand
+const FLUGWEGE := [
+	[[Vector2(148, 1851), Vector2(138, 1852), Vector2(130, 1858), Vector2(125.5, 1868), Vector2(125, 1880)], ["dattelpalme", "kokospalme_a", "zwergpalme", "agave_blau"]],
+	[[Vector2(1662, -1356), Vector2(1676, -1358), Vector2(1696, -1371), Vector2(1715, -1391), Vector2(1726, -1410)], ["ahorn_strasse_a", "linde_strasse_a", "hartriegel", "hasel"]],
+]
+
 @export var ab := "stadtmitte" ## Station, an der die Figur beginnt
 
 var bahn: Bahnlinie
@@ -20,6 +26,8 @@ func _ready() -> void:
 	boden_schneiden()
 	for n: String in ["strand_west", "strand_ost"]:
 		_strandplatz(-float(_netz.stationen[n].p[-1]))
+	for w: Array in FLUGWEGE:
+		_flugweg(w[0], w[1])
 	if not "gruen" in StadtPlatz.ohne:
 		_bahnhofspark()
 	if ski:
@@ -94,6 +102,67 @@ func _strandplatz(y: float) -> void:
 			super.pflanze(["agave_blau", "zwergpalme", "agave_bunt"][(i + k) % 3], x + cos(a) * 0.85, py + sin(a) * 0.85, 0.34, k * 90.0, 0.42)
 		put("modular_street_seating", x + 3.4, py, -0.045, 90)
 		put("street_lamp_01", x - 5.8 + 11.0 * (i % 2), py + 5.0, -0.045, 0, {"scale": 1.35, "far": true})
+
+
+## Fünf Meter breiter Plattenweg auf Höhe 0 mit Bordsteinen, Laternen, Bänken und Bäumen. arten: zwei Bäume, zwei Sträucher.
+func _flugweg(ecken: Array, arten: Array) -> void:
+	var kurve := Curve3D.new()
+	for i in ecken.size():
+		var e: Vector2 = ecken[i]
+		var zug: Vector2 = (ecken[mini(i + 1, ecken.size() - 1)] - ecken[maxi(i - 1, 0)]) / 6.0
+		kurve.add_point(Vector3(e.x, 0, e.y), -Vector3(zug.x, 0, zug.y), Vector3(zug.x, 0, zug.y))
+	var lang := kurve.get_baked_length()
+	var n := ceili(lang)
+	var p: Array[Vector3] = []
+	var q: Array[Vector3] = [] # nach rechts zeigend
+	for i in n + 1:
+		p.append(kurve.sample_baked(lang * i / n, true))
+	for i in n + 1:
+		q.append((p[mini(i + 1, n)] - p[maxi(i - 1, 0)]).normalized().cross(Vector3.UP))
+	# Streifen: von, bis (quer), Höhe, Stoff; die Bordsteine bekommen dazu ihre Außenseite
+	for t: Array in [[-2.5, 2.5, 0.0, "platz_stein"], [-2.68, -2.5, 0.05, "granit"], [2.5, 2.68, 0.05, "granit"]]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rand: bool = t[3] == "granit"
+		var profil := [Vector2(t[0], t[2]), Vector2(t[1], t[2])]
+		if rand:
+			profil = [Vector2(t[0], -0.5), Vector2(t[0], t[2]), Vector2(t[1], t[2]), Vector2(t[1], -0.5)]
+		for k in profil.size() - 1:
+			var a: Vector2 = profil[k]
+			var b: Vector2 = profil[k + 1]
+			var breit := a.distance_to(b)
+			for i in n:
+				var normale := (q[i] * (a.y - b.y) + Vector3.UP * (b.x - a.x)).normalized()
+				for z: Array in [[i, 0], [i + 1, 1], [i, 1], [i, 0], [i + 1, 0], [i + 1, 1]]:
+					var m: Vector2 = b if z[1] else a
+					st.set_normal(normale)
+					st.set_uv(Vector2(lang * z[0] / n, breit * z[1]))
+					st.add_vertex(p[z[0]] + q[z[0]] * m.x + Vector3.UP * m.y)
+		st.generate_tangents()
+		var netz := MeshInstance3D.new()
+		netz.mesh = st.commit()
+		netz.material_override = BahnMaterial.get_mat(t[3]) if not rand else StadtMaterials.get_mat("granit")
+		add_child(netz)
+		if not rand:
+			_static(netz.mesh.create_trimesh_shape(), Vector3.ZERO)
+	for i in range(4, n - 2, 4):
+		var seite := 1.0 if (i / 4) % 2 else -1.0
+		var ort_ := func(weit: float) -> Vector3: return p[i] + q[i] * seite * weit
+		var grad := rad_to_deg(atan2(-q[i].z * seite, q[i].x * seite))
+		var l: Vector3 = ort_.call(3.1)
+		if BahnTrasse.abstand(l.x, l.z) < 8.0:
+			continue
+		if (i / 4) % 3 == 0:
+			put("street_lamp_01", l.x, -l.z, -0.2, 0, {"scale": 1.35, "far": true})
+		elif (i / 4) % 3 == 1:
+			var b: Vector3 = ort_.call(1.9)
+			put("modular_street_seating", b.x, -b.z, 0.0, grad)
+		if not "gruen" in StadtPlatz.ohne:
+			var b: Vector3 = ort_.call(-5.4)
+			pflanze(arten[(i / 4) % 2], b.x, -b.z, -0.2, i * 61.0, 1.0)
+			for k in 5:
+				var s: Vector3 = ort_.call(3.9 + 0.9 * (k % 2)) + (p[i + 1] - p[i]).normalized() * (k - 2.0) * 1.1
+				pflanze(arten[2 + k % 2], s.x, -s.z, -0.2, k * 70.0, 0.9)
 
 
 ## Baumgruppen und Sträucher neben Bahnhof und Gleisfeld. Rechtecke in Weltkoordinaten x, z.

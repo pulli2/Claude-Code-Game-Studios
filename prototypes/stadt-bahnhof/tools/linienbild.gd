@@ -31,6 +31,18 @@ func _go() -> void:
 		if OS.get_environment("KUESTE"): # Küste und Landboden zum Ausschnitt dazu
 			(load("res://src/kueste.gd") as GDScript).new(stadt, stadt.get("platz"))
 			stadt.call("boden_schneiden")
+		var frei := float(OS.get_environment("WEIT")) if OS.has_environment("WEIT") else 9999.0 # Netze der Stadt weiter weg als WEIT Meter weglassen
+		var c: Array = Array(a).filter(func(t: String) -> bool: return t.count(":") >= 6).map(func(t: String) -> Vector3: return Vector3(float(t.get_slice(":", 1)), float(t.get_slice(":", 2)), float(t.get_slice(":", 3))))
+		for n: Node in stadt.find_children("*", "VisualInstance3D", true, false):
+			var g := (n as VisualInstance3D).global_transform * (n as VisualInstance3D).get_aabb()
+			if n is Light3D or o.is_ancestor_of(n) or g.size.length() > 600.0:
+				continue
+			var weit: bool = c.all(func(q: Vector3) -> bool: return q.distance_to(q.clamp(g.position, g.end)) > frei)
+			if weit:
+				if n is MeshInstance3D:
+					(n as MeshInstance3D).mesh = null
+				elif n is MultiMeshInstance3D:
+					(n as MultiMeshInstance3D).multimesh = null
 		(stadt.get("zeit") as Node).set("laeuft", false)
 	else:
 		o = Bahnlinie.new()
@@ -79,3 +91,4 @@ func _go() -> void:
 		print("%s: %d Zeichenaufrufe, %d Dreiecke" % [q[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	print("Bilder fertig")
 	quit()
+
