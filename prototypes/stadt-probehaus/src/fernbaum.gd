@@ -2,7 +2,8 @@ class_name StadtFernbaum
 extends RefCounted
 ## Bäume ab etwa 130 m: zwei gekreuzte Seitenansichten und eine Krone von oben (Bilder aus tools/baumbacken.gd), 6 Dreiecke je Baum.
 
-const ARTEN := [["linde_strasse_a", 10.6], ["ahorn_strasse_a", 10.6], ["buche_park_a", 13.0]] ## [Art, Kantenlänge des Bildes in m]
+const ARTEN := [["linde_strasse_a", 10.6], ["ahorn_strasse_a", 10.6], ["buche_park_a", 13.0], ["kokospalme_a", 12.6],
+	["faecherpalme_a", 16.8], ["pinie_a", 11.6], ["fichte_a", 16.4], ["kiefer_a", 15.2]] ## [Art, Kantenlänge des Bildes in m]
 
 static var _netze := {}
 
@@ -34,6 +35,25 @@ static func netz(nr: int) -> ArrayMesh:
 	return _netze[nr]
 
 
+## Ab dieser Entfernung zur Kamera steht statt des Bildes ein echter Baum (src/nahbereich.gd).
+const NAH := 90.0
+
+
+static func _echt(nr: int) -> Node3D:
+	var art: String = ARTEN[nr][0]
+	var n := StadtPflanzen.sparsam(StadtPflanzen.neu(art), art, 14.0, 42.0)
+	var b := StaticBody3D.new()
+	var s := CollisionShape3D.new()
+	var c := CylinderShape3D.new()
+	c.height = 3.0
+	c.radius = 0.24
+	s.shape = c
+	s.position.y = 1.5
+	b.add_child(s)
+	n.add_child(b)
+	return n
+
+
 static func stapel(nr: int, orte: Array, rng: RandomNumberGenerator) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -43,6 +63,7 @@ static func stapel(nr: int, orte: Array, rng: RandomNumberGenerator) -> MultiMes
 	for i in orte.size():
 		mm.set_instance_transform(i, orte[i])
 		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), 0, 0))
+		StadtNah.melde(mm, i, orte[i], NAH, "baum%d" % nr, _echt.bind(nr))
 	var g := MultiMeshInstance3D.new()
 	g.multimesh = mm
 	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

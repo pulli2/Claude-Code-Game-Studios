@@ -8,7 +8,8 @@ const SCHRITT := 10.0 ## so weit darf die Kamera laufen, bevor der Umkreis nachr
 const FELD := 30.0
 const KACHEL := 260.0
 ## Kantenlänge der Bildtafel in m, Ausgabe von tools/fernbaumbild.gd
-const MASS := {"linde_strasse_a": 9.69, "linde_strasse_b": 9.01, "ahorn_strasse_a": 10.06, "ahorn_strasse_b": 8.88, "buche_park_a": 11.79, "hasel": 3.54, "hartriegel": 2.90}
+const MASS := {"linde_strasse_a": 9.69, "linde_strasse_b": 9.01, "ahorn_strasse_a": 10.06, "ahorn_strasse_b": 8.88, "buche_park_a": 11.79, "hasel": 3.54, "hartriegel": 2.90,
+	"pinie_a": 10.85, "pinie_b": 8.64, "fichte_a": 15.57, "fichte_b": 11.43, "kiefer_a": 14.38, "kiefer_b": 11.38}
 
 var _felder := {} ## Vector2i -> Array von [Art, Transform3D]
 var _echt := {} ## Vector2i -> Array von Knoten
