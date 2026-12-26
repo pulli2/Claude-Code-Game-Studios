@@ -22,7 +22,7 @@ func _go() -> void:
 		StadtPlatz.ohne = OS.get_environment("OHNE").split(",")
 	var breite := int(a[2])
 	root.size = Vector2i(breite, breite * 9 / 16)
-	var s := StadtUmland.new()
+	var s: StadtUmland = StadtUmland.new() if OS.has_environment("GANZ") else (load("res://tools/orteszene.gd") as GDScript).new()
 	root.add_child(s)
 	print("Aufbau ms ", Time.get_ticks_msec() - t0)
 	var cam := Camera3D.new()

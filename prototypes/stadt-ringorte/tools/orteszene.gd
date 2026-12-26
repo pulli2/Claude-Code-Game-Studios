@@ -1,0 +1,29 @@
+extends StadtUmland
+## Prüfszene ohne Häuserzeilen, Stützpunkt und Flughäfen: nur Straßennetz, Verkehr, Berge und die Orte an der Ringstraße.
+
+func _ready() -> void:
+	position = Vector3(WELT.x, 0, WELT.y)
+	base()
+	_stimmung()
+	plan = JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strassen.json"))
+	_bauteile()
+	_muster()
+	_gruen()
+	row._flush()
+	start(406.4, 214.0, 0.2, 200.0)
+	player.eye.far = 6000.0
+	var belichtung := player.eye.attributes as CameraAttributesPractical
+	belichtung.auto_exposure_scale = 0.41
+	belichtung.auto_exposure_min_sensitivity = 130.0
+	_gras()
+	verkehr = StadtStrassenVerkehr.new(plan.wege, player)
+	add_child(verkehr)
+	ski = StadtBerge.an(self, player)
+	UmlandNaht.senken(ski.gelaende)
+	UmlandNaht.strassenboden(netz)
+	(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
+	ringorte = RingOrte.new()
+	ringorte.position = -position
+	add_child(ringorte)
+	ringorte.bauen(self, boden)
+	_umkreis(player.position)
