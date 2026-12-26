@@ -7,6 +7,7 @@ const ORDNER := "res://assets/orte/"
 const ZELLE := 48.0
 const FELDZELLE := 16.0 ## Feldpflanzen in kleinen Stapeln, damit nur die nächsten gezeichnet werden
 const INNEN_WEIT := 55.0
+const NACHT := 3.5 ## Laternen im Dunkeln gegenüber der Angabe im Plan
 const KLEIN := 0.34 ## Dinge unter dieser Höhe bekommen keinen Körper
 
 var zeit: StadtTageszeit ## schaltet die Laternen, fehlt in Szenen ohne Tag-Nacht-Wechsel
@@ -253,12 +254,35 @@ func _haus(h: Array) -> void:
 
 
 func _lampen(liste: Array) -> void:
+	var birne := SphereMesh.new() # Leuchtmittel im Laternenkopf
+	birne.radius = 0.075
+	birne.height = 0.19
+	birne.radial_segments = 16
+	birne.rings = 8
+	var glut := StandardMaterial3D.new()
+	glut.albedo_color = Color(0.95, 0.90, 0.80)
+	glut.emission_enabled = true
+	glut.emission = Color(1.0, 0.74, 0.42)
+	glut.emission_energy_multiplier = 0.0
+	birne.material = glut
+	if zeit:
+		zeit.gluehen(glut, 0.0, 9.0)
 	for l: Array in liste: # [x, z, Höhe, Reichweite, Stärke]
 		var o := _lampe(Vector3(l[0], hoehe(l[0], l[1]) + l[2], l[1]), l[3], l[4], 0.5, 90.0)
 		if zeit:
-			zeit.lampe(o, l[4])
+			o.omni_range = l[3] * 1.5
+			zeit.lampe(o, l[4] * NACHT)
 		else:
 			o.visible = false # ohne Tageszeit ist immer Nachmittag
+		var b := MeshInstance3D.new()
+		b.mesh = birne
+		b.position = o.position
+		b.visibility_range_end = 160.0
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if l.size() < 6: # Lichterketten bringen eigene Birnen mit
+			add_child(b)
+		else:
+			b.free()
 
 
 func _lampe(p: Vector3, weit: float, kraft: float, warm: float, sicht: float) -> OmniLight3D:
