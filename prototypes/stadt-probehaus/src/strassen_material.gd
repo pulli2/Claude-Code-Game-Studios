@@ -60,6 +60,8 @@ static func _shader(file: String, map: Dictionary) -> ShaderMaterial:
 
 
 static func _make(n: String) -> Material:
+	if n.begins_with("ort_"): # Orte an der Ringstraße, prototypes/stadt-ringorte
+		return RingBoden.stoff(n.trim_prefix("ort_")) if RingBoden.da() else get_mat("gelaende")
 	if STEIN.has(n):
 		var c: Array = STEIN[n]
 		return _shader("strassenbeton", {"t_diff": [c[0], "diff"], "t_nor": [c[0], "nor"], "t_arm": [c[0], "arm"], "tile": c[1], "tint": c[2],

@@ -85,6 +85,7 @@ func folge(p: Vector3) -> void:
 	_mitte = p
 	for m in _stoffe:
 		m.set_shader_parameter("mitte", p)
+	p = to_local(p) # die Felder liegen in Metern dieser Szene, in src/umland.tscn ist sie verschoben
 	var n := ceili(NAH / FELD)
 	var k0 := Vector2i(floori(p.x / FELD), floori(p.z / FELD))
 	for k: Vector2i in _echt.keys():

@@ -1,0 +1,96 @@
+# Herkunft und Lizenzen: Orte an der Ringstraße
+
+Alles unter `assets/orte/` (Gebäude, Maschinen, Kühe, Marktstände, Bodenkarten, Schilder und Speisekarten) ist eigene Arbeit und entsteht aus den Skripten in `blender/` und `tools/`. Schriften auf den Schildern: Barlow, Bebas Neue, Cinzel, Patrick Hand, Lobster, Playfair, Abril Fatface, Pacifico (alle SIL OFL 1.1).
+
+Bäume, Sträucher, Felsen und Autos kommen aus dem Bestand der Stadt, Herkunft siehe `../stadt-probehaus/docs/assets.md`. Die Menschen ebenso; ihre Bewegungen (Mixamo) liegen nicht in diesem Zweig.
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| models/CashRegister_01 | https://polyhaven.com/a/CashRegister_01 | CC0 |
+| models/bar_chair_round_01 | https://polyhaven.com/a/bar_chair_round_01 | CC0 |
+| models/bench_vice_01 | https://polyhaven.com/a/bench_vice_01 | CC0 |
+| models/brass_candleholders | https://polyhaven.com/a/brass_candleholders | CC0 |
+| models/brass_pan_01 | https://polyhaven.com/a/brass_pan_01 | CC0 |
+| models/brass_pot_01 | https://polyhaven.com/a/brass_pot_01 | CC0 |
+| models/bull_head | https://polyhaven.com/a/bull_head | CC0 |
+| models/cardboard_box_01 | https://polyhaven.com/a/cardboard_box_01 | CC0 |
+| models/carrot_cake | https://polyhaven.com/a/carrot_cake | CC0 |
+| models/cement_bag | https://polyhaven.com/a/cement_bag | CC0 |
+| models/compost_bags | https://polyhaven.com/a/compost_bags | CC0 |
+| models/croissant | https://polyhaven.com/a/croissant | CC0 |
+| models/dartboard | https://polyhaven.com/a/dartboard | CC0 |
+| models/drill_press_01 | https://polyhaven.com/a/drill_press_01 | CC0 |
+| models/food_apple_01 | https://polyhaven.com/a/food_apple_01 | CC0 |
+| models/food_pears_asian_01 | https://polyhaven.com/a/food_pears_asian_01 | CC0 |
+| models/handsaw_wood | https://polyhaven.com/a/handsaw_wood | CC0 |
+| models/hanging_picture_frame_01 | https://polyhaven.com/a/hanging_picture_frame_01 | CC0 |
+| models/hanging_picture_frame_02 | https://polyhaven.com/a/hanging_picture_frame_02 | CC0 |
+| models/hanging_picture_frame_03 | https://polyhaven.com/a/hanging_picture_frame_03 | CC0 |
+| models/hatchet | https://polyhaven.com/a/hatchet | CC0 |
+| models/korean_fire_extinguisher_01 | https://polyhaven.com/a/korean_fire_extinguisher_01 | CC0 |
+| models/lemon | https://polyhaven.com/a/lemon | CC0 |
+| models/mantel_clock_01 | https://polyhaven.com/a/mantel_clock_01 | CC0 |
+| models/metal_jerrycan | https://polyhaven.com/a/metal_jerrycan | CC0 |
+| models/metal_tool_chest | https://polyhaven.com/a/metal_tool_chest | CC0 |
+| models/metal_toolbox | https://polyhaven.com/a/metal_toolbox | CC0 |
+| models/outdoor_table_chair_set_01 | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0 |
+| models/planter_pot_clay | https://polyhaven.com/a/planter_pot_clay | CC0 |
+| models/potted_plant_01 | https://polyhaven.com/a/potted_plant_01 | CC0 |
+| models/potted_plant_04 | https://polyhaven.com/a/potted_plant_04 | CC0 |
+| models/rubber_boots | https://polyhaven.com/a/rubber_boots | CC0 |
+| models/rusted_spade_01 | https://polyhaven.com/a/rusted_spade_01 | CC0 |
+| models/standing_chalkboard_01 | https://polyhaven.com/a/standing_chalkboard_01 | CC0 |
+| models/steel_frame_shelves_01 | https://polyhaven.com/a/steel_frame_shelves_01 | CC0 |
+| models/strawberry_chocolate_cake | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 |
+| models/street_lamp_01 | https://polyhaven.com/a/street_lamp_01 | CC0 |
+| models/tool_cart | https://polyhaven.com/a/tool_cart | CC0 |
+| models/trashbag | https://polyhaven.com/a/trashbag | CC0 |
+| models/watering_can_metal_01 | https://polyhaven.com/a/watering_can_metal_01 | CC0 |
+| models/wicker_basket_01 | https://polyhaven.com/a/wicker_basket_01 | CC0 |
+| models/wicker_basket_02 | https://polyhaven.com/a/wicker_basket_02 | CC0 |
+| models/wine_barrel_01 | https://polyhaven.com/a/wine_barrel_01 | CC0 |
+| models/wooden_broom | https://polyhaven.com/a/wooden_broom | CC0 |
+| models/wooden_bucket_01 | https://polyhaven.com/a/wooden_bucket_01 | CC0 |
+| models/wooden_crate_01 | https://polyhaven.com/a/wooden_crate_01 | CC0 |
+| models/wooden_crate_02 | https://polyhaven.com/a/wooden_crate_02 | CC0 |
+| models/wooden_hammer_01 | https://polyhaven.com/a/wooden_hammer_01 | CC0 |
+| models/wooden_ladder | https://polyhaven.com/a/wooden_ladder | CC0 |
+| textures/asphalt_pit_lane | https://polyhaven.com/a/asphalt_pit_lane | CC0 |
+| textures/asphalt_snow | https://polyhaven.com/a/asphalt_snow | CC0 |
+| textures/brown_mud_02 | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| textures/brown_mud_leaves_01 | https://polyhaven.com/a/brown_mud_leaves_01 | CC0 |
+| textures/clay_roof_tiles_03 | https://polyhaven.com/a/clay_roof_tiles_03 | CC0 |
+| textures/cobblestone_floor_08 | https://polyhaven.com/a/cobblestone_floor_08 | CC0 |
+| textures/concrete_wall_008 | https://polyhaven.com/a/concrete_wall_008 | CC0 |
+| textures/dirty_concrete | https://polyhaven.com/a/dirty_concrete | CC0 |
+| textures/farm_soil | https://polyhaven.com/a/farm_soil | CC0 |
+| textures/floor_tiles_06 | https://polyhaven.com/a/floor_tiles_06 | CC0 |
+| textures/gravel_floor_02 | https://polyhaven.com/a/gravel_floor_02 | CC0 |
+| textures/gravel_road | https://polyhaven.com/a/gravel_road | CC0 |
+| textures/green_metal_rust | https://polyhaven.com/a/green_metal_rust | CC0 |
+| textures/grey_stone_path | https://polyhaven.com/a/grey_stone_path | CC0 |
+| textures/leafy_grass | https://polyhaven.com/a/leafy_grass | CC0 |
+| textures/long_white_tiles | https://polyhaven.com/a/long_white_tiles | CC0 |
+| textures/medieval_blocks_03 | https://polyhaven.com/a/medieval_blocks_03 | CC0 |
+| textures/oak_veneer_01 | https://polyhaven.com/a/oak_veneer_01 | CC0 |
+| textures/park_dirt | https://polyhaven.com/a/park_dirt | CC0 |
+| textures/pine_bark | https://polyhaven.com/a/pine_bark | CC0 |
+| textures/plastered_wall | https://polyhaven.com/a/plastered_wall | CC0 |
+| textures/playground_sand | https://polyhaven.com/a/playground_sand | CC0 |
+| textures/quarry_wall | https://polyhaven.com/a/quarry_wall | CC0 |
+| textures/rock_face_03 | https://polyhaven.com/a/rock_face_03 | CC0 |
+| textures/rocks_ground_02 | https://polyhaven.com/a/rocks_ground_02 | CC0 |
+| textures/rubber_tiles | https://polyhaven.com/a/rubber_tiles | CC0 |
+| textures/rubble | https://polyhaven.com/a/rubble | CC0 |
+| textures/rustic_stone_wall | https://polyhaven.com/a/rustic_stone_wall | CC0 |
+| textures/snow_02 | https://polyhaven.com/a/snow_02 | CC0 |
+| textures/square_cobblestone | https://polyhaven.com/a/square_cobblestone | CC0 |
+| textures/square_concrete_pavers | https://polyhaven.com/a/square_concrete_pavers | CC0 |
+| textures/stacked_stone_wall | https://polyhaven.com/a/stacked_stone_wall | CC0 |
+| textures/weathered_planks | https://polyhaven.com/a/weathered_planks | CC0 |
+| textures/white_stucco | https://polyhaven.com/a/white_stucco | CC0 |
+| textures/withered_grass | https://polyhaven.com/a/withered_grass | CC0 |
+| textures/wood_chips | https://polyhaven.com/a/wood_chips | CC0 |
+| textures/wool_boucle | https://polyhaven.com/a/wool_boucle | CC0 |
+| textures/worn_corrugated_iron | https://polyhaven.com/a/worn_corrugated_iron | CC0 |
+| textures/scan_ziegel_brand | ambientCG Bricks094, https://ambientcg.com/view?id=Bricks094 | CC0 |

@@ -4,7 +4,7 @@
 set -e
 ziel=${1:?Projektordner fehlt}
 hier=$(cd "$(dirname "$0")/../.." && pwd)
-for teil in stadt-probehaus stadt-blaulicht stadt-gewerbe stadt-bahnhof stadt-flughafen stadt-steuern; do
+for teil in stadt-probehaus stadt-blaulicht stadt-gewerbe stadt-bahnhof stadt-flughafen stadt-ringorte stadt-steuern; do
 	for o in src tools; do
 		if [ -d "$hier/$teil/$o" ]; then
 			cp -r "$hier/$teil/$o" "$ziel/"
