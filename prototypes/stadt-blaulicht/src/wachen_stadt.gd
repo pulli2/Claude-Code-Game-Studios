@@ -10,6 +10,8 @@ const ORTE := {
 	"krankenhaus": [705.0, -219.0, 0.0, Vector2(2, 2)],
 }
 
+static var nur := "" ## zum Messen und für Prüfbilder: nur dieses Gebäude aufstellen
+
 var wachen := {} ## Name -> StadtWache
 
 
@@ -22,7 +24,7 @@ static func belegt(c: Vector2) -> bool:
 	return false
 
 
-func _init(ort: StadtZentrum, nur := "") -> void:
+func _init(ort: StadtZentrum) -> void:
 	name = "wachen"
 	ort.add_child(self)
 	for n: String in ORTE:

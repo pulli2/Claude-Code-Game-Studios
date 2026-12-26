@@ -457,3 +457,14 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | haus/strandbar.glb | eigene Arbeit, `blender/strandbar.py`, Schriftzug Barlow Semi Condensed (SIL OFL, siehe oben) | eigen |
 | haus/fernvilla.glb | eigene Arbeit, `blender/fernvilla.py`, abgeleitet aus dem eigenen `wohnhaus.glb` | eigen |
 | Volleyball | eigener Shader `src/shaders/strandball.gdshader` | eigen |
+
+## Polizei, Feuerwehr und Krankenhaus (prototypes/stadt-blaulicht)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| haus/polizei, haus/feuerwehr, haus/krankenhaus (Gebäude, Möbel, Technik, Leitstelle, Medizingeräte, Fahrräder, Automaten) | eigene Arbeit (`blender/polizei.py`, `feuerwehr.py`, `krankenhaus.py`, `leben.py`, `klinikteile.py`, `blaukern.py`, `blauraeume.py`) | eigen |
+| haus/blaufahrzeuge (Streifenwagen-, Rettungs- und Löschfahrzeugaufbauten) | eigene Arbeit (`blender/blaufahrzeuge.py`, `loeschfahrzeuge.py`); die Grundfahrzeuge Octavia und Sprinter stehen oben | eigen, Grundfahrzeuge wie oben |
+| bilder/wache/ (Bildschirme, Plakate, Tafeln, Beklebung) | eigene Arbeit (`blender/bilder.py`, `bilder_fw_kl.py`); Fotos darin sind Bilder aus dem Spiel | eigen |
+| menschen/pol_*, fw_*, kl_* (Uniformen, Schutzweste, Kittel) | Körper, Haut, Haare und Grundkleidung MakeHuman (CC0, siehe oben), Dienstkleidung und Aufdrucke aus `tools/uniformen.py` | CC0 / eigen |
+| textures/gravel_stones, metal_plate | Poly Haven (https://polyhaven.com/a/gravel_stones, https://polyhaven.com/a/metal_plate) | CC0 |
+| schrift/Barlow-*, PatrickHand | Google Fonts (Jeremy Tribby, Patrick Wagesreiter), Text in `blender/schriften/OFL.txt` | SIL OFL 1.1 |

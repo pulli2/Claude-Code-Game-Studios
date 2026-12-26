@@ -322,6 +322,6 @@ def blumenkuebel(H, x, y, s=.55, arten=("flower_gazania", "flower_empodium"), fa
     q.flat([(a * .9, b * .9, .53) for a, b in rechteck(-s, -s, s, s)], "erde", n=(0, 0, 1))
     H.z("bau_kuebel").add(q, at(x, y, 0)), H.wand(x - s, y - s, 0, x + s, y + s, .75)
     r = random.Random(int(x * 13 + y * 7))
-    for i in range(3):
-        for k in range(3):
-            H.ding(arten[(i + k) % len(arten)], x + (i - 1) * s * .52 + r.uniform(-.05, .05), y + (k - 1) * s * .52 + r.uniform(-.05, .05), .53, r.uniform(0, 360), solid=False, scale=r.uniform(.9, 1.3))
+    for i in range(4):
+        for k in range(4):
+            H.ding(arten[(i + k) % len(arten)], x + (i - 1.5) * s * .42 + r.uniform(-.05, .05), y + (k - 1.5) * s * .42 + r.uniform(-.05, .05), .53, r.uniform(0, 360), solid=False, scale=r.uniform(1.1, 1.6))

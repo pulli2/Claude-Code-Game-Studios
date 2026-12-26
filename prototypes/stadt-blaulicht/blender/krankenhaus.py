@@ -409,7 +409,7 @@ def sessel(m):
 
 def kuebel_gross(H, x, y, s=1.0):
     H.viel("kl_kuebel", lambda: Netz().revolve([(.0005, .0), (.24, 0), (.30, .06), (.33, .50), (.33, .54), (.30, .54), (.29, .46), (.0005, .46)], "lack_weiss_matt", 40, "z").revolve([(.0005, .47), (.295, .47)], "erde", 30, "z"), at(x, y, 0, 0, s=s))
-    H.ding("pachira_aquatica_01", x, y, .45 * s, (x * 40) % 360, scale=1.0 * s, solid=False)
+    H.ding("pachira_aquatica_01", x, y, .45 * s, (x * 40) % 360, scale=.8 * s, solid=False, only=["_bark_d", "_leaves_d"])
     H.wand(x - .3 * s, y - .3 * s, 0, x + .3 * s, y + .3 * s, 1.2)
 
 
@@ -548,7 +548,7 @@ def behandlung(H):
 
 def schockraum(H):
     x0, x1 = -XI, -36.0
-    zimmerflaeche(H, x0, YI0, x1, S0, HR, "linoleum_op", licht=[(x, y) for x in (-43.6, -38.0) for y in (-19.6, -14.2)], e=1.1, r=6.0, tueren=[("n", -41.6, -39.6)])
+    zimmerflaeche(H, x0, YI0, x1, S0, HR, [("linoleum_hell", x0, YI0, -43.0, S0), ("linoleum_hell", -38.6, YI0, x1, S0), ("linoleum_hell", -43.0, YI0, -38.6, -18.5), ("linoleum_hell", -43.0, -14.7, -38.6, S0), ("linoleum_op", -43.0, -18.5, -38.6, -14.7)], licht=[(x, y) for x in (-43.6, -38.0) for y in (-19.6, -14.2)], e=1.1, r=6.0, tueren=[("n", -41.6, -39.6)])
     b = H.z("schock")
     c = (-40.8, -16.6)
     H.viel("kl_trage", trage, at(c[0], c[1] - 1.0, 0, math.pi)), H.wand(c[0] - .4, c[1] - 1.0, 0, c[0] + .4, c[1] + 1.05, .95)
@@ -600,7 +600,7 @@ def diagnostik(H):
     b.add(quad(Netz().rbox((0, -.03, 1.72), (1.6, .06, .85), "geraet_weiss", .01, 1), -.76, 1.34, .76, 2.10, -.0615, "mon_kl_roentgen"), at(x0, -1.8, 0, HALF))
     # CT
     x0, x1 = -34.84, -25.5
-    zimmerflaeche(H, x0, N0, x1, YI1, HR, "linoleum_op", licht=[(x, y) for x in (-32.8, -27.6) for y in (-7.0, -4.0, -.6)], e=.85, r=6.0, tueren=[("s", -31.0, -29.4)])
+    zimmerflaeche(H, x0, N0, x1, YI1, HR, [("linoleum_hell", x0, N0, x1, -5.0), ("linoleum_hell", x0, -5.0, -33.0, YI1), ("linoleum_hell", -28.2, -5.0, x1, YI1), ("fries_tuerkis", -33.0, -5.0, -28.2, -4.8), ("fries_tuerkis", -33.0, -4.8, -32.8, YI1), ("fries_tuerkis", -28.4, -4.8, -28.2, YI1), ("linoleum_op", -32.8, -4.8, -28.4, YI1)], licht=[(x, y) for x in (-32.8, -27.6) for y in (-7.0, -4.0, -.6)], e=.85, r=6.0, tueren=[("s", -31.0, -29.4)])
     ct(H, at(-30.6, -1.2, 0))
     himmelsdecke(H, -30.6, -3.4)
     laborzeile(H, at(x0, -6.2, 0, HALF), 3.5), H.ding("medical_box", x0 + .4, -5.4, .91, 270, solid=False)
@@ -691,7 +691,7 @@ def operation(H):
     T = at(9.0, -6.6, 0, -HALF)
     zarge(b, at(9.0, -6.6, 0, -HALF) @ at(0, 0, 0), 1.6, 2.12, .16, "stahl_gebuerstet")
     x0, x1 = 9.16, 19.0
-    zimmerflaeche(H, x0, N0, x1, YI1, HR, "linoleum_op", licht=[(x, y) for x in (11.0, 14.1, 17.2) for y in (-7.4, -.6)], e=1.0, r=6.0, tueren=[("w", -7.4, -5.8)])
+    zimmerflaeche(H, x0, N0, x1, YI1, HR, [("linoleum_hell", x0, N0, x1, -7.0), ("linoleum_hell", x0, -1.0, x1, YI1), ("linoleum_hell", x0, -7.0, 11.3, -1.0), ("linoleum_hell", 17.1, -7.0, x1, -1.0), ("fries_tuerkis", 11.3, -7.0, 17.1, -6.8), ("fries_tuerkis", 11.3, -1.2, 17.1, -1.0), ("fries_tuerkis", 11.3, -6.8, 11.5, -1.2), ("fries_tuerkis", 16.9, -6.8, 17.1, -1.2), ("linoleum_op", 11.5, -6.8, 16.9, -1.2)], licht=[(x, y) for x in (11.0, 14.1, 17.2) for y in (-7.4, -.6)], e=1.0, r=6.0, tueren=[("w", -7.4, -5.8)])
     c = (14.2, -3.9)
     H.viel("kl_op_tisch", op_tisch, at(*c, 0)), H.wand(c[0] - .35, c[1] - 1.05, 0, c[0] + .35, c[1] + 1.0, .95)
     op_leuchte(H, c[0], c[1] + .1, HR, 2.2), deckenampel(H, c[0] + 1.5, c[1] + 1.8, HR), deckenampel(H, c[0] - 2.6, c[1] + 1.7, HR)
@@ -707,7 +707,7 @@ def operation(H):
     laborzeile(H, at(12.6, YI1, 0), 4.2)
     uhr = (17.4, YI1 - .004, 2.55, 0, .22)
     wanduhr(H, *uhr)
-    H.ding("metal_trash_can", 9.8, -8.6, 0, 0)
+    papierkorb(H, 9.6, -8.6)
 
 
 def kittel():
@@ -895,7 +895,7 @@ def lebendig(H):
     # Sprechzimmer
     person(H, "kl_c", "sitzen", 44.62, -18.4, 270), schalenstuhl(H, at(42.3, -19.0, 0, HALF), "sitz_senf"), person(H, "f_kleid", "sitzen", 42.3, -19.0, 90, ton=3)
     aktenstapel(H, at(43.9, -17.75, .741, .4), 7, 1), notizen(H, at(43.75, -18.9, .7415, -1.4))
-    garderobe(H, at(XI, -13.6, 1.72, -HALF), 4, (0, 2)), H.ding("anthurium_botany_01", 44.2, -19.15, .741, 0, solid=False)
+    garderobe(H, at(XI, -13.6, 1.72, -HALF), 4, (0, 2)), H.ding("blume:anthurium_botany_01", 44.2, -19.15, .741, 0)
     # Notaufnahme: Anmeldung und Wartende
     T = at(-20.29, -15.4, 0, HALF)
     for e, art in ((-.9, "kl_a"), (.9, "kl_b")):
@@ -911,8 +911,8 @@ def lebendig(H):
         liegt(H, art, T, -1.84, .825, .30, "bettdecke" if i != 1 else None, .31, .95, ton)
     person(H, "kl_c", "reden", -34.5, -18.9, -20), person(H, "kl_a", "umschauen", -29.6, -19.4, 100), person(H, "f_kostuem", "sitzen", -24.95, -20.1, 90)
     schalenstuhl(H, at(-24.95, -20.1, 0, HALF), "sitz_tuerkis")
-    person(H, "kl_d", "sitzen", -32.6, -13.55, 0), person(H, "kl_b", "sitzen", -25.6, -13.55, 0), geher(H, "kl_a", [[-34.4, -16.6], [-22.9, -16.4]])
-    for x, k in ((-33.2, 1), (-26.2, 2), (-25.0, 5)):
+    person(H, "kl_a", "sitzen", -32.6, -14.88, 180), person(H, "kl_b", "sitzen", -25.6, -14.88, 180), geher(H, "kl_a", [[-34.4, -16.6], [-22.9, -16.4]])
+    for x, k in ((-33.2, 1), (-26.2, 2), (-25.05, 5)):
         aktenstapel(H, at(x, -14.25, .741, .3 * k), 3 + k, k)
     aushang(H, at(-22.0, -17.6, 1.65, -HALF), 1.2, .9, 57)
     # Schockraum: Patient wird versorgt
@@ -928,7 +928,7 @@ def lebendig(H):
     aktenstapel(H, at(-.6, -3.3, .91, .4), 4, 8), notizen(H, at(4.55, -3.9, .912, -1.4))
     # OP: Vorbereitung
     liegt(H, "f_alt", at(14.2, -3.9, 0), -.90, .89, 0.0, "op_tuch", .29, 1.18)
-    person(H, "kl_b", "reden", 14.95, -3.7, 270), person(H, "kl_a", "zuhoeren", 13.4, -3.3, 90), person(H, "kl_b", "umschauen", 12.1, -5.5, 60), person(H, "kl_a", "stehen", 7.95, -1.95, 90)
+    person(H, "kl_b", "reden", 14.95, -3.7, 270), person(H, "kl_a", "zuhoeren", 13.4, -3.3, 90), person(H, "kl_b", "umschauen", 12.1, -5.5, 60), H.viel("kl_geraet", geraetewagen, at(10.0, YI1 - .1, 0, .2)), H.wand(9.7, YI1 - .8, 0, 10.4, YI1, 1.5), H.viel("kl_wagen", verbandwagen, at(9.16, -3.4, 0, HALF)), H.wand(9.16, -3.8, 0, 9.7, -3.0, .95), stahlregal(H, at(17.2, N0, 0, math.pi) @ at(0, -.5, 0), 1.25, 2.0, .5, 4, ware_kartons, seed=27), person(H, "kl_a", "stehen", 7.95, -1.95, 90)
     # Krankenzimmer
     for x0, y, art, b in ((19.16, -1.7, "f_alt", "bettdecke"), (26.16, -5.7, "m_hemd", "bettdecke"), (26.16, -1.7, "m_pulli", "bettdecke")):
         liegt(H, art, at(x0, y, 0, HALF) @ at(0, -.06, 0), -1.86, .69, .29, b, ton=int(x0) % 3)

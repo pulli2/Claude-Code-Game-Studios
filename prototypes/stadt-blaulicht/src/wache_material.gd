@@ -237,7 +237,7 @@ const T := {
 	"wandschutz": {"color": Color(0.36, 0.4, 0.4), "rough": 0.45, "bump": "fabric_leather_01", "tile": 0.2, "bumpy": 0.12},
 	"platte_karbon": {"tex": "poly_wool_herringbone", "tile": 0.12, "tint": Color(0.10, 0.10, 0.11), "rough_mul": 0.5},
 	"laminat_eiche": {"tex": "oak_veneer_01", "tile": 1.3, "rot": true, "tint": Color(0.98, 0.84, 0.64), "rough_mul": 0.8},
-	"teppich_petrol": {"tex": "poly_wool_herringbone", "tile": 0.5, "tint": Color(0.10, 0.24, 0.27)},
+	"teppich_petrol": {"tex": "poly_wool_herringbone", "tile": 0.5, "tint": Color(0.24, 0.56, 0.60)},
 	"teppich_kinder": {"tex": "wool_boucle", "tile": 0.5, "tint": Color(0.25, 0.60, 0.62)},
 	"deck_gruen": {"aussen": "concrete_floor_worn_001", "tint": Color(0.55, 1.25, 0.85), "tile": 3.0},
 	"farbe_blau": {"aussen": "asphalt_02", "tint": Color(0.10, 0.55, 1.90), "tile": 3.0},

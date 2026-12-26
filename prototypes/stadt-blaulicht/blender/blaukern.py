@@ -13,6 +13,15 @@ from bahnhof import *  # noqa: E402,F401,F403
 
 bahnkern.HERE = HIER                                            # Schriften liegen in diesem Ordner
 FETT, HALB, NORMAL = "Barlow-Bold", "Barlow-SemiBold", "Barlow-Medium"
+SORTEN = {"flower_gazania": "abcdefgh", "flower_empodium": "abcde"}   # diese Modelle enthalten mehrere Pflanzen nebeneinander
+
+
+class Bau(bahnkern.Bau):
+    def ding(self, n, x, y, z=0, deg=0, **o):
+        """Wie im Bahnhof; aus Pflanzensammlungen wird je Stelle eine einzelne Staude genommen."""
+        if n in SORTEN and "only" not in o:
+            o["only"] = ["_%s_LOD0" % SORTEN[n][int(abs(x * 31 + y * 17) * 10) % len(SORTEN[n])]]
+        super().ding(n, x, y, z, deg, **o)
 
 
 def quad(q, x0, z0, x1, z1, y, mat, uv=((0, 0), (1, 1)), n=(0, -1, 0)):

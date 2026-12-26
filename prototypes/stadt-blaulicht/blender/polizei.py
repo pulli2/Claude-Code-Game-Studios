@@ -828,7 +828,7 @@ def lebendig(H):
     H.ding("cardboard_box_01", 17.3, -11.5, 0, 80), H.ding("cardboard_box_01", 17.25, -11.55, .32, 60), verlaengerung(H, [(12.8, -15.8), (12.6, -16.6), (12.0, -17.3), (11.2, YS + T_ + .05)])
     # Leitung
     person(H, "f_kostuem", "sitzen", 23.68, -14.1, 270), person(H, "m_anzug", "sitzen", 21.9, -14.65, 90), aktenstapel(H, at(22.5, -15.3, .741, .3), 6, 2), aktenkoffer(H, at(21.35, -15.55, 0, 1.2)), notizen(H, at(22.4, -14.2, .7415, 1.4))
-    H.ding("standing_picture_frame_01", 22.9, -13.75, .741, 250, solid=False), H.ding("anthurium_botany_01", 23.6, F1 - .22, .82, 0, solid=False)
+    H.ding("standing_picture_frame_01", 22.9, -13.75, .741, 250, solid=False), H.ding("blume:anthurium_botany_01", 23.6, F1 - .22, .82, 0)
     # Hinten: Vernehmung, Beobachtung, Gewahrsam, Aufenthalt, Umkleide, Ausgabe, Spuren
     person(H, "m_shirt", "sitzen", -5.95, -4.35, 0), person(H, "pol_a", "sitzen", -6.35, -6.05, 180), person(H, "f_kostuem", "sitzen", -5.45, -6.05, 180), person(H, "pol_c", "umschauen", -9.75, -6.2, 90)
     aktenstapel(H, at(-6.5, -5.3, .75, math.pi), 5, 3), person(H, "pol_b", "handy", -15.6, -7.4, 200)

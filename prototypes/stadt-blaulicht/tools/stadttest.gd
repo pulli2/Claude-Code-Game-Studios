@@ -2,7 +2,7 @@ extends SceneTree
 ## Steht jedes Einsatzgebäude frei und erreichbar auf seinem Baufeld? godot --headless --fixed-fps 60 -s tools/stadttest.gd
 ## Prüft den Boden im Raster, fremde Körper auf dem Grundstück und läuft von der Straße durch den Haupteingang.
 
-const WEGE := {"polizei": [[0.0, -29.5], [0.0, -21.0], [-1.5, -15.5]], "feuerwehr": [[11.2, -29.5], [11.2, -14.0], [11.2, -6.5]], "krankenhaus": [[0.0, -59.0], [0.4, -40.0], [0.4, -24.0], [0.4, -18.0]]}
+const WEGE := {"polizei": [[0.0, -29.5], [0.0, -21.0], [0.0, -16.0]], "feuerwehr": [[11.2, -29.5], [11.2, -14.0], [11.2, -6.5]], "krankenhaus": [[0.0, -59.0], [0.4, -40.0], [0.4, -24.0], [0.4, -18.0]]}
 var fehler := 0
 
 
