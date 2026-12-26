@@ -9,8 +9,8 @@ const GLEICH := 1.3 ## so nah liegen zwei Fahrwege auf derselben Spur
 ## Orte zum Anwählen in Metern der Karte (x Nord, z Ost), siehe stadt/karte/lage.md
 const ORTE := {
 	"Sunrock Plaza": Vector2(0, 0), "Uferstraße": Vector2(-181, 568), "Hauptbahnhof": Vector2(960, 22), "Flughafen Strand": Vector2(130, 2030),
-	"Flughafen Berg": Vector2(1560, -1500), "Militärstützpunkt": Vector2(785, -2260), "Skigebiet": Vector2(2472, -1120), "Aussichtspunkt": Vector2(2368, 683),
-	"Dorf": Vector2(2060, 1670), "Steinbruch": Vector2(1780, 2600), "Raststätte": Vector2(1220, 2600), "Bauernhof": Vector2(690, 2600),
+	"Flughafen Berg": Vector2(1560, -1500), "Militärstützpunkt": Vector2(785, -2260), "Skigebiet": Vector2(2472, -1120), "Skidorf": Vector2(2790, -870),
+	"Aussichtspunkt": Vector2(2520, 712), "Dorf": Vector2(2080, 1650), "Steinbruch": Vector2(1850, 2700), "Raststätte": Vector2(1100, 2684), "Bauernhof": Vector2(930, 2470), # Anfahrten aus RingOrte.ZIELE
 }
 
 var verkehr: StadtStrassenVerkehr
