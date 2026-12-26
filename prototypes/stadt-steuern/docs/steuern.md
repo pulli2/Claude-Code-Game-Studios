@@ -7,7 +7,7 @@ Jedes Fahrzeug fährt von allein. Die Figur steigt mit E ein und entscheidet mit
 |---|---|
 | E | einsteigen, aussteigen. Wer mitfährt, lässt damit erst anhalten |
 | T | selbst steuern oder mitfahren; stehend im Zug: ans Steuer |
-| C | Kamera innen oder außen, außen Mausrad für den Abstand |
+| C | Von hinten (Standard in allen Fahrzeugen) oder innen; außen dreht die Maus die Kamera, das Mausrad ändert den Abstand. Beim Fahren schwenkt sie von selbst zurück. |
 | 1 bis 9 | Platz wechseln (Fahrer, Kommandant, Richtschütze, Rückbank) |
 | M | Karte der Straßen: Klick auf einen Ort oder eine Straße setzt das Ziel, Rechtsklick löscht es |
 | L, F | im Auto: Licht, Hupe |

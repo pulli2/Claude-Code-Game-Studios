@@ -47,7 +47,8 @@ var feuer := 0.8
 var schranke := [-INF, INF] ## Grenzen für ein Rangiergleis
 var plaetze: Array[Dictionary] = [] ## dieselben Sitze wie in punkte, für das Einsteigen (docs/steuern.md)
 var hoehe := 4.4
-var kamera := 14.0 ## Abstand der Außenkamera
+var kamera := 26.0 ## Abstand der Außenkamera
+var hinter := Vector2(0.42, 0.2) ## Ruhelage der Außenkamera: schräg von hinten
 var spieler: FahrSpieler ## wer im Zug sitzt
 var punkte: Array[Dictionary] = [] ## Sitze und Einstiege: per Blick wählbar, ohne eigene Körper
 var plan := 0.0 ## planmäßige Abfahrt, Spielzeit in s

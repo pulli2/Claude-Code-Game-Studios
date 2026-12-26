@@ -118,7 +118,7 @@ func setzen(p: Dictionary) -> void:
 	if p.has("zug"):
 		einsteigen(p.zug, p.nr)
 		if mode == Mode.SITZEN:
-			hud.say("Du fährst mit.   T: selbst fahren   C: Außenkamera   E: aufstehen", 5)
+			hud.say("Du fährst mit.   T: selbst fahren   C: Innensicht   E: aufstehen", 5)
 		return
 	platz = p
 	platz.pos = (p.sitz as Vector3) + Vector3.UP * 0.74

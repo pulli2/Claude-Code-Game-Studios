@@ -375,7 +375,7 @@ func _schub_frei(p: Flugzeug, schub: PackedVector3Array) -> bool:
 
 # --- Lagen, Zwischenfälle ----------------------------------------------------------------------------------------------------
 const ANSAGE := {Linienpilot.Lage.SCHUB: "Wir werden zurückgeschoben", Linienpilot.Lage.ROLLEN: "Wir rollen zur Startbahn", Linienpilot.Lage.START: "Es geht los, wir starten",
-	Linienpilot.Lage.STRECKE: "Wir sind in der Luft.   T: selbst fliegen   C: Außenkamera", Linienpilot.Lage.KREIS: "Der Platz ist belegt, wir drehen eine Warteschleife", Linienpilot.Lage.ANFLUG: "Wir beginnen den Landeanflug",
+	Linienpilot.Lage.STRECKE: "Wir sind in der Luft.   T: selbst fliegen   C: Innensicht", Linienpilot.Lage.KREIS: "Der Platz ist belegt, wir drehen eine Warteschleife", Linienpilot.Lage.ANFLUG: "Wir beginnen den Landeanflug",
 	Linienpilot.Lage.HEIM: "Gelandet. Wir rollen zum Stand", Linienpilot.Lage.STAND: "Angekommen. E: aufstehen"}
 
 

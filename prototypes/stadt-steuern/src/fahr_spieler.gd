@@ -30,6 +30,8 @@ var _tick := 0
 var _fest_in := 0 ## Schritte nach dem Aussteigen, bis die Figur wieder anstößt
 var _orbit := Vector2(0.5, 0.22)
 var _abstand := 12.0
+var _seit_maus := INF ## Zeit seit dem letzten Umsehen mit der Maus; INF = nicht umgesehen
+var _folgt := NAN ## Richtung, der die Außenkamera weich nachkommt
 var _maus := Vector2.ZERO
 var _eigene: Array[RID] = []
 
@@ -124,9 +126,8 @@ func einsteigen(f: Node3D, i: int) -> void:
 	platz_nr = i
 	platz = f.plaetze[i]
 	_hinsetzen()
-	if sieht_figur() and platz.art != "schuetze" and float(f.laenge) < 9.0: # Remy von hinten gesehen: so geht es im Fahrzeug weiter
-		outside = true
-		_orbit = Vector2(0.0, 0.22)
+	outside = not ich # wie in GTA: von hinten, in jedem Fahrzeug und auf jedem Platz; C schaltet nach innen
+	_orbit = _hinter()
 	_abstand = _weite()
 	_eigene.clear()
 	for n: Node in f.find_children("*", "CollisionObject3D", true, false) + [f]:
@@ -138,7 +139,7 @@ func einsteigen(f: Node3D, i: int) -> void:
 	if platz.art == "fahrer":
 		umschalten()
 	else:
-		hud.say("Du fährst mit.   T: selbst steuern   C: Außenkamera   E: aussteigen", 6)
+		hud.say("Du fährst mit.   T: selbst steuern   C: Innensicht   E: aussteigen", 6)
 
 
 func _hinsetzen() -> void:
@@ -320,6 +321,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if outside:
 			_orbit += Vector2(-e.relative.x, e.relative.y) * 0.003
 			_orbit.y = clampf(_orbit.y, -0.2, 1.35)
+			_seit_maus = 0.0
 		elif not platz.get("fest", false):
 			var g: Vector4 = platz.get("blick", Vector4(-2.7, 2.7, -1.2, 1.2))
 			look.x = clampf(look.x - e.relative.x * 0.0022, g.x, g.y)
@@ -350,6 +352,7 @@ func key(k: Key) -> void:
 			umschalten()
 		KEY_C:
 			outside = not outside
+			_orbit = _hinter()
 			look = Vector2.ZERO
 			_abstand = _weite()
 		KEY_H:
@@ -406,6 +409,8 @@ func _einstieg(hit: Dictionary) -> Dictionary:
 		if w < d:
 			d = w
 			best = i
+	if n is FahrAuto and not (n as FahrAuto)._spur: # abgestellt: immer ans Steuer
+		best = 0
 	return {"fzg": n, "i": best} if best >= 0 else {}
 
 
@@ -492,13 +497,31 @@ func _weite() -> float:
 	return float(fzg.kamera) if "kamera" in fzg else float(fzg.laenge) * 0.95 + 5.0
 
 
-func _process(_dt: float) -> void:
+## Ruhelage der Außenkamera hinter dem Fahrzeug; Züge zeigen sie etwas von der Seite, sonst sähe man nur das Dach.
+func _hinter() -> Vector2:
+	return fzg.hinter if fzg and "hinter" in fzg else Vector2(0.0, 0.22)
+
+
+## Nach dem Umsehen dreht die Kamera beim Fahren von selbst wieder hinter das Fahrzeug.
+func _kamera_zurueck(dt: float) -> void:
+	if _seit_maus == INF:
+		return
+	_seit_maus += dt
+	if _seit_maus < 2.5 or not steuert():
+		return
+	var h := _hinter()
+	_orbit = Vector2(lerp_angle(_orbit.x, h.x, minf(1.0, dt * 2.0)), lerpf(_orbit.y, h.y, minf(1.0, dt * 2.0)))
+
+
+func _process(dt: float) -> void:
 	if mode == Mode.GEHEN:
+		_folgt = NAN
 		return
 	_figur_sitzt()
 	_innen.visible = not outside and fzg != null and not platz.get("lukenblick", false)
 	var b := _basis()
 	if not outside:
+		_folgt = NAN
 		eye.near = 0.04
 		eye.fov = 74.0
 		eye.global_transform = b * Transform3D(Basis(Vector3.UP, look.x + float(platz.get("dreh", 0.0))) * Basis(Vector3.RIGHT, look.y + (float(platz.get("neigung", 0.0)) if steuert() else 0.0)), platz.pos)
@@ -507,7 +530,10 @@ func _process(_dt: float) -> void:
 	eye.near = 0.2
 	eye.fov = 62.0
 	var mid := b.origin + Vector3.UP * (float(fzg.hoehe) * 0.5) if fzg else b * (platz.pos as Vector3)
-	var yaw := (b.basis * Basis(Vector3.UP, 0.0 if fzg else float(platz.get("dreh", 0.0)))).get_euler().y + _orbit.x
+	_kamera_zurueck(dt)
+	var ziel := (b.basis * Basis(Vector3.UP, 0.0 if fzg and not platz.has("w") else float(platz.get("dreh", 0.0)))).get_euler().y
+	_folgt = ziel if is_nan(_folgt) else lerp_angle(_folgt, ziel, 1.0 - exp(-dt * 5.0))
+	var yaw := _folgt + _orbit.x
 	var dir := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -_orbit.y) * Vector3(0, 0, 1)
 	var goal := mid + dir * _abstand
 	if fzg and fzg.has_method("boden"):

@@ -47,8 +47,12 @@ static func im_blick(p: FahrSpieler) -> StadtStrassenAuto:
 
 
 ## Links steigt man ans Steuer, rechts als Beifahrer ein.
+## Platz beim Einsteigen: in ein geparktes Auto immer ans Steuer, bei Wagen aus dem Verkehr entscheidet die Seite.
 static func tuer(a: StadtStrassenAuto, von: Vector3) -> int:
-	return 0 if a.to_local(von).x < 0.25 else 1
+	var faehrt := false
+	for k: StadtStrassenVerkehr in a.get_tree().get_nodes_in_group("strassenverkehr"):
+		faehrt = faehrt or k.wagen.any(func(w: Dictionary) -> bool: return w.node == a)
+	return 0 if not faehrt or a.to_local(von).x < 0.25 else 1
 
 
 ## Macht aus einem Auto am Straßenrand oder im Verkehr eines zum Einsteigen.
