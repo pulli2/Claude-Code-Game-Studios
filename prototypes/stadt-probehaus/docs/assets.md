@@ -480,3 +480,24 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | menschen/pol_*, fw_*, kl_* (Uniformen, Schutzweste, Kittel) | Körper, Haut, Haare und Grundkleidung MakeHuman (CC0, siehe oben), Dienstkleidung und Aufdrucke aus `tools/uniformen.py` | CC0 / eigen |
 | textures/gravel_stones, metal_plate | Poly Haven (https://polyhaven.com/a/gravel_stones, https://polyhaven.com/a/metal_plate) | CC0 |
 | schrift/Barlow-*, PatrickHand | Google Fonts (Jeremy Tribby, Patrick Wagesreiter), Text in `blender/schriften/OFL.txt` | SIL OFL 1.1 |
+
+## Militärstützpunkt
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/box_profile_metal_sheet (2K) | https://polyhaven.com/a/box_profile_metal_sheet | CC0 |
+| textures/brown_mud_02 (2K) | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| textures/clean_asphalt (2K) | https://polyhaven.com/a/clean_asphalt | CC0 |
+| textures/concrete_block_wall (2K) | https://polyhaven.com/a/concrete_block_wall | CC0 |
+| textures/corrugated_iron_03 (2K) | https://polyhaven.com/a/corrugated_iron_03 | CC0 |
+| textures/grass_path_2 (2K) | https://polyhaven.com/a/grass_path_2 | CC0 |
+| textures/gravel_road (2K) | https://polyhaven.com/a/gravel_road | CC0 |
+| textures/hangar_concrete_floor (2K) | https://polyhaven.com/a/hangar_concrete_floor | CC0 |
+| textures/metal_plate (2K) | https://polyhaven.com/a/metal_plate | CC0 |
+| textures/rusty_metal_02 (2K) | https://polyhaven.com/a/rusty_metal_02 | CC0 |
+| textures/sparse_grass (2K) | https://polyhaven.com/a/sparse_grass | CC0 |
+| militaer/*.glb, *_ao.jpg (Fahrzeuge, Gebäude, Möbel, Ausrüstung, Waffen) | eigene Arbeit, `blender/militaer/` | eigen |
+| militaer/abnutzung.png, textures/eigen_blech | eigene Arbeit, `blender/militaer/abnutzung.py`, `blech.py` | eigen |
+| militaer/boden_a.png, boden_b.png, boden_h.raw | eigene Arbeit, `tools/militaer_plan.py` | eigen |
+| militaer/lagekarte.jpg | verkleinerte Karte 4 des Projekts | eigen |
+| Soldaten | Personen aus menschen/ (siehe Musterecke), Uniform eigener Shader `src/shaders/uniform.gdshader` | CC0, Bewegungen wie Musterecke |

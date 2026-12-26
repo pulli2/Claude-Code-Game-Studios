@@ -1,6 +1,7 @@
 shader_type sky;
 // Himmel für jede Uhrzeit: Lichtstreuung in der Lufthülle (Rayleigh, Mie, Ozon), Haufen- und Schleierwolken, Sonne, Mond, Sterne und
 // der Widerschein der Stadt. Maße in Kilometern. Die Richtungen setzt src/tageszeit.gd.
+uniform float boden_licht = 0.0; // 0 aus; 0.5 heller Beton oder Sand ringsum
 uniform vec3 sonne = vec3(0.0, 1.0, 0.0);
 uniform vec3 mond = vec3(0.0, -1.0, 0.0);
 uniform float nacht = 0.0;
@@ -121,4 +122,7 @@ void sky() {
 		c += zur_sonne(vec3(0.0, R0 + 0.15, 0.0), sonne) * rund * 60.0 * (1.0 - 0.97 * dicht);
 	}
 	COLOR = c * mix(0.55, 1.0, smoothstep(-0.10, 0.0, EYEDIR.y));
+	if (AT_CUBEMAP_PASS) { // von hellem Boden zurückgeworfenes Sonnenlicht hebt die Schattenseiten
+		COLOR += tag * boden_licht * max(sonne.y, 0.0) * smoothstep(0.0, -0.25, EYEDIR.y);
+	}
 }

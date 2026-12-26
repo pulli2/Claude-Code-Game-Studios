@@ -1,10 +1,11 @@
 extends SceneTree
 ## Prüft Wege und Verkehr des Straßennetzes ohne Bild: godot --headless --fixed-fps 60 -s tools/strassentest.gd
-## Die Figur läuft feste Strecken ab, danach fährt der Verkehr zwei Minuten; Auffahrunfälle und Stillstand werden gezählt.
+## Die Figur läuft feste Strecken ab, danach fährt der Verkehr vier Minuten; Auffahrunfälle und Stillstand werden gezählt.
 const WEGE := {
 	"Gehweg am Block": [[408.1, 200], [408.1, 230], [404, 232], [392.0, 232], [391.9, 205]],
 	"durch die Unterführung": [[404.7, -85], [404.7, -40], [404.7, 0], [404.7, 40], [404.7, 90]],
-	"über die Steinbrücke": [[640, 245.4], [672, 245.4], [700, 245.4], [740, 245.4]],
+	"über die Steinbrücke": [[369.4, 726], [369.4, 766], [369.4, 806]],
+	"in den Tunnel": [[785, 1342.4], [800, 1342.4], [850, 1342.4]],
 	"Einbahnstraße": [[230, 356.5], [300, 356.5], [360, 356.5]],
 	"Landstraßenbrücke": [[-176.6, -60], [-176.6, 0], [-176.6, 60]],
 	"Böschung und Feld": [[430, -70], [450, -50], [470, -30]],
@@ -31,6 +32,7 @@ func _go() -> void:
 	Engine.max_fps = 0
 	var fehler := 0
 	s.verkehr.set_physics_process(false)
+	s.set_process(false) # sonst räumt die Szene die festen Körper rund um die Prüfstelle wieder ab
 	for n: String in WEGE:
 		var w: Array = WEGE[n]
 		s._umkreis(s.v(w[0][0], w[0][1], 0))
@@ -63,15 +65,20 @@ func _go() -> void:
 		s.player.auto_dir = Vector3.ZERO
 		fehler += int(not ok)
 		print(n, ": ", "ok" if ok else "FEHLER", ", Höhe %.2f bis %.2f" % [tief, hoch])
-	# Verkehr: zwei Minuten in Schritten von 1/30 s
+	fehler += await _fahrbar()
+	# Verkehr: vier Minuten in Schritten von 1/30 s
 	s.player.position = Vector3(0, 300, 0)
 	s.player.set_physics_process(false)
 	var v := s.verkehr
+	v.genau = true
 	var treffer := {}
 	var steht := 0
 	var t0 := Time.get_ticks_usec()
-	for i in 3600:
+	var laengste := 0.0
+	for i in 7200:
 		v._physics_process(1.0 / 30.0)
+		for a: Dictionary in v.wagen:
+			laengste = maxf(laengste, a.wartet)
 		if i % 60 == 59:
 			for a: Dictionary in v.wagen:
 				for b: Dictionary in v._knoten.get(Vector2i(floori(a.node.position.x / 40.0), floori(a.node.position.z / 40.0)), []):
@@ -82,6 +89,41 @@ func _go() -> void:
 						treffer["%s/%s bei x %d y %d" % [a.weg.name, b.weg.name, roundi(a.node.position.x), roundi(-a.node.position.z)]] = 1
 	for a: Dictionary in v.wagen:
 		steht += int(a.v < 0.5)
-	print("Verkehr: ", v.wagen.size(), " Wagen, Überschneidungen ", treffer.keys().slice(0, 12), ", stehen am Ende ", steht, ", %.2f ms je Schritt" % ((Time.get_ticks_usec() - t0) / 3600000.0))
+		if a.v < 0.5:
+			print("  steht: ", a.weg.name, " bei %d/%d" % [a.node.position.x, -a.node.position.z], " Station %.0f" % a.s, " seit %d s" % a.wartet)
+	print("Verkehr: ", v.wagen.size(), " Wagen, Überschneidungen ", treffer.keys().slice(0, 12), ", stehen am Ende ", steht, ", längste Wartezeit %d s" % laengste, ", %.2f ms je Schritt" % ((Time.get_ticks_usec() - t0) / 7200000.0))
 	print("Fehler: ", fehler + treffer.size())
 	OS.kill(OS.get_process_id())
+
+
+## Fährt alle Rundkurse mit Strahlen ab: überall Fahrbahn unter dem Rad, keine Stufe und nichts im Weg.
+func _fahrbar() -> int:
+	var schlecht := 0
+	var strahlen := 0
+	var welt := s.get_world_3d().direct_space_state
+	for w: Dictionary in s.verkehr.wege:
+		var p: PackedVector3Array = w.punkte
+		var meldung := []
+		var zuletzt := Vector3.INF
+		for i in p.size() - 1:
+			if p[i].distance_to(zuletzt) > 70.0:
+				zuletzt = p[i]
+				s._umkreis(zuletzt)
+				await physics_frame
+				await physics_frame
+			var h := welt.intersect_ray(PhysicsRayQueryParameters3D.create(p[i] + Vector3.UP * 1.5, p[i] - Vector3.UP * 1.5, 1))
+			var quer := welt.intersect_ray(PhysicsRayQueryParameters3D.create(p[i] + Vector3.UP * 0.9, p[i + 1] + Vector3.UP * 0.9, 1))
+			strahlen += 2
+			if not h: # genau auf einer Dreieckskante
+				var da := Vector3(0.05, 1.5, 0.03)
+				h = welt.intersect_ray(PhysicsRayQueryParameters3D.create(p[i] + da, p[i] + da - Vector3.UP * 3.0, 1))
+			if not h:
+				meldung.append("Loch %d/%d" % [p[i].x, -p[i].z])
+			elif absf(h.position.y - p[i].y) > 0.12:
+				meldung.append("Stufe %.2f %d/%d" % [h.position.y - p[i].y, p[i].x, -p[i].z])
+			if quer:
+				meldung.append("im Weg %d/%d %s" % [p[i].x, -p[i].z, quer.collider.get_parent().name])
+		print("Rundkurs ", w.name, ": ", "ok" if meldung.is_empty() else "%d Fehler %s" % [meldung.size(), meldung.slice(0, 6)], ", %.1f km" % (w.laenge[-1] / 1000.0))
+		schlecht += meldung.size()
+	print("Strahlen: ", strahlen)
+	return schlecht
