@@ -1,6 +1,6 @@
 extends "res://tools/flughafentest.gd"
 ## Rundgang durch den Flughafen am Strand, gleiche Bedienung wie flughafentest.gd.
-## godot --headless --fixed-fps 60 -s tools/strandtest.gd -- <mittel|regio|klein|ankunft|tower|knoepfe|fahren|flug|stand>
+## godot --headless --fixed-fps 60 -s tools/flughafenstrandtest.gd -- <mittel|regio|klein|ankunft|tower|knoepfe|fahren|flug|stand>
 
 
 func _szene() -> String:
@@ -23,7 +23,7 @@ func _treppe(i: int) -> bool:
 	var lauf := roundf(float(a.d.boden_z) / 0.19) * 0.27
 	for q: Array in [[-1.42 - lauf - 1.4, "Fuß der Treppe"], [-1.42 - lauf * 0.5, "Mitte der Treppe"], [-0.8, "Podest"]]:
 		var w := a.to_global(Vector3(float(d.x) + q[0], 0, mid))
-		if not await _walk(w.x, -w.z, q[1]): return false
+		if not await _walk_welt(w, q[1]): return false
 	return true
 
 
@@ -46,10 +46,10 @@ func _regio() -> void:
 	var d: Dictionary = a.d.tueren[0]
 	var mid := -(float(d.y0) + float(d.y1)) / 2.0
 	var vor := a.to_global(Vector3(-3.9, 0, mid))
-	if not await _walk(vor.x, -vor.z, "vor der Tür"): return
+	if not await _walk_welt(vor, "vor der Tür"): return
 	await _board(1, "Alizé R-50")
 	for q: Vector3 in [Vector3(-3.6, 0, mid), Vector3(-1.1, 0, mid)]:
-		if not await _walk(a.to_global(q).x, -a.to_global(q).z, "Flugzeugtreppe"): return
+		if not await _walk_welt(a.to_global(q), "Flugzeugtreppe"): return
 	await _sit(1, [Vector3(0, 0, -7.8), Vector3(0, 0, -5.0)])
 	await _cockpit(1, [Vector3(0, 0, -8.1), Vector3(0, 0, -8.9)])
 
@@ -60,7 +60,7 @@ func _klein() -> void:
 	var a := s.flotte[2]
 	var mid := -(float(a.d.tueren[0].y0) + float(a.d.tueren[0].y1)) / 2.0
 	var vor := a.to_global(Vector3(-3.6, 0, mid))
-	if not await _walk(vor.x, -vor.z, "vor der Tür"): return
+	if not await _walk_welt(vor, "vor der Tür"): return
 	await _board(2, "Bourgogne B-9")
 	await _use(a.doors[0].get_meta("griff"), "Einstieg", a.to_global(Vector3(-2.0, 1.2, mid)))
 	_check(p.mode == FlugSpieler.Mode.FLIEGEN, "sitzt am Steuer")
@@ -110,7 +110,7 @@ func _flug() -> void:
 		await _step(480)
 		p.key(KEY_N)
 		await _step(330)
-		_check(absf(-a.global_position.z - s.bahn_y) < 1.0, "steht auf der Bahn")
+		_check(absf(-s.to_local(a.global_position).z - s.bahn_y) < 1.0, "steht auf der Bahn")
 		p.key(KEY_T)
 		var high := 0.0
 		var from := t

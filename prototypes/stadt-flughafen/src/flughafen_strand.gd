@@ -78,7 +78,8 @@ func _ufer(x: float) -> float:
 ## Allein: Land bis zum Strand, dahinter das Meer. In der Welt nur das Gelände des Flughafens.
 func _wiese() -> void:
 	if eingebettet:
-		super()
+		frisch = 1.0
+		_flugfeld()
 		return
 	var land := UFER - 62.0
 	_solid_box(-25000, -12.0, 25000, land, 0.0, 20.0)
@@ -104,6 +105,30 @@ func _wiese() -> void:
 			var z := float(ufer.call(x)) + q.randf_range(24.0, 44.0)
 			_merk(fern, ["kokospalme_a", "kokospalme_b", "kokospalme_c"][i % 3], Vector3(x, float(hoehe.call(x, z)) - 0.05, z), q.randf() * TAU, q.randf_range(0.85, 1.15))
 		_stapel(fern, "LOD1")
+
+
+## In der Welt: gemähtes Flugfeld mit flacher Böschung am Rand; davor liegt das Gelände der Stadt.
+func _flugfeld() -> void:
+	var r := StadtFlughafenWelt.FELD
+	_solid_box(r.position.x, r.position.y, r.end.x, r.end.y, 0.0, 20.0)
+	_solid_box(StadtFlughafenWelt.VORN.position.x, StadtFlughafenWelt.VORN.position.y, StadtFlughafenWelt.VORN.end.x, StadtFlughafenWelt.VORN.end.y, -0.15, 20.0)
+	_plate(r.position.x, r.position.y, r.end.x, r.end.y, -0.05, "feld")
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ecken := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var a := r.grow(4.0)
+	var aussen := [a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]
+	for i in 4:
+		var k := (i + 1) % 4
+		var q := [v(ecken[i].x, ecken[i].y, -0.05), v(ecken[k].x, ecken[k].y, -0.05), v(aussen[k].x, aussen[k].y, -0.40), v(aussen[i].x, aussen[i].y, -0.40)]
+		for j: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q[j])
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _belag("feld")
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
 
 
 func _merk(fern: Dictionary, art: String, ort: Vector3, dreh: float, mass: float) -> void:
@@ -180,9 +205,11 @@ func _vorplatz() -> void:
 		for i in 9:
 			_mark(x - 1.8, -21.4 + i * 1.02, 3.6, 0.5, true)
 	# Einfahrt vom Kreisel
-	_plate(-7, -46 if eingebettet else -48, 7, -22, -0.156, "weg_asphalt")
-	_mark(-0.07, -44.0, 0.14, 17.0)
-	if not eingebettet:
+	if eingebettet: # die Straße der Stadt reicht bis -24
+		_plate(-7, -24.2, 7, -22, -0.158, "weg_asphalt")
+	else:
+		_plate(-7, -48, 7, -22, -0.156, "weg_asphalt")
+		_mark(-0.07, -44.0, 0.14, 17.0)
 		_kreisel()
 	_parking()
 	_bahnweg()
@@ -385,13 +412,35 @@ func _gruen() -> void:
 		_baum(q[0], q[1], q[0] * 13.0, 0.46, 0.5, 1.0, 1 if int(q[0]) % 4 else 3)
 		for k in 6:
 			_setz(["agave_bunt", "farn_a", "agave_blau"][k % 3], q[0] + 0.68 * cos(k * 1.05), q[1] + 0.68 * sin(k * 1.05), 0.46, k * 60.0, 0.5)
-	if not eingebettet:
-		for i in 9:
-			_baum(8.5 * cos(i * 0.7), -70.0 + 8.5 * sin(i * 0.7), i * 40.0, -0.02, 0.5, r.randf_range(0.9, 1.2), i % 4)
-		for i in 60:
-			var a := r.randf() * TAU
-			var l := r.randf_range(2.0, 13.0)
-			_setz(["agave_blau", "agave_bunt", "strandhafer_a", "zwergpalme"][i % 4], l * cos(a), -70.0 + l * sin(a), -0.03, i * 50.0, r.randf_range(0.7, 1.1))
+	for i in 9: # Insel im Kreisverkehr
+		_baum(8.5 * cos(i * 0.7), -70.0 + 8.5 * sin(i * 0.7), i * 40.0, -0.02, 0.5, r.randf_range(0.9, 1.2), i % 4)
+	for i in 60:
+		var a := r.randf() * TAU
+		var l := r.randf_range(2.0, 12.0)
+		_setz(["agave_blau", "agave_bunt", "strandhafer_a", "zwergpalme"][i % 4], l * cos(a), -70.0 + l * sin(a), -0.03, i * 50.0, r.randf_range(0.7, 1.1))
+	if eingebettet:
+		_umgebung(r)
+
+
+## In der Welt: Palmen und Büsche auf den Wiesen vor dem Flughafen und am Zaun entlang, als Stapel mit wenig Last.
+func _umgebung(r: RandomNumberGenerator) -> void:
+	var fern := {}
+	var klein := {}
+	var gruppen := [Vector2(-46, -84), Vector2(-74, -76), Vector2(-112, -60), Vector2(-108, -30), Vector2(112, -44), Vector2(-150, -44), Vector2(-190, -70), Vector2(-240, -36), Vector2(-300, -64), Vector2(-46, -116), Vector2(-90, -128), Vector2(-150, -110),
+		Vector2(178, -40), Vector2(214, -26), Vector2(262, -46), Vector2(318, -30), Vector2(52, -112), Vector2(96, -126), Vector2(150, -108)]
+	for q: Vector2 in gruppen:
+		for i in r.randi_range(3, 6):
+			var p := q + Vector2.from_angle(r.randf() * TAU) * r.randf_range(1.5, 9.0)
+			_merk(fern, ["kokospalme_a", "kokospalme_b", "faecherpalme_a", "kokospalme_c"][r.randi() % 4], v(p.x, p.y, -0.26), r.randf() * TAU, r.randf_range(0.85, 1.2))
+			var s := CylinderShape3D.new()
+			s.height = 3.0
+			s.radius = 0.22
+			_static(s, v(p.x, p.y, 1.2))
+		for i in 12:
+			var p := q + Vector2.from_angle(r.randf() * TAU) * r.randf_range(0.5, 10.0)
+			_merk(klein, ["zwergpalme", "strandhafer_a", "agave_blau", "strandhafer_b", "strandhafer_c"][r.randi() % 5], v(p.x, p.y, -0.24), r.randf() * TAU, r.randf_range(0.8, 1.35))
+	_stapel(fern, "LOD1")
+	_stapel(klein, "LOD1")
 
 
 ## Wasserstrahlen im Teich des Palmenhofs.

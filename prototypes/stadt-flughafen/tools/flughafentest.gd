@@ -24,12 +24,13 @@ func _step(n: int) -> void:
 
 
 func _where() -> String:
-	return "(%.1f, %.1f, %.1f)" % [p.global_position.x, -p.global_position.z, p.global_position.y]
+	var q := s.to_local(p.global_position)
+	return "(%.1f, %.1f, %.1f)" % [q.x, -q.z, q.y]
 
 
 ## Zu Fuß zu (x, y); true, wenn angekommen.
 func _walk(x: float, y: float, name_ := "", z := -99.0) -> bool:
-	var goal := s.v(x, y, 0)
+	var goal := s.to_global(s.v(x, y, 0))
 	var still := 0.0
 	var last := p.global_position
 	var limit := Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() / 2.0 + 6.0
@@ -56,6 +57,12 @@ func _walk(x: float, y: float, name_ := "", z := -99.0) -> bool:
 	p.auto_dir = Vector3.ZERO
 	_check(false, "Weg zu %s (%.1f, %.1f) versperrt bei %s" % [name_, x, y, _where()])
 	return false
+
+
+## Wie _walk, Ziel als Weltpunkt.
+func _walk_welt(w: Vector3, name_ := "", z := -99.0) -> bool:
+	var q := s.to_local(w)
+	return await _walk(q.x, -q.z, name_, z)
 
 
 func _route(list: Array) -> bool:
@@ -86,7 +93,7 @@ func _use(f: Node3D, name_: String, at := Vector3.INF) -> bool:
 
 
 func _place(x: float, y: float, z := 0.05) -> void:
-	p.global_position = s.v(x, y, z)
+	p.global_position = s.to_global(s.v(x, y, z))
 	p.velocity = Vector3.ZERO
 	await _step(20)
 
@@ -95,9 +102,14 @@ func _szene() -> String:
 	return "res://src/flughafen.tscn"
 
 
+func _aufbau() -> StadtFlughafen:
+	var f := (load(_szene()) as PackedScene).instantiate() as StadtFlughafen
+	root.add_child(f)
+	return f
+
+
 func _go() -> void:
-	s = (load(_szene()) as PackedScene).instantiate() as StadtFlughafen
-	root.add_child(s)
+	s = _aufbau()
 	p = s.spieler
 	p.auto_dir = Vector3.ZERO
 	await _step(30)
@@ -137,7 +149,7 @@ func _sit(kind: int, rows: Array) -> void:
 	var ok := true
 	for q: Vector3 in rows:
 		var w := a.to_global(q)
-		ok = ok and await _walk(w.x, -w.z, "Kabine", a.to_global(Vector3(0, float(a.d.boden_z), 0)).y)
+		ok = ok and await _walk_welt(w, "Kabine", a.to_global(Vector3(0, float(a.d.boden_z), 0)).y)
 	if not ok:
 		return
 	# nächster Fahrgastsitz
@@ -158,13 +170,13 @@ func _sit(kind: int, rows: Array) -> void:
 func _cockpit(kind: int, path: Array) -> void:
 	var a := s.flotte[kind]
 	for q: Vector3 in path.slice(0, -1):
-		await _walk(a.to_global(q).x, -a.to_global(q).z, "vor dem Cockpit")
+		await _walk_welt(a.to_global(q), "vor dem Cockpit")
 	for m: FlugTeil in a.movables:
 		if String(m.target.name) == "cockpittuer":
 			await _use(m, "Cockpittür")
 	await _step(80)
 	for q: Vector3 in path.slice(-1):
-		await _walk(a.to_global(q).x, -a.to_global(q).z, "Cockpit")
+		await _walk_welt(a.to_global(q), "Cockpit")
 	var i := p.pilot_seat(a)
 	await _use(a.seats[i].teil, "Pilotensitz", a.to_global(a.seats[i].pos + Vector3(0, 0.85, 0.28)))
 	_check(p.mode == FlugSpieler.Mode.FLIEGEN, "sitzt am Steuer")
@@ -203,7 +215,7 @@ func _regio() -> void:
 	var d: Dictionary = a.d.tueren[0]
 	var mid := -(float(d.y0) + float(d.y1)) / 2.0
 	for q: Vector3 in [Vector3(-3.6, 0, mid), Vector3(-1.1, 0, mid)]:
-		if not await _walk(a.to_global(q).x, -a.to_global(q).z, "Flugzeugtreppe"): return
+		if not await _walk_welt(a.to_global(q), "Flugzeugtreppe"): return
 	await _sit(2, [Vector3(0, 0, -7.8), Vector3(0, 0, -5.0)])
 	await _cockpit(2, [Vector3(0, 0, -8.1), Vector3(0, 0, -8.9)])
 
@@ -258,7 +270,7 @@ func _knoepfe() -> void:
 	# Gepäck aufgeben: Koffer auf die Waage, Knopf, Ankunft am Band
 	var bag := s._bags[0]
 	var q: Array = s.haus.data.schalter[3]
-	bag.global_position = s.v(q[0], float(q[1]) + 0.2, 0.42)
+	bag.global_position = s.to_global(s.v(q[0], float(q[1]) + 0.2, 0.42))
 	bag.linear_velocity = Vector3.ZERO
 	await _step(60)
 	_check(s.waage[3] > 5.0, "Waage zeigt %.1f kg" % s.waage[3])
@@ -308,7 +320,7 @@ func _flug() -> void:
 			p.key(KEY_P)
 		p.key(KEY_N)
 		await _step(90)
-		_check(absf(-a.global_position.z - s.bahn_y) < 1.0, "steht auf der Bahn")
+		_check(absf(-s.to_local(a.global_position).z - s.bahn_y) < 1.0, "steht auf der Bahn")
 		await _step(240)
 		p.key(KEY_T)
 		_check(a.autopilot != null, "Autopilot an")
@@ -328,5 +340,5 @@ func _flug() -> void:
 			var d: Dictionary = a.d.tueren[0]
 			var mid := -(float(d.y0) + float(d.y1)) / 2.0
 			for q: Vector3 in [Vector3(0, 0, mid), Vector3(-2.6, 0, mid), Vector3(-9.0, 0, mid)]:
-				await _walk(a.to_global(q).x, -a.to_global(q).z, "über die Fluggasttreppe")
+				await _walk_welt(a.to_global(q), "über die Fluggasttreppe")
 			_check(p.global_position.y < 0.3, "auf der Bahn ausgestiegen " + _where())

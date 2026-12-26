@@ -19,3 +19,22 @@ Prüfbilder: `tools/flughafenbild.gd` (gut 60 Ansichten), Wege: `tools/flughafen
 Wege: gross, mittel, regio, klein, ankunft, tower, fahren, knoepfe (157 Bedienelemente), flug: alles in Ordnung.
 Flüge: vier Flugzeuge mit Autopilot und mit Handsteuerung: alles in Ordnung.
 Offen: Bildrate auf einer echten Grafikkarte, hier stand keine zur Verfügung.
+
+## Flughafen Strand
+
+| Befund | Behebung | Nachgeprüft |
+|---|---|---|
+| Untere Stufen der Fluggasttreppe versperrt | Fahrgestell der Treppe gekürzt, auch am Flughafen Berg | Wege mittel, beide Flughäfen |
+| Wandbilder der Feuerwache steckten in der Wand | nach außen gesetzt | Bild wache |
+| Feuerwache und Autovermietung zu leer | Sperrfläche mit Schrift, Wandbilder an den Seiten | Bilder wache, vermietung |
+| Personen standen in den Kontrollspuren | versetzt | Weg mittel |
+| Automat mit E nicht erreichbar | Griff vergrößert | Weg mittel |
+| Rund 100 Palmen als Einzelteile mit je vier Stufen | Palmen abseits der Wege als Stapel | flughafenlast.gd |
+| Karte: Straße endete 16 cm über der Vorfahrt | Ende der Straße als flache Rampe | Weg zufahrt |
+| Karte: am Meer nur Wiese bis ins Wasser | Sandstrand mit Brandung und Dünen | Bilder strand, abflug |
+| Karte: Kante am Horizont über dem Meer | Wasserfläche bis 46 km | Bild meer |
+| Karte: C-200 prallte nach dem Start gegen die Landzunge | Hügel in der Startrichtung abgeflacht | Flüge C-200, R-50, B-9 mit Landung |
+
+In der Karte, verschoben und gedreht: zufahrt, mittel, regio, klein, ankunft bis zur Bahnstation, hof, tower, knoepfe (131), fahren, stand ohne Fehler.
+Offen: Bildrate auf einer echten Grafikkarte. Außenansichten zeichnen 4 bis 9 Millionen Dreiecke mit 1400 bis 5800 Aufrufen.
+Geprüft wurde die Karte ohne die Häuserzeilen und den Militärstützpunkt des Straßennetzes und ohne Schneeberge (Speicher der Prüfmaschine).

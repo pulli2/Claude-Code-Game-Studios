@@ -573,7 +573,7 @@ func _baum(x: float, y: float, deg: float, z: float, alt: float, neu: float, k: 
 
 
 ## Fernfassung einer Laubart: jedes fünfte Laubbild, dafür größer, und ein schlichter Stamm.
-func _fernbaum(art: String) -> ArrayMesh:
+func _laubfern(art: String) -> ArrayMesh:
 	var src: ArrayMesh = (load("res://src/pflanzen.gd") as GDScript).call("netze", art)[2]
 	var out := ArrayMesh.new()
 	for i in src.get_surface_count():
@@ -683,7 +683,7 @@ func _grove(at: Array) -> void:
 	if _neue_pflanzen():
 		if _fern.is_empty():
 			for art: String in ["linde_strasse_a", "ahorn_strasse_a", "buche_park_a"]:
-				_fern.append(_fernbaum(art))
+				_fern.append(_laubfern(art))
 		_grove_n += 1
 		_instances(_fern[_grove_n % 3], at, Transform3D.IDENTITY.scaled(Vector3.ONE * 1.25), 1.0, true)
 		return
@@ -771,6 +771,35 @@ func _car_box(size: AABB, t: Transform3D) -> void:
 	add_child(b)
 
 
+## Einfacher Baukörper: gemalte Fassade vorn und hinten, Brandwände, Satteldach.
+func _fernkoerper(n: String, w: float, top: float) -> ArrayMesh:
+	var d := 12.0
+	var r := top + 3.0
+	var out := ArrayMesh.new()
+	var face := StandardMaterial3D.new()
+	face.albedo_texture = load("res://assets/bilder/fern_%s.jpg" % n)
+	face.roughness = 0.8
+	var parts := [
+		[face, [[Vector3(0, 0, 0), Vector3(w, 0, 0), Vector3(w, top, 0), Vector3(0, top, 0)], [Vector3(w, 0, -d), Vector3(0, 0, -d), Vector3(0, top, -d), Vector3(w, top, -d)]]],
+		[StadtMaterials.get_mat("ziegel"), [[Vector3(w, 0, 0), Vector3(w, 0, -d), Vector3(w, top, -d), Vector3(w, top, 0)], [Vector3(0, 0, -d), Vector3(0, 0, 0), Vector3(0, top, 0), Vector3(0, top, -d)],
+			[Vector3(w, top, 0), Vector3(w, top, -d), Vector3(w, r, -d / 2)], [Vector3(0, top, -d), Vector3(0, top, 0), Vector3(0, r, -d / 2)]]],
+		[StadtMaterials.get_mat("dachziegel" if n.length() % 2 else "schiefer_grau"), [[Vector3(0, top, 0.3), Vector3(w, top, 0.3), Vector3(w, r, -d / 2), Vector3(0, r, -d / 2)], [Vector3(w, top, -d - 0.3), Vector3(0, top, -d - 0.3), Vector3(0, r, -d / 2), Vector3(w, r, -d / 2)]]]]
+	for p: Array in parts:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q: Array in p[1]:
+			var nn: Vector3 = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
+			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+			for i: int in [0, 2, 1, 0, 3, 2].slice(0, 6 if q.size() == 4 else 3):
+				st.set_normal(nn)
+				st.set_uv(uv[i] if p[0] == face else Vector2(q[i].x + q[i].z, -q[i].y))
+				st.add_vertex(q[i])
+		st.generate_tangents()
+		st.set_material(p[0])
+		st.commit(out)
+	return out
+
+
 ## Hochhäuser und Häusermeer am Horizont.
 func _skyline() -> void:
 	var src := load_houses("hochhaus")
@@ -815,7 +844,7 @@ func _skyline() -> void:
 					fake[n].append(horizont * (Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, -0.2)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, -0.2))))
 					x += w
 	for n: String in names:
-		_instances(_mass(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
+		_instances(_fernkoerper(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
 
 
 ## Stadt am Horizont und Baumgruppen zwischen den Feldern.

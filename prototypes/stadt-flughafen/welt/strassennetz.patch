@@ -1,0 +1,59 @@
+--- a/prototypes/stadt-probehaus/src/strassen.gd
++++ b/prototypes/stadt-probehaus/src/strassen.gd
+@@ -27,6 +27,7 @@
+ 	_stimmung()
+ 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strassen.json"))
+ 	MilStuetzpunkt.freihalten(plan, WELT)
++	StadtFlughafenWelt.freihalten(plan, WELT)
+ 	_bauteile()
+ 	_muster()
+ 	_haeuser()
+@@ -77,6 +78,7 @@
+ func _bauteile() -> void:
+ 	netz = (load("res://assets/haus/strassen.glb") as PackedScene).instantiate() as Node3D
+ 	add_child(netz)
++	StadtFlughafenWelt.anpassen(netz)
+ 	for m: MeshInstance3D in netz.find_children("*", "MeshInstance3D", true, false):
+ 		for i in m.mesh.get_surface_count():
+ 			m.mesh.surface_set_material(i, StadtStrassenMaterial.get_mat(m.mesh.surface_get_material(i).resource_name))
+@@ -265,6 +267,7 @@
+ 	var roh := FileAccess.get_file_as_bytes("res://assets/haus/strassen_halme.bin").decompress(int(h.breite) * int(h.hoehe) * 3, FileAccess.COMPRESSION_DEFLATE)
+ 	var bild := Image.create_from_data(int(h.breite), int(h.hoehe), false, Image.FORMAT_RGB8, roh)
+ 	MilStuetzpunkt.halme_frei(bild, h, WELT)
++	StadtFlughafenWelt.halme_frei(bild, h, WELT)
+ 	var r := RandomNumberGenerator.new()
+ 	r.seed = 5
+ 	var vs := PackedVector3Array()
+--- a/prototypes/stadt-probehaus/src/umland.gd
++++ b/prototypes/stadt-probehaus/src/umland.gd
+@@ -3,8 +3,9 @@
+ ## Straßennetz und Berge in einer gemeinsamen Szene (src/umland.tscn, mit F6 starten), an ihren Plätzen in der Karte.
+ ## F1 springt der Reihe nach zu den Übergängen und zum Bergdorf.
+ 
+-const PUNKTE := [[Vector2(2120, -700), 90.0], [Vector2(2790, -700), 90.0], [Vector2(2230, 900), 60.0], [Vector2(1226, 2244), 0.0]] ## Weltort, Blick in Grad (0 = Norden der Karte, +z)
++const PUNKTE := [[Vector2(2120, -700), 90.0], [Vector2(2790, -700), 90.0], [Vector2(2230, 900), 60.0], [Vector2(1226, 2244), 0.0], [Vector2(69, 2026.8), 90.0]] ## Weltort, Blick in Grad (0 = Norden der Karte, +z)
+ var _punkt := 0
++var flughafen: StadtFlughafen ## Flughafen am Strand
+ 
+ 
+ func _ready() -> void:
+@@ -15,6 +16,19 @@
+ 		UmlandNaht.senken(ski.gelaende)
+ 		UmlandNaht.strassenboden(netz)
+ 		(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
++	flughafen = StadtFlughafenWelt.strand(self)
++
++
++## Spielfigur, die auch Flugzeuge und Vorfeldfahrzeuge steuern kann.
++func start(x: float, y: float, z := 0.05, deg := 0.0) -> void:
++	super(x, y, z, deg)
++	var alt := player
++	player = FlugSpieler.new()
++	add_child(player)
++	player.transform = alt.transform
++	player.eye.attributes = alt.eye.attributes
++	remove_child(alt)
++	alt.free()
+ 
+ 
+ func _gruen() -> void:
