@@ -231,3 +231,9 @@ Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auc
 | 155 | Aus dem Stadtzentrum verschwanden die Berge im Dunst | mit Bergen weniger Dunst, Kamm in 5 km Entfernung klar zu sehen |
 | 156 | Beton an den Pfeilern der Liftstation schräg verzogen | Bild läuft jetzt um den Umfang der Säule |
 | 157 | Schneehaufen sahen aus wie kleine Vulkane, Bild an den Flanken gezogen | neu geformt mit geschaufelten Klumpen, Schnee liegt rundum gleichmäßig |
+| 158 | Rundgang mit Remy von hinten durchs ganze Haus: in 2.576 von 14.028 Schritten stand die Kamera näher als 0,8 m, in jeder Tür | sieht durch Türen und enge Flure über die Mitte statt über die Schulter: noch 772 von 12.509 |
+| 159 | Beim schnellen Drehen hing die Kamera wenige Bilder hinter einer Wand | harte Grenze an der ersten Fläche hinter Remy |
+| 160 | Lichtschalter, Kühlschranktür und Schirm von hinten schwer zu treffen (9 von 56 Teilen verfehlt), E nahm Dinge am Boden statt des Schalters | Umkreis um die Blickmitte zählt mit, E sucht nur Teile, Mausklick nur Dinge: 1 verfehlt, beim zweiten Versuch getroffen |
+| 161 | Remy blieb an Gartenstühlen hängen, das Hochsteigen schob ihn in Möbel | Stühle werden weggeschoben, auf bewegliche Dinge wird nur gehoben. Offen: ein Stuhl, der am schweren Tisch klemmt, muss umgangen werden |
+| 162 | `walk_test` in Ich-Sicht hatte mit der neuen Beschleunigung 3 blockierte Wege | Ich-Sicht beschleunigt wieder wie vorher: 0 Fehler |
+| 163 | Ältere Tests mit neuer Steuerung: `walk_test`, `spieltest`, `strassentest`, `strandtest`, `wendeltest`, `terrain3d_gehtest`, `militaertest`, `flughafentest` (gross, klein, tower, fahren) | 0 Fehler |

@@ -66,6 +66,8 @@ func _go() -> void:
 	print("bedient: %d, Weg-Fehler: %d, anderes Teil getroffen: %d" % [tour.used, tour.failed.size(), falsch.size()])
 	for f in tour.failed + falsch: print("  ", f)
 	print("Bilder gesamt %d: Wand zwischen Kamera und Kopf %d, Ruck %d, Kamera näher als 0,8 m %d" % [schritte, verdeckt, ruck, eng])
+	if ordner:
+		OS.kill(OS.get_process_id()) # quit() räumt die große Szene unter Software-Vulkan minutenlang ab
 	quit(1 if tour.failed.size() + falsch.size() else 0)
 
 
@@ -84,6 +86,6 @@ func _name(h: Dictionary) -> String:
 
 func _bild(n: String) -> void:
 	var t := Time.get_ticks_msec()
-	for i in 3: RenderingServer.force_draw(false)
+	for i in 2: RenderingServer.force_draw(false)
 	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [ordner, n], 0.9)
 	print("Bild ", n, " ", Time.get_ticks_msec() - t, " ms")
