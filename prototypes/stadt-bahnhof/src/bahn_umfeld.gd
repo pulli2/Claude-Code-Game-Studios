@@ -11,6 +11,7 @@ const SPUR := {1: -56.6, -1: -52.4} ## Fahrspuren nach Fahrtrichtung
 
 var ort: StadtBahnhof
 var bau: BahnhofBau
+var ziel: Node3D ## Knoten, an dem Boden, Brunnen und Beete hängen
 var _netze := {} ## Autonetze mit einfärbbarem Lack
 var _striche: Array[Rect2] = []
 var _verkehr: Array[Dictionary] = []
@@ -19,13 +20,39 @@ var _schatten := {}
 
 func _init(o: StadtBahnhof) -> void:
 	ort = o
+	ziel = o
 
 
 func aufbauen() -> void:
-	bau = BahnhofBau.new()
-	ort.add_child(bau)
-	bau.load_from(ort, "bahnhof_vorplatz")
+	_brunnenplatz()
 	ort.bauten.append(bau)
+	_platz()
+	_boden()
+	_beete()
+	_haeuser()
+	_strichnetz()
+	_parkplaetze()
+	_wagen_unterwegs()
+	_wald()
+
+
+## Nur der Vorplatz bis zur Straße der Stadtkarte; Häuser, Straßen und Verkehr bringt dort die Stadt mit.
+func vorplatz(an: Node3D) -> BahnhofBau:
+	ziel = an
+	_brunnenplatz()
+	_platz()
+	ort.box(-66, -58.9, -0.6, 66, -46.16, -0.012, "gehweg")
+	_platte(-66, -58.9, 66, -46.16, 0.0, "platz_pflaster")
+	_platte(-5.0, -58.9, 5.0, -46.16, 0.004, "platz_stein")
+	ort.box(-66, -59.06, -0.6, 66, -58.9, 0.004, "granit", false)
+	_beete()
+	return bau
+
+
+func _brunnenplatz() -> void:
+	bau = BahnhofBau.new()
+	ziel.add_child(bau)
+	bau.load_from(ort, "bahnhof_vorplatz")
 	for q: Array in [["fest_wasser_ruhe", 0.0], ["fest_wasser_strahl", 1.0]]:
 		var m := bau.parts[q[0]] as MeshInstance3D
 		var w := StadtMaterials.water(q[1])
@@ -34,17 +61,10 @@ func aufbauen() -> void:
 			w.set_shader_parameter("cover", 0.62)
 		m.material_override = w
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var ton := BahnKlang.loop_at(ort, "wasser", 34.0, 5.0)
+	var ton := BahnKlang.loop_at(ziel, "wasser", 34.0, 5.0)
 	ton.position = ort.v(0, -26, 1.2)
 	ton.volume_db = -8.0
 	ton.play()
-	_boden()
-	_beete()
-	_haeuser()
-	_strichnetz()
-	_parkplaetze()
-	_wagen_unterwegs()
-	_wald()
 
 
 # --- Boden ---------------------------------------------------------------------------------------------------------------
@@ -56,10 +76,10 @@ func _platte(x0: float, y0: float, x1: float, y1: float, z: float, mat: String) 
 	m.position = ort.v((x0 + x1) / 2.0, (y0 + y1) / 2.0, z)
 	m.material_override = BahnMaterial.get_mat(mat)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ort.add_child(m)
+	ziel.add_child(m)
 
 
-func _boden() -> void:
+func _platz() -> void:
 	ort.box(-66, -46, -0.6, 66, 0.0, -0.012, "gehweg")
 	for q: Array in [[-66.0, -45.05], [53.55, 66.0]]: # neben dem Gebäude bis zum Hausbahnsteig
 		ort.box(q[0], 0.0, -1.3, q[1], 20.0, -0.012, "gehweg")
@@ -72,7 +92,9 @@ func _boden() -> void:
 		_platte(minf(e * 5.0, e * 66.0), -27.4, maxf(e * 5.0, e * 66.0), -24.6, 0.004, "platz_stein")
 	_ring(0, -26, 8.4, 0.006, "platz_stein")
 	ort.box(-66, -46.16, -0.6, 66, -46.0, 0.004, "granit", false)
-	# Stadtboden und Straßen
+
+
+func _boden() -> void: # Stadtboden und Straßen
 	ort.box(-1330, -1720, -1.4, 1330, -46.16, -0.15, "asphalt")
 	for e: float in [-1.0, 1.0]:
 		ort.box(minf(e * 66.0, e * 89.0), -46.16, -1.4, maxf(e * 66.0, e * 89.0), 17.0, -0.15, "asphalt")
@@ -109,7 +131,7 @@ func _ring(x: float, y: float, r: float, z: float, mat: String) -> void:
 	m.position = ort.v(x, y, z - 0.01)
 	m.material_override = BahnMaterial.get_mat(mat)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ort.add_child(m)
+	ziel.add_child(m)
 
 
 ## Alle Fahrbahnmarkierungen in einem Netz.
@@ -307,7 +329,7 @@ func _haeuser() -> void:
 			ort.add_child(o)
 	var bloecke := {} ## Blockmitte -> [Netz, Lage] der schlichten Baukörper
 	for n: String in names:
-		var schlicht: Array = ort._mass(n, info[n].W, info[n].top)
+		var schlicht: Mesh = haeusernetz(n, info[n].W, info[n].top)
 		var k := BoxMesh.new()
 		k.size = Vector3(info[n].W, float(info[n].top) + 1.0, 11.5)
 		for q: Array in real[n]:
@@ -326,7 +348,7 @@ func _haeuser() -> void:
 				g.custom_aabb = _um(g.transform.affine_inverse() * mitte)
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				ort.add_child(g)
-		ort._instances(ort._mass(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
+		_hausreihe(haeusernetz(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
 	for mitte: Vector3 in bloecke:
 		for i in 2:
 			var g := MeshInstance3D.new()
@@ -345,7 +367,7 @@ func _haeuser() -> void:
 	for i in 2:
 		var m := ort.into.get_child(i) as MeshInstance3D
 		m.mesh.surface_set_material(0, m.material_override)
-		ort._instances(m.mesh, platten[i], Transform3D.IDENTITY, 1.0, false)
+		_hausreihe(m.mesh, platten[i], Transform3D.IDENTITY, 1.0, false)
 	ort.into.free()
 	ort.into = war
 	for i in 9: # Bäume auf dem Gehweg gegenüber und in der Allee
@@ -369,7 +391,7 @@ func _haeuser() -> void:
 						liste.append([m.mesh, h.global_transform.affine_inverse() * m.global_transform])
 						break
 			tuerme[t[0]] = BahnLast.verbinden(liste)
-		ort._instances(tuerme[t[0]], [Transform3D(Basis(Vector3.UP, PI), ort.v(t[1], t[2] + 18.0, 0))], Transform3D.IDENTITY, 0.5, false)
+		_hausreihe(tuerme[t[0]], [Transform3D(Basis(Vector3.UP, PI), ort.v(t[1], t[2] + 18.0, 0))], Transform3D.IDENTITY, 0.5, false)
 	ort.remove_child(hoch)
 	hoch.queue_free()
 
@@ -566,3 +588,48 @@ func laufen(dt: float) -> void:
 		var k := w.k as Node3D
 		k.transform = Transform3D(Basis(Vector3.UP, PI / 2.0 * e), ort.v(w.x, SPUR[e], -0.15))
 		(w.ton as AudioStreamPlayer3D).pitch_scale = 1.1 + float(w.v) * 0.045
+
+
+## Schlichter Baukörper mit gemalter Fassade für die Ferne.
+func haeusernetz(n: String, w: float, top: float) -> ArrayMesh:
+	var d := 12.0
+	var r := top + 3.0
+	var out := ArrayMesh.new()
+	var face := StandardMaterial3D.new()
+	face.albedo_texture = load("res://assets/bilder/fern_%s.jpg" % n)
+	face.roughness = 0.8
+	var parts := [
+		[face, [[Vector3(0, 0, 0), Vector3(w, 0, 0), Vector3(w, top, 0), Vector3(0, top, 0)], [Vector3(w, 0, -d), Vector3(0, 0, -d), Vector3(0, top, -d), Vector3(w, top, -d)]]],
+		[StadtMaterials.get_mat("ziegel"), [[Vector3(w, 0, 0), Vector3(w, 0, -d), Vector3(w, top, -d), Vector3(w, top, 0)], [Vector3(0, 0, -d), Vector3(0, 0, 0), Vector3(0, top, 0), Vector3(0, top, -d)],
+			[Vector3(w, top, 0), Vector3(w, top, -d), Vector3(w, r, -d / 2)], [Vector3(0, top, -d), Vector3(0, top, 0), Vector3(0, r, -d / 2)]]],
+		[StadtMaterials.get_mat("dachziegel" if n.length() % 2 else "schiefer_grau"), [[Vector3(0, top, 0.3), Vector3(w, top, 0.3), Vector3(w, r, -d / 2), Vector3(0, r, -d / 2)], [Vector3(w, top, -d - 0.3), Vector3(0, top, -d - 0.3), Vector3(0, r, -d / 2), Vector3(w, r, -d / 2)]]]]
+	for p: Array in parts:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q: Array in p[1]:
+			var nn: Vector3 = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
+			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+			for i: int in [0, 2, 1, 0, 3, 2].slice(0, 6 if q.size() == 4 else 3):
+				st.set_normal(nn)
+				st.set_uv(uv[i] if p[0] == face else Vector2(q[i].x + q[i].z, -q[i].y))
+				st.add_vertex(q[i])
+		st.generate_tangents()
+		st.set_material(p[0])
+		st.commit(out)
+	return out
+
+
+func _hausreihe(mesh: Mesh, at: Array, local: Transform3D, lod: float, shadow: bool) -> void:
+	if at.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = at.size()
+	for i in at.size():
+		mm.set_instance_transform(i, at[i] * local)
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = mm
+	g.lod_bias = lod
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ort.add_child(g)

@@ -219,6 +219,56 @@ const T := {
 	"bluete_rosa": {"color": Color(0.85, 0.32, 0.42), "rough": 0.6},
 	"bluete_lila": {"color": Color(0.32, 0.12, 0.50), "rough": 0.6},
 	"bluete_orange": {"color": Color(0.88, 0.28, 0.03), "rough": 0.6},
+	# Kleine Bahnhöfe und Bahnlinie
+	"halt_akzent": {"color": Color(0.015, 0.36, 0.40), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_koralle": {"color": Color(0.78, 0.16, 0.085), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_gelb": {"color": Color(0.80, 0.40, 0.02), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_rot": {"color": Color(0.46, 0.035, 0.028), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_blau": {"color": Color(0.012, 0.085, 0.26), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_gruen": {"color": Color(0.015, 0.17, 0.085), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_akzent_violett": {"color": Color(0.17, 0.045, 0.22), "rough": 0.34, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.12, "coat": 0.35},
+	"halt_weiss": {"color": Color(0.80, 0.80, 0.77), "rough": 0.36, "bump": "painted_plaster_wall", "tile": 1.1, "bumpy": 0.18, "coat": 0.2},
+	"halt_weiss_glatt": {"color": Color(0.83, 0.835, 0.83), "rough": 0.27, "bump": "painted_plaster_wall", "tile": 2.4, "bumpy": 0.05, "coat": 0.4},
+	"halt_gruen": {"color": Color(0.030, 0.050, 0.046), "metal": 0.35, "rough": 0.40, "bump": "painted_plaster_wall", "tile": 1.1, "bumpy": 0.18, "coat": 0.2},
+	"halt_stahl_hell": {"color": Color(0.50, 0.52, 0.53), "metal": 0.7, "rough": 0.38, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.10},
+	"halt_membran": {"color": Color(0.86, 0.85, 0.81), "rough": 0.50, "bump": "rough_linen", "tile": 0.5, "bumpy": 0.15},
+	"halt_leimholz": {"tex": "oak_veneer_01", "tile": 1.5, "tint": Color(1.12, 0.92, 0.70), "rough_mul": 0.75, "coat": 0.2},
+	"halt_deck": {"tex": "wood_planks_grey", "tile": 1.5, "tint": Color(1.35, 1.12, 0.88)},
+	"halt_bretter_weiss": {"tex": "wood_planks_grey", "tile": 1.4, "tint": Color(1.95, 1.95, 1.90)},
+	"halt_beton": {"tex": "concrete_wall_008", "tile": 3.4, "tint": Color(1.10, 1.09, 1.05)},
+	"halt_klinker": {"tex": "red_brick_03", "tile": 1.8, "tint": Color(0.92, 0.84, 0.80), "wall": true},
+	"halt_markise": {"tex": "rough_linen", "tile": 0.5, "gray": Color(0.05, 0.42, 0.46), "cloth": true},
+	"bruchstein": {"tex": "sandstone_blocks_08", "tile": 2.2, "tint": Color(1.05, 1.0, 0.92), "wall": true},
+	"halt_bruchstein": {"tex": "sandstone_blocks_08", "tile": 2.3, "tint": Color(0.62, 0.62, 0.63), "wall": true},
+	"halt_kaminstein": {"tex": "sandstone_blocks_08", "tile": 1.15, "tint": Color(0.80, 0.80, 0.82), "wall": true},
+	"halt_bohle": {"tex": "fine_grained_wood", "tile": 1.2, "tint": Color(1.35, 1.32, 1.28), "rough_mul": 1.1},
+	"halt_laerche": {"tex": "fine_grained_wood", "tile": 1.2, "tint": Color(1.72, 1.42, 1.06)},
+	"halt_laerche_dunkel": {"tex": "fine_grained_wood", "tile": 1.2, "tint": Color(0.88, 0.69, 0.50)},
+	"halt_fensterholz": {"tex": "oak_veneer_01", "tile": 1.1, "tint": Color(0.86, 0.60, 0.40), "rough_mul": 0.7},
+	"halt_schnee": {"color": Color(0.88, 0.91, 0.95), "rough": 0.72, "bump": "white_stucco", "tile": 1.9, "bumpy": 0.45},
+	"halt_plattenschnee": {"aussen": "precast_stone_paving", "tint": Color(1.45, 1.62, 1.95), "tile": 3.0},
+	"halt_eis": {"scheibe": Color(0.78, 0.90, 0.98, 0.42)},
+	"duft_blau": {"scheibe": Color(0.12, 0.30, 0.62, 0.72)},
+	"duft_gold": {"scheibe": Color(0.86, 0.56, 0.16, 0.75)},
+	"duft_gruen": {"scheibe": Color(0.20, 0.55, 0.32, 0.72)},
+	"duft_klar": {"scheibe": Color(0.86, 0.90, 0.92, 0.5)},
+	"duft_rosa": {"scheibe": Color(0.90, 0.45, 0.52, 0.72)},
+	"halt_welle": {"muster": 0, "a": Color(0.62, 0.60, 0.54), "b": Color(0.055, 0.060, 0.066), "c": Color(0.030, 0.20, 0.22), "rau": 0.62},
+	"halt_fliese_strand": {"muster": 1, "a": Color(0.74, 0.70, 0.60), "b": Color(0.03, 0.26, 0.31), "c": Color(0.66, 0.26, 0.10), "rau": 0.42},
+	"halt_wuerfel": {"muster": 2, "a": Color(0.33, 0.32, 0.31), "b": Color(0.17, 0.165, 0.165), "c": Color(0.36, 0.20, 0.15), "rau": 0.66},
+	"halt_fliese_stadt": {"muster": 1, "a": Color(0.72, 0.69, 0.62), "b": Color(0.050, 0.055, 0.060), "c": Color(0.36, 0.055, 0.045), "rau": 0.38},
+	"halt_terrazzo": {"muster": 3, "a": Color(0.66, 0.655, 0.64), "b": Color(0.05, 0.13, 0.30), "c": Color(0.74, 0.42, 0.07), "rau": 0.24},
+	"halt_terrazzo_rot": {"muster": 3, "a": Color(0.56, 0.54, 0.50), "b": Color(0.10, 0.10, 0.105), "c": Color(0.46, 0.10, 0.07), "rau": 0.34},
+	"halt_parkett": {"muster": 4, "a": Color(0.88, 0.70, 0.50), "b": Color(0.52, 0.37, 0.25), "c": Color(0, 0, 0), "rau": 0.42},
+	"halt_teppich": {"muster": 5, "a": Color(0.42, 0.035, 0.03), "b": Color(0.78, 0.70, 0.55), "c": Color(0.03, 0.10, 0.12), "rau": 0.95},
+	"halt_karo": {"karo": true},
+	"halt_tanne": {"color": Color(0.030, 0.085, 0.032), "rough": 0.7},
+	"lichterkette": {"glow": Color(1.0, 0.72, 0.36), "energy": 5.0},
+	"plan_himmel": {"color": Color(0.20, 0.45, 0.68), "rough": 0.5},
+	"plan_fern": {"color": Color(0.32, 0.42, 0.52), "rough": 0.5},
+	"halt_latten": {"tex": "fine_grained_wood", "tile": 1.6, "tint": Color(2.5, 1.95, 1.38), "rot": true},
+	"stromschiene": {"color": Color(0.30, 0.29, 0.28), "metal": 0.85, "rough": 0.42},
+	"stromdeckel": {"color": Color(0.72, 0.42, 0.03), "rough": 0.55},
 	# Bahngelände
 	"schwelle_beton": {"tex": "concrete_wall_008", "tile": 1.6, "tint": Color(0.56, 0.53, 0.49)},
 	"schwelle_holz": {"tex": "wood_planks_grey", "tile": 1.3, "tint": Color(0.36, 0.29, 0.24)},
@@ -318,6 +368,23 @@ static func _make(n: String, c: Dictionary) -> Material:
 		g.set_shader_parameter("tint", c.stein)
 		g.set_shader_parameter("platte", c.platte)
 		return g
+	if c.has("karo"): # rot-weiß karierter Vorhangstoff
+		var g := ShaderMaterial.new()
+		g.resource_name = n
+		g.shader = load("res://src/shaders/haltkaro.gdshader")
+		g.set_shader_parameter("t_nor", StadtMaterials.tex("rough_linen", "nor"))
+		return g
+	if c.has("muster"): # Bodenmuster der kleinen Bahnhöfe
+		var g := ShaderMaterial.new()
+		g.resource_name = n
+		g.shader = load("res://src/shaders/haltboden.gdshader")
+		var holz: bool = c.muster == 4
+		g.set_shader_parameter("t_diff", StadtMaterials.tex("oak_veneer_01" if holz else "concrete_floor_worn_001", "diff"))
+		g.set_shader_parameter("t_arm", StadtMaterials.tex("oak_veneer_01" if holz else "concrete_floor_worn_001", "arm"))
+		g.set_shader_parameter("art", c.muster)
+		for k: String in ["a", "b", "c", "rau"]:
+			g.set_shader_parameter(k, c[k])
+		return g
 	if c.has("wand"):
 		var g := ShaderMaterial.new()
 		g.resource_name = n
@@ -395,4 +462,6 @@ static func dress_mesh(mesh: Mesh) -> void:
 		if mat and not has(mat.resource_name):
 			push_warning("Material fehlt: " + mat.resource_name)
 		elif mat and mat != _cache.get(mat.resource_name):
-			mesh.surface_set_material(i, get_mat(mat.resource_name))
+			var neu := get_mat(mat.resource_name)
+			neu.resource_name = mat.resource_name # dasselbe Modell kann mehrmals aufgestellt werden
+			mesh.surface_set_material(i, neu)
