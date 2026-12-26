@@ -1,0 +1,39 @@
+--- a/src/stadtrand.gd
++++ b/src/stadtrand.gd
+@@ -32,6 +32,7 @@
+ const BODEN := 0.24 ## Fußboden über dem Rasen der Gärten
+ const STRASSE := -0.15
+ 
++static var bahn: GDScript = load("res://src/bahntrasse.gd") if ResourceLoader.exists("res://src/bahntrasse.gd") else null ## Gleise der Bahnlinien aus prototypes/stadt-bahnhof
+ static var _stoff: ShaderMaterial
+ static var _belag: ShaderMaterial
+ 
+@@ -46,6 +47,8 @@
+ 
+ ## Was auf dem Baufeld mit der Mitte c steht.
+ static func art(c: Vector2) -> int:
++	if bahn and bahn.feld(c):
++		return FREI
+ 	for n: String in PLAETZE:
+ 		var p: Array = PLAETZE[n]
+ 		if c.x > p[0] and c.x < p[2] and c.y > p[1] and c.y < p[3]:
+@@ -86,6 +89,8 @@
+ 
+ ## Steht hier ein Bauplatz oder eine Straße, auf der keine Bäume wachsen dürfen?
+ static func frei(x: float, y: float) -> bool:
++	if bahn and bahn.abstand(x, -y) < 9.0:
++		return false
+ 	for n: String in PLAETZE:
+ 		var p: Array = PLAETZE[n]
+ 		if not p[4] and x > p[0] - 8.0 and x < p[2] + 8.0 and y > p[1] - 8.0 and y < p[3] + 8.0:
+--- a/src/kueste.gd
++++ b/src/kueste.gd
+@@ -770,6 +770,8 @@
+ 		ort.box(STRASSE[1], y0 - 25, -0.5, -149.0, y0 + 25, -0.06, "gehweg", true)
+ 		for q: Array in [[STRASSE[1], y0 - 25, STRASSE[1] + 0.16, y0 + 25], [STRASSE[1], y0 - 25, -149, y0 - 24.84], [STRASSE[1], y0 + 24.84, -149, y0 + 25]]:
+ 			ort.box(q[0], q[1], -0.5, q[2], q[3], -0.045, "granit", false)
++		if StadtRand.bahn and Vector2i(-105, int(y0)) in BAHNHOF: # Strandplatz vor der Station, baut src/bahn_welt.gd
++			continue
+ 		var unten := y0 - (20.0 if y0 == 9.0 else 24.0) # an der Allee breiterer Gehweg
+ 		var oben := y0 + (19.6 if y0 == -53.0 else 23.4)
+ 		ort.box(-159.4, unten + 1, -0.3, -151.0, oben - 0.4, -0.02, "pflaster", false)
