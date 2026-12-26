@@ -10,7 +10,12 @@ void vertex() {
 	vec3 mitte = (MODEL_MATRIX * vec4(0.0, 5.0, 0.0, 1.0)).xyz;
 	float steil = abs(normalize(CAMERA_POSITION_WORLD - mitte).y);
 	bool oben = UV.x > 0.667 || (UV.x > 0.6 && abs(VERTEX.x) > 0.01 && abs(VERTEX.z) > 0.01);
-	sicht = oben ? smoothstep(0.10, 0.35, steil) : 1.0 - smoothstep(0.85, 0.97, steil);
+	sicht = oben ? smoothstep(0.55, 0.72, steil) : 1.0 - smoothstep(0.88, 0.97, steil);
+	if (!oben) { // von schräg oben lehnen sich die Ansichten zurück, damit man nicht auf Kanten schaut
+		vec3 weg = vec3(mitte.xz - CAMERA_POSITION_WORLD.xz, 0.0).xzy;
+		weg.y = 0.0;
+		VERTEX += (inverse(MODEL_MATRIX) * vec4(normalize(weg + vec3(0.0001, 0.0, 0.0)) * VERTEX.y * 0.55 * smoothstep(0.12, 0.8, steil) * length(MODEL_MATRIX[1].xyz), 0.0)).xyz;
+	}
 }
 
 void fragment() {

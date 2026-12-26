@@ -206,6 +206,8 @@ func _process(dt: float) -> void:
 	for i in leute.size():
 		var w: Dictionary = leute[i]
 		var n := w.node as Node3D
+		if not n.visible: # wartet in src/stadtleben.gd auf einen neuen Ort
+			continue
 		if (i + _takt) % 5 == 0:
 			w.soll = _frei(w, n)
 		var soll: float = w.get("soll", 1.0)
@@ -247,6 +249,8 @@ func _frei(w: Dictionary, n: Node3D) -> float:
 			var quer := d.dot(n.basis.x)
 			if absf(quer) < ABSTAND:
 				w.aus_soll = (1.0 if quer > 0.0 else -1.0) * minf(ABSTAND - absf(quer) + absf(w.get("aus", 0.0)), 0.45)
+	if w.has("warte") and (w.warte as Callable).call(w, f):
+		return 0.0
 	if verkehr and (n.position + f * 1.2).y < 0.1 and _ort(w, w.s + (-1.0 if w.rueck else 1.0)).origin.y < -0.03 and _auto_naht(n.position, f):
 		return 0.0
 	return frei

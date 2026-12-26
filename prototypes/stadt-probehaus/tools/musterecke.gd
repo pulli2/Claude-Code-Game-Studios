@@ -48,6 +48,21 @@ const CAMS := { # Ort, Ziel, Bildwinkel
 	"weit_oben": [[-700.0, -900.0, 420.0], [700.0, 200.0, 0.0], 60],
 	"kueste_nord": [[-215.0, 300.0, 26.0], [-330.0, 900.0, 40.0], 60],
 	"dach_west": [[-20.0, -30.0, 128.0], [-330.0, 120.0, 0.0], 62],
+	"v_ecke": [[66.6, 33.0, 1.7], [104.0, 41.0, 2.6], 74], # Innenstadt außerhalb der Plaza, src/viertel.gd
+	"v_gehweg": [[84.0, 32.7, 1.65], [140.0, 34.6, 1.6], 66],
+	"v_kreuzung": [[139.6, 32.4, 1.7], [152.0, 46.0, 2.6], 78],
+	"v_markt": [[-50.0, -96.0, 1.7], [-26.0, -116.0, 1.6], 74],
+	"v_markt_oben": [[-66.0, -80.0, 14.0], [-28.0, -116.0, 0.0], 66],
+	"v_marktstand": [[-20.0, -117.0, 1.6], [-13.0, -121.6, 1.0], 60],
+	"v_park": [[164.0, -10.0, 1.7], [184.0, 30.0, 1.4], 74],
+	"v_park_oben": [[150.0, -30.0, 32.0], [186.0, 40.0, 0.0], 66],
+	"v_teich": [[190.0, 12.0, 1.7], [170.0, 27.0, 0.0], 72],
+	"v_vorplatz": [[76.0, 108.0, 1.7], [104.0, 130.0, 6.0], 76],
+	"v_kleinpark": [[240.0, -40.0, 1.7], [262.0, -52.0, 1.4], 74],
+	"v_ampel": [[139.0, -14.2, 1.7], [150.0, -34.0, 3.4], 70],
+	"v_teich_nah": [[190.0, 34.0, 1.7], [172.0, 22.0, -0.4], 70],
+	"v_oben": [[60.0, -60.0, 75.0], [150.0, 60.0, 0.0], 62],
+	"v_allee": [[70.0, -14.8, 1.7], [140.0, -22.0, 2.4], 70],
 	"dach_ost": [[10.0, -20.0, 128.0], [1500.0, 260.0, 60.0], 58],
 }
 
@@ -62,6 +77,9 @@ func _go() -> void:
 	root.size = Vector2i(w, w * 9 / 16)
 	StadtPlatz.ohne = OS.get_environment("OHNE").split(",")
 	StadtNah.je_bild = 2000
+	if OS.get_environment("BEREICH"): # x,y,Halbmesser: nur diese Baufelder bauen, spart Zeit und Speicher
+		var q := OS.get_environment("BEREICH").split_floats(",")
+		StadtViertel.bereich = Vector3(q[0], q[1], q[2])
 	var s := (load("res://src/zentrum.tscn") as PackedScene).instantiate() as StadtZentrum
 	root.add_child(s)
 	if OS.get_environment("NUR") == "strand": # Innenstadt weglassen, sonst reicht der Speicher der Prüfumgebung mit Badegästen nicht
@@ -97,6 +115,9 @@ func _go() -> void:
 		cam.fov = c[2]
 		cam.look_at_from_position(s.v(c[0][0], c[0][1], c[0][2]), s.v(c[1][0], c[1][1], c[1][2]))
 		e.tonemap_exposure = s.zeit.belichtung * (float(OS.get_environment("EV")) if OS.get_environment("EV") else 1.0)
+		for n2: Node in s.get_children():
+			if n2 is StadtLeben:
+				n2.verteile(cam, 100)
 		var gi := e.sdfgi_enabled
 		e.sdfgi_enabled = false
 		await process_frame

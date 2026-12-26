@@ -712,16 +712,12 @@ func _felsen() -> void:
 
 ## Palmen an der Allee vor der Küste und an den Zeilen der Strandstraße, nach Osten Ahorn.
 func _allee() -> void:
-	for x: float in [-74.0, -93.5, -116.5, -137.0, -152.5, -166.0]:
+	for x: float in [-152.5, -166.0]:
 		for y: float in [-14.7, -29.4]:
 			_scheibe(x, y)
 			pflanze("faecherpalme_a" if int(x + y) % 3 else "faecherpalme_b", x, y, -0.05, rng.randf_range(0.92, 1.06))
 			_stamm(x, y, 0.0)
 	o.baumart = "ahorn"
-	for x: float in [76.0, 93.5, 116.5, 134.0]:
-		for y: float in [-14.7, -29.4]:
-			_scheibe(x, y)
-			o.tree(x, y, x * 37.0, -0.05, 0.5)
 	for j in range(-9, 10):
 		var y0 := 9.0 + 60.0 * j if j >= 0 else -53.0 + 60.0 * (j + 1)
 		for d: float in [-18.0, 0.0, 18.0]:

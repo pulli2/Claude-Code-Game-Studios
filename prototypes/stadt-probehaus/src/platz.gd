@@ -87,9 +87,6 @@ func _boden() -> void:
 			var tief := absf(absf(x + 0.5) - 9.0) < 2.3
 			o.box(x + 0.004, y, -0.5, x + 0.996, y + 0.16, -0.105 if tief else -0.008, "granit", false)
 			x += 1.0
-	for q: Array in [[69.0, 141.0], [-141.0, -69.0]]:
-		for y: float in [-16.02, -28.14]:
-			o.box(q[0], y, -0.4, q[1], y + 0.16, -0.045, "granit", false)
 
 
 ## Fahrbahn der Allee als feines Netz: Eckenfarben tragen Rollspuren, Alter und Randschmutz.
@@ -98,7 +95,7 @@ func _fahrbahn() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := RandomNumberGenerator.new()
 	n.seed = 3
-	for teil: Array in [[-150.0, -60.0, -28.0, -16.0], [-60.0, 60.0, -29.86, -16.14], [60.0, 150.0, -28.0, -16.0]]:
+	for teil: Array in [[-150.0, -144.0, -28.0, -16.0], [-66.0, -60.0, -28.0, -16.0], [-60.0, 60.0, -29.86, -16.14], [60.0, 66.0, -28.0, -16.0]]:
 		var nx := roundi((teil[1] - teil[0]) / 3.0)
 		var ny := 42
 		for i in nx + 1:
@@ -115,7 +112,7 @@ func _fahrbahn() -> void:
 				st.set_uv(Vector2(teil[0] + i * 3.0, y))
 				st.add_vertex(v(teil[0] + i * 3.0, y, FAHRBAHN))
 	var basis_ := 0
-	for nx: int in [30, 40, 30]: # Dreiecke je Teilstück, passend zu den Ecken oben
+	for nx: int in [2, 2, 40, 2]: # Dreiecke je Teilstück, passend zu den Ecken oben
 		for i in nx:
 			for j in 42:
 				var a := basis_ + i * 43 + j
@@ -136,7 +133,7 @@ func _fahrbahn() -> void:
 	_linien.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var x := -148.0
 	while x < 148.0: # Leitlinie, vor den Zebrastreifen ausgesetzt
-		if absf(absf(x + 1.5) - 9.0) > 4.5:
+		if absf(absf(x + 1.5) - 9.0) > 4.5 and absf(x + 1.5) < 58.0: # weiter außen markiert src/viertel.gd
 			_strich(x, -23.06, x + 3.0, -22.94)
 		x += 6.0
 	for y: float in [-19.06, -27.06]: # Parkstreifen
@@ -645,9 +642,6 @@ func _lampen() -> void:
 	for y: float in [6.7, 21.7, 36.5]:
 		orte.append([-10.2, y])
 		orte.append([11.0, y])
-	for x: float in [-128.0, -105.0, -82.0, 82.0, 105.0, 128.0]:
-		orte.append([x, -15.2])
-		orte.append([x, -28.9])
 	for q: Array in orte:
 		var fern := absf(q[0]) > 60.0
 		var wand := absf(q[0]) < 12.0 # am Becken stehen die Lampen dicht vor hellem Stein
@@ -806,13 +800,7 @@ func _autos() -> void:
 	for q: Array in [[-55.0, 1], [-49.5, 0], [-32.8, 1], [-21.6, 0], [21.6, 2], [27.2, 0], [44.0, 1], [49.6, 0]]:
 		_parkt(q[0], -28.4, -1.0, q[1], i * 5 + 2)
 		i += 1
-	for x in range(73, 140, 6): # vor den Nachbarblöcken, damit die Straße nicht nach dem Platz abbricht
-		for s: float in [-1.0, 1.0]:
-			if o.rng.randf() < 0.62:
-				_parkt(x * s, -17.15, 1.0, o.rng.randi() % 3, o.rng.randi() % 11)
-			if o.rng.randf() < 0.62:
-				_parkt(x * s, -26.85, -1.0, o.rng.randi() % 3, o.rng.randi() % 11)
-	verkehr = StadtStrassenVerkehr.new(StadtKueste.fahrwege(), o.player)
+	verkehr = StadtStrassenVerkehr.new(StadtKueste.fahrwege() + StadtViertel.fahrwege(), o.player)
 	o.add_child(verkehr)
 	for w: Dictionary in verkehr.wagen:
 		var a := w.node as StadtStrassenAuto

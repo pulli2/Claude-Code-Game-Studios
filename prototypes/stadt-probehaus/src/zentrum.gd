@@ -9,6 +9,7 @@ const TOWERS := {"deco": [-30.0, 0.0, 0.0], "glas": [30.0, 0.0, 0.0], "kontor": 
 var zeit: StadtTageszeit
 var platz: StadtPlatz
 var rand: StadtRand
+var viertel: StadtViertel ## Straßen, Gehwege, Plätze und Ausstattung der Innenstadt
 var wachen: GDScript = load("res://src/wachen_stadt.gd") if ResourceLoader.exists("res://src/wachen_stadt.gd") else null ## Einsatzgebäude aus prototypes/stadt-blaulicht
 
 
@@ -28,11 +29,17 @@ func _ready() -> void:
 	zeit = StadtTageszeit.new(self)
 	add_child(zeit)
 	platz = StadtPlatz.new(self, zeit)
-	StadtKueste.new(self, platz)
-	if wachen and not "wachen" in StadtPlatz.ohne:
+	viertel.stelle(zeit)
+	viertel.plaetze.stelle(platz)
+	if StadtViertel.bereich.z <= 0.0:
+		StadtKueste.new(self, platz)
+	if wachen and StadtViertel.bereich.z <= 0.0 and not "wachen" in StadtPlatz.ohne:
 		wachen.new(self)
+	if platz.verkehr:
+		platz.verkehr.ampeln(viertel.kreuzungen.values().map(func(k: Array) -> Array: return [Vector2(k[0].x, -k[0].y), k[1], k[2], k[3]]))
+	add_child(StadtLeben.new(viertel, platz.leute, zeit, platz.verkehr))
 	add_child(StadtNah.new())
-	if not "gruen" in StadtPlatz.ohne:
+	if not "gruen" in StadtPlatz.ohne and StadtViertel.bereich.z <= 0.0:
 		add_child(StadtWiesenring.new(rand))
 	row._flush()
 	zeit.stelle(zeit.stunde)
@@ -58,12 +65,13 @@ func _dress(root: Node3D, playable: bool) -> void:
 
 ## Türme in der übrigen Stadt: [Vorlage, x, y, Drehung]. Sie stehen auf ganzen Baufeldern des Rasters.
 const FAR_TOWERS := [["glas", 505, 129, 0.0], ["deco", 265, 189, 0.0], ["kontor", 105, 129, 0.0], ["kontor", -105, -173, PI], ["wohnturm", 185, -173, PI], ["wohnturm", -105, 249, 0.0],
-	["glas", 345, -53, 0.0], ["deco", -40, -293, 0.0], ["kontor", 345, 69, 0.0], ["wohnturm", 185, 309, 0.0], ["wohnturm", 265, -233, PI], ["glas", -105, 429, 0.0], ["wohnturm", 425, 249, 0.0]]
+	["glas", 345, -53, 0.0], ["deco", -32, -293, 0.0], ["kontor", 345, 69, 0.0], ["wohnturm", 185, 309, 0.0], ["wohnturm", 265, -233, PI], ["glas", -105, 429, 0.0], ["wohnturm", 425, 249, 0.0]]
 
 
 func _far_towers(src: Node3D) -> void:
 	for t: Array in FAR_TOWERS:
-		copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1], t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_wand", "_zier", "_fluegel"])
+		if StadtViertel.im_bild(Vector2(t[1], t[2])):
+			copy_house(src.find_child(t[0], true, false), Transform3D(Basis(Vector3.UP, t[3]), v(t[1], t[2] + (18.0 if t[3] else -18.0), 0)), {}, ["_schale", "_wand", "_zier", "_fluegel"])
 
 
 func _ground_plan() -> void:
@@ -90,62 +98,71 @@ func _blocks() -> void:
 		real[n] = []
 	var plates := [[], [], [], []] # Gehwegplatten, Parks, Hofgärten, Fahrbahn unter dem Feld
 	rand = StadtRand.new(self)
+	viertel = StadtViertel.new(self)
 	var used := {}
 	var reklame := 0
 	for t: Array in FAR_TOWERS:
 		used[Vector2i(t[1], t[2])] = true
-	var xs: Array[int] = [-40, 40]
+	var xs: Array[float] = [-32.5, 32.5]
 	for i in 18:
 		xs.append(105 + i * 80)
 		if i == 0:
 			xs.append(-105)
-	for x0: int in xs:
+	for x0: float in xs:
 		for j in range(-24, 25):
 			var y0 := 9 + j * 60 if j >= 0 else -53 + (j + 1) * 60
-			if absi(x0) < 60 and (y0 == 9 or y0 == -53):
+			if absf(x0) < 60 and (y0 == 9 or y0 == -53):
 				continue
 			var c := Vector2(x0, y0 + 0.0)
 			var typ := StadtRand.art(c)
 			if typ == StadtRand.DICHT or (typ == StadtRand.FREI and c.distance_to(StadtRand.MITTE) < 620.0):
-				rand.strassen(c)
-				plates[3].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+				pass
 			else:
 				rand.merke(c, typ)
 				continue
-			if wachen and wachen.belegt(c): # Grundstück mit eigenem Belag
+			if not StadtViertel.im_bild(c):
 				continue
-			var near := c.distance_to(Vector2(0, -20)) < 130.0 or (x0 == -105 and y0 > -120 and y0 < 130)
-			if near:
-				box(c.x - 36, c.y - 25, -0.4, c.x + 36, c.y + 25, -0.06, "gehweg")
-			else:
+			var feld := Vector2i(int(x0), y0)
+			if not feld in [Vector2i(185, 9), Vector2i(185, 69)]: # im Stadtpark liegt der Teich tiefer als die Fahrbahn
+				plates[3].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+			var art := StadtViertel.HAEUSER
+			if (wachen and wachen.belegt(c)) or typ == StadtRand.FREI or feld in StadtKueste.BAHNHOF: # Grundstück mit eigenem Belag
+				art = StadtViertel.FREMD
+			elif used.has(feld):
+				art = StadtViertel.TURM
+			elif feld in [Vector2i(185, 9), Vector2i(185, 69)]:
+				art = StadtViertel.STADTPARK
+			elif feld == Vector2i(-32, -113):
+				art = StadtViertel.MARKT
+			elif posmod(roundi(x0 / 80.0) * 3 + roundi(y0 / 60.0) * 5, 13) == 4 and c.length() > 150.0:
+				art = StadtViertel.PARK
+			viertel.feld(c, art)
+			if art == StadtViertel.FREMD and not (wachen and wachen.belegt(c)):
 				plates[0].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
-			if used.has(Vector2i(x0, y0)):
-				continue
-			if (rng.randf() < 0.08 and not near) or typ == StadtRand.FREI or Vector2i(x0, y0) in StadtKueste.BAHNHOF: # Park oder Bauplatz für Bahnhof, Polizei, Feuerwehr, Krankenhaus
 				plates[1].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
-				if c.length() >= 420.0:
-					for i in 12:
-						_fernbaum(2 if i % 3 else 0, c.x + rng.randf_range(-31, 31), c.y + rng.randf_range(-20, 20), fake)
-				for i in 9 if c.length() < 420.0 else 0:
-					pflanze("buche_park_a" if i % 3 else "linde_strasse_b", c.x + rng.randf_range(-30, 30), c.y + rng.randf_range(-19, 19), 0.0, rng.randf() * 360, rng.randf_range(0.8, 1.15))
+				for i in 12:
+					_fernbaum(2 if i % 3 else 0, c.x + rng.randf_range(-31, 31), c.y + rng.randf_range(-20, 20), fake)
+			if art != StadtViertel.HAEUSER:
 				continue
-			plates[2].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+			var hb: float = viertel.bloecke[Vector2i(c)].hb - 3.0
+			var near := c.distance_to(Vector2(0, -20)) < 130.0 or (x0 == -105 and y0 > -120 and y0 < 130)
+			plates[2].append(Transform3D(Basis.from_scale(Vector3(hb / 34.0, 1, 1)), v(c.x, c.y, 0)))
 			if near:
-				_yards(c)
-			if not near:
-				_fernblock(c, fake)
+				_yards(c, hb)
+			else:
+				_fernblock(c, fake, hb)
 				continue
 			for side: float in [1.0, -1.0]:
-				var x := -34.0
-				while x < 28.0:
+				var x := -hb
+				while x < hb - 6.0:
 					var n: String = names[rng.randi() % names.size()]
 					var w: float = info[n].W
-					if x + w > 35.0:
+					if x + w > hb + 1.0:
 						break
 					var f := Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, 0)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, 0))
 					real[n].append(f)
-					if info[n].top > 9.0 and (x < -33.9 or x + w > 27.0) and rng.randf() < 0.55: # Giebel zur Querstraße
-						var links := x < -33.9
+					if info[n].top > 9.0 and (x < -hb + 0.1 or x + w > hb - 7.0) and rng.randf() < 0.55: # Giebel zur Querstraße
+						var links := x < -hb + 0.1
 						reklame = reklame % 3 + 1
 						_reklame(reklame, c.x + (x if links else x + w), c.y - side * 16.0, info[n].top * 0.62, minf(8.4, info[n].top * 0.55), Vector3.LEFT if links else Vector3.RIGHT)
 					x += w
@@ -156,6 +173,7 @@ func _blocks() -> void:
 		fake[key].append(f), rng)
 	rand.stiche()
 	rand.baue(fake)
+	viertel.plane(fake)
 	for n: String in names:
 		if not real[n].is_empty():
 			add_child(StadtFernhaus.rueckwand(n, real[n], rng))
@@ -190,7 +208,7 @@ func _blocks() -> void:
 
 ## Geschlossener Häuserblock aus Fernmodellen: zwei Zeilen und meist Häuser an den Querstraßen. Je Sektor ein Stapel, damit
 ## nur Sichtbares gezeichnet wird. fake: "Haus|Geschossstufe|fein|Sektor" -> Orte.
-func _fernblock(c: Vector2, fake: Dictionary) -> void:
+func _fernblock(c: Vector2, fake: Dictionary, hb := 34.0) -> void:
 	var fern := c.distance_to(Vector2(0, -20))
 	var fein := fern < 420.0
 	var sektor := "%d,%d" % [floori(c.x / 280.0 + 0.5), floori(c.y / 280.0 + 0.5)] if fein else "%d,%d" % [floori(c.x / 800.0), floori(c.y / 800.0)]
@@ -201,19 +219,16 @@ func _fernblock(c: Vector2, fake: Dictionary) -> void:
 		fake[key].append(f)
 	for i in rng.randi_range(3, 7): # Hofbäume
 		_fernbaum(_baumart(c.x), c.x + rng.randf_range(-20, 20), c.y + rng.randf_range(-7, 7), fake)
-	for i in 8 if fern < 700.0 else 4: # Straßenbäume am Gehwegrand
-		if rng.randf() < 0.7:
-			_fernbaum(_baumart(c.x), c.x - 31.0 + (i % 4) * 20.0 + rng.randf_range(-1.5, 1.5), c.y + (24.2 if i < 4 else -24.2), fake)
 	for side: float in [1.0, -1.0]:
-		var x := -34.0 + rng.randf_range(0.0, 1.5)
+		var x := -hb + rng.randf_range(0.0, 1.5)
 		var last := ""
 		while true:
 			var q := StadtFernhaus.wahl(rng, last)
 			var w: float = StadtFernhaus.HAUS[q[0]].W
-			if x + w > 35.0:
-				if 35.0 - x < 6.5:
+			if x + w > hb + 1.0:
+				if hb + 1.0 - x < 6.5:
 					break
-				q = ["blumen" if 35.0 - x < 7.0 else "uhren", 1]
+				q = ["blumen" if hb + 1.0 - x < 7.0 else "uhren", 1]
 				w = StadtFernhaus.HAUS[q[0]].W
 			last = q[0]
 			setze.call(q, Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, 0)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, 0)))
@@ -225,7 +240,7 @@ func _fernblock(c: Vector2, fake: Dictionary) -> void:
 				y -= StadtFernhaus.HAUS[n].W / 2.0
 			for n: String in paar:
 				var w: float = StadtFernhaus.HAUS[n].W
-				setze.call([n, rng.randi_range(0, 1)], Transform3D(Basis(Vector3.UP, side * PI / 2.0), v(c.x + side * 34.0, c.y + side * y, 0)))
+				setze.call([n, rng.randi_range(0, 1)], Transform3D(Basis(Vector3.UP, side * PI / 2.0), v(c.x + side * hb, c.y + side * y, 0)))
 				y += w
 
 
@@ -268,16 +283,17 @@ func _process(dt: float) -> void:
 
 
 ## Höfe im Blockinneren: Mauern zwischen den Grundstücken, Pflaster, Schuppen, Bäume. Streifen y -10..10 zwischen den Hauszeilen.
-func _yards(c: Vector2) -> void:
+func _yards(c: Vector2, hb: float) -> void:
+	var e := hb - 0.4
 	var hof := (load("res://assets/haus/hof.glb") as PackedScene).instantiate() as Node3D
 	_dress(hof, false)
-	box(c.x - 33.6, c.y - 0.12, -0.2, c.x + 33.6, c.y + 0.12, 2.0, "hofmauer", false)
-	box(c.x - 33.6, c.y - 0.17, 2.0, c.x + 33.6, c.y + 0.17, 2.08, "granit", false)
-	var x := -33.6
-	while x < 33.0:
+	box(c.x - e, c.y - 0.12, -0.2, c.x + e, c.y + 0.12, 2.0, "hofmauer", false)
+	box(c.x - e, c.y - 0.17, 2.0, c.x + e, c.y + 0.17, 2.08, "granit", false)
+	var x := -e
+	while x < e - 0.6:
 		var w := rng.randf_range(9.0, 14.0)
-		if x + w > 28.0:
-			w = 33.6 - x
+		if x + w > e - 5.6:
+			w = e - x
 		for s: float in [1.0, -1.0]:
 			box(c.x + x - 0.12, minf(c.y, c.y + s * 10.0), -0.2, c.x + x + 0.12, maxf(c.y, c.y + s * 10.0), 2.0, "hofmauer", false)
 			box(c.x + x + 0.12, minf(c.y + s * 6.4, c.y + s * 10.0), -0.2, c.x + x + w - 0.12, maxf(c.y + s * 6.4, c.y + s * 10.0), 0.035, "pflaster", false)

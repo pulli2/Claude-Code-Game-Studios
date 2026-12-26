@@ -10,6 +10,7 @@ var wagen := [] ## {node, weg, s, v, ziel, frei}
 var spieler: Node3D
 var fussgaenger: Array[Node3D] = [] ## auch vor diesen Figuren wird gebremst
 var _koerper: Array[AnimatableBody3D] = []
+var ampelzeit := 0.0 ## Uhr der Ampeln, läuft in src/stadtleben.gd
 var _takt := 0
 var _knoten := {} ## Feld -> Wagen, für die Suche nach dem Vordermann
 
@@ -25,7 +26,7 @@ func _init(daten: Array, ziel: Node3D) -> void:
 		var l := PackedFloat32Array([0.0])
 		for i in range(1, p.size()):
 			l.append(l[i - 1] + p[i].distance_to(p[i - 1]))
-		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "halt": d.halt[0] if d.halt.size() else -1.0, "vorrang": d.halt[1] if d.halt.size() else ""}
+		var w := {"name": d.name, "punkte": p, "laenge": l, "tempo": float(d.tempo), "halt": d.halt[0] if d.halt.size() else -1.0, "vorrang": d.halt[1] if d.halt.size() else "", "kreis": d.get("kreis", false), "ampeln": []}
 		if d.get("kurven", false):
 			w.grenze = _grenzen(p, l)
 		wege.append(w)
@@ -69,13 +70,48 @@ static func _grenzen(p: PackedVector3Array, l: PackedFloat32Array) -> PackedFloa
 func _punkt(weg: Dictionary, s: float, ab: int) -> Array:
 	var l: PackedFloat32Array = weg.laenge
 	var p: PackedVector3Array = weg.punkte
-	s = clampf(s, 0.0, l[-1] - 0.01)
+	s = fposmod(s, l[-1] - 0.01) if weg.kreis else clampf(s, 0.0, l[-1] - 0.01)
 	var i := ab
 	if i >= l.size() - 1 or l[i] > s:
 		i = maxi(l.bsearch(s) - 1, 0)
 	while l[i + 1] < s:
 		i += 1
 	return [p[i].lerp(p[i + 1], (s - l[i]) / maxf(l[i + 1] - l[i], 0.001)), i]
+
+
+## Ampeln an Kreuzungen: [Mitte (x, z), halbe Breite in x, halbe Breite in z, Versatz]. Legt je Fahrweg die Haltepunkte fest.
+func ampeln(kreuzungen: Array) -> void:
+	for w: Dictionary in wege:
+		var p: PackedVector3Array = w.punkte
+		for i in p.size() - 1:
+			var d := p[i + 1] - p[i]
+			var quer := absf(d.z) > absf(d.x)
+			if minf(absf(d.x), absf(d.z)) > 0.3 or d.length() < 0.5:
+				continue
+			for k: Array in kreuzungen:
+				var m := Vector3(k[0].x, 0, k[0].y)
+				var neben := absf(m.x - p[i].x) if quer else absf(m.z - p[i].z)
+				if neben > 3.0:
+					continue
+				var bis := (m - p[i]).dot(d.normalized()) - (float(k[2]) if quer else float(k[1])) - 6.6
+				if bis >= 0.0 and bis < d.length():
+					w.ampeln.append([w.laenge[i] + bis, quer, k[3]])
+		w.ampeln.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+
+
+## Abstand der Wagenfront zur nächsten roten Ampel, sonst 1000.
+func _rot(w: Dictionary) -> float:
+	var s: float = w.s + (w.node as StadtStrassenAuto).laenge * 0.5
+	for q: Array in w.weg.ampeln:
+		var d: float = q[0] - s
+		if d < -0.5:
+			continue
+		if d > 45.0:
+			break
+		if not StadtViertel.gruen(ampelzeit, q[2], q[1]) and d > w.v * w.v / 14.0 - 2.0:
+			return maxf(d, 0.05)
+		break
+	return 1000.0
 
 
 func _stelle(w: Dictionary) -> void:
@@ -126,6 +162,11 @@ func _physics_process(dt: float) -> void:
 		if w.get("mensch", 1000.0) < vorn:
 			vorn = maxf(w.mensch, 0.1)
 			vv = 0.0
+		if not w.weg.ampeln.is_empty():
+			var rot := _rot(w) + LUECKE - 0.4 # an der Haltlinie genau stehen
+			if rot < vorn:
+				vorn = rot
+				vv = 0.0
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)
@@ -139,7 +180,11 @@ func _physics_process(dt: float) -> void:
 		w.v = v
 		w.frei += (vv - v) * dt if vv != INF else 0.0
 		w.s += v * dt
-		if w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
+		if w.weg.kreis:
+			if w.s > w.weg.laenge[-1] - 0.01:
+				w.s -= w.weg.laenge[-1] - 0.01
+				w.i = 0
+		elif w.s > w.weg.laenge[-1] - 3.0: # hinter dem Horizont wieder an den Anfang, sobald dort Platz ist
 			w.s = w.weg.laenge[-1] - 2.0
 			var anfang: Vector3 = w.weg.punkte[1]
 			var platz := true
