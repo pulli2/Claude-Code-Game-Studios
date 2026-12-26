@@ -44,9 +44,12 @@ var _wechsel := 0.0
 var _ruhig := 0.0
 
 
-## Sind Modell und Bewegungen da? Beide liegen nicht im Git.
+## Sind Modell und Bewegungen da und lesbar? Beide liegen nicht im Git; ohne sie bleibt es bei der Ich-Sicht.
 static func vorhanden() -> bool:
-	return ResourceLoader.exists(StadtRemy.ORDNER + "Remy.fbx") and ResourceLoader.exists(FREI)
+	for datei: String in [StadtRemy.ORDNER + "Remy.fbx", StadtRemy.ORDNER + "bewegungen.res", FREI]:
+		if not ResourceLoader.exists(datei) or load(datei) == null:
+			return false
+	return true
 
 
 func _init(spieler: StadtPlayer) -> void:

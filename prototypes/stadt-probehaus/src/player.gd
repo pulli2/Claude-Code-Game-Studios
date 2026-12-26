@@ -39,6 +39,8 @@ var held_mitte := Vector3.ZERO ## Mitte des getragenen Gegenstands in dessen Rau
 var held_breite := 0.1 ## halbe Breite für die Hände (m)
 var _rennt := 0.0
 var _genommen := 0.0 ## Zeit seit dem Aufheben (s)
+enum Suche {ALLES, TEIL, DING} ## E bedient Teile, die linke Maustaste nimmt Dinge
+var _sucht := Suche.ALLES
 var _schuld := 0.0 ## Weg, den eine Stufe vorweggenommen hat (m); die nächsten Schritte fallen dafür kürzer aus
 
 const CLIMB_LAYER := 16
@@ -147,8 +149,24 @@ func _ray() -> Dictionary:
 	var hit := _strahl(b.von, b.richtung * REACH)
 	if ich or figur == null or _brauchbar(hit):
 		return hit
-	var nah := _griffnah()
+	var nah := _daneben(b.von, b.richtung)
+	if nah.is_empty():
+		nah = _griffnah()
 	return nah if nah else hit
+
+
+## Von hinten steht die Kamera weiter weg, kleine Dinge wie Lichtschalter sind schwerer zu treffen:
+## Es gilt auch, was knapp neben der Blickmitte liegt, das Nächste zur Mitte gewinnt.
+func _daneben(von: Vector3, d: Vector3) -> Dictionary:
+	var quer := d.cross(Vector3.UP).normalized()
+	var hoch := quer.cross(d)
+	for r: float in [0.03, 0.065, 0.1]:
+		for i in 8:
+			var w := TAU * i / 8.0
+			var hit := _strahl(von, (d + (quer * cos(w) + hoch * sin(w)) * r).normalized() * REACH)
+			if _brauchbar(hit):
+				return hit
+	return {}
 
 
 func _strahl(von: Vector3, d: Vector3) -> Dictionary:
@@ -157,7 +175,7 @@ func _strahl(von: Vector3, d: Vector3) -> Dictionary:
 
 ## Lässt sich das Getroffene bedienen oder nehmen?
 func _brauchbar(hit: Dictionary) -> bool:
-	return hit.get("collider") is Movable or hit.get("collider") is RigidBody3D
+	return hit.get("collider") is Movable and _sucht != Suche.DING or hit.get("collider") is RigidBody3D and _sucht != Suche.TEIL
 
 
 ## Von hinten zählt auch, was Remy direkt vor sich hat: Strahlenfächer von der Brust in Körperrichtung, das Nächste gewinnt.
@@ -182,7 +200,9 @@ func use() -> Movable:
 	if ride:
 		leave()
 		return null
+	_sucht = Suche.TEIL
 	var hit := _ray()
+	_sucht = Suche.ALLES
 	var m := hit.get("collider") as Movable
 	if m and sieht_figur():
 		figur.greife(hit.position)
@@ -201,7 +221,9 @@ func grab() -> RigidBody3D:
 		if sieht_figur():
 			figur.wirf()
 		return null
+	_sucht = Suche.DING
 	var hit := _ray()
+	_sucht = Suche.ALLES
 	held = hit.get("collider") as RigidBody3D
 	if held:
 		_genommen = 0.0
@@ -395,8 +417,10 @@ func _physics_process(dt: float) -> void:
 			run = false
 	wunsch = d
 	var v := d * (RUN if run else tempo)
-	var zug := dt * (18.0 if ich or is_on_floor() and v.length() < 0.1 else 11.0 if is_on_floor() else 5.0)
-	var flach := Vector3(velocity.x, 0, velocity.z).move_toward(v, zug)
+	var flach := Vector3(move_toward(velocity.x, v.x, dt * 18.0), 0, move_toward(velocity.z, v.z, dt * 18.0))
+	if not ich:
+		var zug := dt * (5.0 if not is_on_floor() else 18.0 if v.length() < 0.1 else 11.0)
+		flach = Vector3(velocity.x, 0, velocity.z).move_toward(v, zug)
 	velocity.x = flach.x
 	velocity.z = flach.z
 	velocity.y -= 9.81 * dt
@@ -412,7 +436,7 @@ func _physics_process(dt: float) -> void:
 	for i in get_slide_collision_count():
 		var b := get_slide_collision(i).get_collider() as RigidBody3D
 		if b:
-			b.apply_central_impulse(-get_slide_collision(i).get_normal() * 0.25)
+			_schiebe(b, -get_slide_collision(i).get_normal() * Vector3(1, 0, 1), v)
 	if held:
 		var goal := eye.global_position - eye.global_basis.z * 0.9
 		if sieht_figur():
@@ -421,6 +445,13 @@ func _physics_process(dt: float) -> void:
 		var fest := 1.0 if ich else smoothstep(0.2, 0.75, _genommen) # erst greift die Hand zu, dann kommt der Gegenstand mit
 		held.linear_velocity = (goal - held.global_position) * 12.0 * fest
 		held.angular_velocity *= 0.8
+
+
+## Schiebt leichte Dinge wie Stühle vor sich her, höchstens so schnell, wie die Figur geht; Schweres bleibt stehen.
+func _schiebe(b: RigidBody3D, n: Vector3, v: Vector3) -> void:
+	var fehlt := v.dot(n) - b.linear_velocity.dot(n)
+	if fehlt > 0.0:
+		b.apply_central_impulse(n * minf(fehlt * b.mass, 0.8))
 
 
 ## Tempo von hinten gesehen: gehen, rennen, nach kurzem Anlauf sprinten; beim Umdrehen und seitwärts langsamer.
@@ -435,7 +466,8 @@ func _tempo(d: Vector3, run: bool, dt: float) -> float:
 
 
 ## Hebt die Figur über niedrige Kanten (Schwellen, Stufen bis STEP) und setzt sie ein Stück auf die Stufe,
-## sonst rutscht die runde Kapsel bei langsamem Gang an der Kante wieder ab.
+## sonst rutscht die runde Kapsel bei langsamem Gang an der Kante wieder ab. Auf Möbel, Kübel und Türblätter wird nur gehoben,
+## nie vorgesetzt: Der Versatz drückte die Figur sonst in den beweglichen Körper, und der flöge davon.
 func _step_up(dt: float) -> void:
 	var h := Vector3(velocity.x, 0, velocity.z) * dt
 	if not is_on_floor() or h.length() < 0.001 or not test_move(global_transform, h):
@@ -450,6 +482,10 @@ func _step_up(dt: float) -> void:
 		var hit := KinematicCollision3D.new()
 		if test_move(up.translated(dir * f), Vector3.DOWN * STEP, hit) and hit.get_normal().y > 0.7:
 			var hoch := STEP + hit.get_travel().y + 0.004
+			if not hit.get_collider() is StaticBody3D or hit.get_collider() is AnimatableBody3D:
+				if f < 0.1:
+					global_position.y += hoch
+				continue
 			if hoch > 0.02:
 				global_position += Vector3.UP * hoch + dir * minf(f, 0.1)
 				_schuld = minf(f, 0.1)
