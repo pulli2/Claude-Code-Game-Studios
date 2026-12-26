@@ -315,6 +315,7 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/karte, globus | Umrisse aus Natural Earth 110m, https://www.naturalearthdata.com, Zeichnung eigene Arbeit | Public Domain |
 | bilder/tafel_*, alphabet, einmaleins, klang/schulglocke.wav | eigene Arbeit (Skripte in tools/) | eigene Arbeit |
 | schrift/BebasNeue.ttf | https://fonts.google.com/specimen/Bebas+Neue | SIL OFL 1.1 |
+| schrift/PatrickHand.woff2 (Menütafel am Café) | https://fonts.google.com/specimen/Patrick+Hand, bezogen aus dem npm-Paket `@fontsource/patrick-hand` 5.3.1 | SIL OFL 1.1 |
 | textures/rough_concrete (2K) | https://polyhaven.com/a/rough_concrete | CC0 |
 | blender/scans/lion_head (Löwenmaske an der Fassade) | https://polyhaven.com/a/lion_head | CC0 |
 | blender/scans/marble_bust_01 (Frauenkopf an der Fassade) | https://polyhaven.com/a/marble_bust_01 | CC0 |
@@ -438,3 +439,44 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | berge/terrain3d/wiese, nadelstreu (2K) | Poly Haven leafy_grass, forest_leaves_04, gepackt mit `tools/terrain3d_daten.py` | CC0 |
 | berge/kloofendal_43d_clear_puresky_4k.hdr | Poly Haven https://polyhaven.com/a/kloofendal_43d_clear_puresky | CC0 |
 | berge/terrain3d/*.scn, gebiete/ | eigene Bäume aus `tools/pflanzen.py` und eigenes Gelände aus `tools/berge_gelaende.py` | eigen |
+## Straßennetz
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| textures/asphalt_pit_lane (4K) | https://polyhaven.com/a/asphalt_pit_lane | CC0 |
+| textures/asphalt_04 (4K) | https://polyhaven.com/a/asphalt_04 | CC0 |
+| textures/concrete_layers_02 (2K) | https://polyhaven.com/a/concrete_layers_02 | CC0 |
+| textures/withered_grass (2K) | https://polyhaven.com/a/withered_grass | CC0 |
+| schrift/BarlowSemiCondensed-Medium.ttf, -SemiBold.ttf | https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed | SIL Open Font License 1.1 |
+| haus/strassen.glb, strassen.json, strassen_halme.bin | eigene Arbeit (`tools/strassennetz.py`) | eigen |
+| bilder/strassen/ (Schilder) | eigene Arbeit (`tools/strassenschilder.py`) | eigen |
+| bilder/fernbaum/ | aus den eigenen Baummodellen gerendert (`tools/fernbaumbild.gd`) | wie docs/pflanzen.md |
+
+## Musterecke im Zentrum: Menschen, Platz, Tag-Nacht-Wechsel
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| menschen/ (Körper, Haut, Augen, Kleidung, Haare, Schuhe) | MakeHuman (http://www.makehumancommunity.org), CC0 freigegeben von Data Collection AB, Joel Palmius und Jonas Hauquier; bezogen aus dem npm-Paket `ara3d-data` 1.4.0 (https://www.npmjs.com/package/ara3d-data). Geformt, eingekleidet, umgefärbt und mit eigenen Bewegungen versehen durch `tools/menschen.py` | CC0 |
+| menschen/: Kostüm, Hosenanzug, Kleid und Bob-Frisuren | MakeHuman-Pakete suits01, dress01, hair01 (http://static.makehumancommunity.org/assets/assetpacks.html), Margaret Toigo, culturalibre | CC0 |
+| menschen/: Gehen (Gangart je Person), Gehen mit Telefon, Reden, Sitzen | Bewegungsaufnahmen von Adobe Mixamo (https://www.mixamo.com): „Pistol Walk“ (nur die Beine, Arme und Oberkörper gerechnet), „Talking“, „Talking (1)“, „Sitting Idle“; übertragen mit `tools/mixamo_lesen.gd`, `tools/gang.py` und `tools/menschen.py` | Adobe Mixamo: im Spiel frei nutzbar, auch kommerziell; die Bewegungsdateien selbst dürfen nicht einzeln weitergegeben werden, deshalb nicht im Repository |
+| menschen/remy/: Hauptfigur „Remy“ mit Gehen, Stehen, Umschauen, Reden, Sitzen | Figur „Remy“ von Adobe Mixamo (https://www.mixamo.com); Gehen aus „Pistol Walk“, Reden „Talking“, Sitzen „Sitting Idle“; Stehen und Umschauen eigene Rechnung auf dem Schluss von „Talking“ (`tools/remy.py`, `tools/remy_bauen.gd`) | Adobe Mixamo, wie oben; Figur und Bewegungen nicht im Repository |
+| menschen/: Stehen, Zuhören, Umschauen, Telefon im Stehen und Sitzen | eigene Arbeit, errechnet in `tools/menschen.py` | eigen |
+| bilder/platz/plakat_1 bis plakat_4 | eigene Entwürfe mit erfundenen Veranstaltungen, `tools/plakate.py`, Schriften siehe oben (SIL OFL) | eigen |
+| Himmel, Wolken, Mond, Sterne | eigene Arbeit, errechnet in `src/shaders/himmel.gdshader` | eigen |
+| Granitpflaster des Platzes | eigener Shader `src/shaders/platz.gdshader`, Körnung aus textures/concrete_wall_008 (siehe oben) | eigen / CC0 |
+| menschen/: Badegäste `sm_*`, `sf_*`, Badekleidung und Strohhut | Körper, Haut, Haare und Hutform von MakeHuman (CC0, Paket `ara3d-data` 1.4.0, siehe oben); Badeanzug und Shorts aus der Körperform geschnitten, Stoffmuster und Bewegungen (Liegen, Sitzen, Schwimmen, Kraulen, Ballspiel) errechnet in `tools/strandleute.py` | CC0 / eigen |
+| haus/strand.glb (Liege, Sonnenschirm, Handtuch, Rettungsturm) | eigene Arbeit, `blender/strandmoebel.py` | eigen |
+| haus/strandbar.glb | eigene Arbeit, `blender/strandbar.py`, Schriftzug Barlow Semi Condensed (SIL OFL, siehe oben) | eigen |
+| haus/fernvilla.glb | eigene Arbeit, `blender/fernvilla.py`, abgeleitet aus dem eigenen `wohnhaus.glb` | eigen |
+| Volleyball | eigener Shader `src/shaders/strandball.gdshader` | eigen |
+
+## Polizei, Feuerwehr und Krankenhaus (prototypes/stadt-blaulicht)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| haus/polizei, haus/feuerwehr, haus/krankenhaus (Gebäude, Möbel, Technik, Leitstelle, Medizingeräte, Fahrräder, Automaten) | eigene Arbeit (`blender/polizei.py`, `feuerwehr.py`, `krankenhaus.py`, `leben.py`, `klinikteile.py`, `blaukern.py`, `blauraeume.py`) | eigen |
+| haus/blaufahrzeuge (Streifenwagen-, Rettungs- und Löschfahrzeugaufbauten) | eigene Arbeit (`blender/blaufahrzeuge.py`, `loeschfahrzeuge.py`); die Grundfahrzeuge Octavia und Sprinter stehen oben | eigen, Grundfahrzeuge wie oben |
+| bilder/wache/ (Bildschirme, Plakate, Tafeln, Beklebung) | eigene Arbeit (`blender/bilder.py`, `bilder_fw_kl.py`); Fotos darin sind Bilder aus dem Spiel | eigen |
+| menschen/pol_*, fw_*, kl_* (Uniformen, Schutzweste, Kittel) | Körper, Haut, Haare und Grundkleidung MakeHuman (CC0, siehe oben), Dienstkleidung und Aufdrucke aus `tools/uniformen.py` | CC0 / eigen |
+| textures/gravel_stones, metal_plate | Poly Haven (https://polyhaven.com/a/gravel_stones, https://polyhaven.com/a/metal_plate) | CC0 |
+| schrift/Barlow-*, PatrickHand | Google Fonts (Jeremy Tribby, Patrick Wagesreiter), Text in `blender/schriften/OFL.txt` | SIL OFL 1.1 |

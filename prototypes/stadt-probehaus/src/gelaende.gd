@@ -158,17 +158,26 @@ static func _randstein() -> ArrayMesh:
 static func strand(flaeche: Rect2, schritt: float, hoehe: Callable, ufer: Callable) -> Node3D:
 	var n := Node3D.new()
 	n.name = "Strand"
+	# COLOR.R: Abstand zur Wasserlinie, -8 bis 24 m auf 0 bis 1
+	var lage := func(x: float, z: float) -> Color: return Color(clampf((z - float(ufer.call(x)) + 8.0) / 32.0, 0, 1), 0, 0)
+	n.add_child(_knoten("Sand", netz(flaeche, schritt, hoehe, lage), sandstoff()))
+	var xs := PackedFloat32Array() # fein am Ufer, nach außen immer gröber bis zum Horizont
+	var x := 0.0
+	while x < 900.0:
+		xs.append(x)
+		x += 0.30 if x < 24.0 else 0.30 + (x - 24.0) * 0.06
+	n.add_child(meer(flaeche, hoehe, ufer, xs))
+	return n
+
+
+static func sandstoff() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/shaders/sand.gdshader")
 	for q in [["trocken", "sand_diff"], ["trocken_nor", "sand_nor"], ["nass", "sand_nass_diff"], ["nass_nor", "sand_nass_nor"], ["rippel", "sand_rippel_nor"]]:
 		m.set_shader_parameter(q[0], bild(q[1]))
 	m.set_shader_parameter("flecken", StadtWiese.flecken())
 	m.set_shader_parameter("gischt", gischt())
-	# COLOR.R: Abstand zur Wasserlinie, -8 bis 24 m auf 0 bis 1
-	var lage := func(x: float, z: float) -> Color: return Color(clampf((z - float(ufer.call(x)) + 8.0) / 32.0, 0, 1), 0, 0)
-	n.add_child(_knoten("Sand", netz(flaeche, schritt, hoehe, lage), m))
-	n.add_child(_meer(flaeche, hoehe, ufer))
-	return n
+	return m
 
 
 static func gischt() -> Texture2D:
@@ -188,27 +197,23 @@ static func gischt() -> Texture2D:
 	return _weisse_gischt
 
 
-static func _meer(flaeche: Rect2, hoehe: Callable, ufer: Callable) -> MeshInstance3D:
-	# fein am Ufer, nach außen immer gröber bis zum Horizont
-	var xs := PackedFloat32Array()
-	var x := 0.0
-	while x < 900.0:
-		xs.append(x)
-		x += 0.30 if x < 24.0 else 0.30 + (x - 24.0) * 0.06
+## Wasserfläche; xs sind die Stützstellen längs des Ufers (gespiegelt), weit der Abstand zum Horizont,
+## bucht(x) die geglättete Uferlinie, der die Wellen weiter draußen folgen (ohne Angabe eine Gerade).
+static func meer(flaeche: Rect2, hoehe: Callable, ufer: Callable, xs: PackedFloat32Array, weit := 1200.0, bucht := Callable()) -> MeshInstance3D:
 	var alle := PackedFloat32Array()
 	for i in range(xs.size() - 1, 0, -1):
 		alle.append(-xs[i])
 	alle.append_array(xs)
 	var ds := PackedFloat32Array()
 	var d := -4.0 # Abstand zur Wasserlinie, negativ = an Land
-	while d < 1200.0:
+	while d < weit:
 		ds.append(d)
 		d += 0.16 if d < 26.0 else 0.16 + (d - 26.0) * 0.05
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for a in ds:
 		for b in alle:
-			var z := float(ufer.call(b)) * (1.0 - smoothstep(40.0, 200.0, a)) - a
+			var z := lerpf(ufer.call(b), bucht.call(b) if bucht.is_valid() else 0.0, smoothstep(40.0, 200.0, a)) - a
 			var tiefe := 6.0
 			if flaeche.has_point(Vector2(b, z)):
 				tiefe = PEGEL - float(hoehe.call(b, z))

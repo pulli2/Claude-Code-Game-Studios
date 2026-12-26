@@ -85,6 +85,13 @@ static func abend(ja: bool) -> void:
 		_stoff.set_shader_parameter("abend", _abend)
 
 
+## Anteil beleuchteter Fenster, stufenlos.
+static func daemmerung(wert: float) -> void:
+	_abend = wert
+	if _stoff:
+		_stoff.set_shader_parameter("abend", wert)
+
+
 static func _stapel(bilder: Array[Image]) -> Texture2DArray:
 	var t := Texture2DArray.new()
 	t.create_from_images(bilder)

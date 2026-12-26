@@ -19,8 +19,72 @@ func _ready() -> void:
 	_garden_klinker()
 	_garden_flach()
 	_street_life()
+	_hinterland()
 	row._flush()
 	start(-10.0, -5.6, G + 0.05)
+
+
+## Rasen aus gewachsenem Boden und echten Halmen; die Kollision liefert der Quader darunter. holes: Rechtecke ohne Halme.
+func lawn(x0: float, y0: float, x1: float, y1: float, holes: Array = [], ground := G, density := 1.0) -> void:
+	box(x0, y0, ground - 0.3, x1, y1, ground - 0.012, "rasen")
+	var h := func(_x: float, _z: float) -> float: return ground
+	var kahl := func(x: float, z: float) -> float: return clampf(0.10 + StadtKueste.rausch(x, z, 2.2) * 0.9, 0.0, 1.0)
+	add_child(StadtGelaende.boden(Rect2(x0, -y1, x1 - x0, y1 - y0), 0.5, h, ["wiese", "erde"], [1.8, 1.8], [Vector3(0.24, 0.40, 0.17), Vector3(0.40, 0.42, 0.42)], kahl))
+	var dichte := func(x: float, z: float) -> float:
+		for r: Array in holes:
+			if x > r[0] and x < r[2] and -z > r[1] and -z < r[3]:
+				return 0.0
+		return (0.92 - float(kahl.call(x, z)) * 0.7) * density
+	add_child(StadtWiese.neu(Rect2(x0 + 0.03, -y1 + 0.03, x1 - x0 - 0.06, y1 - y0 - 0.06), h, dichte, "rasen", int(x0 * 7.0 + y0)))
+
+
+## Obstbaum mit Kollision am Stamm.
+func obst(art: String, x: float, y: float, size := 1.0) -> void:
+	pflanze(art, x, y, G - 0.03, rng.randf() * 360, size)
+	var s := CylinderShape3D.new()
+	s.height = 2.0
+	s.radius = 0.16 * size
+	_static(s, v(x, y, G + 1.0))
+
+
+## Blumen und Kräuter in Gruppen im Gras.
+func kraut(x0: float, y0: float, x1: float, y1: float, zahl: int) -> void:
+	for i in zahl:
+		var x := rng.randf_range(x0, x1)
+		var y := rng.randf_range(y0, y1)
+		if StadtKueste.rausch(x + 60.0, y, 2.6) > 0.02:
+			var n := pflanze(["loewenzahn_a", "loewenzahn_b", "scharbockskraut_a", "scharbockskraut_b", "loewenzahn_b"][rng.randi() % 5], x, y, G - 0.015, rng.randf() * 360, rng.randf_range(0.6, 1.0))
+			StadtPflanzen.sparsam(n, "loewenzahn_a", 5.0, 14.0, 45.0)
+
+
+## Hinter den Gärten steigt das Land an: Wiesen, dann Hügel mit Kiefern, Pinien und Fichten.
+static func huegel(x: float, y: float) -> float:
+	var d := Vector2(maxf(absf(x) - 100.0, 0.0), maxf(absf(y + 10.0) - 55.0, 0.0)).length()
+	var h := smoothstep(25.0, 420.0, d) * 85.0
+	return h * (0.75 + StadtKueste.rausch(x, y, 0.10) * 0.9) + minf(h, 6.0) * StadtKueste.rausch(x, y, 0.4)
+
+
+func _hinterland() -> void:
+	var h := func(x: float, z: float) -> float: return huegel(x, -z) + G - 0.03
+	var misch := func(x: float, z: float) -> float: return clampf(0.10 + huegel(x, -z) / 60.0 + StadtKueste.rausch(x, z, 0.3) * 0.8, 0.0, 1.0)
+	for r: Rect2 in [Rect2(-620, -560, 1240, 540), Rect2(-620, 40, 1240, 540), Rect2(-620, -20, 525, 60), Rect2(95, -20, 525, 60)]:
+		add_child(StadtGelaende.boden(r, 6.0, h, ["wiese", "waldboden"], [2.6, 5.0], [Vector3(0.36, 0.50, 0.24), Vector3(0.26, 0.33, 0.17)], misch))
+	var orte := {}
+	for i in 9000:
+		var x := rng.randf_range(-600.0, 600.0)
+		var y := rng.randf_range(-560.0, 540.0)
+		var b := huegel(x, y)
+		if b < 1.5 or StadtKueste.rausch(x, y, 0.22) + smoothstep(8.0, 45.0, b) * 0.6 < 0.12:
+			continue
+		var nadel := smoothstep(5.0, 45.0, b)
+		var nr: int = [6, 7, 6][rng.randi() % 3] if rng.randf() < nadel else [5, 2, 0, 1][rng.randi() % 4]
+		var k := "%d|%d,%d" % [nr, floori(x / 300.0), floori(y / 300.0)]
+		if not orte.has(k):
+			orte[k] = []
+		var s := rng.randf_range(0.8, 1.3)
+		orte[k].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), v(x, y, b + G - 0.3 * s)))
+	for k: String in orte:
+		add_child(StadtFernbaum.stapel(int(k.get_slice("|", 0)), orte[k], rng))
 
 
 ## Beete an der Hauswand: Modell, Variante, Größe. Ohne Variante: Strauch aus assets/pflanzen
@@ -33,11 +97,11 @@ func _road() -> void:
 		box(-95, y[0], G - 0.4, 95, y[1], G, "gehweg")
 	for y: float in [-7.0, -13.14]:
 		box(-95, y, G - 0.4, 95, y + 0.14, G + 0.004, "granit")
-	# weites Gelände hinter den Gärten
-	box(-260, 20.0, G - 0.6, 260, 200, G - 0.04, "rasen")
-	box(-260, -220, G - 0.6, 260, -40.0, G - 0.04, "rasen")
+	# weites Gelände hinter den Gärten: Kollision, sichtbar ist das Netz aus _hinterland()
+	box(-260, 20.0, G - 0.6, 260, 200, G - 0.10, "rasen")
+	box(-260, -220, G - 0.6, 260, -40.0, G - 0.10, "rasen")
 	for x: Array in [[-260, -95], [95, 260]]:
-		box(x[0], -40.0, G - 0.6, x[1], 20.0, G - 0.04, "rasen")
+		box(x[0], -40.0, G - 0.6, x[1], 20.0, G - 0.10, "rasen")
 	for i in 90: # Waldrand
 		var a := i * TAU / 90.0
 		var r := rng.randf_range(100, 128)
@@ -88,12 +152,16 @@ func _neighbours(src: Node3D) -> void:
 		var y0 := -20.0 if south else 0.0
 		var a: float = q[1] - 5.0
 		var b: float = q[1] + w + 5.0
-		box(a, minf(y0 - ys * 5.2, y0 + ys * 20), G - 0.3, b, maxf(y0 - ys * 5.2, y0 + ys * 20), G - 0.005, "rasen")
+		lawn(a, minf(y0 - ys * 5.2, y0 + ys * 20), b, maxf(y0 - ys * 5.2, y0 + ys * 20), [[q[1] - 0.1, minf(y0, y0 + ys * d), q[1] + w + 0.1, maxf(y0, y0 + ys * d)], [q[1] + w / 2.0 - 0.95, minf(y0, y0 - ys * 5.2), q[1] + w / 2.0 + 0.95, maxf(y0, y0 - ys * 5.2)]], G - 0.004)
 		box(q[1] + w / 2.0 - 0.9, minf(y0, y0 - ys * 5.2), G - 0.2, q[1] + w / 2.0 + 0.9, maxf(y0, y0 - ys * 5.2), G + 0.004, "pflaster")
 		hedge(a + 0.3, y0 - ys * 4.8, q[1] + w / 2.0 - 1.3, y0 - ys * 4.8, 0.85)
 		hedge(q[1] + w / 2.0 + 1.3, y0 - ys * 4.8, b - 0.3, y0 - ys * 4.8, 0.85)
-		_far_tree(b - 2.0, y0 + ys * 14.0, rng.randf_range(0.45, 0.65))
-		_far_tree(a + 2.2, y0 + ys * 17.0, rng.randf_range(0.45, 0.65))
+		var art: Array = [["apfelbaum", "kirschbaum"], ["orangenbaum", "orangenbaum"], ["kirschbaum", "pinie_b"], ["apfelbaum", "apfelbaum"], ["faecherpalme_b", "orangenbaum"]][rng.randi() % 5]
+		obst(art[0], b - 2.6, y0 + ys * 14.0, rng.randf_range(0.9, 1.1))
+		obst(art[1], a + 2.8, y0 + ys * 17.0, rng.randf_range(0.9, 1.1))
+		if rng.randf() < 0.6:
+			obst(["apfelbaum", "kirschbaum", "orangenbaum"][rng.randi() % 3], q[1] + w / 2.0, y0 + ys * 16.5, rng.randf_range(0.85, 1.0))
+		kraut(a + 1, minf(y0 + ys * 11.0, y0 + ys * 19.5), b - 1, maxf(y0 + ys * 11.0, y0 + ys * 19.5), 60)
 	k.position = Vector3.ZERO
 
 
@@ -141,8 +209,11 @@ func _garden_klinker() -> void:
 	put("garden_sprinkler_01", x + 12.6, 10.4, G, 0)
 	put("rusted_spade_01", x + 10.52, 8.2, G, 90, {"solid": false})
 	into = self
-	tree(x + 14.8, 21.0, 40, G, 0.62)
-	tree(a + 2.6, 19.2, 120, G, 0.52)
+	obst("apfelbaum", x + 14.6, 20.8, 1.1)
+	obst("kirschbaum", a + 3.0, 19.0, 1.05)
+	obst("apfelbaum", x + 7.6, 21.2, 0.95)
+	kraut(a + 1.0, 10.0, b - 1.0, 23.0, 170)
+	kraut(a + 0.5, -5.0, x + 4.6, -1.0, 24)
 
 
 func _garden_flach() -> void:
@@ -195,8 +266,12 @@ func _garden_flach() -> void:
 	put("gallinera_chair", x + 12.4, 3.0, 3.14, 90, {"mass": 4.0})
 	put("gallinera_chair", x + 12.4, 4.4, 3.14, 90, {"mass": 4.0})
 	put("potted_plant_02", x + 13.2, 6.4, 3.14, 0, {"mass": 9.0})
-	tree(x + 16.4, 22.6, 200, G, 0.6)
-	tree(a + 2.2, 22.0, 310, G, 0.5)
+	obst("faecherpalme_b", x + 16.2, 22.4, 0.85) # am Pool: Palmen, Agaven und Orangen
+	obst("orangenbaum", a + 2.4, 21.8, 1.05)
+	obst("orangenbaum", a + 2.2, 13.2, 0.95)
+	for q: Array in [["zwergpalme", 14.9, 20.6, 0.9], ["agave_blau", 15.2, 18.8, 0.75], ["agave_bunt", 14.8, 17.2, 0.7], ["zwergpalme", 1.0, 21.0, 0.8], ["agave_blau", 2.2, 22.4, 0.8]]:
+		pflanze(q[0], x + q[1], q[2], G - 0.02, rng.randf() * 360, q[3])
+	kraut(a + 1.0, 19.6, b - 1.0, 25.0, 90)
 
 
 func _street_life() -> void:

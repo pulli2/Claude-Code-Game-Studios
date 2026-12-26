@@ -9,7 +9,7 @@ uniform sampler2D nass_nor : hint_normal, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D rippel : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D flecken : repeat_enable, filter_linear_mipmap;
 uniform sampler2D gischt : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform vec3 ton = vec3(1.38, 1.27, 1.12);
+uniform vec3 ton = vec3(1.33, 1.28, 1.19);
 varying vec2 w;
 
 void vertex() {

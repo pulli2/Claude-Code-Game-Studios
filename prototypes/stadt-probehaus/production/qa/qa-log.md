@@ -162,3 +162,51 @@ Prüfbilder: `evidence/ziegel_vorher_nachher_fern.jpg` (Wand 40 x 14 m aus 11 m)
 | Z2 | Ein verbrannter Stein leuchtete nach dem Tausch orange und blieb erkennbar | auffällige Steine bekommen eine schlichte Fläche, nur jeder achte bleibt |
 
 Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auch bei gelbem, buntem und dunklem Ziegel sowie Quadern. Geprüft an Probewänden, nicht an den Häusern der ganzen Stadt.
+## Musterecke im Zentrum mit Tag-Nacht-Wechsel (24.12.2026)
+
+| Nr. | Befund | Behebung |
+|---|---|---|
+| 104 | Schatten fast schwarz, Hauswände im Schatten ohne Zeichnung | indirekte Beleuchtung (SDFGI) rechnete Türme als massive Blöcke, im Zentrum aus; Himmelslicht verstärkt |
+| 105 | Pflaster zu gelb und zu grob | Platten kleiner und grauer |
+| 106 | Laternen warfen ihren eigenen Schatten als dunkle Balken, gepunktete Schatten | Laterne auf eigener Lichtebene, Schattenabstand erhöht |
+| 107 | Laternen, Brunnen und Autolichter brannten am Tag | Anfangszustand beim Anmelden und beim Zeitsprung gesetzt |
+| 108 | Nachts Hauswand neben Laternen und Schriftzug überstrahlt | Leuchtstärken gesenkt |
+| 109 | 43 Mio. Dreiecke je Bild | Pflanzen mit kürzeren Sichtweiten und grobem Schattennetz, Buchskugeln ausgedünnt, Lampenschatten nur bis 20 m: 8 bis 16 Mio. |
+| 110 | Menütafel am Café leer | Kreideschrift auf beiden Seiten |
+| 111 | gleiche Person zweimal nebeneinander | andere Person in der Gruppe |
+| 112 | Passanten streiften Bänke, Plakatsäule, Eimer und Entgegenkommende, ein Auto berührte eine Person | Wege und Möbel versetzt, Ausweichen und Warten am Zebrastreifen |
+| 113 | Leuchtbuchstaben am Brunnen von hinten gestreift | Vorder- und Rückteil durchdrangen sich, stoßen jetzt aneinander |
+| 114 | Rücklichter der Lieferwagen schwebten einen Meter hinter dem Heck | loses Teil im Modell entfernt, Lichter und Fahrzeugmitte neu gesetzt, Länge 6,0 statt 6,8 m |
+| 115 | Eingangshalle des Glasturms nachts dunkel, Plakatsäule zu hell, zwei Hydranten nebeneinander | Hallenlicht ergänzt, Plakatlicht gesenkt, ein Hydrant entfernt |
+| 116 | Passant lief im Film durch die Kamera | Weg versetzt |
+| 117 | Bilder bei sehr tiefer Sonne rechnen ein Vielfaches länger (Software-Zeichner ohne Grafikkarte) | Sonne und Schatten blenden kurz über dem Horizont aus; auf echter Grafikkarte noch zu messen |
+| 118 | Hauswand am Brunnen neben den Laternen überstrahlt | diese sechs Laternen schwächer und Licht von der Wand abgerückt |
+| 119 | Straßennetz-Szene (`src/strassen.tscn`) ließ sich nicht mehr laden, seit die Fernhäuser umgebaut sind | nutzt jetzt dieselben Fernhäuser wie das Zentrum; Straßentest 0 Fehler, 168 Wagen ohne Überschneidung |
+| 120 | Nach der Übertragung der Mixamo-Bewegungen standen die Beine breit | Beinrichtung wird von Gelenk zu Gelenk gemessen statt am Knochenende; an Einzelbildern aller Personen nachgesehen |
+| 121 | Linker Arm in der Aufnahme dauernd angewinkelt | aus dem rechten Arm gespiegelt, halber Schritt versetzt |
+| 122 | Kronleuchter in den hohen Hallen gingen nie an, Halle der Tour Étoile abends dunkel | hohe Leuchten zählen jetzt mit (`cull_lamps`), sechs warme Hallenlichter ohne Glanzpunkte im Marmor |
+| 123 | Dachterrasse der Tour Étoile nachts dunkel | Lichterkette an fünf Masten |
+| 124 | Film: Figur lief übers Beet, Hallentür schlug durch die Kamera, Figur berührte den Empfangstisch, Kamera flog am Ende durch einen Zinnenpfeiler | Wege und Kamera versetzt; Kollisionslauf über den ganzen Film ohne Berührung |
+| 125 | Film: bei jedem Schnitt blitzte ein Bild mit falschem Bildwinkel auf, am Empfang und auf der Terrasse sprang die Kamera leicht | Bildwinkel wechselt jetzt zusammen mit dem Standort, Übergänge weich; Bildunterschiede über alle 1.933 Bilder geprüft |
+| 126 | Schlusslauf nach den neuen Lichtern: 29 Passanten eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung; Bildrate auf echter Grafikkarte noch nicht gemessen |
+| 127 | Figur trippelte und lief dauernd leicht im Kreis | „Walk In Circle“ ersetzt: Beine aus „Pistol Walk“, Aufnahme nicht mehr 1,7-fach beschleunigt, Tempo passt zur Schrittlänge |
+| 128 | Mit „Pistol Walk“: Arme in Schusshaltung, Hände verdreht und gekrallt, Gang geduckt | Arme und Oberkörper frei schwingend gerechnet, Hände eingedreht, Hüfte aufgerichtet |
+| 129 | Vorderer Fuß schwebte beim Auftreten, Füße rutschten | Füße werden aufgesetzt und das Knie nachgerechnet; Schlupf höchstens 5 mm je Bild, Seitenansicht aller zwölf Personen und von Remy geprüft |
+| 130 | Hauptfigur ist jetzt Remy (Mixamo) | Clip bei Tag von hinten und von der Seite, 318 Bilder, Sprung nur am gewollten Schnitt; „Look Around“ aus Level 4 ist geduckt und deshalb nicht verwendet |
+| 131 | Alle Passanten mit neuem Gang: 29 Personen eine Minute, 0 Befunde; Zentrum 0 unerreichbare Räume, 0 Fehler | in Ordnung |
+| 132 | Bei Rock und Kostüm stachen beim Gehen die Knie durch den Saum | Saum unten etwas weiter geschnitten; Rock, Kostüm und Kleid von vorn und schräg in mehreren Schrittphasen geprüft |
+| 133 | Langer Film: im Rundumblick verdeckt bei 30 Bildern je Sekunde kurz ein Passant das Bild (etwa Bild 420) | offen, vor dem neuen langen Film beheben |
+| 134 | Badeanzug: Ausschnitt gezackt, Träger verdeckt, Stoff folgte jeder Hautfalte | Hülle spannt sich über den Rumpf und fällt glatt, runder hoher Ausschnitt, kurze Beine; alle 8 Badegäste von vorn, hinten, im Gehen, Sitzen, Liegen und Schwimmen geprüft |
+| 135 | Haare stachen durch den Strohhut | Haar unter dem Hut anliegend, Hut etwas größer |
+| 136 | Ebene vor den Bergen kahl und braun | hohes Gras, Blumen und Sträucher rund um die Kamera (`src/wiesenring.gd`), Schotterränder an den Straßen, Gebüsch dichter |
+| 137 | Weißer Fleck mit schwarzem Punkt auf dem Meer | Kantenglättung rechnet Tiefe und Wellenkamm am Horizont über das Dreieck hinaus hoch, die Tiefenfarbe wurde dadurch unendlich. Beide Werte begrenzt; Gegenprobe über 3 mal 60 Bilder ohne Fehlpixel |
+| 138 | Eckhaus der Strandzeile: Regenrohr und Hoftür ragten über den Giebel | an der Ecke steht jetzt ein anderes Haus |
+| 139 | Strandbar: Schild vom Palmdach verdeckt, Dach fleckig | Schild als Tor über der Rampe, Büschel schmaler, Farbtöne näher beieinander |
+| 140 | Mit Menschen in der ganzen Stadt blieb das erste Bild stehen oder der Speicher lief voll | Ursache Hautstreuung (`subsurf_scatter`) der Hautmaterialien: Sie löst eine zweite Übersetzung aller Materialien aus. Abgeschaltet, Gegenprobe läuft durch |
+| 141 | Gärten im Wohngürtel hatten braune Erde statt Rasen | Fläche ohne Eckfarben zeigte den zweiten Belag; Reihenfolge getauscht, jetzt Rasen |
+| 142 | Straßen am Stadtrand: Risse wiederholten sich wie Plattenfugen, Schotterrand lag als glatter Streifen daneben | gleiche Fahrbahn wie im Zentrum mit Rollspuren und Mittellinie, Schotterrand franst in die Wiese aus (`src/shaders/bankett.gdshader`) |
+| 143 | Bäume am Stadtrand wuchsen ineinander, leere Grundstücke kahl | Mindestabstand 5 m, leere Grundstücke mit Obstbäumen, Sträucher hinter den Gartenmauern |
+| 144 | Laufweg Allee, Promenade, Sand, Liegen, Deck der Strandbar bis zur Theke | kein Hindernis, 0 Löcher im Boden |
+| 145 | Seitenstraßen im Zentrum mit anderem Asphalt als Allee und Uferstraße, Kante sichtbar | gleiche Fahrbahn überall, ab 330 m vom Platz trocken; Naht an der Uferstraße weg |
+| 146 | Abends war die Strandbar dunkel, Badegäste lagen nachts auf den Liegen | fünf Leuchten an Theke und Deck, Strandgäste gehen mit dem Einschalten der Straßenlampen (`StadtStrandleute.feierabend`), Bargäste bleiben |
+| 147 | Laufweg mit Wasser, Rettungsturm und Bar 0 Fehler; `pruefung.gd` Zentrum 0 unerreichbare Räume; `passantentest.gd` 49 Personen, 0 Befunde | in Ordnung. Bildrate auf echter Grafikkarte noch offen. Bilder: `production/qa/evidence/strand_*.jpg` |

@@ -6,6 +6,12 @@ extends StadtOrt
 const TOWERS := {"deco": [-30.0, 0.0, 0.0], "glas": [30.0, 0.0, 0.0], "kontor": [-26.0, -46.0, PI], "wohnturm": [28.0, -46.0, PI]}
 
 
+var zeit: StadtTageszeit
+var platz: StadtPlatz
+var rand: StadtRand
+var wachen: GDScript = load("res://src/wachen_stadt.gd") if ResourceLoader.exists("res://src/wachen_stadt.gd") else null ## Einsatzgebäude aus prototypes/stadt-blaulicht
+
+
 func _ready() -> void:
 	baumart = "ahorn"
 	base()
@@ -18,11 +24,30 @@ func _ready() -> void:
 		furnish(data[n], src.find_child(n, true, false), Transform3D(Basis(Vector3.UP, t[2]), v(t[0], t[1], 0)))
 	_ground_plan()
 	_blocks()
-	_square()
+	start(0.5, -33.6, 0.05)
+	zeit = StadtTageszeit.new(self)
+	add_child(zeit)
+	platz = StadtPlatz.new(self, zeit)
+	StadtKueste.new(self, platz)
+	if wachen and not "wachen" in StadtPlatz.ohne:
+		wachen.new(self)
+	add_child(StadtNah.new())
+	if not "gruen" in StadtPlatz.ohne:
+		add_child(StadtWiesenring.new(rand))
 	row._flush()
-	start(0.0, -30.0, 0.05)
+	zeit.stelle(zeit.stunde)
 	player.eye.far = 4500.0
-	(find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment.fog_density = 0.0006 # weiter Blick von oben
+	var e: Environment = env.environment
+	e.fog_density = 0.0006 # weiter Blick von oben
+	e.sdfgi_enabled = false # rechnet Türme und Platz als massive Blöcke und macht Schatten schwarz; das Himmelslicht genügt
+
+
+## Im Zentrum stehen über tausend Pflanzen: sparsamere Stufen als in der Altbaustraße.
+func pflanze(art: String, x: float, y: float, z: float, deg: float, size := 1.0) -> Node3D:
+	var n := super(art, x, y, z, deg, size)
+	if StadtPflanzen.netze(art)[0].get_aabb().size.y > 5.0:
+		return StadtPflanzen.sparsam(n, art, 16.0, 48.0)
+	return StadtPflanzen.sparsam(n, art, 6.0, 20.0, 260.0)
 
 
 func _dress(root: Node3D, playable: bool) -> void:
@@ -32,8 +57,8 @@ func _dress(root: Node3D, playable: bool) -> void:
 
 
 ## Türme in der übrigen Stadt: [Vorlage, x, y, Drehung]. Sie stehen auf ganzen Baufeldern des Rasters.
-const FAR_TOWERS := [["glas", -185, 129, 0.0], ["deco", 265, 189, 0.0], ["kontor", 105, 129, 0.0], ["kontor", -105, -173, PI], ["wohnturm", 185, -173, PI], ["wohnturm", -265, -53, 0.0],
-	["glas", 345, -53, 0.0], ["deco", -40, -293, 0.0], ["kontor", 345, 69, 0.0], ["wohnturm", -185, 309, 0.0], ["wohnturm", 265, -233, PI], ["kontor", -345, 189, 0.0], ["wohnturm", 425, 249, 0.0]]
+const FAR_TOWERS := [["glas", 505, 129, 0.0], ["deco", 265, 189, 0.0], ["kontor", 105, 129, 0.0], ["kontor", -105, -173, PI], ["wohnturm", 185, -173, PI], ["wohnturm", -105, 249, 0.0],
+	["glas", 345, -53, 0.0], ["deco", -40, -293, 0.0], ["kontor", 345, 69, 0.0], ["wohnturm", 185, 309, 0.0], ["wohnturm", 265, -233, PI], ["glas", -105, 429, 0.0], ["wohnturm", 425, 249, 0.0]]
 
 
 func _far_towers(src: Node3D) -> void:
@@ -42,19 +67,12 @@ func _far_towers(src: Node3D) -> void:
 
 
 func _ground_plan() -> void:
-	# Allee von West nach Ost, Querstraße von Nord nach Süd
-	box(-60, -30.0, -0.6, 60, -16.0, -0.148, "asphalt")
-	for r: Array in [[-60.0, -16.0, 60.0, 46.0], [-60.0, -80.0, 60.0, -30.0]]:
-		box(r[0], r[1], -0.5, r[2], r[3], -0.02, "gehweg")
-	for y: float in [-16.14, -30.0]:
-		box(-60, y, -0.5, 60, y + 0.14, -0.012, "granit")
-	for i in 40: # Mittelstreifen
-		box(-119 + i * 6, -23.08, -0.2, -116 + i * 6, -22.92, -0.146, "lack_weiss", false)
-	for x: float in [-9.0, 9.0]: # Zebrastreifen
-		for i in 14:
-			box(x - 1.6, -29.6 + i * 0.98, -0.2, x + 1.6, -29.1 + i * 0.98, -0.146, "lack_weiss", false)
-	box(-1560, -1560, -1.0, 1560, 1560, -0.15, "asphalt")
-	box(-4000, -4000, -3.0, 4000, 4000, -0.5, "rasen")
+	# Platz, Gehwege und Allee baut src/platz.gd
+	# Die Fahrbahn liegt unter den dichten Feldern (_blocks), am Rand baut src/stadtrand.gd die Straßen, das Land src/kueste.gd
+	box(-188, StadtKueste.SUED, -1.0, -141, StadtKueste.NORD, -0.19, "asphalt")
+	var s := BoxShape3D.new()
+	s.size = Vector3(2400, 2.0, 6800)
+	_static(s, v(1059, 0, -1.15))
 
 
 ## Straßenraster rund um das Zentrum. Nahe Baufelder zeigen die Fassaden der Altbaustraße, weiter weg stehen
@@ -70,28 +88,40 @@ func _blocks() -> void:
 	var fake := {}
 	for n: String in names:
 		real[n] = []
-	var plates := [[], [], []] # Gehwegplatten, Parks, Hofgärten
+	var plates := [[], [], [], []] # Gehwegplatten, Parks, Hofgärten, Fahrbahn unter dem Feld
+	rand = StadtRand.new(self)
 	var used := {}
 	var reklame := 0
 	for t: Array in FAR_TOWERS:
 		used[Vector2i(t[1], t[2])] = true
 	var xs: Array[int] = [-40, 40]
 	for i in 18:
-		xs.append_array([105 + i * 80, -105 - i * 80])
+		xs.append(105 + i * 80)
+		if i == 0:
+			xs.append(-105)
 	for x0: int in xs:
 		for j in range(-24, 25):
 			var y0 := 9 + j * 60 if j >= 0 else -53 + (j + 1) * 60
 			if absi(x0) < 60 and (y0 == 9 or y0 == -53):
 				continue
 			var c := Vector2(x0, y0 + 0.0)
-			var near := c.distance_to(Vector2(0, -20)) < 130.0
+			var typ := StadtRand.art(c)
+			if typ == StadtRand.DICHT or (typ == StadtRand.FREI and c.distance_to(StadtRand.MITTE) < 620.0):
+				rand.strassen(c)
+				plates[3].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
+			else:
+				rand.merke(c, typ)
+				continue
+			if wachen and wachen.belegt(c): # Grundstück mit eigenem Belag
+				continue
+			var near := c.distance_to(Vector2(0, -20)) < 130.0 or (x0 == -105 and y0 > -120 and y0 < 130)
 			if near:
 				box(c.x - 36, c.y - 25, -0.4, c.x + 36, c.y + 25, -0.06, "gehweg")
 			else:
 				plates[0].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 			if used.has(Vector2i(x0, y0)):
 				continue
-			if rng.randf() < 0.08 and not near: # Park
+			if (rng.randf() < 0.08 and not near) or typ == StadtRand.FREI or Vector2i(x0, y0) in StadtKueste.BAHNHOF: # Park oder Bauplatz für Bahnhof, Polizei, Feuerwehr, Krankenhaus
 				plates[1].append(Transform3D(Basis.IDENTITY, v(c.x, c.y, 0)))
 				if c.length() >= 420.0:
 					for i in 12:
@@ -119,6 +149,13 @@ func _blocks() -> void:
 						reklame = reklame % 3 + 1
 						_reklame(reklame, c.x + (x if links else x + w), c.y - side * 16.0, info[n].top * 0.62, minf(8.4, info[n].top * 0.55), Vector3.LEFT if links else Vector3.RIGHT)
 					x += w
+	StadtKueste.zeile(self, info, func(n: String, f: Transform3D) -> void: real[n].append(f), func(q: Array, f: Transform3D) -> void:
+		var key := "%s|%d|1|kueste%d" % [q[0], q[1], signi(int(f.origin.z))]
+		if not fake.has(key):
+			fake[key] = []
+		fake[key].append(f), rng)
+	rand.stiche()
+	rand.baue(fake)
 	for n: String in names:
 		if not real[n].is_empty():
 			add_child(StadtFernhaus.rueckwand(n, real[n], rng))
@@ -142,7 +179,8 @@ func _blocks() -> void:
 	box(-36, -25, -0.4, 36, 25, -0.06, "gehweg", false)
 	box(-34, -23, -0.3, 34, 23, 0.02, "rasen", false)
 	box(-32, -7, -0.3, 32, 7, -0.02, "rasen", false)
-	for i in 3:
+	box(-41, -35, -1.0, 41, 35, -0.19, "asphalt", false)
+	for i in 4:
 		var m := into.get_child(i) as MeshInstance3D
 		m.mesh.surface_set_material(0, m.material_override)
 		_instances(m.mesh, plates[i], Transform3D.IDENTITY, 1.0, false)
@@ -162,10 +200,10 @@ func _fernblock(c: Vector2, fake: Dictionary) -> void:
 			fake[key] = []
 		fake[key].append(f)
 	for i in rng.randi_range(3, 7): # Hofbäume
-		_fernbaum(rng.randi() % 2, c.x + rng.randf_range(-20, 20), c.y + rng.randf_range(-7, 7), fake)
+		_fernbaum(_baumart(c.x), c.x + rng.randf_range(-20, 20), c.y + rng.randf_range(-7, 7), fake)
 	for i in 8 if fern < 700.0 else 4: # Straßenbäume am Gehwegrand
 		if rng.randf() < 0.7:
-			_fernbaum(rng.randi() % 2, c.x - 31.0 + (i % 4) * 20.0 + rng.randf_range(-1.5, 1.5), c.y + (24.2 if i < 4 else -24.2), fake)
+			_fernbaum(_baumart(c.x), c.x - 31.0 + (i % 4) * 20.0 + rng.randf_range(-1.5, 1.5), c.y + (24.2 if i < 4 else -24.2), fake)
 	for side: float in [1.0, -1.0]:
 		var x := -34.0 + rng.randf_range(0.0, 1.5)
 		var last := ""
@@ -191,11 +229,32 @@ func _fernblock(c: Vector2, fake: Dictionary) -> void:
 				y += w
 
 
-func _fernbaum(art: int, x: float, y: float, fake: Dictionary) -> void:
+## Bäume nach Lage: an der Küste Palmen, in der Stadt Linde und Ahorn, vor den Hügeln Pinien und Nadelbäume.
+func _baumart(x: float) -> int:
+	if rng.randf() < 0.85 * smoothstep(230.0, -110.0, x):
+		return 3 + rng.randi() % 2
+	if rng.randf() < 0.65 * smoothstep(600.0, 1350.0, x):
+		return 5 + rng.randi() % 3
+	return rng.randi() % 2
+
+
+func _fernbaum(art: int, x: float, y: float, fake: Dictionary, groesse := 0.0) -> void:
 	var key := "baum|%d|%d,%d" % [art, floori(x / 800.0), floori(y / 800.0)]
 	if not fake.has(key):
 		fake[key] = []
-	fake[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), v(x, y, 0)))
+	fake[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * (groesse if groesse > 0.0 else rng.randf_range(0.7, 1.15))), v(x, y, 0)))
+
+
+## Die Hallen der Türme sind bis zu neun Meter hoch: Ihre Kronleuchter hängen über der Grenze für Zimmer und blieben sonst dunkel.
+func cull_lamps() -> void:
+	super()
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for l in lamps:
+		var d := l.position - cam.global_position
+		if d.y > 2.0 and d.y < 9.0 and d.length() < 26.0:
+			l.visible = true
 
 
 ## Von oben gesehen reichen die Sonnenschatten bis in die Stadt, auf der Straße bleiben sie nah und fein.
@@ -253,25 +312,3 @@ func _instances(mesh: Mesh, at: Array, local: Transform3D, lod: float, shadow: b
 	g.lod_bias = lod
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(g)
-
-
-func _square() -> void:
-	for x: float in [-56, -44, -8, 8, 48, 56]:
-		tree(x, -14.4, x * 13.0, -0.02, 0.55)
-		tree(x + 2.0, -31.6, x * 29.0, -0.02, 0.55)
-	for x: float in [-50.0, -14.0, 14.0, 50.0]:
-		put("street_lamp_01", x, -15.4, -0.02, 0, {"scale": 1.35, "far": true})
-		put("street_lamp_01", x, -30.7, -0.02, 0, {"scale": 1.35, "far": true})
-	for q: Array in [["skoda_octavia", -40.0, -18.0, 90], ["bmw_e30", -20.0, -18.0, 90], ["mercedes_sprinter", 20.0, -18.1, 90], ["bmw_e30", 38.0, -28.2, -90], ["skoda_octavia", -30.0, -28.2, -90],
-			["skoda_octavia", 24.0, -25.0, -90], ["bmw_e30", -4.0, -21.0, 90], ["skoda_octavia", 70.0, -21.0, 90], ["mercedes_sprinter", -72.0, -25.0, -90]]:
-		put(q[0], q[1], q[2], -0.15, q[3], {"far": true})
-	for q: Array in [[-3.0, -10.0, 0], [3.0, -10.0, 0], [-3.0, -36.0, 180], [3.0, -36.0, 180]]:
-		# nur die Teile der Lehnenbank: der Baukasten enthält auch lose Verbinder, die sonst frei schweben
-		put("modular_street_seating", q[0], q[1], -0.02, q[2], {"only": ["legs_single", "legs_double", "crossbar", "suspended_support_01",
-			"back_support_r", "back_support_l", "arm_rest_01", "arm_rest_02", "seat", "seat_back"]})
-	put("CoffeeCart_01", -9.5, -8.0, -0.02, 160)
-	put("standing_chalkboard_01", -7.6, -9.6, -0.02, 200)
-	put("korean_public_payphone_01", 12.0, -14.6, -0.02, 180)
-	put("fire_hydrant", -12.6, -14.9, -0.02, 0)
-	put("metal_trash_can", 6.5, -11.0, -0.02, 0, {"only": ["trash_can", "handle_left", "handle_right", "_lid"]})
-	put("utility_box_01", 17.0, -31.8, -0.02, 0)

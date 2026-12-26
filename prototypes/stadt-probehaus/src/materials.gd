@@ -296,6 +296,19 @@ const T := {
 	"laerche": {"tex": "eigen_holz", "tile": 1.2, "tint": Color(0.98, 0.82, 0.68)},
 	"laerche_hell": {"tex": "eigen_holz", "tile": 1.13, "tint": Color(1.12, 0.98, 0.84)},
 	"laerche_dunkel": {"tex": "eigen_holz", "tile": 1.31, "tint": Color(0.78, 0.68, 0.60)},
+	"palmdach": {"tex": "eigen_holz", "tile": 0.55, "tint": Color(0.74, 0.78, 0.74)},
+	"palmdach_hell": {"tex": "eigen_holz", "tile": 0.50, "tint": Color(0.90, 0.96, 0.92)},
+	"palmdach_dunkel": {"tex": "eigen_holz", "tile": 0.60, "tint": Color(0.56, 0.57, 0.53)},
+	"strandholz": {"tex": "eigen_holz", "tile": 1.2, "tint": Color(0.70, 0.76, 0.80)}, # von Sonne und Salz ausgeblichen
+	"strandholz_hell": {"tex": "eigen_holz", "tile": 1.13, "tint": Color(0.80, 0.88, 0.92)},
+	"flasche_gruen": {"color": Color(0.03, 0.12, 0.05), "rough": 0.06},
+	"flasche_braun": {"color": Color(0.10, 0.04, 0.015), "rough": 0.06},
+	"flasche_klar": {"color": Color(0.56, 0.62, 0.60), "rough": 0.06},
+	"flasche_bernstein": {"color": Color(0.50, 0.22, 0.04), "rough": 0.06},
+	"flasche_rot": {"color": Color(0.32, 0.02, 0.03), "rough": 0.06},
+	"saft_orange": {"color": Color(0.86, 0.40, 0.05), "rough": 0.15},
+	"saft_rot": {"color": Color(0.62, 0.05, 0.07), "rough": 0.15},
+	"saft_gruen": {"color": Color(0.42, 0.58, 0.14), "rough": 0.15},
 	"fuge_dunkel": {"color": Color(0.11, 0.105, 0.10), "rough": 0.95},
 	"leuchtwarm": {"glow": Color(1.0, 0.80, 0.52), "energy": 2.2},
 	"sockelputz": {"tex": "scan_kratzputz", "tile": 2.0, "tint": Color(0.50, 0.49, 0.47), "wall": true, "flat": 1.0},
@@ -550,6 +563,17 @@ static func abend(ja: bool) -> void:
 			m.set_shader_parameter("t_himmel", load("res://assets/hdri/%s.hdr" % ("abend" if ja else "sky")))
 			m.set_shader_parameter("himmel_kraft", 0.55 if ja else 1.0)
 	StadtFernhaus.abend(ja)
+
+
+## Stufenlose Dämmerung für alle Fenster: wert 0 = Tag, 1 = Nacht; ton färbt den gespiegelten Himmel (src/tageszeit.gd).
+static func daemmerung(wert: float, ton: Color) -> void:
+	for n: String in T:
+		if T[n].has("raum") or T[n].has("scheibe"):
+			var m := get_mat(n) as ShaderMaterial
+			m.set_shader_parameter("abend", wert)
+			m.set_shader_parameter("himmel_ton", Vector3(ton.r, ton.g, ton.b))
+	StadtFernhaus.daemmerung(wert)
+	StadtRand.daemmerung(wert)
 
 
 ## Unterputz und Ziegel in den Bruchstellen.
