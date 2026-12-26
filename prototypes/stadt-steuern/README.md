@@ -1,10 +1,10 @@
-# Stadt: Fahrzeuge selbst steuern oder mitfahren (Zwischenstand, pausiert)
+# Stadt: Fahrzeuge selbst steuern oder mitfahren (in Arbeit)
 
-**Ungetestet.** Der Code wurde noch nie gestartet, auch nicht auf Syntaxfehler geprüft. Nicht in die Stadt übernehmen.
+Dieser Zweig führt Zentrum, Berge, Stützpunkt, Bahn und beide Flughäfen zusammen. `tools/zusammenbauen.sh <projektordner>` legt den Code
+aller Teile über einen Ordner mit den Assets; `stadt-steuern` kommt zuletzt und gilt vor gleichnamigen Dateien der anderen Ordner.
+`src/flughud.gd` und `src/bahn_hud.gd` werden nicht mehr gebraucht, `fahr_hud.gd` ersetzt beide.
 
-Die Dateien liegen über dem Stadt-Projekt (Zips `stadt_teil1` bis `8`, `strassen`, `bahnhof`, `flughafen`,
-dazu die Straßen-Dateien vom Zweig `claude/project-thread-z741q1`). `src/flughud.gd` und `src/bahn_hud.gd`
-entfallen, `fahr_hud.gd` ersetzt beide.
+Geprüft ohne Bild: Platzrunden, Flugverkehr zwischen beiden Flughäfen, Übernahme im Flug, Bahnhofstests. Noch nicht geprüft: Autos, Schneefahrzeuge, Militärfahrzeuge, Bilder.
 
 ## Was da ist
 - `fahr_spieler.gd`, `fahr_hud.gd`: Einsteigen (E), selbst steuern oder fahren lassen (T), Platz wechseln (1 bis 9), Kamera (C), Hilfe (H).
@@ -14,8 +14,8 @@ entfallen, `fahr_hud.gd` ersetzt beide.
 - `zug.gd`, `bahn_spieler.gd`: Züge allein, mitfahren oder während der Fahrt übernehmen.
 - `fahr_auto.gd`: jedes Auto der Straßen fahren; mit T reiht es sich wieder in den Verkehr ein.
 - `strassen_auto.gd`, `strassen_verkehr.gd`: kleine Ergänzungen dafür (Gruppe, `nimm`, `reihe_ein`, Anhalten).
-- `flughafen.gd`: Fassung des Flughafen-Threads plus vorläufige Funktionen am Dateiende
-  (`stand_anzahl`, `stand_art`, `abfertigen`, `startklar`, `angekommen`). Dessen eigene Fassung geht vor.
+- `fahr_koerper.gd`, `schnee_fahrzeug.gd`: Fahrphysik für Autos, Schneemobile und Pistenraupen.
+- `entwurf/`: überholte Zwischenstände, werden nicht benutzt.
 
 ## Schnittstelle für Fahrzeuge (Gruppe `fahrzeuge`)
 - Felder: `titel`, `laenge`, `hoehe`, `plaetze` (je `name`, `art` fahrer/mitfahrer/schuetze, `pos`, `dreh`, `ausstieg`; wahlweise `blick`, `knoten`, `fest`, `neigung`), wahlweise `kamera`

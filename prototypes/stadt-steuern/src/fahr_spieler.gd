@@ -4,6 +4,9 @@ extends StadtPlayer
 ## Ein Fahrzeug ist ein Node3D in der Gruppe "fahrzeuge". Was es können muss, steht in docs/steuern.md und wird mit
 ## FahrSpieler.pruefe(f) geprüft. Flugzeug, BahnZug und Fahrzeug erfüllen es schon.
 
+signal hineingesetzt(f: Node3D, sitz: Dictionary) ## auch beim Platzwechsel; hier kann später die sichtbare Figur Platz nehmen
+signal herausgekommen(f: Node3D)
+
 enum Mode { GEHEN, SITZEN, FLIEGEN, FAHREN }
 
 const GRUPPE := "fahrzeuge"
@@ -77,6 +80,7 @@ func einsteigen(f: Node3D, i: int) -> void:
 			_eigene.append((n as CollisionObject3D).get_rid())
 	if f.has_method("eingestiegen"):
 		f.eingestiegen(self, i)
+	hineingesetzt.emit(f, platz)
 	if platz.art == "fahrer":
 		umschalten()
 	else:
@@ -131,6 +135,7 @@ func _platz(i: int) -> void:
 	platz_nr = i
 	platz = fzg.plaetze[i]
 	look = Vector2.ZERO
+	hineingesetzt.emit(fzg, platz)
 
 
 ## 1 bis 9: anderer Platz im selben Fahrzeug.
@@ -168,6 +173,7 @@ func aussteigen() -> bool:
 		f.ausgestiegen(self, i)
 	global_position = out.origin
 	rotation = Vector3(0, out.basis.get_euler().y, 0)
+	herausgekommen.emit(f)
 	return true
 
 

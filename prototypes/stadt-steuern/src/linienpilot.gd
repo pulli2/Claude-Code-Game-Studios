@@ -36,6 +36,8 @@ func _bahn(b: Dictionary) -> void:
 	dir = (b.dir as Vector3).normalized()
 	length = b.len
 	side = b.side
+	aufsetz = b.get("ziel", 300.0)
+	gleit = b.get("gleit", 0.0524)
 
 
 func _zu(l: Lage) -> void:

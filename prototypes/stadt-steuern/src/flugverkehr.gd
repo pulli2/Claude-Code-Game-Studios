@@ -321,6 +321,8 @@ func _ankunft(p: Flugzeug, d: Dictionary) -> void:
 func _an_den_stand(p: Flugzeug, d: Dictionary) -> void:
 	p.set_live(false)
 	var t: Transform3D = d.ort.stand_welt(d.platz)
+	if t.basis.z.dot(p.global_basis.z) < 0.0: # im Hangar steht es dann mit der Nase nach innen
+		t.basis = t.basis.rotated(Vector3.UP, PI)
 	if p.global_position.distance_to(t.origin) < 3.0:
 		create_tween().tween_property(p, "global_transform", t, 1.0)
 	else:

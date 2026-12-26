@@ -12,6 +12,8 @@ var origin: Vector3 ## Schwelle auf der Mittellinie
 var dir: Vector3 ## Startrichtung (waagerecht)
 var length: float ## Bahnlänge
 var side := 1.0 ## 1 = Rechtsplatzrunde
+var aufsetz := 300.0 ## Zielpunkt der Landung hinter der Schwelle (m)
+var gleit := 0.0524 ## Gleitweg als Steigung
 var phase := Phase.ROLL
 var _alt: float
 var _off: float
@@ -92,7 +94,7 @@ func steer(a: Flugzeug, dt: float) -> void:
 			_turn_to(a, _course(-dir, -(cross - side * _off)))
 			if along < length * 0.3:
 				a.flap_goal = 0.35
-			if along < -(_alt / 0.0524 - 300.0) * 0.72:
+			if along < -(_alt / gleit - aufsetz) * (0.72 if gleit < 0.06 else 0.95):
 				_go(Phase.BASE)
 		Phase.BASE:
 			a.gear_down = true
@@ -106,7 +108,7 @@ func steer(a: Flugzeug, dt: float) -> void:
 			a.gear_down = true
 			a.flap_goal = 1.0
 			_speed(a, vapp, dt)
-			_climb(a, clampf(-v * 0.0524 + (_slope(along) - alt) * 0.22, -7.5, 2.0))
+			_climb(a, clampf(-v * gleit + (_slope(along) - alt) * 0.22, -7.5, 2.0))
 			_turn_to(a, _course(dir, cross, 0.55), 18.0)
 			if a.height < vapp * 0.2:
 				_go(Phase.FLARE)
@@ -132,7 +134,7 @@ func steer(a: Flugzeug, dt: float) -> void:
 
 
 func _slope(along: float) -> float:
-	return maxf(0.0, (300.0 - along) * 0.0524)
+	return maxf(0.0, (aufsetz - along) * gleit)
 
 
 ## Kurs entlang `d`, der die seitliche Ablage `off` (rechts positiv) abbaut.

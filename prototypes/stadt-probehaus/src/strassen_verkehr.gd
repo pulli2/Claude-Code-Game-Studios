@@ -19,6 +19,7 @@ var _knoten := {} ## Feld -> Wagen, für die Suche nach dem Vordermann
 
 
 func _init(daten: Array, ziel: Node3D) -> void:
+	add_to_group("strassenverkehr")
 	spieler = ziel
 	var r := RandomNumberGenerator.new()
 	r.seed = 8
@@ -162,7 +163,7 @@ func _physics_process(dt: float) -> void:
 		var vorn: float = w.frei
 		var vv: float = w.vv
 		var d := ich - a.position
-		if absf(d.x) < 40.0 and absf(d.z) < 40.0:
+		if not w.get("mit", false) and absf(d.x) < 40.0 and absf(d.z) < 40.0: # im eigenen Wagen sitzt die Figur nicht im Weg
 			var f := -a.basis.z
 			var voraus := d.dot(f)
 			if voraus > 0.0 and absf(d.y) < 2.5 and absf(d.dot(a.basis.x)) < a.breite * 0.5 + 0.7 and voraus - a.laenge * 0.5 < vorn:
@@ -184,6 +185,9 @@ func _physics_process(dt: float) -> void:
 			if rot < vorn:
 				vorn = rot
 				vv = 0.0
+		if w.get("anhalten", false):
+			vorn = 0.1
+			vv = 0.0
 		# Folgeregel: freie Fahrt gegen Bremsweg
 		var v: float = w.v
 		var soll := LUECKE + maxf(0.0, v * 1.2 + v * (v - vv) / 6.5)
@@ -229,6 +233,37 @@ func _physics_process(dt: float) -> void:
 			b.global_transform = a.global_transform.translated_local(Vector3(0, a.hoehe * 0.5 + 0.1, 0))
 		else:
 			b.position = Vector3(i * 20.0, -500, 0)
+
+
+## Nimmt einen Wagen aus dem Verkehr, weil ihn jemand selbst fährt. Gibt sein Tempo zurück.
+func nimm(a: StadtStrassenAuto) -> float:
+	for w: Dictionary in wagen:
+		if w.node == a:
+			wagen.erase(w)
+			w.weg.wagen.erase(w)
+			_knoten.clear()
+			return w.v
+	return 0.0
+
+
+## Reiht einen Wagen auf dem nächsten Fahrweg ein; leer, wenn keiner in der Nähe in diese Richtung führt.
+func reihe_ein(a: StadtStrassenAuto, v: float, hoechstens := 9.0) -> Dictionary:
+	var best := hoechstens
+	var out := {}
+	var hier := to_local(a.global_position)
+	var vor := (global_basis.inverse() * -a.global_basis.z).normalized()
+	for weg: Dictionary in wege:
+		var p: PackedVector3Array = weg.punkte
+		for i in p.size() - 1:
+			var q := Geometry3D.get_closest_point_to_segment(hier, p[i], p[i + 1])
+			var d := q.distance_to(hier)
+			if d < best and (p[i + 1] - p[i]).normalized().dot(vor) > 0.35:
+				best = d
+				out = {"node": a, "weg": weg, "s": float(weg.laenge[i]) + p[i].distance_to(q), "v": v, "ziel": weg.tempo, "frei": 1000.0, "vv": 0.0, "i": i, "wartet": 0.0}
+	if out:
+		wagen.append(out)
+		out.weg.wagen.append(out)
+	return out
 
 
 ## Sucht den Vordermann und prüft an der Einmündung, ob frei ist.

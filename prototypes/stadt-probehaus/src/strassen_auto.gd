@@ -4,6 +4,7 @@ extends Node3D
 ## Vorn ist -z, der Ursprung liegt mittig auf der Fahrbahn.
 
 const FERN := 60.0
+const GRUPPE := "autos" ## alle Autos, in die man einsteigen kann (FahrAuto)
 ## Material des Lacks je Modell
 const LACK := {"bmw_e30": "BMW_E30_M3_PAINT", "skoda_octavia": "primary", "mercedes_sprinter": "Carrosserie"}
 const FARBEN := [Color(0.80, 0.81, 0.82), Color(0.80, 0.81, 0.82), Color(0.42, 0.44, 0.46), Color(0.33, 0.35, 0.37), Color(0.05, 0.05, 0.06), Color(0.05, 0.05, 0.06), Color(0.05, 0.12, 0.28),
@@ -23,6 +24,8 @@ var _radius := 0.31
 func _init(modell: String, farbe: int, faehrt := false) -> void:
 	var b := bauteile(modell)
 	_modell = modell
+	_farbe = farbe
+	add_to_group(GRUPPE)
 	laenge = b.masse.z
 	breite = b.masse.x
 	hoehe = b.masse.y
@@ -61,6 +64,7 @@ func _teil(netz: Mesh, von: float, bis: float) -> MeshInstance3D:
 const LEUCHTEN := {"bmw_e30": [[0.50, 0.60, 2.08], [0.55, 0.655, 2.11]], "skoda_octavia": [[0.56, 0.69, 2.30], [0.63, 0.88, 2.27]], "mercedes_sprinter": [[0.74, 0.97, 2.85], [0.86, 1.05, 2.81]]}
 static var _schein := {}
 var _modell := ""
+var _farbe := 0
 var _lichter: Node3D
 
 
@@ -131,6 +135,10 @@ func _fleck(ort: Vector3, groesse: float, art: String) -> void:
 	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	f.visibility_range_end = 700.0
 	_lichter.add_child(f)
+
+
+func modell() -> String:
+	return _modell
 
 
 ## Dreht die Räder um den gefahrenen Weg.

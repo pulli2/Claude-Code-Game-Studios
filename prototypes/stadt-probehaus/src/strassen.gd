@@ -27,6 +27,8 @@ func _ready() -> void:
 	_stimmung()
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://assets/haus/strassen.json"))
 	MilStuetzpunkt.freihalten(plan, WELT)
+	StadtFlughafenWelt.freihalten(plan, WELT)
+	StadtFlughafenBerg.freihalten(plan, WELT)
 	_bauteile()
 	_muster()
 	_haeuser()
@@ -77,6 +79,8 @@ func _stimmung() -> void:
 func _bauteile() -> void:
 	netz = (load("res://assets/haus/strassen.glb") as PackedScene).instantiate() as Node3D
 	add_child(netz)
+	StadtFlughafenWelt.anpassen(netz)
+	StadtFlughafenBerg.anpassen(netz)
 	for m: MeshInstance3D in netz.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			m.mesh.surface_set_material(i, StadtStrassenMaterial.get_mat(m.mesh.surface_get_material(i).resource_name))
@@ -265,6 +269,8 @@ func _gras() -> void:
 	var roh := FileAccess.get_file_as_bytes("res://assets/haus/strassen_halme.bin").decompress(int(h.breite) * int(h.hoehe) * 3, FileAccess.COMPRESSION_DEFLATE)
 	var bild := Image.create_from_data(int(h.breite), int(h.hoehe), false, Image.FORMAT_RGB8, roh)
 	MilStuetzpunkt.halme_frei(bild, h, WELT)
+	StadtFlughafenWelt.halme_frei(bild, h, WELT)
+	StadtFlughafenBerg.halme_frei(bild, h, WELT)
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var vs := PackedVector3Array()

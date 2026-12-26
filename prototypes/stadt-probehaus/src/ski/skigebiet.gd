@@ -13,8 +13,7 @@ var gelaende: Terrain3D
 var plan := {}
 var lift: SkiLift
 var leute: SkiLeute
-var raupe: Node3D
-var _stege: MultiMesh
+var raupe: SchneeFahrzeug
 var _kette := PackedVector2Array()
 var _kettenlaenge := 0.0
 var _raupenweg: Curve3D
@@ -61,6 +60,7 @@ func _ready() -> void:
 	fahrer.reparent(raupe, false)
 	fahrer.position = Vector3(-0.42, 1.37, -1.22)
 	fahrer.rotation.y = PI
+	raupe.figur = fahrer
 
 
 static func lage(t: Array) -> Transform3D:
@@ -188,29 +188,45 @@ func auf_hang(k: Node3D, x: float, z: float, dreh: float, lang := 1.2, breit := 
 
 func _fahrzeuge() -> void:
 	for f: Array in plan.fahrzeuge:
-		var k := Node3D.new()
+		var k := SchneeFahrzeug.new(f[0])
 		add_child(k)
 		if f[0] == "schneemobil":
 			_netz("schneemobil", k, {"lack": f[1]}).visibility_range_end = 400.0
 			auf_hang(k, f[2], f[3], deg_to_rad(f[4]), 1.2, 0.5, 0.02)
-			_koerper(k, Vector3(1.1, 1.0, 2.9), Vector3(0, 0.5, 0))
+			k.strecke = _rundkurs()
 		else:
 			_raupe_bauen(k)
 			auf_hang(k, f[2], f[3], deg_to_rad(f[4]), 1.8, 1.2, 0.04)
-			_koerper(k, Vector3(4.2, 2.9, 5.4), Vector3(0, 1.45, 0))
-			_stegesatz(k)
-			_stegstand(0.0)
-	raupe = Node3D.new() # zweite Raupe walzt den unteren Teil der blauen Piste
+			var stege := _stegesatz(k)
+			k.ketten = _stegstand.bind(stege)
+			_stegstand(0.0, stege)
+	raupe = SchneeFahrzeug.new("pistenraupe") # zweite Raupe walzt den unteren Teil der blauen Piste
 	add_child(raupe)
 	_raupe_bauen(raupe)
-	_koerper(raupe, Vector3(4.2, 2.9, 5.4), Vector3(0, 1.45, 0), true)
-	_stegesatz(raupe)
+	raupe.ketten = _stegstand.bind(_stegesatz(raupe))
 	_raupenweg = Curve3D.new()
 	var p: Array = plan.pisten.blau.punkte
 	for i in range(int(p.size() * 0.60), int(p.size() * 0.86)):
 		var r := Vector3(float(p[i + 1][0]) - float(p[i - 1][0]), 0, float(p[i + 1][2]) - float(p[i - 1][2])).normalized()
 		var o := Vector3(p[i][0], 0, p[i][2]) + Vector3(-r.z, 0, r.x) * (float(plan.pisten.blau.halb) - 4.5)
 		_raupenweg.add_point(o)
+	var hin := _raupenweg.get_baked_points()
+	for i in range(0, hin.size(), 20): # Alleinfahrt mit Fahrgast: Bahn hinunter, daneben wieder hinauf
+		raupe.strecke.append(to_global(hin[i]))
+	for i in range(hin.size() - 1, 0, -20):
+		var d := (hin[i] - hin[i - 1]).normalized()
+		raupe.strecke.append(to_global(hin[i] + Vector3(d.z, 0, -d.x) * 9.0))
+
+
+## Alleinfahrt der Schneemobile: blaue Piste hinunter, rote hinauf (Weltpunkte).
+func _rundkurs() -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	for name_: String in ["blau", "rot"]:
+		var p: Array = plan.pisten[name_].punkte
+		for i in range(0, p.size(), 3):
+			var q: Array = p[i if name_ == "blau" else p.size() - 1 - i]
+			aus.append(to_global(Vector3(q[0], q[1], q[2])))
+	return aus
 
 
 func _raupe_bauen(k: Node3D) -> void:
@@ -228,25 +244,26 @@ func _raupe_bauen(k: Node3D) -> void:
 		k.add_child(l)
 
 
-func _stegesatz(k: Node3D) -> void:
+func _stegesatz(k: Node3D) -> MultiMesh:
 	if _kette.is_empty():
 		for q: Array in JSON.parse_string(FileAccess.get_file_as_string("res://assets/ski/kette.json")):
 			_kette.append(Vector2(q[0], q[1]))
 		for i in _kette.size():
 			_kettenlaenge += _kette[i].distance_to(_kette[(i + 1) % _kette.size()])
-	_stege = MultiMesh.new()
-	_stege.transform_format = MultiMesh.TRANSFORM_3D
-	_stege.mesh = SkiStoff.netz("fahrzeuge", "kettensteg")
-	_stege.instance_count = roundi(_kettenlaenge / 0.17) * 2
+	var stege := MultiMesh.new()
+	stege.transform_format = MultiMesh.TRANSFORM_3D
+	stege.mesh = SkiStoff.netz("fahrzeuge", "kettensteg")
+	stege.instance_count = roundi(_kettenlaenge / 0.17) * 2
 	var m := MultiMeshInstance3D.new()
-	m.multimesh = _stege
+	m.multimesh = stege
 	m.visibility_range_end = 160.0
 	m.extra_cull_margin = 1.0
 	k.add_child(m)
+	return stege
 
 
-func _stegstand(weg: float) -> void:
-	var n := _stege.instance_count / 2
+func _stegstand(weg: float, stege: MultiMesh) -> void:
+	var n := stege.instance_count / 2
 	for i in n:
 		var s := fposmod(i * _kettenlaenge / n - weg, _kettenlaenge)
 		var j := 0
@@ -263,7 +280,7 @@ func _stegstand(weg: float) -> void:
 		var y := Vector3(0, d.y, -d.x) # Blender (y vor, z hoch) nach Godot
 		var aussen := Vector3(0, -d.x, -d.y)
 		for x in 2:
-			_stege.set_instance_transform(i + x * n, Transform3D(Basis((-y).cross(-aussen).normalized() * -1.0, aussen, (aussen.cross((-y).cross(-aussen) * -1.0)) * -1.0).orthonormalized(), Vector3(-1.22 if x == 0 else 1.22, p.y, -p.x)))
+			stege.set_instance_transform(i + x * n, Transform3D(Basis((-y).cross(-aussen).normalized() * -1.0, aussen, (aussen.cross((-y).cross(-aussen) * -1.0)) * -1.0).orthonormalized(), Vector3(-1.22 if x == 0 else 1.22, p.y, -p.x)))
 
 
 func _kanonen() -> void:
@@ -389,6 +406,11 @@ func _feuer(o: Vector3) -> void:
 func _process(dt: float) -> void:
 	for i in _rohre.size(): # Kanonen schwenken langsam
 		_rohre[i].rotation.y = deg_to_rad(22.0) * sin(Time.get_ticks_msec() * 0.00018 + i * 1.7)
+	if raupe.selbst or raupe.frei: # jemand fährt sie selbst
+		if raupe.spieler or raupe.spieler_nah():
+			return
+		raupe.frei = false
+		raupe.tempo = Vector3.ZERO
 	var v := 2.4 * dt
 	_raupe_s += v if _raupe_vor else -v
 	var l := _raupenweg.get_baked_length()
@@ -404,4 +426,4 @@ func raupe_stellen() -> void:
 	var l := _raupenweg.get_baked_length()
 	var d := _raupenweg.sample_baked(minf(_raupe_s + 2.0, l), true) - _raupenweg.sample_baked(maxf(_raupe_s - 2.0, 0.0), true)
 	auf_hang(raupe, o.x, o.z, atan2(-d.x, -d.z), 1.8, 1.2, 0.04)
-	_stegstand(_raupe_s)
+	raupe.ketten.call(_raupe_s)

@@ -506,6 +506,8 @@ func _platzrunde() -> String:
 	for i in running.size():
 		start_engine(i, true)
 	autopilot = Autopilot.new(bahn.pos, bahn.dir, bahn.len, bahn.side)
+	autopilot.aufsetz = bahn.get("ziel", 300.0)
+	autopilot.gleit = bahn.get("gleit", 0.0524)
 	if not on_ground:
 		autopilot.join()
 	return ""
@@ -601,7 +603,7 @@ func _landehilfe(b: Dictionary) -> Array:
 	var quer := rel.dot((b.dir as Vector3).cross(Vector3.UP))
 	if absf(quer) < weit * 0.6 + 200.0:
 		out.append(["Mitte", "passt" if absf(quer) < maxf(12.0, weit * 0.012) else "%d m nach %s" % [roundi(absf(quer)), "links" if quer > 0.0 else "rechts"], GUT if absf(quer) < maxf(12.0, weit * 0.012) else AB])
-		var hoch := rel.y - (weit + 300.0) * 0.0524
+		var hoch := rel.y - (weit + float(b.get("ziel", 300.0))) * float(b.get("gleit", 0.0524))
 		out.append(["Höhe zur Bahn", "passt" if absf(hoch) < maxf(8.0, weit * 0.010) else "%d m zu %s" % [roundi(absf(hoch)), "hoch" if hoch > 0.0 else "tief"], GUT if absf(hoch) < maxf(8.0, weit * 0.010) else AB])
 	return out
 

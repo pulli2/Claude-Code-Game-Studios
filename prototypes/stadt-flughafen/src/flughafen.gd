@@ -5,6 +5,9 @@ extends StadtZentrum
 
 ## true: Teil einer größeren Welt. Dann ohne eigene Sonne, eigenen Himmel, Umland und Spielfigur; die Welt ruft uebernimm() auf.
 @export var eingebettet := false
+var seite := -1.0 ## Platzrunde: -1 links, 1 rechts der Startbahn (in Startrichtung)
+var aufsetz := 300.0 ## Zielpunkt der Landung hinter der Schwelle (m)
+var gleit := 0.0524 ## Gleitwinkel als Steigung; über Hügel hinweg steiler
 
 # Lageplan in Koordinaten des Flughafens: x entlang der Fassade, y zum Vorfeld. _plan() setzt ihn, danach bleibt er fest.
 var bau_dateien := ["terminal", "vorfeld"]
@@ -187,7 +190,7 @@ func _hier(n: Node3D) -> Vector3:
 
 ## Startbahn in Weltkoordinaten: pos Schwelle auf der Mittellinie, dir Startrichtung, len Länge, side Seite der Platzrunde.
 func bahn_welt() -> Dictionary:
-	return {"pos": to_global(v(bahn_0, bahn_y, 0)), "dir": (global_basis * Vector3.RIGHT).normalized(), "len": bahn_l, "side": -1.0}
+	return {"pos": to_global(v(bahn_0, bahn_y, 0)), "dir": (global_basis * Vector3.RIGHT).normalized(), "len": bahn_l, "side": seite, "ziel": aufsetz, "gleit": gleit}
 
 
 func stand_welt(i: int) -> Transform3D:
@@ -204,7 +207,7 @@ func rollweg_welt(i: int) -> PackedVector3Array:
 ## Weg von der Bahn zum Stand: große Flugzeuge verlassen die Bahn am Ende, die übrigen an der mittleren Ausfahrt.
 func abrollweg_welt(i: int) -> PackedVector3Array:
 	var x: float = staende[i][1]
-	var lang: bool = staende[i][0] == "gross" or staende[i][0] == "mittel" and quer[1] - bahn_0 < 1200.0
+	var lang: bool = staende[i][0] == "gross" or aufsetz > 800.0 or staende[i][0] == "mittel" and quer[1] - bahn_0 < 1200.0
 	var ab: float = quer[2] if lang else quer[1]
 	var rein: float = zubringer[0]
 	return _weg_welt([Vector2(ab - 70.0, bahn_y), Vector2(ab, bahn_y), Vector2(ab, rollweg_y), Vector2(rein, rollweg_y), Vector2(rein, leitlinie_y), Vector2(x, leitlinie_y), Vector2(x, -stand(i).origin.z)])
