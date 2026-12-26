@@ -21,6 +21,10 @@ import strassenrueck as rueck
 from strassenbau import (HUB, Achse, Gelaende, Gruppe, Netz, Strasse, auflegen, dreiecke, ecknormalen, lage, linie, rauschen, speichern, stufe, unit, zellen)
 from strassenbruecken import BETON, ZINK, Muster
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../stadt-ringorte/tools"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import orte_form
+
 T0 = time.time()
 rng = np.random.default_rng(11)
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -54,7 +58,9 @@ def landhoehe(P):
     t = stufe(2160, 2190, x)
     fern = np.maximum.reduce([stufe(2620, 2690, x), stufe(2900, 2990, z), stufe(2500, 2590, -z)])
     berg = _feld("berg", x, z) * (1 - fern) + np.where(x < 2560, _feld("stadt", x, z), _feld("fern", x, z)) * fern
-    return _feld("stadt", x, z) * (1 - t) + berg * t
+    ski = stufe(2562, 2600, x) * stufe(-1300, -1275, z) * (1 - stufe(-745, -715, z)) * (x < 2898)  # Höhen am Skidorf aus dem Bergland
+    berg = berg * (1 - ski) + _feld("ski", x, z) * ski
+    return orte_form.formen(x, z, _feld("stadt", x, z) * (1 - t) + berg * t)
 
 
 def achse(name, ds=5.0):
@@ -68,6 +74,8 @@ S, Q, E = achse("stadtstrasse", 4), achse("querstrasse", 4), achse("einbahn", 4)
 N4, V, T = achse("tunnelstrasse", 4), achse("verbinder"), achse("talstrasse", 4)
 F, W5, X6, VF, V6 = achse("weststrasse"), achse("weststadt"), achse("wohnviertel"), achse("vorfeld", 4), achse("skizubringer")
 KO, SF, U = achse("kueste_ost"), achse("strandflughafen", 4), achse("uferstrasse")
+SK, AP, DO = achse("skidorf", 4), achse("aussicht", 4), achse("dorfstrasse", 4)  # Zufahrten der Orte an der Ringstraße
+ST, RA, HW = achse("steinbruch", 4), achse("raststaette", 4), achse("hofweg", 4)
 fluss = Achse([ort(*p) for p in VERLAUF["fluss"]["punkte"]], VERLAUF["fluss"]["radien"], ds=12)
 
 
@@ -122,6 +130,7 @@ R.setze_hoehen(list(zip(s, np.maximum(z, buckel))), 60)
 sag("Ring %.1f km, Höhe bis %.1f m, steilste Stelle %.1f %%" % (R.L / 1000, R.z(s).max(), 100 * np.abs(np.diff(R.z(np.arange(0, R.L, 5.0))) / 5).max()))
 
 auf_ring = lambda q: float(R.z(R.s_bei(*q.p[0])))
+auf_ring2 = lambda q: float(R.z(R.s_bei(*q.p[-1])))  # Nebenstraße endet am Ring
 S.setze_hoehen([(0, auf_ring(S)), (60, 0), (sy(-88), 0), (sy(-23), -2.95), (sy(23), -2.95), (sy(88), 0), (sS_f - 95, 0), (sS_f, 3.0), (sS_f + 95, 0), (S.L, 0)], 34)
 Q.setze_hoehen([(0, float(R.z(ly(250)))), (60, 0), (sQ3 - 190, 0), (sQ3, 8.2), (sQ3 + 190, 0), (Q.L - 60, 0), (Q.L, float(R.z(R.s_bei(*Q.p[-1]))))], 80)
 E.setze_hoehen([(0, 0), (E.L, 0)], 1)
@@ -130,6 +139,20 @@ N4.setze_hoehen([(0, auf_ring(N4)), (16, auf_ring(N4)), (nx_(2272), -5.4), (nx_(
 F.setze_hoehen([(0, auf_ring(F)), (60, 0), (F.L, 0)], 30)
 s = np.arange(0, KO.L + 9.99, 10.0)
 KO.setze_hoehen(list(zip(s, np.maximum(gelaende_folgen(landhoehe(KO.xy(s)), s, [(KO.L, 0)]), np.interp(s, [sK_f - 100, sK_f - 12, sK_f + 12, sK_f + 100], [0, 2.7, 2.7, 0])))), 50)
+DO.setze_hoehen([(0, float(T.z(T.s_bei(*DO.p[0])))), (40, 0), (DO.L - 60, 0), (DO.L, auf_ring2(DO))], 20)
+ST.setze_hoehen([(0, auf_ring(ST)), (40, 0), (ST.L - 26, .35), (ST.L, orte_form.BRUCH_Y)], 20)
+RA.setze_hoehen([(0, auf_ring(RA)), (20, orte_form.RAST_Y), (RA.L - 20, orte_form.RAST_Y), (RA.L, auf_ring2(RA))], 8)
+HW.setze_hoehen([(0, 0), (30, -.12), (HW.L - 30, -.12), (HW.L, auf_ring2(HW))], 10)
+s = np.linspace(0, AP.L, 80)
+AP.setze_hoehen(list(zip(s, auf_ring(AP) + (orte_form.HUEGEL[2] + .02 - auf_ring(AP)) * np.interp(s, [0, 28, AP.L - 16, AP.L], [0, 0, 1, 1]))), 26)
+# Skidorf: steigt so gleichmäßig wie möglich, über dem Bahntunnel mindestens auf 62 m, damit die Röhre bedeckt bleibt
+s = np.arange(0, SK.L + 4.99, 5.0)
+natur_ = landhoehe(SK.xy(s))
+tunnel_ = s[np.argmin(np.hypot(*(SK.xy(s) - ort(2742, -1158)).T))]
+p_ = np.array([(0, auf_ring(SK)), (26, auf_ring(SK) + .6), (tunnel_ - 16, 62.3), (tunnel_ + 24, 62.9), (SK.L - 60, 62.0), (SK.L, orte_form.SKI_Y)])
+SK.setze_hoehen([tuple(q) for q in p_], 36)
+sag("Skidorf %.0f m, höchstens %.1f %% steil, Tunnel bei %.0f, Gelände minus Straße %.1f bis %.1f" % (SK.L, 100 * np.abs(np.diff(SK.z(s)) / 5).max(), tunnel_, (natur_ - SK.z(s)).min(), (natur_ - SK.z(s)).max()))
+sag("Aussicht %.0f m, höchstens %.1f %% steil" % (AP.L, 100 * np.abs(np.diff(AP.z(np.arange(0, AP.L, 5.0))) / 5).max()))
 ROHR = (nx_(VERLAUF["tunnel"][1]), nx_(VERLAUF["tunnel"][0]))  # Tunnel, Stationen von Nord nach Süd
 
 # --- Rampen der Ausfahrten ----------------------------------------------------------------------------------------
@@ -251,6 +274,10 @@ WS = einfach("weststadt", W5, 5.6, .35)
 VS_ = einfach("verbinder", V, 5.2, .7)
 XS, VX, KS = arm("wohnviertel", X6, 6, alter=.5), arm("vorfeld", VF, 5.1, alter=.2), arm("kueste_ost", KO, 6.2, alter=.5)
 V6S, SFS = arm("skizubringer", V6, 5.8, alter=.35), arm("strandflughafen", SF, 5.1, alter=.2)
+SKS, APS = einfach("skidorf", SK, 6.7, .3), einfach("aussicht", AP, 6.6, .35, 3.6)
+DOS, STS = einfach("dorfstrasse", DO, 5.4, .6, 3.6), einfach("steinbruch", ST, 6.4, .95)
+RAS, HWS = einfach("raststaette", RA, 6.3, .25, 3.8), einfach("hofweg", HW, 5.05, 1.0, 2.75)
+NEU = [SKS, APS, DOS, STS, RAS, HWS]
 US = Strasse("uferstrasse", U, -5.9, 5.9, (-1.85, 1.85), .5, 5.3, 12, U.L - 12)
 KREIS = []
 for i, c in enumerate(KV):
@@ -272,12 +299,12 @@ RING_INNEN = [Point(c).buffer(KV_R - KV_B, quad_segs=24).difference(Point(c).buf
 ohne = unary_union(INSEL + MITTE_AB + [Point(c).buffer(KV_R - KV_B, quad_segs=24) for c in KV])
 groesser = [unary_union([q.streifen() for q in KREIS[2 * i:2 * i + 2] + [z for z in ENDEN + [XS, VX, KS, V6S, SFS] if z.streifen().distance(Point(c)) < 30]]).buffer(13).buffer(-13).intersection(Point(c).buffer(46)) for i, c in enumerate(KV)]
 GA = Gruppe([AO, AW] + unten, .5)
-GB = Gruppe([LS, SS, QS, ES, TS, NS, FS_, WS, VS_, XS, VX, KS, V6S, SFS, US] + KREIS + ENDEN + oben, 7.0, groesser, ohne)
+GB = Gruppe([LS, SS, QS, ES, TS, NS, FS_, WS, VS_, XS, VX, KS, V6S, SFS, US] + NEU + KREIS + ENDEN + oben, 7.0, groesser, ohne)
 sag("Fahrbahnflächen", round(GA.flaeche.area), round(GB.flaeche.area))
 
 # Gehwege
 gw = []
-for st, s0, s1, w in ((SS, sy(-118), sy(150), 2.4), (SS, sy(150), sy(566), 3.0), (QS, qx(186), qx(545), 3.0), (SS, BB[0] - 16, BB[1] + 16, 2.0), (ES, 0, E.L, 2.5), (TS, sTA - 98, sTA + 98, 2.4)):
+for st, s0, s1, w in ((SS, sy(-118), sy(150), 2.4), (SS, sy(150), sy(566), 3.0), (QS, qx(186), qx(545), 3.0), (SS, BB[0] - 16, BB[1] + 16, 2.0), (ES, 0, E.L, 2.5), (TS, sTA - 98, sTA + 98, 2.4), (DOS, 14, DO.s_bei(*ort(2206, 1689)), 2.0)):
     gw += [st.streifen(s0, s1, lambda s, q=st, w=w: q.a(s) - w, lambda s, q=st, w=w: q.b(s) + w)]
 gw = unary_union(gw).buffer(2.5).buffer(-2.5)
 GEH = unary_union([gw.difference(GB.flaeche.buffer(.004))] + INSEL + RING_INNEN)
@@ -410,7 +437,8 @@ def einmuendung(haupt, neben, anfang):
     return s
 
 
-EM = [(R, V6, False), (R, F, True), (R, N4, True), (R, T, True), (R, Q, False), (R, S, True), (R, Q, True), (R, V, True), (S, V, False), (N4, S, False), (S, T, False), (F, X6, False), (F, W5, False)]
+EM = [(R, V6, False), (R, F, True), (R, N4, True), (R, T, True), (R, Q, False), (R, S, True), (R, Q, True), (R, V, True), (S, V, False), (N4, S, False), (S, T, False), (F, X6, False), (F, W5, False),
+      (R, SK, True), (R, AP, True), (T, DO, True), (R, DO, False), (R, ST, True), (R, RA, True), (R, RA, False), (V, HW, True), (R, HW, False)]
 for e in EM:
     einmuendung(*e)
 for q in RAMPEN.values():
@@ -466,6 +494,11 @@ land(W5, 12, W5.L - 14)
 land(X6, 48, X6.L - 14, XS.b)
 land(V6, 48, V6.L - 14, V6S.b)
 land(KO, 48, KO.L - 1, KS.b, [(sK_f - 60, sK_f + 60)])
+land(SK, 14, SK.L - 1, SKS.b, [(0, SK.L)])
+land(AP, 14, AP.L - 1, APS.b, [(0, AP.L)])
+land(DO, 14, DO.L - 14, DOS.b)
+land(ST, 14, ST.L - 1)
+land(RA, 14, RA.L - 14, RAS.b)
 land(U, 13, U.L - 13, US.b)
 land(Q, qx(560), Q.L - 14, eng=[(sQ3 - 190, sQ3 + 190)])
 land(Q, 14, qx(163), eng=[(0, 45)])
@@ -574,6 +607,7 @@ def grund(P):
 
 UMRISS = box(*(ort(-750, 3380)), *(ort(4560, -3380)))
 G = Gelaende(UMRISS, grund)
+ORTE = {n: shapely.affinity.affine_transform(f_, [1, 0, 0, -1, -UX, UZ]) for n, (f_, _) in orte_form.FLAECHEN.items()}  # Flächen in Metern der Szene
 br_a = [AO.streifen(*q, -16.5, 16.5) for q in A_LUFT] + [Strasse("", RAMPEN[n], -3, 3).streifen(*q) for n, q in RAMPE_BAHN.items()]
 br_b = [LS.streifen(*LB), LS.streifen(*RB1), LS.streifen(*RB2), QS.streifen(*QB), KS.streifen(*KB)]
 br_bb = SS.streifen(BB0 - .5, BB0 + 49.9, -5.6, 5.6)
@@ -619,7 +653,7 @@ for st, (r0, r1), decks, pf, h, stahl, form, kappe in BALKEN:
 pfl = unary_union([LS.streifen(LB[0] + .8, ly(-18.7), -6.2, 6.2), LS.streifen(ly(18.7), LB[1] - .8, -6.2, 6.2), QS.streifen(QB[0] + .8, sQ3 - 20.8, -6.2, 6.2), QS.streifen(sQ3 + 20.8, QB[1] - .8, -6.2, 6.2)])
 pfl = pfl.difference(unary_union(G.loecher).buffer(.3))
 rand_pfl = [np.array(g.exterior.segmentize(2.0).coords)[:, :2] for g in pfl.geoms]
-G.netz(((12, 2.0), (36, 4.5), (120, 11.0), (420, 24.0), (1e9, 46.0)), linien=rand_pfl)
+G.netz(((12, 2.0), (36, 4.5), (120, 11.0), (420, 24.0), (1e9, 46.0)), linien=rand_pfl, fein=[(ORTE[n], k_) for n, (_, k_) in orte_form.FLAECHEN.items()] + [(Point(ort(*orte_form.HUEGEL[:2])).buffer(118), 3.5), (Polygon([ort(*q) for q in ((1700, 2660), (2040, 2660), (2050, 3015), (1700, 3015))]), 3.0)])
 sag("Gelände", len(G.f), "Höhe", G.v[:, 2].min().round(1), G.v[:, 2].max().round(1))
 
 
@@ -636,6 +670,9 @@ def walddichte(P, z):
 cv = np.zeros((len(G.v), 4))
 strassen_rand = shapely.boundary(unary_union(G.loecher))
 d = shapely.distance(strassen_rand, shapely.points(G.v[:, :2]))
+for n_, f_ in ORTE.items():  # im Bergland behält UmlandNaht den Boden der Orte
+    if n_ in ("aussicht", "skidorf"):
+        d = np.where(shapely.contains_xy(f_.buffer(2.5), G.v[:, 0], G.v[:, 1]), np.minimum(d, 7.2), d)
 d = np.where(shapely.contains_xy(unary_union([trog.buffer(1.0)] + [q.buffer(1.0) for q in portale]), G.v[:, 0], G.v[:, 1]), 9, d)
 cv[:, 0] = np.clip(d / 8, 0, 1)
 nass = (flussufer(G.v[:, :2]) < 60) | (G.v[:, 0] + UX < -195)
@@ -645,7 +682,12 @@ cv[:, 3] = 1
 n = ecknormalen(G.v, G.f)
 mitte = G.v[G.f].mean(1)
 istp = shapely.contains_xy(pfl, mitte[:, 0], mitte[:, 1])
-netz["gelaende"].add("gelaende", G.v, G.f[~istp], n, G.v[:, :2], cv)
+ort_f = np.full(len(G.f), -1)
+for i_, f_ in enumerate(ORTE.values()):
+    ort_f[shapely.contains_xy(f_, mitte[:, 0], mitte[:, 1])] = i_
+netz["gelaende"].add("gelaende", G.v, G.f[~istp & (ort_f < 0)], n, G.v[:, :2], cv)
+for i_, n_ in enumerate(ORTE):  # eigener Belag aus tools/orte_boden.py
+    netz["gelaende"].add("ort_" + n_, G.v, G.f[~istp & (ort_f == i_)], n, G.v[:, :2], cv)
 netz["gelaende"].add("boeschungspflaster", G.v, G.f[istp], n, G.v[:, :2])
 gel_baum = shapely.STRtree(shapely.polygons(G.v[G.f][:, :, :2]))
 
@@ -811,7 +853,8 @@ for n, q in RAMPEN.items():  # Außenseite der Rampen
     for a, b in luecken(70 if q.ab else 20, q.L - (20 + q.rest if q.ab else 70), [(x - 12, y + 12) for x, y in zu]):
         m.reihe("leitpfosten", q, a, b, 3.7, 25, 0, 0, hoehe=boden)
 LAND_ST = [(R, 92, R.L, (LB, RB1, RB2)), (Q, qx(560), Q.L, (QB,)), (Q, 0, qx(160), ()), (S, 0, sy(-125), ()), (S, sy(575), S.L, (BB,)), (T, 0, T.L, ()), (N4, 0, ROHR[0] - 1, ()), (N4, ROHR[1] + 1, N4.L, ()),
-           (F, 0, F.L, ()), (V, 0, V.L, ()), (W5, 0, W5.L, ()), (X6, 88, X6.L, ()), (V6, 88, V6.L, ()), (KO, 88, KO.L, (KB,))]
+           (F, 0, F.L, ()), (V, 0, V.L, ()), (W5, 0, W5.L, ()), (X6, 88, X6.L, ()), (V6, 88, V6.L, ()), (KO, 88, KO.L, (KB,)),
+           (SK, 0, SK.L, ()), (AP, 0, AP.L - 4, ()), (ST, 0, ST.L - 24, ())]
 for st, s0, s1, bs in LAND_ST:
     for k in (-1, 1):
         def steil(s, p, st=st, k=k):  # Planke, wo es neben der Straße tief hinuntergeht
@@ -905,8 +948,10 @@ def stell(st, s, off, vor, tafeln, hoehe=2.2, weit=0, zurueck=0, spiel=40):
     print("kein Platz:", tafeln[0][0], round(s), off)
 
 
-namen_ = dict(ring=R, stadtstrasse=S, tunnelstrasse=N4, weststrasse=F, talstrasse=T, querstrasse=Q, verbinder=V, wohnviertel=X6, weststadt=W5, skizubringer=V6)
-halb = {id(R): LS, id(S): SS, id(N4): NS, id(F): FS_, id(T): TS, id(Q): QS, id(V): VS_, id(X6): XS, id(W5): WS, id(V6): V6S, id(KO): KS}
+namen_ = dict(ring=R, stadtstrasse=S, tunnelstrasse=N4, weststrasse=F, talstrasse=T, querstrasse=Q, verbinder=V, wohnviertel=X6, weststadt=W5, skizubringer=V6,
+              skidorf=SK, aussicht=AP, dorfstrasse=DO, steinbruch=ST, raststaette=RA, hofweg=HW)
+halb = {id(R): LS, id(S): SS, id(N4): NS, id(F): FS_, id(T): TS, id(Q): QS, id(V): VS_, id(X6): XS, id(W5): WS, id(V6): V6S, id(KO): KS,
+        id(SK): SKS, id(AP): APS, id(DO): DOS, id(ST): STS, id(RA): RAS, id(HW): HWS}
 am_rand = lambda st, s, vor, d=1.9: -vor * (float(np.abs((halb[id(st)].a if vor > 0 else halb[id(st)].b)(np.array([s])))[0]) + d)
 MUENDUNG = {k: [] for k in halb}
 for n, t in VERLAUF["schilder"]["knoten"].items():
@@ -1138,7 +1183,8 @@ for i_, h_ in enumerate(haeuser):
         for k_ in range(3):
             gartenbaum.append((ecke + nn_ * gr.uniform(3.6, 9.0) + d_ * (b_ - 1.1 if k_ % 2 else 1.1), -gr.uniform(.45, .75)))
 
-frei = unary_union([GA.flaeche.buffer(5), FB_FL.buffer(2.2), trog.buffer(3), HAUS.buffer(3), unary_union(br_a).buffer(6), unary_union(br_b).buffer(6)] + [q.buffer(2) for q in portale])
+frei = unary_union([GA.flaeche.buffer(5), FB_FL.buffer(2.2), trog.buffer(3), HAUS.buffer(3), unary_union(br_a).buffer(6), unary_union(br_b).buffer(6)] + [q.buffer(2) for q in portale]
+                   + [q.buffer(1.5) for q in ORTE.values()] + [Point(ort(*orte_form.HUEGEL[:2])).buffer(116)])  # Bäume der Orte setzt tools/orte_plan.py
 shapely.prepare(frei)
 baeume = []  # [Art, x, y, z, Drehung, Größe]
 
@@ -1150,7 +1196,7 @@ def baum(art, p, groesse, tief=.05):
 frei2 = frei.buffer(2)
 shapely.prepare(frei2)
 LAUB = ("linde_strasse_a", "linde_strasse_b", "ahorn_strasse_a", "ahorn_strasse_b")
-sicht = [(id(h), s) for h, l in ((R, MUENDUNG[id(R)]), (F, MUENDUNG[id(F)]), (N4, MUENDUNG[id(N4)]), (S, MUENDUNG[id(S)])) for s in l]  # Sichtfelder der Kreuzungen
+sicht = [(id(h), s) for h, l in ((R, MUENDUNG[id(R)]), (F, MUENDUNG[id(F)]), (N4, MUENDUNG[id(N4)]), (S, MUENDUNG[id(S)]), (T, MUENDUNG[id(T)]), (V, MUENDUNG[id(V)])) for s in l]  # Sichtfelder der Kreuzungen
 for st, s0, s1, off, schritt, voll in ((R, 60, R.L, 8.8, 17.0, .72), (Q, 30, qx(160), 8.2, 14.0, 1), (Q, qx(575), Q.L - 30, 8.6, 15.0, .8), (S, 30, sy(-130), 8.6, 16.0, .8), (S, sy(590), S.L - 30, 8.6, 16.0, .8),
                                        (T, 40, T.L - 30, 8.4, 16.0, .7), (F, 30, F.L - 20, 8.4, 15.0, .85), (V, 30, V.L - 30, 8.4, 16.0, .7), (N4, 40, N4.L - 40, 8.6, 17.0, .7), (KO, 90, KO.L - 30, 9.0, 24.0, .5)):
     s = np.arange(s0, s1, schritt)
@@ -1261,7 +1307,7 @@ def bogen_(a, b, ta, tb, n=14):
     return (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * (a + ta * k) + 3 * (1 - u) * u ** 2 * (b - tb * k) + u ** 3 * b
 
 
-SPURLAGE = {id(S): 1.75, id(Q): 1.75, id(T): 1.8}
+SPURLAGE = {id(S): 1.75, id(Q): 1.75, id(T): 1.8, id(HW): 1.35, id(AP): 1.75, id(DO): 1.75}
 HALT = {"vor": 2, "links": 1, "kreis": 3, "auf": 1}  # wer Vorfahrt gewähren muss; die höhere Stufe wartet auf die niedrigere
 
 
@@ -1311,6 +1357,7 @@ def rundkurs(name, teile, tempo, abstand):
     # unter und über Brücken liegen zwei Fahrbahnen: es gilt die, deren Höhe zur Straßenachse passt
     ga, gb = (shapely.contains_xy(g.flaeche.buffer(.05), p[:, 0], p[:, 1]) for g in (GA, GB))
     ha, hb = zA(p), zB(p)
+    hb = np.where(ga | gb, hb, boden(p) + .02)  # Wendeplätze der Orte
     z = np.where(ga & (~gb | (np.abs(ha - soll) < np.abs(hb - soll))), ha, hb)
     return dict(name=name, tempo=tempo, abstand=abstand, p=p, z=z, s=s, halte=[(float(s[min(i, len(s) - 1)]), HALT[a]) for i, a in halte])
 
@@ -1335,6 +1382,19 @@ H, L_, J = 9.5, 13.0, 11.0  # Haltepunkt in der Nebenstraße, Punkt vor dem Link
 W0, W1 = 1.0, 26.5  # Straßen am Kreisverkehr beginnen hier
 K_ = 31.0
 c = stueck
+rSK, rAP, rDO, rST, rRa, rRb, rHW = (R.s_bei(*q) for q in (SK.p[0], AP.p[0], DO.p[-1], ST.p[0], RA.p[0], RA.p[-1], HW.p[-1]))
+tDO, vHW = T.s_bei(*DO.p[0]), V.s_bei(*HW.p[0])
+
+
+def wende(st, tief, r):
+    """Wendeschleife auf dem Platz am Ende einer Zufahrt, gegen den Uhrzeigersinn."""
+    m_ = st.xy(st.L - .01) + st.richtung(st.L - .01) * tief
+    w0 = float(st.winkel(st.L - .01))
+    w = np.linspace(w0 - 2.0, w0 + 2.0, 26)
+    p = m_ + r * np.c_[np.cos(w), np.sin(w)]
+    return np.c_[p, np.full(len(p), float(st.z(st.L)))]
+
+
 kurse = []
 for i in (0, 1):
     kurse.append(rundkurs("a_%d" % i, [c(A, *auto_spur(i, -1)), ("kv", 1), c(A, *auto_spur(i, 1)), ("kv", 0)], (36.0, 31.0)[i], (420, 380)[i]))
@@ -1355,6 +1415,15 @@ kurse += [
     rundkurs("quer_a", [c(Q, H, qX - 21), "vor", c(Q, qX + 13, Q.L - H), "vor", c(R, rQe + J, rQa - J)], 16.0, 460),
     rundkurs("quer_b", [c(Q, Q.L - H, qX + 21), "vor", c(Q, qX - 13, H), "vor", c(R, rQa - J, rQe + L_), "links"], 16.0, 460),
     rundkurs("neu_a", [c(V, H, V.L - H), "vor", c(S, sV - J, H), "vor", c(R, rS + J, rV - J)], 15.0, 460),
+    rundkurs("skidorf", [c(V6, K_, V6.L - H), "vor", c(R, rV6 + J, rSK - L_), "links", c(SK, J, SK.L - 1), wende(SK, 26, 11), c(SK, SK.L - 1, H), "vor", c(R, rSK - J, rV6 + L_), "links", c(V6, V6.L - J, K_), ("kv", 1)], 17.0, 560),
+    rundkurs("aussicht", [c(S, H, S.L - H), "vor", c(N4, nS - J, H), "vor", c(R, rN4 + J, rAP - L_), "links", c(AP, J, AP.L - 1), wende(AP, 24, 8), c(AP, AP.L - 1, H), "vor", c(R, rAP + J, rS - J)], 14.0, 620),
+    rundkurs("dorf_a", [c(T, H, tDO - L_), "links", c(DO, J, DO.L - H), "vor", c(R, rDO - J, rT + L_), "links"], 11.0, 300),
+    rundkurs("dorf_b", [c(DO, DO.L - J, H), "vor", c(T, tDO - J, H), "vor", c(R, rT + J, rDO - J)], 11.0, 300),
+    rundkurs("hof_a", [c(V, H, vHW - J), c(HW, J, HW.L - H), "vor", c(R, rHW + J, rV - J)], 11.0, 420),
+    rundkurs("hof_b", [c(V, vHW - J, H), "vor", c(R, rV - J, rHW + L_), "links", c(HW, HW.L - J, H), "vor"], 11.0, 420),
+    rundkurs("rast_a", [c(V, H, V.L - H), "vor", c(S, sV - J, H), "vor", c(R, rS + J, rRb - L_), "links", c(RA, RA.L - J, H), "vor", c(R, rRa + J, rV - J)], 13.0, 420),
+    rundkurs("rast_b", [c(S, H, sV - L_), "links", c(V, V.L - J, H), "vor", c(R, rV - J, rRa + J), c(RA, J, RA.L - H), "vor", c(R, rRb - J, rS + L_), "links"], 13.0, 420),
+    rundkurs("bruch", [c(ST, ST.L - 1, H), "vor", c(R, rST + J, rQe - J), c(Q, Q.L - J, qX + 21), "vor", c(Q, qX - 13, H), "vor", c(R, rQa - J, rST + J), c(ST, J, ST.L - 1), wende(ST, 34, 13)], 13.0, 560),
     rundkurs("block", [c(E, 9, E.L - 18.5), "vor", c(Q, qEe + J, qX - 21), "vor", c(S, sX + 13, sEa - L_), "links"], 9.0, 300),
 ]
 # Wer wartet auf wen: Wege, die den Bogen hinter dem Haltepunkt berühren
@@ -1488,4 +1557,44 @@ def hoehen_fuer_bergland(pfad, x0=2048.0, x1=2700.0, z0=-2600.0, z1=3000.0, a=2.
     sag("Bergland", X.shape, "Punkte mit Straße", int((maske > 0).sum()), "Fahrbahn", int(fahrbahn.sum()), "Höhe", h[maske > 0].min().round(2), h[maske > 0].max().round(2))
 
 
+
+
+def orte_schreiben(pfad):
+    """Höhenraster 0,5 m je Ort für src/orte/ring_ort.gd und die Punkte, an denen das Bergland neu geformt wird."""
+    os.makedirs(pfad, exist_ok=True)
+    info = {}
+    for n_, (f_, _) in orte_form.FLAECHEN.items():
+        x0, z0, x1, z1 = (int(q) for q in (*np.floor(np.array(f_.bounds[:2]) - 4), *np.ceil(np.array(f_.bounds[2:]) + 4)))
+        X, Z = np.meshgrid(np.arange(x0, x1 + .01, .5), np.arange(z0, z1 + .01, .5))
+        P = np.c_[X.ravel() - UX, UZ - Z.ravel()]
+        h = np.concatenate([boden(q) for q in np.array_split(P, 40)])
+        k_ = shapely.contains_xy(GB.flaeche, P[:, 0], P[:, 1])
+        h[k_] = zB(P[k_])
+        g_ = shapely.contains_xy(GEH, P[:, 0], P[:, 1])
+        h[g_] = zB(P[g_]) + bord(P[g_])
+        h.astype("<f4").tofile(os.path.join(pfad, n_ + "_h.raw"))
+        (k_ * 1 + g_ * 2).astype("u1").tofile(os.path.join(pfad, n_ + "_fest.raw"))  # 1 Fahrbahn, 2 Gehweg
+        info[n_] = dict(x0=x0, z0=z0, nx=X.shape[1], nz=X.shape[0], mass=.5)
+    json.dump(info, open(os.path.join(pfad, "orte.json"), "w"))
+    aus, weg = [], []
+    for (x0, z0, x1, z1), st, natur in (((2384, 600, 2650, 880), AP, "berg"), ((2440, -1262, 2880, -780), SK, "ski")):
+        X, Z = np.meshgrid(np.arange(x0, x1 + .1, 2.0), np.arange(z0, z1 + .1, 2.0))
+        x, z = X.ravel(), Z.ravel()
+        P = np.c_[x - UX, UZ - z]
+        h = G.hoehe(P)
+        alt = _feld("berg", x, z)
+        if natur == "ski":
+            t = stufe(2562, 2600, x)
+            alt = alt * (1 - t) + _feld("ski", x, z) * t
+        ab = shapely.distance(LineString(st.p[::4]), shapely.points(P))
+        gut = (np.abs(h - alt) > .03) & (np.abs(R.lot(P)[1]) + R.lot(P)[2] > 9) & ((ab < 60) | (natur == "berg") | shapely.contains_xy(ORTE["skidorf"].buffer(18), P[:, 0], P[:, 1]))
+        aus.append(np.c_[x, h, z][gut])
+        k_ = (ab < 9) | (gut & (np.abs(h - alt) > .35)) | np.any([shapely.contains_xy(q.buffer(3), P[:, 0], P[:, 1]) for q in ORTE.values()], axis=0)
+        weg.append(np.c_[x, z][k_])
+    np.concatenate(aus).astype("<f4").tofile(os.path.join(HIER, "orte_bergland.raw"))
+    np.concatenate(weg).astype("<f4").tofile(os.path.join(HIER, "orte_baumfrei.raw"))
+    sag("Orte", list(info), "Bergland neu geformt", sum(map(len, aus)), "baumfrei", sum(map(len, weg)))
+
+
+orte_schreiben(os.path.join(sys.argv[1], "../orte"))
 hoehen_fuer_bergland(os.path.join(os.path.dirname(os.path.abspath(__file__)), "strassen_hoehen.npz"))

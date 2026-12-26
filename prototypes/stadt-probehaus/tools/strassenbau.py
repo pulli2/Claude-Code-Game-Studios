@@ -603,7 +603,7 @@ class Gelaende:
             z[k] = self.grund(P[k])
         return z
 
-    def netz(self, stufen=((14, 2.0), (38, 4.0), (140, 10.0), (1e9, 30.0)), linien=(), seed=3):
+    def netz(self, stufen=((14, 2.0), (38, 4.0), (140, 10.0), (1e9, 30.0)), linien=(), seed=3, fein=()):
         self.fertig()
         H = unary_union(self.loecher)
         F = self.umriss.difference(H)
@@ -618,6 +618,12 @@ class Gelaende:
             d = np.minimum(d, 1e8)
             pts.append(g[(d >= innen_d) & (d < d1)])
             innen_d = d1
+        for f_, k in fein:  # Flächen mit eigener Maschenweite
+            shapely.prepare(f_)
+            x0, y0, x1, y1 = f_.bounds
+            g = np.stack(np.meshgrid(np.arange(x0, x1, k), np.arange(y0, y1, k)), -1).reshape(-1, 2)
+            g = g + (r.random(g.shape) - 0.5) * k * 0.3
+            pts.append(g[shapely.contains_xy(f_, g[:, 0], g[:, 1])])
         for o in (0.75, 1.55, 3.0):  # Bankett und Böschungskante
             b = H.buffer(o, quad_segs=4).boundary
             for l in (b.geoms if hasattr(b, "geoms") else [b]):
@@ -625,7 +631,7 @@ class Gelaende:
         P = np.concatenate(pts)
         P = P[shapely.contains_xy(F, P[:, 0], P[:, 1])]
         P = P[shapely.distance(shapely.points(P), F.boundary) > 0.5]
-        P = P[_ausduennen(P, 0.55)]
+        P = P[_ausduennen(P, 0.7 if len(fein) else 0.55)]
         v, f = dreiecke(F, P, linien)
         self.F, self.v, self.f = F, np.c_[v, self.hoehe(v)], f
         return self
