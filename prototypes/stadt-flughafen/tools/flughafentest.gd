@@ -91,8 +91,12 @@ func _place(x: float, y: float, z := 0.05) -> void:
 	await _step(20)
 
 
+func _szene() -> String:
+	return "res://src/flughafen.tscn"
+
+
 func _go() -> void:
-	s = (load("res://src/flughafen.tscn") as PackedScene).instantiate() as StadtFlughafen
+	s = (load(_szene()) as PackedScene).instantiate() as StadtFlughafen
 	root.add_child(s)
 	p = s.spieler
 	p.auto_dir = Vector3.ZERO

@@ -166,17 +166,30 @@ def wheel(b, c, r, w, rim="felge"):
 
 
 # ---- Tower -------------------------------------------------------------------------------------------------------------------
-def tower(H, x, y, top=32.0):
+def tower(H, x, y, top=32.0, strand=False):
+    """strand: weißer Schaft mit farbigen Bändern statt Sichtbeton."""
     b = H.z("tower")
     n = 48
-    prof = [(3.5, 0), (3.1, 6), (2.75, 14), (2.7, 22), (3.0, 27), (3.9, 30.2), (5.2, 31.6)]
-    b.revolve(prof, "sichtbeton", n, "z", (x, y, 0), -HALF + .30, -HALF + TAU - .30)
-    b.revolve([p for p in prof if p[1] >= 6] , "sichtbeton", 8, "z", (x, y, 0), -HALF - .30, -HALF + .30)
-    b.revolve([(3.36, 2.6), (3.1, 6)], "sichtbeton", 8, "z", (x, y, 0), -HALF - .30, -HALF + .30)
-    for z in range(4, 30, 4):                                            # Schalungsfugen
+    beton = "strand_weiss" if strand else "sichtbeton"
+    prof = [(3.5, 0), (3.1, 6)] + [(r_, 6 + (z_ - 6) * (top - 6.4) / 25.6) for r_, z_ in ((2.75, 14), (2.7, 22), (3.0, 27), (3.9, 30.2), (5.2, 31.6))]
+    b.revolve(prof, beton, n, "z", (x, y, 0), -HALF + .30, -HALF + TAU - .30)
+    b.revolve([p for p in prof if p[1] >= 6] , beton, 8, "z", (x, y, 0), -HALF - .30, -HALF + .30)
+    b.revolve([(3.36, 2.6), (3.1, 6)], beton, 8, "z", (x, y, 0), -HALF - .30, -HALF + .30)
+    for z in () if strand else range(4, 30, 4):                                            # Schalungsfugen
         r = np.interp(z, [p[1] for p in prof], [p[0] for p in prof])
         b.revolve([(r + .012, z - .03), (r - .03, z), (r + .012, z + .03)], "flug_dunkel", n, "z", (x, y, 0))
-    for k in range(5):                                                   # Lichtschlitze
+    if strand:                                                           # Farbbänder wie bei einem Leuchtturm
+        for z0, z1, m in ((6.2, 8.2, "strand_tuerkis"), (10.2, 12.2, "strand_gelb"), (14.2, 16.2, "strand_koralle")):
+            zz = [z0, (z0 + z1) / 2, z1]
+            rr = [float(np.interp(z, [p[1] for p in prof], [p[0] for p in prof])) + .02 for z in zz]
+            b.revolve([(rr[0] - .03, z0)] + list(zip(rr, zz)) + [(rr[2] - .03, z1)], m, n, "z", (x, y, 0))
+        b.revolve([(3.4, top - 1.0), (6.5, top - .72), None, (6.5, top - .72), (6.5, top - .60), None, (6.5, top - .60), (5.1, top - .60)], "holz_leim", n, "z", (x, y, 0))
+        for k in range(40):                                              # Umgang mit Geländer
+            a = TAU * k / 40
+            b.tube([(x + 6.4 * math.cos(a), y + 6.4 * math.sin(a), top - .6), (x + 6.4 * math.cos(a), y + 6.4 * math.sin(a), top + .42)], .018, "flug_weiss", 6, False)
+        for z in (top - .25, top + .08, top + .42):
+            b.tube([(x + 6.4 * math.cos(a), y + 6.4 * math.sin(a), z) for a in np.linspace(0, TAU, 49)], .022 if z > top + .2 else .012, "messing_matt" if z > top + .2 else "flug_metall", 6, False)
+    for k in range(int((top - 11) / 4.2)):                               # Lichtschlitze
         b.rbox((x + 2.86 - .03 * k, y, 6.5 + k * 4.2), (.30, .5, 2.6), "turmglas", .02)
     # Portal und Vorraum
     for e in (-1, 1):
@@ -227,12 +240,12 @@ def tower(H, x, y, top=32.0):
         c = 5.2 * math.cos(TAU / m / 2)
         w = 2 * 5.3 * math.sin(TAU / m / 2)
         H.extra.setdefault("platten", []).append([x + c * math.cos(a), y + c * math.sin(a), top, w, .2, 3.4, a + HALF])
-    b.revolve([(.0005, top - .02), (5.15, top - .02), None, (5.2, top - .45), (.0005, top - .45)][::-1], "sichtbeton", n, "z", (x, y, 0))
+    b.revolve([(.0005, top - .02), (5.15, top - .02), None, (5.2, top - .45), (.0005, top - .45)][::-1], beton, n, "z", (x, y, 0))
     H.wand(x - 3.8, y - 3.8, top - .4, x + 3.8, y + 3.8, top)
     H.wand(x - 5.1, y - 2.2, top - .4, x + 5.1, y + 2.2, top)
     H.wand(x - 2.2, y - 5.1, top - .4, x + 2.2, y + 5.1, top)
     b.revolve([(.0005, top + 3.28), (6.0, top + 3.28)], "kabine_decke", m * 4, "z", (x, y, 0))
-    b.revolve([(6.0, top + 3.28), (6.7, top + 3.36), (6.75, top + 3.50), (6.3, top + 3.75), (2.2, top + 4.2), (.0005, top + 4.25)], "flug_weiss", m * 4, "z", (x, y, 0))
+    b.revolve([(6.0, top + 3.28), (6.7, top + 3.36), (6.75, top + 3.50), (6.3, top + 3.75), (2.2, top + 4.2), (.0005, top + 4.25)], "strand_koralle" if strand else "flug_weiss", m * 4, "z", (x, y, 0))
     for r in (2.3, 4.3):
         for k in range(8):
             a = TAU * k / 8
@@ -729,7 +742,7 @@ def stairs(h):
             wheel(b, (e * .72, y, .32), .32, .22)
         b.tube([(e * 1.35, .2, .03), (e * 1.35, .2, .45), (e * .75, .2, .55)], .045, "flug_metall", 10)
         b.rbox((e * 1.35, .2, .02), (.3, .3, .03), "flug_metall", .008)
-    b.rbox((0, -L / 2 + .5, .50), (1.3, L + .6, .16), "schlepper_gelb", .03)
+    b.rbox((0, (1.8 - L) / 2, .50), (1.3, L - .2, .16), "schlepper_gelb", .03)
     return b
 
 
@@ -740,13 +753,13 @@ def icon3(b, T, s, mat):
 
 
 # ---- Bahn, Rollwege, Lichter -----------------------------------------------------------------------------------------------------
-def markings(H):
+def markings(H, zahlen=("09", "27"), vorfeld=True):
     m = H.z("markierung")
     q = lambda x0, y0, x1, y1, mat="markierung", z=.0: m.flat([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat, n=(0, 0, 1))
     y, x0, x1, w = BAHN["y"], BAHN["x0"], BAHN["x1"], BAHN["b"]
     for e in (-1, 1):
         q(x0, y + e * (w / 2 - 1.2) - .45, x1, y + e * (w / 2 - 1.2) + .45)
-    for s, xe, num in ((1, x0, "09"), (-1, x1, "27")):
+    for s, xe, num in ((1, x0, zahlen[0]), (-1, x1, zahlen[1])):
         X = lambda a: xe + s * a
         for e in (-1, 1):
             for i in range(6):
@@ -782,6 +795,8 @@ def markings(H):
             for j in range(12 if dash else 1):
                 a = x - 11.5 + j * 2.0 if dash else x - 11.5
                 q(a, hy + k, a + (1.0 if dash else 23), hy + k + .3, "markierung_gelb")
+    if not vorfeld:
+        return
     # Vorfeld: Rollleitlinie, Einrolllinien, Standplätze
     q(-150, 128 - .15, 170, 128 + .15, "markierung_gelb")
     for x, ny, nr, r in ((40, 64, "1", 30), (-14, 60, "2", 20), (-44, 60, "3", 14), (-68, 62, "4", 9)):
@@ -815,7 +830,7 @@ def ribbon(m, P, w, mat):
         m.flat([(*a, 0), (*b_, 0), (*c, 0), (*e, 0)], mat, n=(0, 0, 1))
 
 
-def lights(H):
+def lights(H, zahlen=("09", "27"), wind=(150.0, 260.0), masten=((-108, 152), (84, 152)), luecke=110):
     def fix(lens, low=True):
         b = Netz()
         b.revolve([(.11, 0), (.11, .02), (.05, .04), (.05, .20), (.08, .22), (.08, .26)], "schlepper_gelb", 14, "z")
@@ -837,7 +852,7 @@ def lights(H):
     ty, tb = ROLLWEG["y"], ROLLWEG["b"]
     for x in np.arange(QUER[0] + 25, QUER[-1] - 20, 30):
         for e in (-1, 1):
-            if any(abs(x - q) < 26 for q in QUER) and e > 0 or (-110 < x < 110 and e < 0):
+            if any(abs(x - q) < 26 for q in QUER) and e > 0 or (-luecke < x < luecke and e < 0):
                 continue
             L("licht_rollweg", lambda: fix("bahnlicht_blau"), at(x, ty + e * (tb / 2 + 1.5), 0))
     for q in QUER:
@@ -858,7 +873,7 @@ def lights(H):
             papi.append(0)
     names = {QUER[0]: "A", QUER[1]: "B", QUER[2]: "C"}
     for q, n in names.items():
-        for e, t, bg, fg in ((-1, f"{n}  09-27", "schild_rot", "schild_weiss"), (1, n, "schild_dunkel", "schild_gelb")):
+        for e, t, bg, fg in ((-1, f"{n}  {zahlen[0]}-{zahlen[1]}", "schild_rot", "schild_weiss"), (1, n, "schild_dunkel", "schild_gelb")):
             T = at(q + e * 17, y - 74, .75, 0)
             ww = 3.0 if e < 0 else 1.2
             b.add(Netz().rbox((0, 0, 0), (ww, .25, .9), bg, .02), T)
@@ -866,7 +881,7 @@ def lights(H):
                 text(b, t, "BebasNeue", .75, fg, T @ at(0, 0, 0, r) @ at(0, -.13, -.26), .002)
             for f in (-.4, .4):
                 b.tube([(q + e * 17 + f * ww, y - 74, 0), (q + e * 17 + f * ww, y - 74, .4)], .04, "flug_metall", 8)
-    wx, wy = 150.0, 260.0
+    wx, wy = wind
     b.revolve([(.5, 0), (.5, .15), (.12, .2), (.09, 6.0), (.05, 6.6)], "flug_weiss", 18, "z", (wx, wy, 0))
     s = Netz()
     for i in range(5):
@@ -878,10 +893,7 @@ def lights(H):
     s.tube([(0, .1, 0), (0, -.2, 0)], .03, "flug_metall", 8)
     H.B.put("windsack", s, at(wx, wy, 6.35, 0), local=True)
     # Flutlichtmasten
-    for x in (-108, -30, 12, 84):
-        yy = 152 if x not in (-30, 12) else 57.2
-        if yy < 60:
-            continue
+    for x, yy in masten:
         b.revolve([(.6, 0), (.6, .3), (.32, .4), (.17, 24)], "flug_metall", 20, "z", (x, yy, 0))
         b.rbox((x, yy, 24.1), (4.2, .25, .25), "flug_metall", .02)
         for e in (-1.7, -.57, .57, 1.7):
@@ -889,7 +901,23 @@ def lights(H):
             q = Netz().rbox((0, -.11, 0), (.75, .02, .50), "mastlicht", .01)
             b.add(q, at(x + e, yy - .25, 24.0, 0, -.9))
         H.wand(x - .4, yy - .4, 0, x + .4, yy + .4, 5)
-    H.extra["masten"] = [[-108, 152], [84, 152]]
+    H.extra["masten"] = [list(m) for m in masten]
+
+
+def zaun(H, p, r):
+    """Maschendraht mit Übersteigschutz zwischen zwei Punkten."""
+    f = H.z("zaun")
+    p, r = np.array(p, float), np.array(r, float)
+    L_ = np.linalg.norm(r - p)
+    n = round(L_ / 2.5)
+    T = at(p[0], p[1], 0, math.atan2(*(r - p)[::-1]))
+    for i in range(n + 1):
+        H.viel("zaunpfosten", lambda: Netz().tube([(0, 0, 0), (0, 0, 2.4), (0, -.3, 2.8)], .035, "flug_metall", 8), T @ at(i * L_ / n, 0, 0))
+    f.flat([tuple((T @ np.array([a, 0, z, 1]))[:3]) for a, z in ((0, .05), (L_, .05), (L_, 2.4), (0, 2.4))], "maschendraht", n=tuple((T[:3, 1])))
+    for z in (.08, 1.25, 2.4):
+        f.tube([tuple((T @ np.array([a, 0, z, 1]))[:3]) for a in (0, L_)], .018, "flug_metall", 6, False)
+    f.tube([tuple((T @ np.array([a, -.28, 2.78, 1]))[:3]) for a in (0, L_)], .010, "flug_metall", 5, False)
+    H.extra.setdefault("platten", []).append([*((p + r) / 2), 0, L_, .1, 2.6, math.atan2(*(r - p)[::-1])])
 
 
 def forecourt(H):
@@ -931,24 +959,11 @@ def forecourt(H):
         H.teil(f"schranke_{i}", q, at(x - 2.6, -23.0, .98), art="dreh", achse="y", grad=-84, text="Schranke", griff=[1.2, .6, .9])
         H.wand(x - 2.8, -23.2, 0, x - 2.4, -22.8, 1.1)
     # Zaun mit Übersteigschutz links und rechts des Terminals
-    f = H.z("zaun")
-    def fence(p, r):
-        p, r = np.array(p, float), np.array(r, float)
-        L_ = np.linalg.norm(r - p)
-        n = round(L_ / 2.5)
-        T = at(p[0], p[1], 0, math.atan2(*(r - p)[::-1]))
-        for i in range(n + 1):
-            H.viel("zaunpfosten", lambda: Netz().tube([(0, 0, 0), (0, 0, 2.4), (0, -.3, 2.8)], .035, "flug_metall", 8), T @ at(i * L_ / n, 0, 0))
-        f.flat([tuple((T @ np.array([a, 0, z, 1]))[:3]) for a, z in ((0, .05), (L_, .05), (L_, 2.4), (0, 2.4))], "maschendraht", n=tuple((T[:3, 1])))
-        for z in (.08, 1.25, 2.4):
-            f.tube([tuple((T @ np.array([a, 0, z, 1]))[:3]) for a in (0, L_)], .018, "flug_metall", 6, False)
-        f.tube([tuple((T @ np.array([a, -.28, 2.78, 1]))[:3]) for a in (0, L_)], .010, "flug_metall", 5, False)
-        H.extra.setdefault("platten", []).append([*((p + r) / 2), 0, L_, .1, 2.6, math.atan2(*(r - p)[::-1])])
-    fence((-66.2, 20), (-300, 20))
-    fence((66.2, 40), (88, 40))
-    fence((104, 40), (300, 40))
-    fence((88, 40), (88, 12))
-    fence((104, 40), (104, 12))
+    zaun(H, (-66.2, 20), (-300, 20))
+    zaun(H, (66.2, 40), (88, 40))
+    zaun(H, (104, 40), (300, 40))
+    zaun(H, (88, 40), (88, 12))
+    zaun(H, (104, 40), (104, 12))
 
 
 def main(out):

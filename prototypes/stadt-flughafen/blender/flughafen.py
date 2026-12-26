@@ -436,7 +436,7 @@ def kiosk(H, i, x, y, rz):
     p = (Q @ np.array([0, -.054, .03, 1]))[:3]
     H.schirm(f"automat_{i}", *p, .42, .52, rz, -.16, False)
     H.wand(x - .27, y - .20, 0, x + .27, y + .30, 1.8)
-    H.teil(f"kiosk_{i}", Netz().rbox((0, 0, 0), (.10, .012, .02), "papier", .002, 1), T @ at(-.05, -.05, .905), art="knopf", weg=[0, -.09, -.01], text="Bordkarte drucken", aktion="bordkarte", griff=[.46, .30, 1.0], griff_z=.35)
+    H.teil(f"kiosk_{i}", Netz().rbox((0, 0, 0), (.10, .012, .02), "papier", .002, 1), T @ at(-.05, -.05, .905), art="knopf", weg=[0, -.09, -.01], text="Bordkarte drucken", aktion="bordkarte", griff=[.46, .36, 1.0], griff_z=.35)
 
 
 # ---- Sicherheit -----------------------------------------------------------------------------------------------------------

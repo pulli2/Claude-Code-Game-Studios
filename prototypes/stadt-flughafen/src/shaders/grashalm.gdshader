@@ -5,6 +5,7 @@ render_mode cull_disabled, diffuse_burley;
 
 uniform sampler2D t_diff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 mitte;
+uniform float frisch = 0.0;
 uniform float weite = 26.0;
 varying vec3 tone;
 varying float hoch;
@@ -40,7 +41,7 @@ void vertex() {
 	VERTEX = (inverse(lokal) * vec4(z, 1.0)).xyz;
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.72));
 	float dry = smoothstep(0.55, 0.9, noise(fuss * 0.11) + 0.35 * hash(floor(fuss * 40.0)));
-	tone = mix(vec3(0.085, 0.135, 0.030), vec3(0.24, 0.20, 0.085), dry) * (0.75 + 0.5 * hash(floor(fuss * 57.0)));
+	tone = mix(vec3(0.085, 0.135, 0.030), vec3(0.24, 0.20, 0.085), dry * (1.0 - 0.75 * frisch)) * (0.75 + 0.5 * hash(floor(fuss * 57.0)));
 }
 
 void fragment() {

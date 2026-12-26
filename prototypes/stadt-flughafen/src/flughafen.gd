@@ -21,6 +21,12 @@ var turm_h := 32.0
 ## Flugzeug, x, y der Nase, Drehung (180 = Nase zum Terminal). Stand n gehört zu Gate n + 1.
 var staende := [["gross", 40.0, 64.0, 180.0], ["mittel", -14.0, 60.0, 180.0], ["regio", -44.0, 60.0, 180.0], ["klein", -68.0, 62.0, 180.0], ["klein", -135.0, 88.0, 0.0]]
 var hangar_stand := 4
+var eigene := -1 ## so viele Stände haben beim Start ein Flugzeug, die übrigen sind für Gäste frei; -1 = alle
+var bahn_name := "09"
+var umriss := Rect2(-66, 0, 132, 46) ## Terminal auf dem Radarschirm
+var raumlicht := Color(0.92, 0.96, 1.0) ## Grundlicht hoher Räume
+var frisch := 0.0 ## 1 = sattes Gras rund um die Bahn
+var horizont := Transform3D.IDENTITY ## Lage der Stadt in der Ferne, wenn der Flughafen allein läuft
 var fahrzeuge := [["schlepper", 10.0, 72.0, 180.0], ["tankwagen", 82.0, 92.0, 0.0], ["foerderband", -4.0, 84.0, 90.0], ["gepaeckschlepper", 22.0, 58.5, 90.0], ["feuerwehr", 115.5, 79.0, 0.0]]
 var koffer := [[-6.0, 10.4, 0], [-10.0, 9.0, 1], [6.8, 10.2, 2], [25.4, 11.4, 3], [-25.0, 9.4, 4], [-3.2, 3.4, 0], [14.0, 9.2, 5]] ## x, y, Art
 
@@ -107,7 +113,7 @@ func _room(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, lig
 	p.origin_offset = Vector3(0, z0 + eye_z - p.position.y, 0)
 	p.box_projection = true
 	p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-	p.ambient_color = Color(0.92, 0.96, 1.0) if z1 > 5.0 else Color(1.0, 0.94, 0.86) # unten warmes Deckenlicht
+	p.ambient_color = raumlicht if z1 > 5.0 else Color(1.0, 0.94, 0.86) # unten warmes Deckenlicht
 	p.ambient_color_energy = light
 	p.max_distance = 140.0
 	p.enable_shadows = true
@@ -198,7 +204,8 @@ func rollweg_welt(i: int) -> PackedVector3Array:
 ## Weg von der Bahn zum Stand: große Flugzeuge verlassen die Bahn am Ende, die übrigen an der mittleren Ausfahrt.
 func abrollweg_welt(i: int) -> PackedVector3Array:
 	var x: float = staende[i][1]
-	var ab: float = quer[2] if staende[i][0] == "gross" else quer[1]
+	var lang: bool = staende[i][0] == "gross" or staende[i][0] == "mittel" and quer[1] - bahn_0 < 1200.0
+	var ab: float = quer[2] if lang else quer[1]
 	var rein: float = zubringer[0]
 	return _weg_welt([Vector2(ab - 70.0, bahn_y), Vector2(ab, bahn_y), Vector2(ab, rollweg_y), Vector2(rein, rollweg_y), Vector2(rein, leitlinie_y), Vector2(x, leitlinie_y), Vector2(x, -stand(i).origin.z)])
 
@@ -219,6 +226,33 @@ func _weg_welt(ecken: Array[Vector2]) -> PackedVector3Array:
 			var q := (p + a.normalized() * r).bezier_interpolate(p + a.normalized() * r * 0.45, p + b.normalized() * r * 0.45, p + b.normalized() * r, t)
 			out.append(to_global(v(q.x, q.y, 0)))
 	return out
+
+
+func stand_anzahl() -> int:
+	return staende.size()
+
+
+func stand_art(i: int) -> String:
+	return staende[i][0]
+
+
+## Macht ein Flugzeug abflugbereit: Türen zu, Treppe und Brücke weg. startklar() meldet, wann das erledigt ist.
+func abfertigen(p: Flugzeug) -> void:
+	_ready_to_go(p)
+
+
+func startklar(p: Flugzeug) -> bool:
+	if _treppen.has(p) or p.doors.any(func(t: FlugTeil) -> bool: return t.amount > 0.02):
+		return false
+	var i := flotte.find(p)
+	return not _bridges.has(i + 1) or _bridges[i + 1].a < 0.02
+
+
+## Ein Flugzeug steht wieder: am eigenen Gate kommt die Brücke heran.
+func angekommen(p: Flugzeug) -> void:
+	var i := flotte.find(p)
+	if i >= 0 and _bridges.has(i + 1) and at_stand(i):
+		_bridges[i + 1].ziel = 1.0
 
 
 ## Gibt dem Flughafen die Spielfigur der Welt.
@@ -249,6 +283,7 @@ func _belag(n: String) -> Material:
 
 func _plan_an(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("ort", Projection(global_transform.affine_inverse()))
+	m.set_shader_parameter("frisch", frisch)
 	m.set_shader_parameter("fl_bahn", Vector4(bahn_0 - 60.0, bahn_y - 30.0, bahn_0 + bahn_l + 60.0, bahn_y + 30.0))
 	m.set_shader_parameter("fl_weg", Vector4(quer[0] - 14.0, rollweg_y - 14.0, quer[2] + 14.0, rollweg_y + 14.0))
 	m.set_shader_parameter("fl_quer", Vector3(quer[0], quer[1], quer[2]))
@@ -420,23 +455,7 @@ func _parking() -> void:
 				if not parked.has(key):
 					parked[key] = []
 				parked[key].append(Transform3D(Basis(Vector3.UP, deg_to_rad((0.0 if r % 2 else 180.0) + rng.randf_range(-1.2, 1.2))), v(-63.6 + i * 2.9 + rng.randf_range(-0.12, 0.12), y + rng.randf_range(-0.15, 0.15), -0.15)))
-	for n: String in cars:
-		var mesh := FlughafenBau.merged(row._parts(n, {}), true)
-		var size := mesh.get_aabb()
-		for i in mesh.get_surface_count(): # Lack nimmt die Farbe des einzelnen Wagens an
-			var m := mesh.surface_get_material(i) as StandardMaterial3D
-			if m and m.resource_name in ["primary", "BMW_E30_M3_PAINT"]:
-				m = m.duplicate() as StandardMaterial3D
-				m.albedo_color = Color.WHITE
-				m.vertex_color_use_as_albedo = true
-				m.clearcoat_enabled = true
-				m.clearcoat = 0.6
-				mesh.surface_set_material(i, m)
-		for key: String in parked:
-			if key.begins_with(n + "|"):
-				_painted(mesh, parked[key])
-				for t: Transform3D in parked[key]:
-					_car_box(size, t)
+	_abstellen(parked, cars)
 	for i in 7:
 		var x := -60.0 + i * 20.0
 		box(x - 7, -41.9, -0.4, x + 7, -40.5, -0.02, "granit", false)
@@ -464,6 +483,27 @@ func _parking() -> void:
 		put("modular_street_seating", x, -4.0, 0.0, 180)
 	for x: float in [-60.0, -42.0, -24.0, 24.0, 42.0, 62.0]:
 		put("metal_trash_can", x, -2.2, 0.0, 0, {"only": ["trash_can", "handle_left", "handle_right", "_lid"]})
+
+
+## Stellt geparkte Wagen auf, je Schlüssel "modell|abschnitt" ein Stapel.
+func _abstellen(parked: Dictionary, cars: Array) -> void:
+	for n: String in cars:
+		var mesh := FlughafenBau.merged(row._parts(n, {}), true)
+		var size := mesh.get_aabb()
+		for i in mesh.get_surface_count(): # Lack nimmt die Farbe des einzelnen Wagens an
+			var m := mesh.surface_get_material(i) as StandardMaterial3D
+			if m and m.resource_name in ["primary", "BMW_E30_M3_PAINT"]:
+				m = m.duplicate() as StandardMaterial3D
+				m.albedo_color = Color.WHITE
+				m.vertex_color_use_as_albedo = true
+				m.clearcoat_enabled = true
+				m.clearcoat = 0.6
+				mesh.surface_set_material(i, m)
+		for key: String in parked:
+			if key.begins_with(n + "|"):
+				_painted(mesh, parked[key])
+				for t: Transform3D in parked[key]:
+					_car_box(size, t)
 
 
 ## Hecken und Bäume auf den Inseln zum Parkplatz, Pflanzkübel unter dem Vordach.
@@ -731,8 +771,8 @@ func _car_box(size: AABB, t: Transform3D) -> void:
 	add_child(b)
 
 
-## Stadt am Horizont und Baumgruppen zwischen den Feldern.
-func _outside_city() -> void:
+## Hochhäuser und Häusermeer am Horizont.
+func _skyline() -> void:
 	var src := load_houses("hochhaus")
 	add_child(src)
 	_dress(src, false)
@@ -747,7 +787,7 @@ func _outside_city() -> void:
 						list.append([m.mesh, h.global_transform.affine_inverse() * m.global_transform])
 						break
 			towers[t[0]] = [FlughafenBau.merged(list, true), []]
-		towers[t[0]][1].append(Transform3D(Basis(Vector3.UP, PI), v(t[1], t[2], -0.2)))
+		towers[t[0]][1].append(horizont * Transform3D(Basis(Vector3.UP, PI), v(t[1], t[2], -0.2)))
 	for k: String in towers:
 		for at: Transform3D in towers[k][1]:
 			_instances(towers[k][0], [at], Transform3D.IDENTITY, 0.5, false)
@@ -772,10 +812,15 @@ func _outside_city() -> void:
 					var w: float = info[n].W
 					if x + w > 35.0:
 						break
-					fake[n].append(Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, -0.2)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, -0.2)))
+					fake[n].append(horizont * (Transform3D(Basis.IDENTITY, v(c.x + x, c.y - 22, -0.2)) if side > 0 else Transform3D(Basis(Vector3.UP, PI), v(c.x + x + w, c.y + 22, -0.2))))
 					x += w
 	for n: String in names:
 		_instances(_mass(n, info[n].W, info[n].top), fake[n], Transform3D.IDENTITY, 1.0, false)
+
+
+## Stadt am Horizont und Baumgruppen zwischen den Feldern.
+func _outside_city() -> void:
+	_skyline()
 	_plate(-1260, -2060, 1260, -640, -0.17, "weg_asphalt")
 	for i in 60: # Baumgruppen
 		var x := rng.randf_range(-1600.0, 3600.0)
@@ -868,6 +913,10 @@ func _names() -> void:
 	rail.material_override = FlugMaterial.get_bau("flug_grau")
 	rail.position = v(d[0], d[1] + 0.05, d[2] - 0.04)
 	add_child(rail)
+	_willkommen()
+
+
+func _willkommen() -> void:
 	_letters("Willkommen in " + FlugOrt.stadt(), Vector3(56.0, 20.19, 3.42), PI, 0.62, 9.0, 0.03, FlugMaterial.get_mat("flug_navy"))
 
 
@@ -903,7 +952,7 @@ func _ranges() -> void:
 			if m == null:
 				continue
 			var shell := false
-			for k: String in ["boden", "dach", "lamellen", "stuetzen", "front", "vorfeldseite", "paneele", "name", "hangar", "tower", "wache", "markierung", "platz", "tor_", "wachtor", "br", "balg", "radar", "windsack", "papi", "zaun"]:
+			for k: String in ["boden", "dach", "lamellen", "stuetzen", "front", "vorfeldseite", "paneele", "name", "hangar", "tower", "wache", "markierung", "vorplatz", "hof", "platz", "tor_", "wachtor", "br", "balg", "radar", "windsack", "papi", "zaun"]:
 				shell = shell or n.trim_prefix("fest_").begins_with(k)
 			if not shell:
 				m.visibility_range_end = 240.0 if n.begins_with("fest_") else 70.0
@@ -1004,7 +1053,7 @@ func _pressed(b: FlughafenBau, f: FlugTeil, what: String) -> void:
 	var arg := what.get_slice(":", 1)
 	match what.get_slice(":", 0):
 		"bordkarte":
-			bordkarte = bordkarte % fluege.filter(func(q: Dictionary) -> bool: return int(q.gate) > 0).size() + 1
+			bordkarte = bordkarte % _gate_fluege() + 1
 			var fl: Dictionary = fluege[bordkarte - 1]
 			FlugKlang.play(f, "drucker", -4.0, 14.0)
 			say("Bordkarte: %s nach %s, Gate %d. Noch einmal drücken wählt den nächsten Flug." % [fl.flug, fl.ziel, bordkarte], 6)
@@ -1016,7 +1065,7 @@ func _pressed(b: FlughafenBau, f: FlugTeil, what: String) -> void:
 			say("Dose im Ausgabefach, linke Maustaste nimmt sie", 4)
 		"durchsage":
 			FlugKlang.play(f, "gong", 6.0, 200.0)
-			var fl: Dictionary = fluege[randi() % mini(4, staende.size() - 1)]
+			var fl: Dictionary = fluege[randi() % _gate_fluege()]
 			say("Letzter Aufruf für Flug %s nach %s, bitte zu Gate %d" % [fl.flug, fl.ziel, fl.gate], 7)
 		"spuelen":
 			FlugKlang.play(f, "spuelung", -2.0, 14.0)
@@ -1041,6 +1090,27 @@ func _pressed(b: FlughafenBau, f: FlugTeil, what: String) -> void:
 			if what.begins_with("wache"):
 				var g: Array = feld.gruppen[what]
 				_slide_group(feld, what, g[0].amount < 0.5, 3.5)
+
+
+## Beschriftung eines Schalters: [Linie, Hinweis, Grundfarbe, Farbe der Nummer]
+func schalter_text(i: int) -> Array:
+	var gold := i < 10
+	return ["LUMIÈRE" if gold else ("CORAIL" if i < 15 else "ALIZÉ"), ["L-600  Gate 1", "C-200  Gate 2", "R-50  Gate 3"][0 if gold else (1 if i < 15 else 2)], Color(0.01, 0.03, 0.10) if gold else Color(0.62, 0.10, 0.06), Color(1.0, 0.72, 0.10) if gold else Color(0.94, 0.96, 1.0)]
+
+
+func band_text(b: int) -> String:
+	return ["Lumière LM 600   Paris", "Corail CR 200   Nice"][b]
+
+
+## Karte hinter der Theke: [Überschrift, fünf Zeilen [Ware, Preis]]
+func karte(i: int) -> Array:
+	return [["Café", [["Espresso", "2,20"], ["Café crème", "3,80"], ["Cappuccino", "4,20"], ["Chocolat chaud", "4,50"], ["Thé vert", "3,60"]]],
+		["Boulangerie", [["Croissant", "1,90"], ["Pain au chocolat", "2,30"], ["Gâteau aux carottes", "4,90"], ["Tarte aux fraises", "5,20"], ["Sandwich jambon", "6,50"]]],
+		["Boissons", [["Eau minérale", "2,50"], ["Jus d'orange", "4,20"], ["Limonade", "3,80"], ["Cidre", "4,60"], ["Vin rouge", "5,90"]]]][i]
+
+
+func _gate_fluege() -> int:
+	return fluege.filter(func(q: Dictionary) -> bool: return int(q.gate) > 0).size()
 
 
 func _slide_group(b: FlughafenBau, g: String, open: bool, sec: float) -> void:
@@ -1485,7 +1555,7 @@ func status(f: Dictionary) -> String:
 
 
 func _fleet() -> void:
-	for i in staende.size():
+	for i in (staende.size() if eigene < 0 else eigene):
 		var p := Flugzeug.new()
 		p.setup(staende[i][0])
 		add_child(p)
@@ -1618,7 +1688,7 @@ func _skip(p: Flugzeug) -> void:
 		if spieler.mode == FlugSpieler.Mode.SITZEN:
 			spieler.auto_flight()
 		else:
-			say("Startbahn 09. Umschalt gibt Schub, S zieht hoch. T: Autopilot.", 8))
+			say("Startbahn %s. Umschalt gibt Schub, S zieht hoch. T: Autopilot." % bahn_name, 8))
 
 
 func to_runway(p: Flugzeug) -> void:

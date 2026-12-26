@@ -161,6 +161,54 @@ const T := {
 	"vorfeld_beton": {"aussen": "concrete_floor_worn_001", "tint": Color(1.02, 1.03, 1.03), "tile": 5.0, "lage": 1.5, "fugen": 6.0},
 	"gehweg_beton": {"aussen": "concrete_floor_worn_001", "tint": Color(1.18, 1.16, 1.12), "tile": 2.6, "lage": 1.0, "fugen": 0.75},
 	"feld": {"aussen": "leafy_grass", "tint": Color(0.36, 0.47, 0.29), "tile": 3.0, "lage": 0.0, "feld": 1.0},
+	# Flughafen am Strand
+	"strand_dach": {"wand": Color(0.80, 0.785, 0.74), "platte": Vector2(0.0, 0.0), "bump": "white_stucco", "tile": 2.2, "tiefe": 0.10, "rau": 0.62},
+	"strand_weiss": {"wand": Color(0.80, 0.775, 0.725), "bump": "white_stucco", "tile": 1.5, "tiefe": 0.22, "rau": 0.62},
+	"strand_weiss_glanz": {"color": Color(0.84, 0.82, 0.78), "rough": 0.16, "coat": 0.5},
+	"strand_wand": {"wand": Color(0.80, 0.765, 0.70), "bump": "white_stucco", "tile": 1.3, "tiefe": 0.45, "rau": 0.70},
+	"strand_beton": {"wand": Color(0.82, 0.79, 0.73), "bump": "concrete_wall_008", "tile": 1.4, "tiefe": 0.35, "rau": 0.75},
+	"strand_latte": {"tex": "fine_grained_wood", "tile": 1.5, "tint": Color(2.45, 2.08, 1.55), "rot": true},
+	"holz_leim": {"tex": "oak_veneer_01", "tile": 1.6, "tint": Color(1.05, 0.80, 0.54), "rough_mul": 0.75, "coat": 0.25},
+	"strand_sand": {"tex": "coast_sand_01", "tile": 1.2, "tint": Color(1.05, 0.98, 0.86)},
+	"strand_fliesen": {"tex": "long_white_tiles", "tile": 0.9, "tint": Color(0.16, 0.62, 0.60), "rough_mul": 0.5, "coat": 0.4},
+	"strand_solar": {"color": Color(0.010, 0.022, 0.055), "metal": 0.35, "rough": 0.14, "bump": "interior_tiles", "tile": 0.5, "bumpy": 0.15, "coat": 0.8},
+	"strand_deck": {"tex": "brown_planks_03", "tile": 1.8, "tint": Color(1.30, 1.10, 0.90), "rough_mul": 0.9},
+	"strand_rattan": {"tex": "rough_linen", "tile": 0.10, "tint": Color(0.80, 0.54, 0.29), "rough_mul": 0.8},
+	"strand_stroh": {"tex": "rough_linen", "tile": 0.35, "tint": Color(0.92, 0.70, 0.40)},
+	"strand_mosaik": {"mosaik": 0, "farben": [Color(0.02, 0.22, 0.28), Color(0.04, 0.42, 0.44), Color(0.36, 0.66, 0.62), Color(0.80, 0.78, 0.66)]},
+	"strand_schach": {"mosaik": 1, "farben": [Color(0.78, 0.74, 0.66), Color(0.04, 0.36, 0.38), Color(0.78, 0.30, 0.17), Color(0.88, 0.60, 0.16)]},
+	"strand_wasser": {"wasser": true},
+	"strand_terrazzo_tisch": {"terrazzo_tisch": true, "tex": "flug_terrazzo", "tile": 0.55, "tint": Color(1.05, 1.02, 0.97), "rough_mul": 0.35, "coat": 0.4},
+	"strand_sonne": {"glow": Color(1.0, 0.46, 0.10), "energy": 1.35},
+	"strand_tief": {"color": Color(0.012, 0.115, 0.165), "rough": 0.40, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_tuerkis": {"color": Color(0.030, 0.39, 0.40), "rough": 0.38, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_creme": {"color": Color(0.84, 0.74, 0.56), "rough": 0.45, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_gelb": {"color": Color(0.88, 0.54, 0.09), "rough": 0.38, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_orange": {"color": Color(0.84, 0.29, 0.05), "rough": 0.38, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_koralle": {"color": Color(0.78, 0.155, 0.095), "rough": 0.38, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_wein": {"color": Color(0.33, 0.035, 0.10), "rough": 0.40, "bump": "painted_plaster_wall", "tile": 0.9, "bumpy": 0.25},
+	"strand_tuerkis_brett": {"color": Color(0.035, 0.40, 0.41), "rough": 0.5, "bump": "wood_planks_grey", "tile": 1.3, "bumpy": 1.1, "coat": 0.15},
+	"strand_creme_brett": {"color": Color(0.82, 0.73, 0.57), "rough": 0.5, "bump": "wood_planks_grey", "tile": 1.3, "bumpy": 1.1, "coat": 0.15},
+	"strand_koralle_brett": {"color": Color(0.76, 0.17, 0.105), "rough": 0.5, "bump": "wood_planks_grey", "tile": 1.3, "bumpy": 1.1, "coat": 0.15},
+	"strand_gelb_brett": {"color": Color(0.88, 0.55, 0.11), "rough": 0.5, "bump": "wood_planks_grey", "tile": 1.3, "bumpy": 1.1, "coat": 0.15},
+	"strand_stoff_koralle": {"tex": "rough_linen", "tile": 0.35, "tint": Color(0.92, 0.27, 0.17)},
+	"strand_stoff_tuerkis": {"tex": "rough_linen", "tile": 0.35, "tint": Color(0.07, 0.52, 0.52)},
+	"strand_stoff_weiss": {"tex": "rough_linen", "tile": 0.35, "tint": Color(1.10, 1.05, 0.96)},
+	"strand_stoff_gelb": {"tex": "rough_linen", "tile": 0.35, "tint": Color(1.05, 0.66, 0.14)},
+	"strand_stoff_blau": {"tex": "rough_linen", "tile": 0.35, "tint": Color(0.06, 0.22, 0.42)},
+	"strand_sitz_tuerkis": {"color": Color(0.025, 0.30, 0.31), "rough": 0.44, "bump": "fabric_leather_01", "tile": 0.45, "bumpy": 0.8},
+	"strand_sitz_koralle": {"color": Color(0.66, 0.15, 0.09), "rough": 0.44, "bump": "fabric_leather_01", "tile": 0.45, "bumpy": 0.8},
+	"teppich_strand": {"mosaik": 2, "farben": [Color(0.015, 0.14, 0.18), Color(0.03, 0.33, 0.34), Color(0.74, 0.62, 0.42), Color(0.80, 0.27, 0.13)]},
+	"teppich_strand2": {"mosaik": 2, "farben": [Color(0.60, 0.16, 0.10), Color(0.82, 0.40, 0.14), Color(0.86, 0.72, 0.48), Color(0.03, 0.30, 0.32)]},
+	"tz_creme": {"stein": Color(0.90, 0.85, 0.745), "splitt": 1.0, "faecher": 1.0},
+	"tz_tief": {"stein": Color(0.030, 0.185, 0.235), "splitt": 1.0},
+	"tz_tuerkis": {"stein": Color(0.10, 0.50, 0.485), "splitt": 1.0},
+	"tz_koralle": {"stein": Color(0.86, 0.29, 0.19), "splitt": 1.0},
+	"tz_gelb": {"stein": Color(0.98, 0.68, 0.23), "splitt": 1.0},
+	"tz_orange": {"stein": Color(0.95, 0.42, 0.13), "splitt": 1.0},
+	"tz_aussen": {"stein": Color(0.84, 0.78, 0.67), "splitt": 1.0, "matt": 0.45, "faecher": 1.0},
+	"markierung_tuerkis": {"aussen": "asphalt_02", "tint": Color(0.16, 1.55, 1.50), "tile": 3.0, "lage": 2.0, "abrieb": 0.40},
+	"promenade": {"mosaik": 3, "farben": [Color(0.74, 0.70, 0.62), Color(0.30, 0.31, 0.32), Color(0.62, 0.36, 0.25), Color(0.10, 0.36, 0.38)]},
 	"maschendraht": {"draht": true},
 }
 
@@ -250,6 +298,22 @@ static func _make(n: String, c: Dictionary) -> Material:
 		g.set_shader_parameter("t_nor", StadtMaterials.tex("flug_terrazzo", "nor"))
 		g.set_shader_parameter("t_schramme", StadtMaterials.tex("concrete_floor_worn_001", "arm"))
 		g.set_shader_parameter("tint", c.stein)
+		g.set_shader_parameter("splitt", c.get("splitt", 0.0))
+		g.set_shader_parameter("faecher", c.get("faecher", 0.0))
+		g.set_shader_parameter("matt", c.get("matt", 0.0))
+		return g
+	if c.has("wasser"):
+		return StadtMaterials.water(0.0)
+	if c.has("mosaik"): # Fliesen und Teppiche mit Muster: 0 Mosaik, 1 Zementfliesen, 2 Wellenteppich, 3 Wellenpflaster
+		var g := ShaderMaterial.new()
+		g.resource_name = n
+		g.shader = load("res://src/shaders/strandmuster.gdshader")
+		var stoff: String = ["interior_tiles", "concrete_floor_worn_001", "poly_wool_herringbone", "square_cobblestone"][c.mosaik]
+		for q: Array in [["t_diff", "diff"], ["t_nor", "nor"], ["t_arm", "arm"]]:
+			g.set_shader_parameter(q[0], StadtMaterials.tex(stoff, q[1]))
+		g.set_shader_parameter("art", c.mosaik)
+		for i in 4:
+			g.set_shader_parameter("f%d" % i, c.farben[i])
 		return g
 	if c.has("wand"):
 		var g := ShaderMaterial.new()

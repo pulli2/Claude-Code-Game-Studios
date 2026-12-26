@@ -14,6 +14,7 @@ uniform float abrieb = 0.0;
 uniform float gummi = 0.0;
 uniform float fugen = 0.0;
 uniform float feld = 0.0;
+uniform float frisch = 0.0; // 1: sattes statt trockenes Gras
 uniform float rand_schmutz = 0.0;
 uniform vec4 st_linie = vec4(9999.0); // Standplätze: x, Lage des Bugrads, Radstand
 uniform vec4 st_bug = vec4(0.0);
@@ -77,6 +78,7 @@ void fragment() {
 		vec3 erde = mix(vec3(0.115, 0.092, 0.066), vec3(0.24, 0.225, 0.20), step(0.62, hash(floor(p * 38.0))) * (1.0 - far)) * (0.7 + 0.6 * m2);
 		wiese = mix(vec3(0.185, 0.165, 0.078) * (0.7 + 0.6 * m2), wiese, smoothstep(0.8, 7.0, rand + zack));
 		wiese = mix(erde, wiese, smoothstep(0.15, 1.1, rand - zack * 0.7 + 0.35));
+		wiese = mix(wiese, wiese * vec3(0.50, 0.90, 0.62), frisch * smoothstep(1.0, 6.0, rand + zack));
 		c = mix(wiese, land * 0.8, farm);
 		rough = 0.95;
 	}

@@ -12,6 +12,15 @@ const CAMS := {
 	"bahn": [[-560, 370, 3], [0, 370, 0], 60, 0.8], "bahn_luft": [[-900, 370, 60], [200, 370, 0], 45, 0.8], "parkplatz": [[-30, -64, 5], [10, -8, 5], 70, 0.8],
 }
 
+const STRAND := {
+	"front": [[-30, -40, 1.6], [4, 0, 4.5], 72, 0.8], "eingang": [[2, -11, 1.7], [-3, 8, 4.6], 80, 1.0], "halle": [[17.5, 1.6, 1.7], [-14, 13, 3.2], 80, 1.2], "halle2": [[-18.5, 3.0, 1.7], [16, 11, 3.2], 80, 1.2],
+	"checkin": [[-24.0, 4.8, 1.65], [-32, 12, 1.9], 74, 1.2], "surfladen": [[22.6, 3.6, 1.65], [24.6, 12, 1.6], 78, 1.2], "vermietung": [[10, 9.2, 1.65], [10, 16, 1.7], 72, 1.2], "kontrolle": [[-12, 10.6, 1.65], [-12, 19, 1.6], 76, 1.2],
+	"hof": [[4.0, 12.0, 1.65], [-2, 21, 2.4], 82, 1.0], "hof2": [[3.0, 22.2, 1.65], [-3, 15, 2.6], 86, 1.0], "bar": [[-20.0, 22.6, 1.65], [-27, 14.6, 2.0], 76, 1.2], "lounge": [[-29.4, 25.8, 1.65], [-39, 32, 1.4], 78, 1.2], "gates": [[4.6, 26.2, 1.65], [-20, 33, 2.0], 78, 1.1], "gate1": [[-19.4, 26.2, 1.65], [-25, 34, 2.0], 76, 1.1],
+	"andenken": [[4.4, 28.4, 1.65], [12.5, 28.6, 1.4], 78, 1.2], "ausgabe": [[18.6, 17.4, 1.65], [33, 27, 1.2], 80, 1.2], "ankunft": [[24, 31.6, 1.65], [22, 16, 2.0], 78, 1.2], "wc": [[34.6, 4.6, 1.65], [40, 9, 1.2], 84, 1.3],
+	"vorfeld": [[14, 47, 1.8], [-34, 72, 4.0], 76, 0.8], "vorfeld2": [[46, 104, 2.0], [-6, 44, 5.0], 72, 0.8], "tower": [[34, -13, 1.7], [64, 18, 15], 74, 0.8], "tower2": [[86, 60, 1.7], [64, 18, 14], 74, 0.8], "kanzel": [[65.5, 14.6, 25.65], [60.5, 24, 24.9], 84, 0.9], "wache": [[134, 100, 1.7], [116, 70, 2.4], 70, 0.8],
+	"luft": [[-150, -190, 85], [10, 20, 2], 58, 0.8], "luft2": [[180, 260, 70], [0, 40, 0], 58, 0.8], "meer": [[-160, -120, 70], [60, 640, -10], 66, 0.8], "bahn": [[-930, 370, 4], [0, 370, 0], 56, 0.8], "strand": [[-20, 612, 2.2], [60, 660, 0.5], 72, 0.8], "bahnweg": [[96, -4.5, 1.7], [122, -36, 1.6], 74, 0.8], "parkplatz": [[40, -62, 4], [-10, -10, 4], 74, 0.8], "garten": [[0, -49, 2.0], [0, 0, 4.6], 78, 0.8],
+}
+
 
 func _init() -> void:
 	_go.call_deferred()
@@ -21,7 +30,7 @@ func _go() -> void:
 	var a := OS.get_cmdline_user_args()
 	var w := int(a[2]) if a.size() > 2 else 960
 	root.size = Vector2i(w, w * 9 / 16)
-	var s := (load("res://src/flughafen.tscn") as PackedScene).instantiate() as StadtFlughafen
+	var s := (load("res://src/%s.tscn" % (OS.get_environment("SZENE") if OS.get_environment("SZENE") else "flughafen")) as PackedScene).instantiate() as StadtFlughafen
 	root.add_child(s)
 	print("aufgebaut ", Time.get_ticks_msec(), " ms")
 	var e: Environment = s.env.environment
@@ -31,7 +40,7 @@ func _go() -> void:
 	s.spieler.set_physics_process(false)
 	if OS.get_environment("OFFEN"):
 		s.hangar_offen = true
-		for t: FlugTeil in s.feld.gruppen.hangar: t.set_amount(1.0)
+		for t: FlugTeil in s.feld.gruppen.get("hangar", []): t.set_amount(1.0)
 		for i in 3:
 			for q: FlugTeil in s.feld.gruppen["wache%d" % i]:
 				q.set_amount(1.0)
@@ -46,14 +55,14 @@ func _go() -> void:
 	root.size = Vector2i(256, 144) # Spiegelsonden rechnen über viele Bilder verteilt
 	for i in int(OS.get_environment("SONDEN") if OS.get_environment("SONDEN") else "60"): await process_frame
 	root.size = Vector2i(w, w * 9 / 16)
-	for n: String in (CAMS.keys() if a[1] == "alle" else Array(a[1].split(","))):
+	for n: String in ((STRAND if s is StadtFlughafenStrand else CAMS).keys() if a[1] == "alle" else Array(a[1].split(","))):
 		var c: Array
 		if n.contains(":"):
 			var f := n.split(":")
 			c = [[float(f[1]), float(f[2]), float(f[3])], [float(f[4]), float(f[5]), float(f[6])], float(f[7]), float(f[8]) if f.size() > 8 else 1.0]
 			n = f[0]
 		else:
-			c = CAMS[n]
+			c = (STRAND[n] if s is StadtFlughafenStrand and STRAND.has(n) else CAMS[n])
 		var t := Time.get_ticks_msec()
 		cam.fov = c[2]
 		e.tonemap_exposure = c[3]
