@@ -21,10 +21,10 @@ def haufen(name, b, l, h, keim, n=26):
     R = []
     for k in range(9):
         f = k / 8
-        z = h * (1 - f) ** 1.5 - .12 * f
+        z = h * (.5 + .5 * math.cos(math.pi * min(1, f * 1.04))) ** .9 - .12 * f
         R.append([V((b / 2 * f * (1 + .10 * math.sin(3 * a + ph[0]) + .07 * math.sin(5 * a + ph[1])) * math.cos(a), l / 2 * f * (1 + .09 * math.sin(4 * a + ph[2]) + .06 * math.sin(7 * a + ph[3])) * math.sin(a), z + h * .06 * math.sin(4 * a + ph[4] + f * 5) * f * (1 - f) * 4)) for a in [2 * math.pi * i / n for i in range(n)]])
-    t.netz(R[1:], "schnee", True)
-    t.flaeche(R[1], "schnee", None, True)
+    t.netz(R[1:], "schnee_haufen", True)
+    t.flaeche(R[1], "schnee_haufen", None, True)
     return t
 
 

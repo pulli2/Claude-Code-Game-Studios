@@ -105,7 +105,7 @@ def helm(farbe="farbe_schwarz", brille=True):
         for y in (-.03, .0, .03):
             t.klotz((s * .055, y + .02, .152), (.012, .022, .02), "kunststoff_schwarz", None, .003)
     if brille:
-        B = [[V((.098 * math.sin(a), -.012 + .150 * math.cos(a) - (.018 if z in (-.04, .042) else 0), z + (.012 * (1 - abs(math.sin(a))) if z < 0 and abs(a) < .25 else 0))) for a in [math.radians(-66 + 132 * k / 12) for k in range(13)]] for z in (-.04, -.03, .032, .042)]
+        B = [[V((.098 * math.sin(a), -.012 + .150 * math.cos(a) - (.018 if z in (-.04, .054) else 0), z + (.012 * (1 - abs(math.sin(a))) if z < 0 and abs(a) < .25 else 0))) for a in [math.radians(-66 + 132 * k / 12) for k in range(13)]] for z in (-.04, -.03, .044, .054)]
         t.netz([r[::-1] for r in B], lambda i, k: "visier" if i == 1 else "kunststoff_schwarz")
         t.zug([V((.104 * math.cos(q), -.012 + .132 * math.sin(q), .012)) for q in [math.radians(150 + 240 * k / 16) for k in range(17)]], .017, "gummi", 6, flach=.25)
     return t

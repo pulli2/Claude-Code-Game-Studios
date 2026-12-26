@@ -69,6 +69,7 @@ const T := {
 	"fell": {"tex": "wool_boucle", "tile": 0.25, "tint": Color(1.35, 1.28, 1.14), "tuch": true},
 	# Schnee und Eis
 	"schnee": {"tex": "snow_02", "tile": 2.4, "tint": Color(1.55, 1.60, 1.68), "satt": 0.2, "rough": 0.95, "schnee": true},
+	"schnee_haufen": {"tex": "snow_02", "tile": 5.5, "tint": Color(1.55, 1.60, 1.68), "satt": 0.2, "rough": 0.95, "schnee": true},
 	"schnee_dach": {"tex": "snow_02", "tile": 3.1, "tint": Color(1.5, 1.55, 1.63), "satt": 0.2, "rough": 0.95, "schnee": true},
 	"eis": {"glas": Color(0.80, 0.90, 0.96, 0.45)},
 	# Kleinteile

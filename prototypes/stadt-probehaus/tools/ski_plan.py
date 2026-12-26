@@ -107,7 +107,10 @@ for n, p in pisten.items():
         lang[w] = np.where(besser, lauf + t * l, lang[w])
         lauf += l
         maske[w] = np.maximum(maske[w], np.clip((p["halb"] - 1.5 - e) / 2.5, 0, 1))
-np.stack([maske, quer, lang, maske * 0], -1).astype("<f2").tofile(P + "/assets/ski/piste.raw")
+dorf = np.zeros(X.shape)                                         # festgetretener Schnee: Dorfplatz und Gipfel
+for mx, mz, bx, bz in ((2, 2, 70, 44), (100, -770, 62, 36)):
+    dorf = np.maximum(dorf, np.clip((1 - np.hypot(np.maximum(abs(X - mx) - bx + 22, 0), np.maximum(abs(Z - mz) - bz + 22, 0)) / 22) * 1.6, 0, 1))
+np.stack([maske, quer, lang, dorf], -1).astype("<f2").tofile(P + "/assets/ski/piste.raw")
 
 # --- Aufstellung: [Teil, x, z, Grad, Höhe über Schnee] -------------------------------------------------------------------
 t = []
@@ -199,7 +202,7 @@ for x, z, g in ((-5.4, 3.6, 0), (3.9, 4.6, 90), (6.6, 2.6, 90)):
     di("wooden_picnic_table", HX + x, HZ + z, g, .92, hy + .42)
 for x, z, g in ((20, 28, 20), (16.5, 33, 100), (39, 33.5, -30), (-26, 36, 5)):
     di("wooden_picnic_table", x, z, g, .95)
-di("stone_fire_pit", 28, 35.5, 0, 1.1); di("tree_stump_01", 26, 37, 40, .7); di("tree_stump_01", 30.4, 36.8, 160, .7); di("tree_stump_01", 29.6, 33.2, 250, .65)
+di("stone_fire_pit", 28, 35.5, 0, 1.1); di("wooden_stool_01", 26.2, 36.9, 40, 1.0); di("wooden_stool_01", 30.4, 36.8, 160, 1.0); di("wooden_crate_01", 25.6, 33.9, 250, 0.8)
 for x, z, g in ((-32.5, 7, 0), (-11, -4, 90), (14, 5, 0), (37, 14, 30), (-8, 30, 0), (18, 20, 60), (HX - 11.5, HZ + 5, 0), (HX + 12, HZ + 5.5, 0), (108, -752, 0), (50, 28, 0)):
     di("street_lamp_01", x, z, g, 1.0)
 di("boulder_01", 57, -4, 30, 1.6); di("boulder_01", 148, -790, 80, 2.2); di("boulder_01", 44, -774, 200, 1.7); di("rusted_spade_01", 24.9, -4.9, 0, 1.0, h1(25, -5) + .55); di("metal_jerrycan", 47.6, -10.6, 40, 1); di("metal_jerrycan", 47.2, -10.2, 100, 1); di("wooden_bucket_01", 12.9, 27.0, 0, .9)
@@ -221,5 +224,6 @@ for n, ks in (("blau", (22, 60, 100, 145, 190, 226)), ("rot", (14, 52, 92, 130, 
 kanonen += [["kanone", -49, -26, -100, 1, h1(-49, -26)], ["kanone", 57, -36, 60, 0, h1(57, -36)]]
 json.dump(dict(laenge=round(L, 4), anfang=list(A), richtung=[round(float(a), 6) for a in U], quer=[round(float(a), 6) for a in Q], grad=round(uw, 4), boden_tal=round(boden(0), 3), boden_berg=round(boden(L), 3),
     seil=[[round(float(a), 3), round(float(b), 3)] for a, b in zug], stuetzen=stuetzen, pisten=pisten, teile=t, dinge=ding, fahrzeuge=fahrzeuge, kanonen=kanonen,
-    huette=[HX, hy, HZ, 0], verleih=[-39, h1(-39, 6), 6, 90]), open(P + "/src/ski/plan.json", "w"), separators=(",", ":"))
+    huette=[HX, hy, HZ, 0], personal=[["huette", "wf_alt", "reden", 2.0, 8.05, 0], ["huette", "wm_gast", "stehen", 4.2, 8.05, 20], ["verleih", "wm_alt", "reden", -1.2, 7.15, 0], ["verleih", "wf_lila", "zuhoeren", -1.3, 5.6, 180], ["verleih", "wm_liftwart", "umschauen", -4.6, 5.9, 180], ["verleih", "wf_gast", "umschauen", 5.4, 4.6, 80]],
+    verleih=[-39, h1(-39, 6), 6, 90]), open(P + "/src/ski/plan.json", "w"), separators=(",", ":"))
 print("Teile", len(t), "Kanonen", len(kanonen), "Pisten", {n: len(p["punkte"]) * 4 for n, p in pisten.items()})

@@ -229,3 +229,43 @@ faden = np.minimum(np.minimum(u, 1 - u), np.minimum(w, 1 - w)) < 0.085
 a = np.zeros((g, g, 4), "u1"); a[..., :3] = (238, 92, 20); a[..., 3] = faden * 255
 Image.fromarray(a).save(Z + "netz.png")
 print("fertig", len(os.listdir(Z)))
+
+
+def tritt():
+    """Höhenbild festgetretenen Schnees, 5,3 m Kante, kachelbar: überlagerte Stiefelabdrücke, Skispuren, Krümel."""
+    import cv2
+    g = 1024
+    r = np.random.default_rng(5)
+    h = np.zeros((g, g), np.float32)
+    for f, a in ((4, .30), (16, .16), (64, .10), (180, .07)):
+        q = cv2.resize(np.tile(r.random((f, f)).astype(np.float32), (3, 3)), (3 * g, 3 * g), interpolation=cv2.INTER_CUBIC)[g:2 * g, g:2 * g]
+        h += (q - .5) * a
+    h += .62
+    m = g / 5.3
+    def druck(x, y, w, form, tief):
+        nonlocal h
+        k = int(form.shape[0])
+        M = cv2.getRotationMatrix2D((k / 2, k / 2), w, 1)
+        b = cv2.warpAffine(form, M, (k, k))
+        yy, xx = (np.arange(k) + y - k // 2) % g, (np.arange(k) + x - k // 2) % g
+        s = h[np.ix_(yy, xx)]
+        innen, rand = np.clip(b, 0, 1), np.clip(-b, 0, 1)
+        h[np.ix_(yy, xx)] = s * (1 - innen) + (s * .35 + tief) * innen + rand * .10
+    k = 96
+    st = np.zeros((k, k), np.float32)
+    cv2.ellipse(st, (48, 36), (10, 17), 0, 0, 360, 1, -1); cv2.ellipse(st, (48, 62), (8, 9), 0, 0, 360, 1, -1); cv2.rectangle(st, (41, 40), (55, 62), 1, -1)
+    aussen = cv2.dilate(st, np.ones((9, 9)))
+    prof = st * (.75 + .25 * (np.arange(k)[:, None] % 7 > 2))
+    form = cv2.GaussianBlur(prof - (aussen - st) * .8, (0, 0), 1.6)
+    for _ in range(26): # Fährten aus einzelnen Schritten
+        x, y, w = r.random() * g, r.random() * g, r.random() * 360
+        for s in range(9):
+            a = np.radians(w)
+            sx = x + np.sin(a) * s * .62 * m + np.cos(a) * (14 if s % 2 else -14)
+            sy = y + np.cos(a) * s * .62 * m - np.sin(a) * (14 if s % 2 else -14)
+            druck(int(sx) % g, int(sy) % g, w + (8 if s % 2 else -8), form, .10 + .14 * r.random())
+    h = cv2.GaussianBlur(np.tile(h, (3, 3)), (0, 0), 1.1)[g:2 * g, g:2 * g]
+    Image.fromarray((np.clip(h, 0, 1) * 255).astype(np.uint8)).save(Z + "tritt.png")
+
+
+tritt()

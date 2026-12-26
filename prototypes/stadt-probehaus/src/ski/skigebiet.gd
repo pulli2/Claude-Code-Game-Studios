@@ -41,6 +41,7 @@ func hoehe(x: float, z: float) -> float:
 func _ready() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://src/ski/plan.json"))
 	gelaende.material.set_shader_param("t_piste", load("res://assets/ski/piste.res"))
+	gelaende.material.set_shader_param("t_tritt", load("res://assets/ski/tex/tritt.png"))
 	gelaende.material.set_shader_param("piste_an", 1.0)
 	lift = SkiLift.new(plan)
 	add_child(lift)
@@ -56,6 +57,10 @@ func _ready() -> void:
 	_feuer(Vector3(28, hoehe(28, 35.5) + 0.16, 35.5))
 	leute = SkiLeute.new(self)
 	add_child(leute)
+	var fahrer := leute.person("wm_liftwart", "sitzen", Color.WHITE, 0.3) # sitzt links in der Kabine der Raupe
+	fahrer.reparent(raupe, false)
+	fahrer.position = Vector3(-0.42, 1.37, -1.22)
+	fahrer.rotation.y = PI
 
 
 static func lage(t: Array) -> Transform3D:

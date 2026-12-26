@@ -9,6 +9,7 @@ const TOWERS := {"deco": [-30.0, 0.0, 0.0], "glas": [30.0, 0.0, 0.0], "kontor": 
 var zeit: StadtTageszeit
 var platz: StadtPlatz
 var rand: StadtRand
+var ski: Skigebiet ## Berge mit Schneegebiet, fehlt ohne die Erweiterung Terrain3D
 var wachen: GDScript = load("res://src/wachen_stadt.gd") if ResourceLoader.exists("res://src/wachen_stadt.gd") else null ## Einsatzgebäude aus prototypes/stadt-blaulicht
 
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	row._flush()
 	zeit.stelle(zeit.stunde)
 	player.eye.far = 4500.0
+	ski = StadtBerge.an(self, player) if not "berge" in StadtPlatz.ohne else null
 	var e: Environment = env.environment
 	e.fog_density = 0.0006 # weiter Blick von oben
 	e.sdfgi_enabled = false # rechnet Türme und Platz als massive Blöcke und macht Schatten schwarz; das Himmelslicht genügt

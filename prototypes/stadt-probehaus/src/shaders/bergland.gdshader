@@ -68,6 +68,7 @@ struct material {
 
 // Pistenkarte aus tools/ski_plan.py: r = gewalzt, g = Abstand von der Pistenmitte in m, b = Weg entlang der Piste in m
 uniform sampler2D t_piste : filter_linear, repeat_disable;
+uniform sampler2D t_tritt : filter_linear_mipmap_anisotropic, repeat_enable; // Trittspuren als Höhenbild
 uniform float piste_an = 0.0;
 varying vec3 v_vertex;
 varying float v_vertex_xz_dist;
@@ -665,7 +666,22 @@ void fragment() {
 		const vec2 GROSS = vec2(561.0, 1201.0);
 		vec2 q = vec2(v_vertex.z + 1005.0, 3850.0 - v_vertex.x) + 0.5;
 		if (q.x > 1.0 && q.y > 1.0 && q.x < GROSS.x - 1.0 && q.y < GROSS.y - 1.0) {
-			vec3 p = textureLod(t_piste, q / GROSS, 0.0).rgb;
+			vec4 p = textureLod(t_piste, q / GROSS, 0.0);
+			if (p.a > 0.01) { // festgetretener Schnee mit Fußspuren und Trampelpfaden, an den Rändern lückig
+				vec2 w = v_vertex.xz;
+				float gross = texture(t_tritt, w * 0.013).r * 0.6 + texture(t_tritt, w * 0.047).r * 0.4;
+				float decke = smoothstep(0.62, 0.80, p.a + gross * 0.45);
+				const float K = 0.006;
+				vec2 u = w * 0.19;
+				float t0 = texture(t_tritt, u).r;
+				vec2 dt = vec2(texture(t_tritt, u + vec2(K, 0.0)).r, texture(t_tritt, u + vec2(0.0, K)).r) - t0;
+				float nah = 1.0 - smoothstep(0.02, 0.12, fwidth(w.x) + fwidth(w.y));
+				vec3 weiss = mix(vec3(0.70, 0.745, 0.81), vec3(0.83, 0.86, 0.90), smoothstep(0.25, 0.65, t0)) * mix(0.93, 1.02, gross);
+				ALBEDO = mix(ALBEDO, weiss, decke * 0.9);
+				ROUGHNESS = mix(ROUGHNESS, 0.78, decke);
+				NORMAL = normalize(NORMAL - mat3(VIEW_MATRIX) * vec3(dt.x, 0.0, dt.y) * 2.6 * decke * nah);
+				NORMAL_MAP_DEPTH *= 1.0 - 0.5 * decke;
+			}
 			if (p.r > 0.01) {
 				vec2 d = vec2(textureLod(t_piste, (q + vec2(1.0, 0.0)) / GROSS, 0.0).g, textureLod(t_piste, (q + vec2(0.0, 1.0)) / GROSS, 0.0).g) - p.g;
 				d = normalize(d + vec2(1e-5));
