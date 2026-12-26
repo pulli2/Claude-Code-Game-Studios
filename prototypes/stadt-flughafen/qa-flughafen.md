@@ -32,6 +32,7 @@ Offen: Bildrate auf einer echten Grafikkarte, hier stand keine zur Verfügung.
 | Rund 100 Palmen als Einzelteile mit je vier Stufen | Palmen abseits der Wege als Stapel | flughafenlast.gd |
 | Karte: Straße endete 16 cm über der Vorfahrt | Ende der Straße als flache Rampe | Weg zufahrt |
 | Karte: am Meer nur Wiese bis ins Wasser | Sandstrand mit Brandung und Dünen | Bilder strand, abflug |
+| Karte: Sand, Beton und Halle überstrahlt | Belichtung rund um den Flughafen angepasst | sechs Endbilder |
 | Karte: Kante am Horizont über dem Meer | Wasserfläche bis 46 km | Bild meer |
 | Karte: C-200 prallte nach dem Start gegen die Landzunge | Hügel in der Startrichtung abgeflacht | Flüge C-200, R-50, B-9 mit Landung |
 

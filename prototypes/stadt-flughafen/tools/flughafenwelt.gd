@@ -26,7 +26,7 @@ func _go() -> void:
 	cam.far = s.player.eye.far
 	root.add_child(cam)
 	cam.make_current()
-	cam.attributes = s.player.eye.attributes.duplicate()
+	cam.attributes = s.player.eye.attributes
 	(cam.attributes as CameraAttributesPractical).auto_exposure_speed = 5.0
 	s.player.process_mode = Node.PROCESS_MODE_DISABLED
 	if s.ski:

@@ -4,7 +4,12 @@ extends Node3D
 ## Küste kommen aus src/kueste.gd, damit beide Szenen dieselbe Wasserlinie haben. Weltkoordinaten; hier x wie die Karte, y = -z.
 
 const BREIT := 84.0 ## vom Wasser bis unter die Wiese
+const HELL := 0.22 ## Belichtung am Flughafen: heller Sand und Beton überstrahlen sonst
 const MITTE := -2100.0 ## y, um die das Meer am feinsten ist
+
+
+var spieler: StadtPlayer
+var _normal := 0.0
 
 
 func _ready() -> void:
@@ -16,6 +21,18 @@ func _ready() -> void:
 		_sand(lerpf(y0, y1, i / float(n)), lerpf(y0, y1, (i + 1) / float(n)), sand)
 	_meer()
 	_duenen(y0, y1)
+
+
+func _process(_dt: float) -> void:
+	if not is_instance_valid(spieler):
+		return
+	var a := spieler.eye.attributes as CameraAttributesPractical
+	if _normal == 0.0:
+		_normal = a.auto_exposure_scale
+	var p := StadtFlughafenWelt.ort(spieler.global_position.x, spieler.global_position.z)
+	var weg := p.distance_to(p.clamp(Vector2(-900, 0), Vector2(700, 700)))
+	var innen := smoothstep(0.0, 5.0, minf(minf(p.y, 34.0 - p.y), 42.0 - absf(p.x))) # in der Halle etwas heller
+	a.auto_exposure_scale = lerpf(lerpf(HELL, 0.31, innen), _normal, smoothstep(100.0, 700.0, weg))
 
 
 ## Höhe des Sandes: Strand der Stadt, landeinwärts taucht er unregelmäßig unter die Wiese.

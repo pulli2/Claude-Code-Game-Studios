@@ -154,6 +154,7 @@ static func strand(ziel: StadtOrt) -> StadtFlughafen:
 	if ResourceLoader.exists("res://src/flughafen_kueste.gd") and ziel.has_method("boden"): # das Zentrum hat seine Küste schon
 		var k := (load("res://src/flughafen_kueste.gd") as GDScript).new() as Node3D
 		k.top_level = true
+		k.set("spieler", ziel.player)
 		ziel.add_child(k)
 		ziel.player.eye.far = maxf(ziel.player.eye.far, 26000.0)
 	if ziel.player is FlugSpieler:
