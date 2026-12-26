@@ -6,6 +6,8 @@ var jedes := int(OS.get_environment("TAKT")) if OS.has_environment("TAKT") else 
 
 var baum: SceneTree
 var ordner := ""
+var spieler: StadtPlayer
+var anzeige := OS.has_environment("ANZEIGE") ## sonst ohne Tasten und Texte, wie im Kino
 var szene := "" ## leer = nicht aufnehmen
 var n := 0
 var trocken := DisplayServer.get_name() == "headless"
@@ -22,7 +24,9 @@ func _init(t: SceneTree, wohin: String) -> void:
 
 ## Einstellungen für die Aufnahme ohne Grafikkarte: feste Belichtung, kleinere Schatten.
 func einrichten(p: StadtPlayer, hell := 0.8) -> void:
-	baum.root.msaa_3d = Viewport.MSAA_2X
+	baum.root.msaa_3d = Viewport.MSAA_DISABLED
+	baum.root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	spieler = p
 	baum.root.scaling_3d_scale = 0.8 # Anzeige bleibt scharf, das Bild rechnet ein Drittel schneller
 	RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	baum.root.positional_shadow_atlas_size = 2048
@@ -35,6 +39,8 @@ func los(name_: String) -> void:
 	szene = name_
 	n = 0
 	_i = 0
+	if spieler and not anzeige:
+		spieler.hud.visible = false
 	DirAccess.make_dir_recursive_absolute("%s/%s" % [ordner, name_])
 	if not trocken: # Schatten und Sonden setzen sich
 		RenderingServer.render_loop_enabled = true

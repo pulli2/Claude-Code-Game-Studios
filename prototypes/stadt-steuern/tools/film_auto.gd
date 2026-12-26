@@ -23,14 +23,17 @@ func _go() -> void:
 	var a := OS.get_cmdline_user_args()
 	nur = a.slice(2)
 	f = Filmer.new(self, a[0])
-	s = (load("res://src/%s.tscn" % a[1]) as PackedScene).instantiate()
+	if not f.trocken: # ohne Grafikkarte liegt alles im Arbeitsspeicher; weglassen, was die Szene nicht zeigt
+		StadtPlatz.ohne = {"zentrum": ["berge", "wachen", "badende", "bargaeste"], "ende": ["wachen", "badende", "bargaeste", "passanten"]}.get(a[1], [])
+	s = (load("res://src/%s.tscn" % ("zentrum" if a[1] == "ende" else a[1])) as PackedScene).instantiate()
 	if a[1] == "strassen":
 		s.position = Vector3(StadtStrassen.WELT.x, 0, StadtStrassen.WELT.y)
 	root.add_child(s)
 	p = s.player
-	if a[1] == "strassen" and not f.trocken: # ohne Grafikkarte reicht der Speicher sonst nicht
+	if a[1] != "militaer" and not f.trocken:
 		for n: ReflectionProbe in s.find_children("*", "ReflectionProbe", true, false):
 			n.free()
+	if a[1] == "strassen" and not f.trocken:
 		s.stuetzpunkt.free()
 	if "zeit" in s and s.zeit:
 		s.zeit.laeuft = false
@@ -39,6 +42,8 @@ func _go() -> void:
 	await _step(20)
 	if a[1] == "militaer":
 		await _panzer()
+	elif a[1] == "ende":
+		await _ende()
 	else:
 		v = get_nodes_in_group("strassenverkehr")[0]
 		if a[1] == "zentrum":
@@ -213,6 +218,7 @@ func _panzer() -> void:
 		var vmax := 9.0 if absf(ecke) < 0.5 else 2.0
 		p.test = {"gas": clampf((vmax - k.tempo) * 0.5, -0.6, 0.9), "lenken": clampf(ecke * 1.6, -1.0, 1.0), "turm": Vector2(0.006, 0.0) if i > 420 and i < 600 else Vector2.ZERO}
 		await _step(1)
+		p._orbit = Vector2(lerpf(0.0, 0.75, smoothstep(120.0, 700.0, i)), 0.2)
 		if f.trocken and i % 60 == 0:
 			print("    ", k.global_position.round(), " %.1f m/s, Punkt %d %v" % [k.tempo, j, weg_[j].round()])
 	print("  Panzer: %.0f m gefahren, %.0f km/h, Neigung %.2f" % [ab.distance_to(k.global_position), k.tempo * 3.6, k.global_basis.y.y])
@@ -229,3 +235,75 @@ func _panzer() -> void:
 	var raus := (p.global_position - k.global_position) * Vector3(1, 0, 1)
 	await _geh(p.global_position + raus.normalized() * 3.0 - k.global_basis.z * 2.0, 1.4)
 	f.halt()
+
+
+## Schluss: mit dem Aufzug der Tour Étoile auf die Dachterrasse, Blick aufs Meer, Rundflug mit Bergen dahinter.
+func _ende() -> void:
+	var lift: StadtAufzug = null
+	for q: StadtAufzug in s.find_children("*", "StadtAufzug", true, false):
+		if q.stops[1].name == "32":
+			lift = q
+	var tuer: Transform3D = lift.stops[0].frame
+	var oben: Transform3D = lift.stops[1].frame
+	if _will("e1_aufzug"):
+		await _stell(tuer * Vector3(1.6, 0.05, 4.6), tuer.origin)
+		await f.los("e1_aufzug")
+		await _geh(tuer * Vector3(0.6, 0, 1.6))
+		lift._call(0)
+		await _step(50)
+		await _geh(tuer * Vector3(0.0, 0, -1.1), 1.2)
+		_check(lift.inside(0, p.global_position), "steht in der Kabine")
+		for i in 40: # umdrehen
+			p.rotation.y = lerp_angle(p.rotation.y, tuer.basis.get_euler().y + PI, 0.1)
+			await _step(1)
+		lift._ride(0)
+		await _step(170)
+		f.halt()
+		while lift.busy:
+			await _step(1)
+		_check(p.global_position.y > 118.0, "oben auf %.1f m" % p.global_position.y)
+	else:
+		await _stell(oben * Vector3(0, 0.05, -1.1), oben * Vector3(0, 0, 3))
+		lift._call(1)
+	if _will("e2_terrasse"):
+		await f.los("e2_terrasse")
+	await _step(40)
+	await _geh(oben * Vector3(-0.6, 0, 1.9), 1.4)
+	await _geh(oben * Vector3(-0.8, 0, 6.0), 1.6)
+	f.halt()
+	await _stell(s.v(-42.6, 19.0, 118.6), s.v(-43.6, 10.0, 118.6))
+	if _will("e3_meer"):
+		await f.los("e3_meer")
+		await _geh(s.v(-43.4, 13.6, 118.6), 1.4)
+		for i in 60 * 4: # ans Geländer, Blick nach Westen aufs Meer
+			p.rotation.y = lerp_angle(p.rotation.y, PI / 2.0 - 0.25 + 0.5 * smoothstep(80.0, 240.0, i), 0.05)
+			p.eye.rotation.x = lerpf(p.eye.rotation.x, -0.16, 0.05)
+			await _step(1)
+		_check(p.global_position.y > 118.0, "am Geländer bei %v" % p.global_position)
+		f.halt()
+	if _will("e4_flug"):
+		p.global_position = s.v(-43.6, 13.6, 118.6)
+		p.rotation.y = PI / 2.0
+		await _step(10)
+		var c := Camera3D.new()
+		c.fov = 58.0
+		c.far = 6000.0
+		c.attributes = p.eye.attributes
+		s.add_child(c)
+		var orte: Array[Vector3] = [Vector3(-47.5, 121.0, -8.5), Vector3(-62.0, 126.0, 4.0), Vector3(-130.0, 142.0, 50.0), Vector3(-260.0, 128.0, 95.0), Vector3(-430.0, 96.0, 110.0), Vector3(-520.0, 88.0, 112.0)]
+		var ziele: Array[Vector3] = [Vector3(-43.0, 119.8, -13.6), Vector3(-42.0, 119.0, -14.0), Vector3(-20.0, 105.0, -20.0), Vector3(20.0, 85.0, -40.0), Vector3(80.0, 80.0, -60.0), Vector3(100.0, 85.0, -65.0)]
+		c.position = orte[0]
+		c.look_at(ziele[0])
+		c.make_current()
+		await f.los("e4_flug")
+		const DAUER := 60 * 13
+		for i in DAUER:
+			var t := smoothstep(0.0, 1.0, float(i) / DAUER) * (orte.size() - 1)
+			var k := mini(int(t), orte.size() - 2)
+			var u := t - k
+			var kurve := func(l: Array[Vector3]) -> Vector3:
+				return l[k].cubic_interpolate(l[k + 1], l[maxi(0, k - 1)], l[mini(l.size() - 1, k + 2)], u)
+			c.position = kurve.call(orte)
+			c.look_at(kurve.call(ziele))
+			await _step(1)
+		f.halt()
