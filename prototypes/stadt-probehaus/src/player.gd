@@ -1,12 +1,19 @@
 class_name StadtPlayer
 extends CharacterBody3D
-## Einfache Ego-Figur (1,8 m): WASD, Maus, Umschalt = laufen, Leertaste = springen,
-## E = bedienen oder aufsitzen, linke Maustaste = Gegenstand halten/werfen.
+## Spielfigur (1,8 m), von hinten gesehen als Remy oder in der Ich-Sicht (V): WASD, Maus, Umschalt = rennen (gehalten: Sprint),
+## Leertaste = springen, E = bedienen oder aufsitzen, linke Maustaste = Gegenstand halten/werfen, rechte = über die Schulter schauen,
+## Mausrad = Abstand der Kamera.
+## rotation.y und eye.rotation.x sind die Blickrichtung der Kamera. Der Körper dreht sich unabhängig davon (figur.blick_yaw).
+## Ohne Remys Modell und in Werkzeugen (godot -s …) bleibt es bei der Ich-Sicht wie früher.
 ## Klettern: gegen Leiter, Netz oder Sprossenwand laufen (W hinauf, S hinab, A/D seitlich, Leertaste loslassen).
 ## Rutschen: oben auf die Rutsche treten. Schaukel und Karussell: mit W Schwung geben, E steigt ab.
 
 const SPEED := 2.6
 const RUN := 4.6
+const GEHEN := 2.0 ## Tempo zu Fuß, wenn Remy zu sehen ist
+const SEITLICH := 1.4 ## rückwärts und seitwärts mit Blick nach vorn
+const SPRINT := 6.4 ## nach SPRINT_AB Sekunden mit Umschalt
+const SPRINT_AB := 1.4
 const REACH := 2.2
 const STEP := 0.22
 
@@ -19,6 +26,18 @@ var slides: Array[PackedVector3Array] = []
 ## Gerät, auf dem die Figur sitzt.
 var ride: Spielgeraet
 var climbing := false
+var wand_yaw := 0.0 ## Blick zur Kletterwand
+## Augenhöhe über den Füßen. Sitzen, Rutschen und Ducken ändern sie, die Kamera folgt.
+var augenhoehe := EYE
+var ich := true ## Ich-Sicht
+var figur: RemyFigur ## null ohne Modell
+var kamera: KameraHinten
+var strahl_maske := 1 | 2 | 4 ## Ebenen, die der Blick trifft
+var wunsch := Vector3.ZERO ## gewünschte Laufrichtung (Welt)
+var held_mitte := Vector3.ZERO ## Mitte des getragenen Gegenstands in dessen Raum
+var held_breite := 0.1 ## halbe Breite für die Hände (m)
+var _rennt := 0.0
+var _schuld := 0.0 ## Weg, den eine Stufe vorweggenommen hat (m); die nächsten Schritte fallen dafür kürzer aus
 
 const CLIMB_LAYER := 16
 const EYE := 1.68
@@ -45,28 +64,115 @@ func _init() -> void:
 	collision_mask = 1 | 2 | 4
 	floor_snap_length = 0.3
 	floor_max_angle = deg_to_rad(46)
+	if RemyFigur.vorhanden():
+		figur = RemyFigur.new(self)
+		add_child(figur)
+		kamera = KameraHinten.new(self)
+		add_child(kamera)
+		ich_sicht(Engine.get_main_loop().get_script() != null)
+
+
+# --- Sicht --------------------------------------------------------------------------------------------
+## Ich-Sicht (true) oder von hinten (false).
+func ich_sicht(an: bool) -> void:
+	if figur == null:
+		return
+	ich = an
+	figur.nur_schatten(an)
+	if an:
+		figur.dichte(1.0)
+		eye.fov = 72.0
+		if not eye.top_level:
+			eye.position = Vector3(0, augenhoehe, 0)
+	elif is_inside_tree() and not eye.top_level:
+		kamera.springen()
+
+
+## Blendet Remy ganz aus oder ein, etwa in geschlossenen Fahrzeugen.
+func sichtbar(an: bool) -> void:
+	if figur:
+		figur.visible = an
+
+
+func sieht_figur() -> bool:
+	return figur != null and not ich
+
+
+## Über die Schulter schauen: rechte Maustaste.
+func zielt() -> bool:
+	return sieht_figur() and auto_dir == Vector3.INF and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
+
+## Körper bleibt in Blickrichtung und geht seitwärts und rückwärts, statt sich zu drehen.
+func schaut_vor() -> bool:
+	return ich or held != null or zielt()
+
+
+## Woher und wohin die Figur schaut. Von hinten beginnt der Strahl neben Remys Kopf, nicht an der Kamera,
+## damit nichts zwischen Kamera und Figur getroffen wird und die Reichweite an der Figur zählt.
+func blick() -> Dictionary:
+	var a := eye.global_position
+	var d := -eye.global_basis.z
+	if sieht_figur() and not eye.top_level:
+		a += d * maxf(0.0, (global_position + Vector3.UP * augenhoehe - a).dot(d))
+	return {"von": a, "richtung": d}
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotation.y -= e.relative.x * 0.0022
-		eye.rotation.x = clampf(eye.rotation.x - e.relative.y * 0.0022, -1.45, 1.45)
+		eye.rotation.x = clampf(eye.rotation.x - e.relative.y * 0.0022, -1.45 if ich else -1.2, 1.45 if ich else 0.8)
 	elif e is InputEventMouseButton and e.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			grab()
+		elif kamera and e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			kamera.wunsch = maxf(KameraHinten.NAH, kamera.wunsch - 0.35)
+		elif kamera and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			kamera.wunsch = minf(KameraHinten.WEIT, kamera.wunsch + 0.35)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.physical_keycode == KEY_E:
 			use()
+		elif e.physical_keycode == KEY_V:
+			ich_sicht(not ich)
 		elif e.physical_keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _ray() -> Dictionary:
-	var a := eye.global_position
-	var q := PhysicsRayQueryParameters3D.create(a, a - eye.global_basis.z * REACH, 1 | 2 | 4, [get_rid()])
-	return get_world_3d().direct_space_state.intersect_ray(q)
+	var b := blick()
+	var hit := _strahl(b.von, b.richtung * REACH)
+	if ich or figur == null or _brauchbar(hit):
+		return hit
+	var nah := _griffnah()
+	return nah if nah else hit
+
+
+func _strahl(von: Vector3, d: Vector3) -> Dictionary:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + d, strahl_maske, [get_rid()]))
+
+
+## Lässt sich das Getroffene bedienen oder nehmen?
+func _brauchbar(hit: Dictionary) -> bool:
+	return hit.get("collider") is Movable or hit.get("collider") is RigidBody3D
+
+
+## Von hinten zählt auch, was Remy direkt vor sich hat: Strahlenfächer von der Brust in Körperrichtung, das Nächste gewinnt.
+func _griffnah() -> Dictionary:
+	var best := {}
+	var guete := INF
+	var vor := Basis(Vector3.UP, figur.blick_yaw)
+	var brust := global_position + Vector3.UP * (augenhoehe - 0.4)
+	for hoch: float in [0.0, -0.35, 0.3, -0.75]:
+		for grad: float in [0.0, 18.0, -18.0, 38.0, -38.0]:
+			var hit := _strahl(brust, vor * Basis(Vector3.UP, deg_to_rad(grad)) * Vector3(0, hoch, -1).normalized() * 1.25)
+			if _brauchbar(hit):
+				var g := brust.distance_to(hit.position) + absf(grad) * 0.012 + absf(hoch) * 0.3
+				if g < guete:
+					guete = g
+					best = hit
+	return best
 
 
 ## Bedient Tür, Fenster oder Schublade im Blick. Gibt das Teil zurück (oder null).
@@ -74,7 +180,10 @@ func use() -> Movable:
 	if ride:
 		leave()
 		return null
-	var m := _ray().get("collider") as Movable
+	var hit := _ray()
+	var m := hit.get("collider") as Movable
+	if m and sieht_figur():
+		figur.greife(hit.position)
 	if m is Spielgeraet and (m as Spielgeraet).rideable():
 		mount(m)
 	elif m:
@@ -87,12 +196,27 @@ func grab() -> RigidBody3D:
 		held.gravity_scale = 1.0
 		held.apply_central_impulse(-eye.global_basis.z * held.mass * 3.5)
 		held = null
+		if sieht_figur():
+			figur.wirf()
 		return null
 	held = _ray().get("collider") as RigidBody3D
 	if held:
 		held.sleeping = false
 		held.gravity_scale = 0.0
+		_vermesse(held)
 	return held
+
+
+## Mitte und halbe Breite des Gegenstands, damit die Hände außen anfassen.
+func _vermesse(b: RigidBody3D) -> void:
+	var box := AABB()
+	var leer := true
+	for m: VisualInstance3D in b.find_children("*", "VisualInstance3D", true, false):
+		var a := b.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		box = a if leer else box.merge(a)
+		leer = false
+	held_mitte = Vector3.ZERO if leer else box.get_center()
+	held_breite = 0.1 if leer else clampf(minf(box.size.x, box.size.z) / 2.0, 0.03, 0.4)
 
 
 ## Setzt die Figur auf den nächsten freien Platz eines Spielgeräts.
@@ -116,7 +240,7 @@ func leave() -> void:
 	ride = null
 	global_position = _from + Vector3.UP * 0.02
 	velocity = Vector3.ZERO
-	eye.position.y = EYE
+	augenhoehe = EYE
 
 
 func _key(k: Key) -> int:
@@ -133,7 +257,7 @@ func _ahead() -> float:
 func _ride(dt: float) -> void:
 	rotation.y += ride.turned
 	ride.push(_ahead(), dt)
-	eye.position.y = Spielgeraet.SIT
+	augenhoehe = Spielgeraet.SIT
 	global_position = ride.seat()
 	if ride.has_method("fertig") and ride.call("fertig"):
 		leave()
@@ -164,6 +288,7 @@ func _climb() -> bool:
 		return false
 	climbing = true
 	var n: Vector3 = hit.normal
+	wand_yaw = atan2(n.x, n.z)
 	var flat := Vector3(n.x, 0, n.z).normalized()
 	if auto_dir == Vector3.INF and Input.is_physical_key_pressed(KEY_SPACE):
 		velocity = flat * 2.4 + Vector3.UP * 1.5
@@ -206,7 +331,7 @@ func _glide(dt: float) -> void:
 		var way := ((_slide[1] - _slide[0]) * Vector3(1, 0, 1)).normalized()
 		_slid += _pace * dt
 		global_position = global_position.lerp(_slide[0] + way * _slid, minf(1.0, dt * 12.0))
-		eye.position.y = lerpf(eye.position.y, 0.62, minf(1.0, dt * 7.0))
+		augenhoehe = lerpf(augenhoehe, 0.62, minf(1.0, dt * 7.0))
 		return
 	var rest := _slid
 	for i in _slide.size() - 1:
@@ -217,7 +342,7 @@ func _glide(dt: float) -> void:
 			_pace = clampf(_pace + (-dir.y * 9.81 * 0.62 - 0.9 - _pace * 0.12) * dt, 0.5, 6.0)
 			_slid += _pace * dt
 			global_position = _slide[i] + dir * rest
-			eye.position.y = lerpf(eye.position.y, 0.62, minf(1.0, dt * 7.0))
+			augenhoehe = lerpf(augenhoehe, 0.62, minf(1.0, dt * 7.0))
 			var to := atan2(-dir.x, -dir.z)
 			if Vector2(dir.x, dir.z).length() > 0.05:
 				rotation.y = lerp_angle(rotation.y, to, minf(1.0, dt * 5.0))
@@ -242,13 +367,14 @@ func _physics_process(dt: float) -> void:
 	if sliding():
 		_glide(dt)
 		return
-	if eye.position.y != EYE:
-		eye.position.y = move_toward(eye.position.y, EYE, dt * 2.5)
+	if augenhoehe != EYE:
+		augenhoehe = move_toward(augenhoehe, EYE, dt * 2.5)
 	if _climb():
 		return
 	_find_slide()
 	var d := auto_dir
 	var run := false
+	var tempo := SPEED
 	if d == Vector3.INF:
 		d = Vector3(int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)), 0,
 			int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W)))
@@ -256,30 +382,65 @@ func _physics_process(dt: float) -> void:
 		run = Input.is_physical_key_pressed(KEY_SHIFT)
 		if is_on_floor() and Input.is_physical_key_pressed(KEY_SPACE):
 			velocity.y = 4.2
-	var v := d * (RUN if run else SPEED)
-	velocity.x = move_toward(velocity.x, v.x, dt * 18.0)
-	velocity.z = move_toward(velocity.z, v.z, dt * 18.0)
+		if sieht_figur():
+			tempo = _tempo(d, run, dt)
+			run = false
+	wunsch = d
+	var v := d * (RUN if run else tempo)
+	var zug := dt * (18.0 if ich or is_on_floor() and v.length() < 0.1 else 11.0 if is_on_floor() else 5.0)
+	var flach := Vector3(velocity.x, 0, velocity.z).move_toward(v, zug)
+	velocity.x = flach.x
+	velocity.z = flach.z
 	velocity.y -= 9.81 * dt
 	_step_up(dt)
+	var kurz := 1.0
+	if _schuld > 0.0 and flach.length() > 0.1:
+		var teil := minf(_schuld, flach.length() * dt * 0.75)
+		_schuld -= teil
+		kurz = 1.0 - teil / (flach.length() * dt)
+	velocity *= Vector3(kurz, 1.0, kurz)
 	move_and_slide()
+	velocity /= Vector3(kurz, 1.0, kurz)
 	for i in get_slide_collision_count():
 		var b := get_slide_collision(i).get_collider() as RigidBody3D
 		if b:
 			b.apply_central_impulse(-get_slide_collision(i).get_normal() * 0.25)
 	if held:
 		var goal := eye.global_position - eye.global_basis.z * 0.9
+		if sieht_figur():
+			goal = global_position + Basis(Vector3.UP, figur.blick_yaw) * Vector3(0, 1.12, -0.42 - held_breite) - held.global_basis * held_mitte
 		held.linear_velocity = (goal - held.global_position) * 12.0
 		held.angular_velocity *= 0.8
 
 
-## Hebt die Figur über niedrige Kanten (Schwellen, Stufen bis STEP).
+## Tempo von hinten gesehen: gehen, rennen, nach kurzem Anlauf sprinten; beim Umdrehen und seitwärts langsamer.
+func _tempo(d: Vector3, run: bool, dt: float) -> float:
+	_rennt = _rennt + dt if run and d.length() > 0.1 else 0.0
+	if schaut_vor():
+		return SEITLICH if not run or d.dot(-global_basis.z) < 0.5 else SPEED
+	var v := GEHEN
+	if run:
+		v = lerpf(RUN, SPRINT, smoothstep(SPRINT_AB, SPRINT_AB + 0.8, _rennt))
+	return v * lerpf(0.3, 1.0, smoothstep(0.1, 0.8, figur.ausrichtung))
+
+
+## Hebt die Figur über niedrige Kanten (Schwellen, Stufen bis STEP) und setzt sie ein Stück auf die Stufe,
+## sonst rutscht die runde Kapsel bei langsamem Gang an der Kante wieder ab.
 func _step_up(dt: float) -> void:
 	var h := Vector3(velocity.x, 0, velocity.z) * dt
 	if not is_on_floor() or h.length() < 0.001 or not test_move(global_transform, h):
 		return
-	var up := global_transform.translated(Vector3.UP * STEP)
-	if test_move(global_transform, Vector3.UP * STEP) or test_move(up, h.normalized() * 0.08):
+	if test_move(global_transform, Vector3.UP * STEP):
 		return
-	var hit := KinematicCollision3D.new()
-	if test_move(up.translated(h.normalized() * 0.08), Vector3.DOWN * STEP, hit) and hit.get_normal().y > 0.7:
-		global_position.y += STEP + hit.get_travel().y + 0.004
+	var up := global_transform.translated(Vector3.UP * STEP)
+	var dir := h.normalized()
+	for f: float in [0.24, 0.16, 0.08]:
+		if test_move(up, dir * f):
+			continue
+		var hit := KinematicCollision3D.new()
+		if test_move(up.translated(dir * f), Vector3.DOWN * STEP, hit) and hit.get_normal().y > 0.7:
+			var hoch := STEP + hit.get_travel().y + 0.004
+			if hoch > 0.02:
+				global_position += Vector3.UP * hoch + dir * minf(f, 0.1)
+				_schuld = minf(f, 0.1)
+			return
