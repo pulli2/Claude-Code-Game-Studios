@@ -76,6 +76,9 @@ func _go() -> void:
 	root.add_child(s)
 	p = s.spieler
 	await warte(1.0)
+	for z in s.zuege: # für den Test stehen alle Züge am Bahnsteig, bis _fahren sie losschickt
+		z.plan = s.spielzeit() + 4000.0
+		z.warte = 4000.0
 	var a := OS.get_cmdline_user_args()
 	for k: String in (a if a.size() else PackedStringArray(["wege", "bedienen", "zug", "fahren", "umlauf", "sitze"])):
 		print("== ", k)
@@ -174,6 +177,9 @@ func _bedienen() -> void:
 	for b in s.bauten:
 		for n: String in b.teile:
 			var f: BahnTeil = b.teile[n]
+			if n.begins_with("liftkabine"): # bewegt der Aufzug, geprüft weiter oben
+				continue
+			f.set_amount(0.0) # manches Tor steht gerade offen
 			var vor := f.target.transform
 			f.set_amount(1.0)
 			alle += 1
@@ -192,9 +198,6 @@ func _tuer(z: BahnZug, w: BahnWagen, i: int) -> Vector3:
 
 
 func _zug() -> void:
-	for g in [1, 2, 3, 4, 5]: # Abfahrten hängen an der Uhrzeit des Rechners: für den Test alle Züge am Bahnsteig halten
-		s.zug_auf(g).plan = s.zeit + 400.0
-		s.zug_auf(g).warte = 400.0
 	for g in [1, 2, 3, 4, 5]:
 		var z := s.zug_auf(g)
 		var steig: float = {1: 23.5, 2: 39.8, 3: 39.8, 4: 57.6, 5: 57.6}[g]
@@ -225,7 +228,7 @@ func _fahren() -> void:
 	await warte(0.5)
 	pruef("im Zug", p._wagen == w, ort_text())
 	var fuss := p.global_position.y
-	z.plan = s.zeit
+	z.plan = s.spielzeit()
 	z.warte = 0.0
 	await warte(25.0)
 	pruef("Zug fährt mit Figur", z.v > 5.0 and p._wagen == w, "v %.1f m/s, %s" % [z.v, ort_text()])
@@ -251,7 +254,7 @@ func _fahren() -> void:
 			pruef("Führerstand " + q.titel, false, "kein Fahrersitz")
 			continue
 		q.warte = 500.0
-		q.plan = s.zeit + 500.0
+		q.plan = s.spielzeit() + 500.0
 		p.setzen(sitz)
 		if q.tueren_offen:
 			p.key(KEY_O)
