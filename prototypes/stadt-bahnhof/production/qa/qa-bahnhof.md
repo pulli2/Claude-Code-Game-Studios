@@ -75,3 +75,4 @@ Texturen 2,9 GB, Puffer 0,7 GB.
 | mitfahren (4 Fahrten samt Tunnel der Bergbahn) | 12 von 12 |
 | hand (Führerstand, Zwangsbremsung, zurück an den Fahrplan) | 4 von 4 |
 | bahntest zug nach dem Umbau der Grundklasse | 15 von 15 |
+| in der ganzen Stadt: bedienen, mitfahren (`welt`) | 54 von 54, 12 von 12 |
