@@ -5,6 +5,7 @@ extends SkeletonModifier3D
 var figur: RemyFigur
 var blick := Vector2.ZERO ## Kopf gegen den Körper: links/rechts, hoch/runter (rad)
 var lehnen := 0.0
+var buecken := 0.0 ## 0 = aufrecht, 1 = tief gebückt, um etwas vom Boden zu greifen
 var hand: Array[Dictionary] = [{"ziel": Vector3.ZERO, "w": 0.0}, {"ziel": Vector3.ZERO, "w": 0.0}] ## links, rechts: Punkt in der Welt, Stärke
 var kopf_knochen := -1
 var letzte := {"LeftHand": Vector3.ZERO, "RightHand": Vector3.ZERO, "LeftToeBase": Vector3.ZERO, "RightToeBase": Vector3.ZERO} ## Knochen nach dem Feinschliff (Skelettraum), für Tests
@@ -29,6 +30,11 @@ func augen_lokal() -> Vector3:
 	var s := get_skeleton()
 	var m := (s.get_bone_global_pose(_k.LeftEye).origin + s.get_bone_global_pose(_k.RightEye).origin) / 2.0
 	return figur.global_transform.affine_inverse() * (s.global_transform * m) + RemyFigur.AUGE
+
+
+func huefte_lokal() -> Vector3:
+	var s := get_skeleton()
+	return figur.global_transform.affine_inverse() * (s.global_transform * s.get_bone_global_pose(_k.Hips).origin)
 
 
 ## Sucht unter beiden Füßen den Boden. Im Physikschritt aufrufen.
@@ -70,10 +76,14 @@ func _process_modification_with_delta(_dt: float) -> void:
 	for i in 2:
 		_fuss[i].o = welt * s.get_bone_global_pose(_k[seiten[i] + "Foot"]).origin
 		_fuss[i].b = welt * s.get_bone_global_pose(_k[seiten[i] + "ToeBase"]).origin
+	if buecken > 0.001:
+		_halt = maxf(_halt, buecken)
 	if _halt > 0.0:
 		var sohlen := [s.get_bone_global_pose(_k.LeftFoot), s.get_bone_global_pose(_k.RightFoot)]
 		var h := s.get_bone_global_pose(_k.Hips)
-		h.origin.y += _becken * _halt / mass
+		h.origin.y += (_becken * _halt - buecken * 0.42) / mass
+		h.origin.z -= buecken * 0.16 / mass
+		h.basis = Basis(Vector3.RIGHT, buecken * 0.7) * h.basis
 		s.set_bone_global_pose(_k.Hips, h)
 		for i in 2:
 			var n: String = seiten[i]
@@ -82,6 +92,11 @@ func _process_modification_with_delta(_dt: float) -> void:
 			_glied(s, _k[n + "UpLeg"], _k[n + "Leg"], _k[n + "Foot"], f.origin, Vector3.BACK, 0.0)
 			var kipp := Basis(Quaternion(Vector3.UP, (lokal.basis * (_fuss[i].n as Vector3)).normalized()).slerp(Quaternion.IDENTITY, 1.0 - _halt))
 			s.set_bone_global_pose(_k[n + "Foot"], Transform3D(kipp * f.basis, s.get_bone_global_pose(_k[n + "Foot"]).origin))
+	if buecken > 0.001:
+		for n: String in ["Spine", "Spine1"]:
+			var g := s.get_bone_global_pose(_k[n])
+			g.basis = Basis(Vector3.RIGHT, buecken * 0.22) * g.basis
+			s.set_bone_global_pose(_k[n], g)
 	# Kopf
 	if blick.length() > 0.005:
 		for q: Array in [["Spine2", 0.12], ["Neck", 0.33], ["Head", 0.55]]:

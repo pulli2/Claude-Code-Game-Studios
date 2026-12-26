@@ -8,6 +8,9 @@ const FREI := "res://assets/menschen/remy_frei.res"
 const DREHEN := 11.0 ## Drehtempo (1/s) zur Laufrichtung
 const AUGE := Vector3(0, 0, 0.02) ## Augpunkt vor der Mitte der Augenknochen (m)
 const KLETTERWEG := 1.15 ## Höhe je Durchlauf der Kletterbewegung (m)
+const SITZHOEHE := 0.11 ## Hüftknochen über der Sitzfläche (m)
+const WECHSEL := 0.45 ## Dauer von Hinsetzen und Aufstehen (s)
+const SCHWUNG := -0.9 ## Schaukeltempo (rad/s) -> Beine vor oder zurück
 const STAND := 0.25 ## darunter steht die Figur (m/s)
 
 var p: StadtPlayer
@@ -36,6 +39,9 @@ var _links := false
 var _hebt := 0.0
 var _schatten := false
 var _dichte := 1.0
+var _von := Transform3D.IDENTITY ## Lage vor dem Hinsetzen oder Aufstehen
+var _wechsel := 0.0
+var _ruhig := 0.0
 
 
 ## Sind Modell und Bewegungen da? Beide liegen nicht im Git.
@@ -93,8 +99,8 @@ func _baum() -> AnimationNodeBlendTree:
 	for q: Array in [["gehen", 0, 1], ["rueckwaerts", 0, -1], ["rechts", 1, 0], ["links", -1, 0]]:
 		seit.add_blend_point(_clip("frei/" + q[0]), Vector2(q[1], q[2]), -1, q[0])
 	var zustand := AnimationNodeTransition.new()
-	zustand.xfade_time = 0.18
-	for n: String in ["boden", "luft", "klettern", "sitzen", "fahren"]:
+	zustand.xfade_time = 0.22
+	for n: String in ["boden", "luft", "klettern", "sitzen", "fahren", "rutschen", "schaukeln"]:
 		zustand.add_input(n)
 	var land := AnimationNodeOneShot.new()
 	land.fadein_time = 0.06
@@ -109,17 +115,22 @@ func _baum() -> AnimationNodeBlendTree:
 		var n := String(spur.get_subname(0))
 		if not (n.contains("Leg") or n.contains("Foot") or n.contains("Toe") or n.contains("Hips")):
 			wurf.set_filter_path(spur, true)
+	var ruhe := AnimationNodeOneShot.new() # wer lange steht, sieht sich um
+	ruhe.fadein_time = 0.7
+	ruhe.fadeout_time = 0.7
+	ruhe.break_loop_at_end = true
 	var knoten := {"stehen": _clip("stehen"), "vor": vor, "seit": seit, "schleichen": _clip("frei/schleichen"), "art": _misch(), "duck": _misch(),
 		"takt": AnimationNodeTimeScale.new(), "hocke": _clip("frei/ducken"), "steh_duck": _misch(), "bewegt": _misch(), "landen": _clip("frei/landen"),
 		"landung": land, "fallen": _clip("frei/fallen"), "sprung": _clip("frei/sprung"), "flug": _misch(), "wand": _clip("frei/wand"),
 		"wandtakt": AnimationNodeTimeScale.new(), "sitzen": _clip("sitzen"), "fahren": _clip("frei/fahren"), "zustand": zustand,
-		"werfen": _clip("frei/werfen"), "wurf": wurf}
+		"rutschen": _clip("frei/rutschen"), "schaukel_vor": _clip("frei/schaukel_vor"), "schaukel_rueck": _clip("frei/schaukel_rueck"), "schaukel": _misch(),
+		"umschauen": _clip("umschauen"), "ruhe": ruhe, "werfen": _clip("frei/werfen"), "wurf": wurf}
 	for n: String in knoten:
 		t.add_node(n, knoten[n])
-	for q: Array in [["art", 0, "vor"], ["art", 1, "seit"], ["duck", 0, "art"], ["duck", 1, "schleichen"], ["takt", 0, "duck"], ["steh_duck", 0, "stehen"],
+	for q: Array in [["art", 0, "vor"], ["art", 1, "seit"], ["duck", 0, "art"], ["duck", 1, "schleichen"], ["takt", 0, "duck"], ["ruhe", 0, "stehen"], ["ruhe", 1, "umschauen"], ["steh_duck", 0, "ruhe"],
 			["steh_duck", 1, "hocke"], ["bewegt", 0, "steh_duck"], ["bewegt", 1, "takt"], ["landung", 0, "bewegt"], ["landung", 1, "landen"], ["flug", 0, "fallen"],
 			["flug", 1, "sprung"], ["wandtakt", 0, "wand"], ["zustand", 0, "landung"], ["zustand", 1, "flug"], ["zustand", 2, "wandtakt"], ["zustand", 3, "sitzen"],
-			["zustand", 4, "fahren"], ["wurf", 0, "zustand"], ["wurf", 1, "werfen"], ["output", 0, "wurf"]]:
+			["zustand", 4, "fahren"], ["zustand", 5, "rutschen"], ["schaukel", 0, "schaukel_rueck"], ["schaukel", 1, "schaukel_vor"], ["zustand", 6, "schaukel"], ["wurf", 0, "zustand"], ["wurf", 1, "werfen"], ["output", 0, "wurf"]]:
 		t.connect_node(q[0], q[1], q[2])
 	return t
 
@@ -230,7 +241,12 @@ func _boden(dt: float) -> void:
 		_setze("landung/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	var wohin := blick_yaw
 	var schnell := DREHEN
-	if p.ride or p.sliding() or p.schaut_vor():
+	if p.ride:
+		var f := p.ride.facing()
+		wohin = atan2(-f.x, -f.z)
+	elif p.sliding():
+		wohin = p.rutsch_yaw
+	elif p.schaut_vor():
 		wohin = p.rotation.y
 	elif p.climbing:
 		wohin = p.wand_yaw
@@ -259,8 +275,10 @@ func _process(dt: float) -> void:
 	var z := "boden"
 	if sitz:
 		z = "fahren" if sitz.fahrer else "sitzen"
-	elif p.ride or p.sliding():
-		z = "sitzen"
+	elif p.sliding():
+		z = "rutschen"
+	elif p.ride:
+		z = "sitzen" if p.ride.has_method("ausstieg") else "schaukeln" if p.ride.kind == "pendel" else "fahren" if p.ride.kind in ["feder", "wippe"] else "sitzen"
 	elif p.climbing:
 		z = "klettern"
 	elif _luft > 0.13 or _luft > 0.0 and p.velocity.y > 2.0:
@@ -268,6 +286,9 @@ func _process(dt: float) -> void:
 	if z != _zustand:
 		if z == "luft":
 			_setze("flug/blend_amount", clampf((_tempo - 1.0) / 2.5, 0.0, 1.0))
+		if _sitzt(z) != _sitzt(_zustand) and _zustand: # Hinsetzen und Aufstehen
+			_von = global_transform
+			_wechsel = WECHSEL
 		_setze("zustand/transition_request", z)
 		_zustand = z
 	var g := 1.0 - exp(-dt * 9.0)
@@ -287,10 +308,25 @@ func _process(dt: float) -> void:
 	var s := lerpf(_schrittweite(_tempo), lerpf(weg.links, weg.gehen if r.y > 0.0 else weg.rueckwaerts, absf(r.y)), _seit)
 	_setze("takt/scale", clampf(_tempo / s, 0.3, 2.2))
 	_setze("wandtakt/scale", p.velocity.y / KLETTERWEG * 2.04 if p.climbing else 0.0)
+	if z == "schaukeln": # vorschwingen: Beine strecken und zurücklehnen, zurück: Beine anziehen
+		_setze("schaukel/blend_amount", lerpf(baum.get("parameters/schaukel/blend_amount"), 0.5 + 0.5 * clampf(p.ride.speed * SCHWUNG, -1.0, 1.0), g * 0.6))
+	_ruhig = _ruhig + dt if z == "boden" and _tempo < 0.1 and _greif <= 0.0 and p.held == null else 0.0
+	if _ruhig > 14.0:
+		_setze("ruhe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		_ruhig = -8.0
+	elif _tempo > 0.3 and baum.get("parameters/ruhe/active"):
+		_setze("ruhe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	haltung.lehnen = _lehnen
 	_blicke(dt, z)
 	_arme(dt)
 	_stelle(z)
+	if _wechsel > 0.0:
+		_wechsel -= dt
+		global_transform = _von.interpolate_with(global_transform, smoothstep(0.0, 1.0, 1.0 - _wechsel / WECHSEL))
+
+
+func _sitzt(z: String) -> bool:
+	return z in ["sitzen", "fahren", "rutschen", "schaukeln"]
 
 
 ## Kopf folgt der Kamera, solange sie nicht hinter dem Rücken schaut.
@@ -306,6 +342,8 @@ func _arme(dt: float) -> void:
 	var a := smoothstep(0.0, 0.28, _greif) * (1.0 - smoothstep(0.55, 0.75, _greif))
 	haltung.hand[0].w = a if _links else 0.0
 	haltung.hand[1].w = 0.0 if _links else a
+	var hoehe := _ziel.y - lage.y # unter Hüfthöhe geht Remy in die Knie und beugt sich vor
+	haltung.buecken = a * clampf(remap(hoehe, 0.95, 0.1, 0.0, 1.0), 0.0, 1.0)
 	haltung.hand[0].ziel = _ziel
 	haltung.hand[1].ziel = _ziel
 	_hebt = move_toward(_hebt, 1.0 if is_instance_valid(p.held) and p.held else 0.0, dt * 5.0)
@@ -318,8 +356,18 @@ func _arme(dt: float) -> void:
 
 
 func _stelle(z: String) -> void:
-	if z == "sitzen" or z == "fahren": # Augen auf den Augpunkt
-		var augen: Transform3D = sitz.augen if sitz else Transform3D(Basis(Vector3.UP, p.rotation.y), lage + Vector3.UP * p.augenhoehe)
+	if _sitzt(z) and not sitz: # Spielgerät, Lift oder Rutsche: Hüfte auf den Sitz, mit dem Gerät geneigt
+		var auf := lage
+		var hoch := Vector3.UP
+		if p.ride:
+			auf = p.ride.target.global_transform * p.ride.seats[maxi(p.ride.rider, 0)] if p.ride.seats else p.ride.seat()
+			hoch = p.ride.target.global_basis.y.normalized()
+		var vorn := -Basis(Vector3.UP, blick_yaw).z # die Kamera darf sich beim Sitzen frei drehen
+		var lagen := Basis(hoch.cross(vorn).normalized(), hoch, hoch.cross(vorn).normalized().cross(hoch))
+		global_transform = Transform3D(lagen, auf + hoch * SITZHOEHE - lagen * haltung.huefte_lokal())
+		return
+	if sitz: # Augen auf den Augpunkt
+		var augen: Transform3D = sitz.augen
 		var b := augen.basis.orthonormalized() * Basis(Vector3.UP, PI)
 		global_transform = Transform3D(b, augen.origin - b * haltung.augen_lokal())
 		return

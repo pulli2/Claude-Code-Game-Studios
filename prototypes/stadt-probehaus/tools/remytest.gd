@@ -11,6 +11,7 @@ var film := false
 var nr := 0
 var tuer: Movable
 var kiste: RigidBody3D
+var schaukel: Spielgeraet
 var tasten := {}
 
 
@@ -42,6 +43,9 @@ func _go() -> void:
 	await _tuer()
 	await _kiste()
 	await _klettern()
+	await _aufheben()
+	await _schaukel()
+	await _rutsche()
 	await _ich()
 	print("Fehler: ", fehler)
 	quit(mini(fehler, 1))
@@ -272,6 +276,70 @@ func _klettern() -> void:
 	_los()
 
 
+func _aufheben() -> void:
+	kiste.linear_velocity = Vector3.ZERO
+	kiste.global_transform = Transform3D(Basis.IDENTITY, Vector3(-8, 0.15, 25))
+	await _hin(Vector3(-8, 0, 25.75), 0.0)
+	p.rotation.y = deg_to_rad(50.0)
+	await _warte(5)
+	var g := p.grab()
+	_pruefe(g == kiste, "Kiste vom Boden genommen")
+	await _warte(16)
+	await _bild("aufheben")
+	await _warte(60)
+	_pruefe(kiste.global_position.y > 0.9, "Kiste vom Boden: %.2f m hoch" % kiste.global_position.y)
+	p.grab()
+	await _warte(40)
+
+
+func _huefte() -> Vector3:
+	var s := p.figur.skelett
+	return s.global_transform * s.get_bone_global_pose(0).origin
+
+
+func _schaukel() -> void:
+	await _hin(Vector3(-8, 0, 14.0), 0.0)
+	p.rotation.y = deg_to_rad(0.0)
+	p.mount(schaukel)
+	await _warte(12)
+	await _bild("aufsitzen")
+	_taste(KEY_W, true)
+	await _warte(420)
+	var bilder := {}
+	var ab := {"max": 0.0}
+	for i in 200:
+		await _warte(1)
+		var sitz: Vector3 = schaukel.target.global_transform * schaukel.seats[0]
+		ab.max = maxf(ab.max, absf(_huefte().distance_to(sitz) - RemyFigur.SITZHOEHE))
+		if not bilder.has("vor") and schaukel.speed < -0.8:
+			bilder.vor = true
+			p.rotation.y += 1.2
+			await _warte(12)
+			await _bild("schaukel_vor")
+			_pruefe(absf(angle_difference(p.figur.blick_yaw, p.rotation.y)) > 1.0, "Schaukel: Kamera dreht sich, Remy bleibt sitzen")
+			p.rotation.y -= 1.2
+		elif not bilder.has("rueck") and schaukel.speed > 0.8:
+			bilder.rueck = true
+			await _warte(8)
+			await _bild("schaukel_rueck")
+	_pruefe(ab.max < 0.12, "Schaukel: Hüfte höchstens %.2f m neben dem Sitz" % ab.max)
+	_los()
+	p.use()
+	await _warte(40)
+	_pruefe(p.ride == null and p.is_on_floor(), "Schaukel: abgestiegen")
+
+
+func _rutsche() -> void:
+	p.slides = [PackedVector3Array([Vector3(-20, 2, 14), Vector3(-20, 1.9, 14.5), Vector3(-20, 0.5, 17), Vector3(-20, 0.3, 18)])]
+	await _hin(Vector3(-20, 2.0, 13.75), 180.0)
+	_taste(KEY_W, true)
+	await _warte(45)
+	await _bild("rutschen")
+	_pruefe(p.sliding() or p.global_position.z > 17.0, "Rutsche: rutscht bei %s" % p.global_position)
+	_los()
+	await _warte(90)
+
+
 func _ich() -> void:
 	await _hin(Vector3(0, 0, 20), 0.0)
 	_taste(KEY_V, true)
@@ -362,5 +430,29 @@ func _halle() -> void:
 	_form(kiste, Vector3(0.36, 0.28, 0.28), Color(0.75, 0.55, 0.3))
 	w.add_child(kiste)
 	kiste.position = Vector3(12, 0.96, 14.95)
+	# Schaukel und Rutsche
+	var halter := Node3D.new()
+	halter.name = "pendel_sitz"
+	w.add_child(halter)
+	halter.position = Vector3(-8, 2.4, 12.5)
+	var brett := MeshInstance3D.new()
+	brett.mesh = BoxMesh.new()
+	(brett.mesh as BoxMesh).size = Vector3(0.5, 0.04, 0.2)
+	halter.add_child(brett)
+	brett.position.y = -1.9
+	for x: float in [-0.24, 0.24]:
+		var kette := MeshInstance3D.new()
+		kette.mesh = BoxMesh.new()
+		(kette.mesh as BoxMesh).size = Vector3(0.015, 1.9, 0.015)
+		halter.add_child(kette)
+		kette.position = Vector3(x, -0.95, 0)
+	schaukel = Spielgeraet.new()
+	halter.add_child(schaukel)
+	schaukel.setup(halter, 0.0, Vector3.ZERO)
+	schaukel.axis = Vector3.RIGHT
+	schaukel.prepare("pendel", AABB(Vector3(-0.25, -1.92, -0.1), Vector3(0.5, 1.92, 0.2)))
+	_kasten(Vector3(-20, 0.95, 13.4), Vector3(1.2, 1.9, 1.2), Color(0.5, 0.5, 0.52))
+	var bahn := _kasten(Vector3(-20, 1.17, 15.75), Vector3(0.7, 0.05, 2.9), Color(0.8, 0.5, 0.15), 0)
+	bahn.rotation.x = atan2(1.4, 2.5)
 	# Kletterwand
 	_kasten(Vector3(18, 2, 9.9), Vector3(2, 4, 0.2), Color(0.3, 0.45, 0.6), 1 | StadtPlayer.CLIMB_LAYER)

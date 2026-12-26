@@ -26,6 +26,7 @@ var slides: Array[PackedVector3Array] = []
 ## Gerät, auf dem die Figur sitzt.
 var ride: Spielgeraet
 var climbing := false
+var rutsch_yaw := 0.0 ## Richtung der Rutsche an der jetzigen Stelle
 var wand_yaw := 0.0 ## Blick zur Kletterwand
 ## Augenhöhe über den Füßen. Sitzen, Rutschen und Ducken ändern sie, die Kamera folgt.
 var augenhoehe := EYE
@@ -37,6 +38,7 @@ var wunsch := Vector3.ZERO ## gewünschte Laufrichtung (Welt)
 var held_mitte := Vector3.ZERO ## Mitte des getragenen Gegenstands in dessen Raum
 var held_breite := 0.1 ## halbe Breite für die Hände (m)
 var _rennt := 0.0
+var _genommen := 0.0 ## Zeit seit dem Aufheben (s)
 var _schuld := 0.0 ## Weg, den eine Stufe vorweggenommen hat (m); die nächsten Schritte fallen dafür kürzer aus
 
 const CLIMB_LAYER := 16
@@ -164,11 +166,11 @@ func _griffnah() -> Dictionary:
 	var guete := INF
 	var vor := Basis(Vector3.UP, figur.blick_yaw)
 	var brust := global_position + Vector3.UP * (augenhoehe - 0.4)
-	for hoch: float in [0.0, -0.35, 0.3, -0.75]:
+	for hoch: float in [0.0, -0.35, 0.3, -0.75, -1.3, -2.0]: # bis zu Dingen auf dem Boden
 		for grad: float in [0.0, 18.0, -18.0, 38.0, -38.0]:
-			var hit := _strahl(brust, vor * Basis(Vector3.UP, deg_to_rad(grad)) * Vector3(0, hoch, -1).normalized() * 1.25)
+			var hit := _strahl(brust, vor * Basis(Vector3.UP, deg_to_rad(grad)) * Vector3(0, hoch, -1).normalized() * (1.25 if hoch > -0.5 else 1.6))
 			if _brauchbar(hit):
-				var g := brust.distance_to(hit.position) + absf(grad) * 0.012 + absf(hoch) * 0.3
+				var g := brust.distance_to(hit.position) + absf(grad) * 0.012 + absf(hoch) * 0.2
 				if g < guete:
 					guete = g
 					best = hit
@@ -199,8 +201,12 @@ func grab() -> RigidBody3D:
 		if sieht_figur():
 			figur.wirf()
 		return null
-	held = _ray().get("collider") as RigidBody3D
+	var hit := _ray()
+	held = hit.get("collider") as RigidBody3D
 	if held:
+		_genommen = 0.0
+		if sieht_figur():
+			figur.greife(hit.position)
 		held.sleeping = false
 		held.gravity_scale = 0.0
 		_vermesse(held)
@@ -321,6 +327,7 @@ func _find_slide() -> void:
 		var along := d.dot(way)
 		if absf(d.y) < 0.4 and along > -0.6 and along < 0.4 and absf(d.dot(way.cross(Vector3.UP))) < 0.28 and way.dot(-global_basis.z) > 0.6:
 			_slide = s
+			rutsch_yaw = atan2(-way.x, -way.z)
 			_slid = along
 			_pace = 1.0
 			return
@@ -345,6 +352,7 @@ func _glide(dt: float) -> void:
 			augenhoehe = lerpf(augenhoehe, 0.62, minf(1.0, dt * 7.0))
 			var to := atan2(-dir.x, -dir.z)
 			if Vector2(dir.x, dir.z).length() > 0.05:
+				rutsch_yaw = to
 				rotation.y = lerp_angle(rotation.y, to, minf(1.0, dt * 5.0))
 			return
 		rest -= l
@@ -409,7 +417,9 @@ func _physics_process(dt: float) -> void:
 		var goal := eye.global_position - eye.global_basis.z * 0.9
 		if sieht_figur():
 			goal = global_position + Basis(Vector3.UP, figur.blick_yaw) * Vector3(0, 1.12, -0.42 - held_breite) - held.global_basis * held_mitte
-		held.linear_velocity = (goal - held.global_position) * 12.0
+		_genommen += dt
+		var fest := 1.0 if ich else smoothstep(0.2, 0.75, _genommen) # erst greift die Hand zu, dann kommt der Gegenstand mit
+		held.linear_velocity = (goal - held.global_position) * 12.0 * fest
 		held.angular_velocity *= 0.8
 
 

@@ -2,7 +2,7 @@
 
 Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öffnen, Import abwarten, F5.
 
-**Steuerung:** WASD gehen, Umschalt laufen, Leertaste springen, Maus umsehen, **E** bedienen (Tür, Fenster, Schublade, Deckel, Pumpe, Schalter, Schirm, Markise, Schaukel, Feuer), linke Maustaste Gegenstand halten und werfen, Esc Maus frei.
+**Steuerung:** Remy ist von hinten zu sehen, wie in GTA. WASD gehen (Remy dreht sich in die Laufrichtung), Umschalt rennen, gehalten Sprint, Leertaste springen, Maus dreht die Kamera, Mausrad Abstand, rechte Maustaste über die Schulter schauen, **V** Ich-Sicht, **E** bedienen (Tür, Fenster, Schublade, Deckel, Pumpe, Schalter, Schirm, Markise, Schaukel, Feuer), linke Maustaste Gegenstand halten und werfen, Esc Maus frei.
 
 **Klettern:** gegen Leiter, Netz, Kletterwand, Tau oder Sprossenwand laufen. W hinauf, S hinab, A/D seitlich, Leertaste loslassen. **Rutschen:** oben auf die Rutsche zugehen. **Schaukel, Karussell, Wippe, Federtier:** mit E aufsitzen, mit W Schwung geben, mit E absteigen.
 
@@ -45,6 +45,8 @@ Eigenes Godot-4.8-Projekt, unabhängig von "Einsatz Falke". Ordner in Godot öff
 | `tools/menschen.py`, `tools/plakate.py` | bauen die zwölf Personen mit ihren Bewegungen und die Plakate |
 | `tools/mixamo_lesen.gd` | liest Mixamo-FBX in JSON; danach `tools/menschen.py ... alle <json-Ordner>` überträgt die Aufnahmen auf die Personen |
 | `tools/gang.py` | gerader Gang aus einer Mixamo-Aufnahme: Beine übernommen, Arme frei schwingend, Füße rutschfrei aufgesetzt |
+| `src/remy_figur.gd`, `src/remy_haltung.gd`, `src/kamera_hinten.gd` | Remy als Spielfigur: Bewegungsbaum, Füße auf Stufen, Hände am Gegenstand, Kamera von hinten (Anleitung `docs/remy.md`) |
+| `tools/remy_bewegungen.gd`, `tools/remytest.gd` | überträgt freie Bewegungen auf Remy und baut eigene; prüft Laufen, Kamera, Treppe, Tür, Kiste, Klettern, Schaukel und Rutsche in einer Übungshalle |
 | `src/remy.gd`, `tools/remy.py`, `tools/remy_bauen.gd` | Hauptfigur Remy: `remy.py <json-Ordner> <remy.json>` rechnet die Bewegungen, `remy_bauen.gd -- <remy.json>` speichert sie für Godot |
 | `tools/musterecke.gd` | Prüfbilder der Musterecke aus festen Kameras: `-- <ordner> platz:21,cafe:18.6 [breite]` |
 | `tools/passantentest.gd` | prüft ohne Bild, ob Passanten durch Dinge, Autos oder ineinander laufen: `-- [minuten]` |

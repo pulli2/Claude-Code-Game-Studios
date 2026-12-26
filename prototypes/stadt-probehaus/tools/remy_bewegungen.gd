@@ -65,6 +65,7 @@ func _go() -> void:
 	lib.add_animation("landen", _clip(_misch(_lies(ordner + "jump-land.glb"), steht, 0.5), 0.05, 1.15, false))
 	# der vorhandene Gang im selben Takt
 	wege["gehen"] = _gang(lib, "gehen", _aus_clip(alt.get_animation("gehen")))
+	_eigene(lib, _aus_clip(alt.get_animation("sitzen")))
 	lib.set_meta("weg", wege)
 	print("Fehler beim Speichern: ", ResourceSaver.save(lib, ZIEL, ResourceSaver.FLAG_COMPRESS), " ", lib.get_animation_list())
 	quit()
@@ -139,6 +140,61 @@ func _misch(b: Dictionary, ruhe: Dictionary, a: float) -> Dictionary:
 			b.welt[i][k] = (b.welt[i][k] as Basis).orthonormalized().slerp((ruhe.welt[0][k] as Basis).orthonormalized(), a)
 		b.ort[i] = (b.ort[i] as Vector3).lerp(ruhe.ort[0], a)
 	return b
+
+
+# --- Eigene Bewegungen ------------------------------------------------------------------------------------------------
+## Richtungen der Glieder für die linke Seite (x nach außen, y hoch, z nach vorn); rechts wird gespiegelt.
+const RUTSCHE := {"neigen": -20.0, "UpLeg": Vector3(0.10, 0.10, 1), "Leg": Vector3(0.02, -0.16, 1), "Foot": Vector3(0.12, 0.75, 0.65),
+	"Arm": Vector3(0.62, -0.75, -0.25), "ForeArm": Vector3(0.18, -0.85, 0.35)}
+const SCHAUKEL_VOR := {"neigen": -24.0, "UpLeg": Vector3(0.10, 0.12, 1), "Leg": Vector3(0.02, -0.12, 1), "Foot": Vector3(0.10, 0.35, 0.9),
+	"Arm": Vector3(0.22, -0.55, 0.80), "ForeArm": Vector3(0.02, 0.88, 0.42)}
+const SCHAUKEL_RUECK := {"neigen": 12.0, "UpLeg": Vector3(0.10, -0.06, 1), "Leg": Vector3(0.0, -0.80, -0.60), "Foot": Vector3(0.10, -0.75, 0.65),
+	"Arm": Vector3(0.40, -0.85, 0.05), "ForeArm": Vector3(0.0, 0.80, 0.55)}
+
+
+func _eigene(lib: AnimationLibrary, sitz: Dictionary) -> void:
+	for q: Array in [["rutschen", RUTSCHE, 1.4, 2.5], ["schaukel_vor", SCHAUKEL_VOR, 2.0, 0.8], ["schaukel_rueck", SCHAUKEL_RUECK, 2.0, 0.8]]:
+		var bilder := []
+		for i in 25: # leichtes Wackeln, sonst wirkt die Haltung eingefroren
+			bilder.append(_pose(sitz, q[1], sin(TAU * i / 24.0) * float(q[3])))
+		lib.add_animation(q[0], _schreibe(bilder, q[2], true))
+
+
+## Haltung aus Gliederrichtungen, aufgesetzt auf das erste Bild einer vorhandenen Bewegung.
+func _pose(basis_bild: Dictionary, h: Dictionary, wackeln: float) -> Array:
+	var welt: Array[Basis] = []
+	var rumpf := Basis(Vector3.RIGHT, deg_to_rad(float(h.neigen))) * Basis(Vector3.BACK, deg_to_rad(wackeln))
+	for i in ziel.get_bone_count():
+		var ruhe := ziel.get_bone_global_rest(i).basis.orthonormalized()
+		var n := String(ziel.get_bone_name(i)).trim_prefix("mixamorig_")
+		var links := n.begins_with("Left")
+		var kurz := n.trim_prefix("Left").trim_prefix("Right")
+		var e := ziel.get_bone_parent(i)
+		if n == "Hips":
+			welt.append(Basis(Vector3.RIGHT, deg_to_rad(float(h.neigen) * 0.6)) * ruhe)
+		elif n.begins_with("Spine") or kurz == "Shoulder":
+			welt.append(rumpf * ruhe)
+		elif n == "Neck" or n == "Head": # Blick bleibt nach vorn
+			welt.append(Basis.IDENTITY.slerp(rumpf, 0.35 if n == "Neck" else 0.1) * ruhe)
+		elif h.has(kurz):
+			var d: Vector3 = h[kurz]
+			d = Vector3(d.x if links else -d.x, d.y, d.z).normalized()
+			var kind := {"UpLeg": "Leg", "Leg": "Foot", "Foot": "ToeBase", "Arm": "ForeArm", "ForeArm": "Hand"}[kurz] as String
+			var k := ziel.find_bone("mixamorig_" + ("Left" if links else "Right") + kind)
+			var von := (ziel.get_bone_global_rest(k).origin - ziel.get_bone_global_rest(i).origin).normalized()
+			if kurz == "ForeArm": # folgt erst dem Oberarm, damit sich der Ellbogen nicht verdreht
+				var ober: Basis = welt[e] * ziel.get_bone_global_rest(e).basis.orthonormalized().inverse()
+				welt.append(Basis(Quaternion((ober * von).normalized(), d)) * ober * ruhe)
+			else:
+				welt.append(Basis(Quaternion(von, d)) * ruhe)
+		elif kurz.begins_with("Hand") and kurz != "Hand": # Finger halb geschlossen wie beim Sitzen, zur Hand hin gebeugt
+			var s := -1.0 if links else 1.0
+			var ober: Basis = welt[e] * ziel.get_bone_global_rest(e).basis.orthonormalized().inverse()
+			var beuge := 0.0 if kurz.contains("Thumb") else 48.0
+			welt.append(ober * Basis(Vector3.BACK, deg_to_rad(beuge * s)) * ruhe)
+		else:
+			welt.append((welt[e] if e >= 0 else Basis()) * ziel.get_bone_rest(i).basis.orthonormalized())
+	return [welt, basis_bild.ort[0]]
 
 
 ## Vertauscht links und rechts. „strafe-left“ geht in der Aufnahme nach rechts, „strafe-right“ setzt die Füße nach vorn statt zur Seite.
