@@ -8,7 +8,7 @@ const BODEN := Rect2(-141, -3400, 2400, 6800) ## fester Stadtboden wie in StadtZ
 
 ## Fußwege von den Flughafenstationen zu den Vorplätzen der Terminals, Welt x, z; dazu die Pflanzen am Rand
 const FLUGWEGE := [
-	[[Vector2(148, 1851), Vector2(138, 1852), Vector2(130, 1858), Vector2(125.5, 1868), Vector2(125, 1880)], ["dattelpalme", "kokospalme_a", "zwergpalme", "agave_blau"]],
+	[[Vector2(148, 1851), Vector2(140, 1853), Vector2(135, 1861), Vector2(131, 1873), Vector2(125, 1880)], ["dattelpalme", "kokospalme_a", "zwergpalme", "agave_blau"]],
 	[[Vector2(1662, -1356), Vector2(1676, -1358), Vector2(1696, -1371), Vector2(1715, -1391), Vector2(1726, -1410)], ["ahorn_strasse_a", "linde_strasse_a", "hartriegel", "hasel"]],
 ]
 
@@ -276,19 +276,20 @@ func _tunnelmund(t: Terrain3D, tor: Vector3, rein: Vector3) -> void:
 			if tief < 1.5:
 				if seite < 5.2:
 					t.data.set_control_hole(p, true)
+			elif tief < 3.5: # erste Reihe schließt an die Betonplatte an
+				t.data.set_height(p, tor.y + 8.3)
 			elif tief < 26.0:
 				p.y = t.data.get_height(p)
-				t.data.set_height(p, maxf(p.y, tor.y + 7.4 + 0.05 * tief))
+				t.data.set_height(p, maxf(p.y, tor.y + 8.3 + 0.05 * tief))
 	var b := Basis(quer, Vector3.UP, -rein)
-	var oben := "halt_plattenschnee" if tor.y > 40.0 else "hof_beton" # nur oben am Berg liegt Schnee
 	# Decke und zwei Wangen: Mitte quer, Mitte hoch, Größe
-	for q: Array in [[0.0, 7.1, Vector3(17.6, 0.5, 5.0), oben], [-7.0, 3.0, Vector3(3.6, 8.2, 4.6), "hof_beton"], [7.0, 3.0, Vector3(3.6, 8.2, 4.6), "hof_beton"]]:
+	for q: Array in [[0.0, 7.8, Vector3(17.6, 0.8, 5.0)], [-7.0, 3.2, Vector3(3.6, 8.6, 4.6)], [7.0, 3.2, Vector3(3.6, 8.6, 4.6)]]:
 		var m := MeshInstance3D.new()
 		var f := BoxMesh.new()
 		f.size = q[2]
 		m.mesh = f
 		m.transform = Transform3D(b, tor + rein * 3.1 + quer * float(q[0]) + Vector3.UP * float(q[1]))
-		m.material_override = BahnMaterial.get_mat(q[3])
+		m.material_override = BahnMaterial.get_mat("halt_beton")
 		add_child(m)
 		var s := BoxShape3D.new()
 		s.size = f.size
@@ -296,7 +297,7 @@ func _tunnelmund(t: Terrain3D, tor: Vector3, rein: Vector3) -> void:
 	# Schotterboden, wo das Loch bis vor das Portal reicht
 	var g := MeshInstance3D.new()
 	var e := PlaneMesh.new()
-	e.size = Vector2(10.4, 6.0)
+	e.size = Vector2(15.0, 6.0)
 	g.mesh = e
 	g.transform = Transform3D(b, tor + rein * 0.5 + Vector3.DOWN * 0.60)
 	g.material_override = BahnMaterial.get_mat("schotter")
