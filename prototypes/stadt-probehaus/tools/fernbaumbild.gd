@@ -7,7 +7,7 @@ func _init() -> void:
 
 
 func _go() -> void:
-	for art: String in ["linde_strasse_a", "linde_strasse_b", "ahorn_strasse_a", "ahorn_strasse_b", "buche_park_a", "hasel", "hartriegel"]:
+	for art: String in ["linde_strasse_a", "linde_strasse_b", "ahorn_strasse_a", "ahorn_strasse_b", "buche_park_a", "hasel", "hartriegel", "pinie_a", "pinie_b", "fichte_a", "fichte_b", "kiefer_a", "kiefer_b"] if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args():
 		var netz := StadtPflanzen.netze(art)[1] as Mesh
 		var a := netz.get_aabb()
 		var w := maxf(-a.position.x, a.end.x) * 2.0

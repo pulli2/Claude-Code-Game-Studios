@@ -7,6 +7,7 @@ uniform sampler2D t_alt_n : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D t_riss : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_riss_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float naesse = 0.0; // 0 trocken, 1 nach starkem Regen
+uniform vec3 trocken = vec3(0.0, 0.0, 1.0e6); // Mitte (x, z) und Halbmesser in m, ab dem die Straßen abgetrocknet sind
 varying vec3 world;
 #include "res://src/shaders/naesse.gdshaderinc"
 
@@ -79,7 +80,8 @@ void fragment() {
 	c = mix(c, vec3(0.155, 0.135, 0.105) * (0.7 + 0.6 * n3), rand * 0.62);
 	rough = mix(rough, 0.97, rand);
 	// Nässe: dunkler feuchter Belag, in Senken und Spurrinnen stehendes Wasser
-	vec3 pf = n_pfuetze(p, naesse, COLOR.r * 0.9 + 0.5 * COLOR.b, 0.0);
+	float nass = naesse * (1.0 - smoothstep(trocken.z, trocken.z + 250.0, distance(p, trocken.xy)));
+	vec3 pf = n_pfuetze(p, nass, COLOR.r * 0.9 + 0.5 * COLOR.b, 0.0);
 	c *= mix(1.0, 0.50, pf.x);
 	rough = mix(rough + 0.08 * far, 0.34, pf.x * 0.85);
 	rough = mix(max(rough, mix(0.35, 0.22, pf.x)), 0.03, pf.y);

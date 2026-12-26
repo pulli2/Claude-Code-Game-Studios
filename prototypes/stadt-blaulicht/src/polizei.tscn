@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://src/wache_ort.gd" id="1"]
+[node name="polizei" type="Node3D"]
+script = ExtResource("1")
+bau = "polizei"
+felder = Vector2i(1, 1)
+start_bei = Vector3(0, -30, 0)

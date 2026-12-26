@@ -16,6 +16,31 @@ const CAMS := { # Ort, Ziel, Bildwinkel
 	"fahrbahn": [[-12.4, -20.6, 1.1], [8.0, -23.2, 0.5], 62],
 	"leute": [[0.2, -10.6, 1.62], [3.2, -7.4, 1.25], 52],
 	"himmel": [[0.0, -36.0, 1.7], [-60.0, -10.0, 34.0], 78],
+	"allee_meer": [[-96.0, -14.4, 1.7], [-200.0, -23.0, 3.0], 60],
+	"promenade": [[-194.2, 24.0, 1.7], [-197.0, -40.0, 4.2], 66],
+	"promenade_nord": [[-197.0, -31.0, 1.7], [-190.0, 40.0, 5.0], 66],
+	"uferstrasse": [[-174.2, 42.0, 1.7], [-184.0, -30.0, 3.4], 66],
+	"strand": [[-226.0, -8.0, 1.5], [-251.0, -62.0, 1.0], 66],
+	"strand_stadt": [[-240.0, -46.0, 0.9], [-178.0, 14.0, 7.0], 68],
+	"strandleben": [[-233.5, -31.0, 1.65], [-236.0, 14.0, 1.9], 62],
+	"bar": [[-236.0, -31.0, 1.5], [-221.0, -40.5, 1.6], 56],
+	"bar_nah": [[-227.5, -37.0, 1.6], [-219.0, -41.0, 1.3], 62],
+	"ball": [[-233.0, -5.5, 1.5], [-242.5, 2.0, 1.4], 58],
+	"wasser": [[-246.0, -12.0, 0.4], [-264.0, -20.0, -1.4], 56],
+	"handtuecher": [[-232.0, -18.0, 1.6], [-242.0, -30.0, -0.8], 56],
+	"liegen": [[-223.0, -12.0, 1.4], [-234.0, -26.0, 0.2], 60],
+	"duene": [[-206.5, 14.0, 1.8], [-240.0, -14.0, 0.0], 66],
+	"kueste": [[-330.0, -210.0, 62.0], [-168.0, 40.0, 0.0], 56],
+	"rand": [[560.0, 560.0, 70.0], [900.0, 820.0, 0.0], 56], # Übergang vom Zentrum zu Gärten und Wiese
+	"rand_strasse": [[745.0, 398.5, 1.7], [820.0, 402.0, 3.0], 66],
+	"rand_haus": [[1025.0, 454.0, 1.7], [1105.0, 480.0, 4.0], 66],
+	"rand_wiese": [[1330.0, 560.0, 1.8], [1700.0, 700.0, 4.0], 60],
+	"rand_garten": [[905.0, 340.0, 9.0], [985.0, 379.0, 0.0], 62], # Gärten im Wohngürtel
+	"landstrasse": [[1330.0, 398.0, 1.7], [1230.0, 402.0, 3.0], 66],
+	"weit_oben": [[-700.0, -900.0, 420.0], [700.0, 200.0, 0.0], 60],
+	"kueste_nord": [[-215.0, 300.0, 26.0], [-330.0, 900.0, 40.0], 60],
+	"dach_west": [[-20.0, -30.0, 128.0], [-330.0, 120.0, 0.0], 62],
+	"dach_ost": [[10.0, -20.0, 128.0], [1500.0, 260.0, 60.0], 58],
 }
 
 
@@ -28,8 +53,22 @@ func _go() -> void:
 	var w := int(a[2]) if a.size() > 2 else 1280
 	root.size = Vector2i(w, w * 9 / 16)
 	StadtPlatz.ohne = OS.get_environment("OHNE").split(",")
+	StadtNah.je_bild = 2000
 	var s := (load("res://src/zentrum.tscn") as PackedScene).instantiate() as StadtZentrum
 	root.add_child(s)
+	if OS.get_environment("NUR") == "strand": # Innenstadt weglassen, sonst reicht der Speicher der Prüfumgebung mit Badegästen nicht
+		var weg := 0
+		var liste: Array[Node] = s.get_children()
+		for n: Node in s.get_children():
+			if n.get_script() == null and n.get_child_count() > 0 and not n is VisualInstance3D and not n is CollisionObject3D:
+				liste.append_array(n.get_children())
+		for n: Node in liste:
+			if n is MeshInstance3D and n.mesh:
+				var b := (n as MeshInstance3D).global_transform * (n as MeshInstance3D).mesh.get_aabb()
+				if b.position.x > -140.0 and b.size.y < 45.0:
+					n.free()
+					weg += 1
+		print("ohne Innenstadt: ", weg, " Teile weniger, ", OS.get_static_memory_usage() / 1000000, " MB")
 	print("aufgebaut ", Time.get_ticks_msec(), " ms")
 	s.zeit.laeuft = false
 	s.env.environment.sky.process_mode = Sky.PROCESS_MODE_QUALITY # Himmelslicht sofort vollständig, nicht über viele Bilder verteilt

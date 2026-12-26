@@ -291,6 +291,18 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | pflanzen/*.glb, zweig_*.png | eigene Arbeit, `tools/pflanzen.py` | CC0-Quellen, siehe unten |
 | pflanzen/laub_*.png (2K) | https://ambientcg.com: LeafSet002, 004, 009, 010, 014, 018, 022, 024 | CC0 |
 | pflanzen/bark_brown_01_*, bark_brown_02_*, sakura_bark_* (2K) | https://polyhaven.com/a/bark_brown_01, https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/sakura_bark | CC0 |
+| pflanzen/pine_bark_*, japanese_cedar_bark_*, palm_tree_bark_* (2K, letztere bearbeitet) | https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/japanese_cedar_bark, https://polyhaven.com/a/palm_tree_bark | CC0 |
+| pflanzen/laub_fichte, laub_kiefer, laub_pinie | eigene, gerechnete Texturen | eigenes Werk |
+| pflanzen/farn_*, loewenzahn_*, scharbockskraut_*, ampfer | Poly Haven: fern_02, dandelion_01, celandine_01, weed_plant_02 (https://polyhaven.com/a/<name>) | CC0 |
+| pflanzen/klein_ast_*, klein_rinde_*, klein_kiesel_*, klein_muschel | Poly Haven: dry_branches_medium_01, bark_debris_01, namaqualand_stones_01, lambis_shell | CC0 |
+| pflanzen/fels_stumpf, fels_treibholz, fels_laterne | Poly Haven: tree_stump_01, dead_quiver_branch_01, street_lamp_01 | CC0 |
+| boden/pflaster, rinne, bordstein | Poly Haven: pavement_03, cobblestone_floor_04, concrete_pavement_02 | CC0 |
+| boden/sand, sand_nass, sand_rippel | Poly Haven: dense_sand, damp_beach_sand, aerial_beach_01 | CC0 |
+| boden/wiese, erde, kies, waldboden, nadelstreu | Poly Haven: leafy_grass, gravelly_sand, stadium_limestone_gravel_floor, forest_leaves_02, forest_leaves_04 | CC0 |
+| pflanzen/laub_palme, zweig_palme, laub_agave, frucht | eigene Arbeit, `tools/pflanzen_strand.py`, `tools/pflanzen.py` | eigen |
+| pflanzen/fels_findling_a, _b, _c | https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_02, https://polyhaven.com/a/namaqualand_boulder_03 | CC0 |
+| pflanzen/fels_block_a, _b, fels_wand | https://polyhaven.com/a/namaqualand_boulder_05, https://polyhaven.com/a/namaqualand_boulder_06, https://polyhaven.com/a/namaqualand_cliff_02 | CC0 |
+| pflanzen/fels_kueste, fels_moos_a bis _d | https://polyhaven.com/a/coast_rocks_05, https://polyhaven.com/a/rock_moss_set_01 | CC0 |
 | blender/schriften/Cinzel.ttf | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 |
 | blender/schriften/Lobster.ttf | https://fonts.google.com/specimen/Lobster | SIL OFL 1.1 |
 | blender/schriften/AbrilFatface.ttf | https://fonts.google.com/specimen/Abril+Fatface | SIL OFL 1.1 |
@@ -440,3 +452,19 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | bilder/platz/plakat_1 bis plakat_4 | eigene Entwürfe mit erfundenen Veranstaltungen, `tools/plakate.py`, Schriften siehe oben (SIL OFL) | eigen |
 | Himmel, Wolken, Mond, Sterne | eigene Arbeit, errechnet in `src/shaders/himmel.gdshader` | eigen |
 | Granitpflaster des Platzes | eigener Shader `src/shaders/platz.gdshader`, Körnung aus textures/concrete_wall_008 (siehe oben) | eigen / CC0 |
+| menschen/: Badegäste `sm_*`, `sf_*`, Badekleidung und Strohhut | Körper, Haut, Haare und Hutform von MakeHuman (CC0, Paket `ara3d-data` 1.4.0, siehe oben); Badeanzug und Shorts aus der Körperform geschnitten, Stoffmuster und Bewegungen (Liegen, Sitzen, Schwimmen, Kraulen, Ballspiel) errechnet in `tools/strandleute.py` | CC0 / eigen |
+| haus/strand.glb (Liege, Sonnenschirm, Handtuch, Rettungsturm) | eigene Arbeit, `blender/strandmoebel.py` | eigen |
+| haus/strandbar.glb | eigene Arbeit, `blender/strandbar.py`, Schriftzug Barlow Semi Condensed (SIL OFL, siehe oben) | eigen |
+| haus/fernvilla.glb | eigene Arbeit, `blender/fernvilla.py`, abgeleitet aus dem eigenen `wohnhaus.glb` | eigen |
+| Volleyball | eigener Shader `src/shaders/strandball.gdshader` | eigen |
+
+## Polizei, Feuerwehr und Krankenhaus (prototypes/stadt-blaulicht)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| haus/polizei, haus/feuerwehr, haus/krankenhaus (Gebäude, Möbel, Technik, Leitstelle, Medizingeräte, Fahrräder, Automaten) | eigene Arbeit (`blender/polizei.py`, `feuerwehr.py`, `krankenhaus.py`, `leben.py`, `klinikteile.py`, `blaukern.py`, `blauraeume.py`) | eigen |
+| haus/blaufahrzeuge (Streifenwagen-, Rettungs- und Löschfahrzeugaufbauten) | eigene Arbeit (`blender/blaufahrzeuge.py`, `loeschfahrzeuge.py`); die Grundfahrzeuge Octavia und Sprinter stehen oben | eigen, Grundfahrzeuge wie oben |
+| bilder/wache/ (Bildschirme, Plakate, Tafeln, Beklebung) | eigene Arbeit (`blender/bilder.py`, `bilder_fw_kl.py`); Fotos darin sind Bilder aus dem Spiel | eigen |
+| menschen/pol_*, fw_*, kl_* (Uniformen, Schutzweste, Kittel) | Körper, Haut, Haare und Grundkleidung MakeHuman (CC0, siehe oben), Dienstkleidung und Aufdrucke aus `tools/uniformen.py` | CC0 / eigen |
+| textures/gravel_stones, metal_plate | Poly Haven (https://polyhaven.com/a/gravel_stones, https://polyhaven.com/a/metal_plate) | CC0 |
+| schrift/Barlow-*, PatrickHand | Google Fonts (Jeremy Tribby, Patrick Wagesreiter), Text in `blender/schriften/OFL.txt` | SIL OFL 1.1 |
