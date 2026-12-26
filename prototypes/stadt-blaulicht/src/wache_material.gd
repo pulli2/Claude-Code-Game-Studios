@@ -331,6 +331,8 @@ static func _tafel(n: String) -> Material:
 static func _make(n: String, c: Dictionary) -> Material:
 	if c.has("atlas"):
 		return _atlas(n, c)
+	if c.has("scan"):
+		return _scan(n, c.scan)
 	if c.has("shader"):
 		var z := ShaderMaterial.new()
 		z.resource_name = n
@@ -352,6 +354,22 @@ static func _make(n: String, c: Dictionary) -> Material:
 		return _streifen(n, c.streifen)
 	var m := BahnMaterial._make(n, c)
 	m.resource_name = n
+	return m
+
+
+## Material eines Poly-Haven-Modells aus assets/models/<modell>/textures, für vereinfachte Netze.
+static func _scan(n: String, modell: String) -> Material:
+	var m := StandardMaterial3D.new()
+	m.resource_name = n
+	var bild := func(art: String) -> Texture2D:
+		var pfad := "res://assets/models/%s/textures/%s_%s_2k.jpg" % [modell, modell, art]
+		return load(pfad) if ResourceLoader.exists(pfad) else null
+	m.albedo_texture = bild.call("diff")
+	m.normal_enabled = true
+	m.normal_texture = bild.call("nor_gl")
+	var rau: Texture2D = bild.call("rough")
+	m.roughness_texture = rau if rau else bild.call("arm")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	return m
 
 

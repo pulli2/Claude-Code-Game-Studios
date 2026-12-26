@@ -11,7 +11,7 @@ const ENDE := [600.0, 850.0, 1200.0] ## Halbmesser: geschlossene Blöcke, Gärte
 ## Plätze für Bauten aus anderen Szenen [x0, y0, x1, y1, Bäume erlaubt]
 const PLAETZE := {
 	"hauptbahnhof": [930, -400, 1200, 360, false], "krankenhaus": [625, 159, 785, 279, false], "polizei": [465, -383, 545, -323, false],
-	"feuerwehr": [225, 279, 305, 339, false], "wohnviertel": [490, 1270, 710, 1400, false], "schulviertel": [480, -680, 690, -510, false],
+	"feuerwehr": [225, 279, 305, 339, false], "wohnviertel": [490, 1270, 710, 1400, false], "bank": [225, -21, 305, 39, false], "supermarkt": [545, -203, 625, -143, false], "tankstelle": [625, -83, 705, -23, false], "ladepark": [705, -83, 785, -23, false], "schulviertel": [480, -680, 690, -510, false],
 	"altbaustrasse": [445, 429, 565, 549, false], "militaer": [230, 1510, 590, 2030, false], "flughafen_berg": [1600, -1360, 2190, 2160, false],
 	"flughafen_strand": [-420, -3180, 150, -1310, false], "strassennetz": [100, -3200, 2800, -1540, true],
 }

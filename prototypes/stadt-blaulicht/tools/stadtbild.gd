@@ -27,7 +27,7 @@ func _go() -> void:
 	cam.far = 4500.0
 	cam.near = 0.05
 	cam.attributes = s._exposure()
-	cam.attributes.auto_exposure_speed = 25.0
+	cam.attributes.auto_exposure_speed = 8.0 # mit --fixed-fps 10 starten, sonst schwingt die Belichtung
 	s.add_child(cam)
 	cam.make_current()
 	for p in a.slice(2):

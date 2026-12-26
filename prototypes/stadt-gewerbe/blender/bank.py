@@ -11,7 +11,7 @@ HH, HS = 6.2, 4.4                                               # Höhe der Hall
 XW = 8.0                                                        # Innenwände Halle zu Flügeln (8,0 bis 8,2)
 YF, YN = -7.3, 5.2                                              # Glaswand Foyer, Rückwand der Halle (5,2 bis 5,7)
 Z1, Z2, TOP = 6.6, 10.2, 13.6                                   # Geschosse, Traufe
-B, BM = "wand_bank", "wand_marmor_bank"
+B, BM, BH = "wand_bank", "wand_marmor_bank", "wand_bank_hinten"
 S = "stein_hell"
 VITREN = [-12.4, -10.0, -6.4, -3.6, 3.6, 6.4, 10.0, 12.4]       # Fensterachsen vorn (Mitte = Portal)
 
@@ -47,10 +47,10 @@ def huelle(H):
               [(0, X - 8.2, B), (X - 8.2, X + 8.2, BM), (X + 8.2, 2 * X, "wand_bank_blau")], True)
     rahmung(H, T, X, 2.8, 0, 2.75, 1.4, .34, .16, bank=False)
     r = lambda y: y - Y0
-    seite((X, Y0), (X, Y1), [r(y) for y in (-8.6, -5.8, -2.2, .4)], [r(y) for y in (-8.6, -5.4, -2.2, 1.0, 4.2, 7.4)], [], [(0, 7.1, "wand_bank_blau"), (7.1, 13.2, B), (13.2, 22, B)])
-    seite((-X, Y1), (-X, Y0), [Y1 - y for y in (-8.6, -5.8, -2.2, .4)], [Y1 - y for y in (-8.6, -5.4, -2.2, 1.0, 4.2, 7.4)], [], [(0, 8.8, B), (8.8, 14.9, B), (14.9, 22, B)])
+    seite((X, Y0), (X, Y1), [r(y) for y in (-8.6, -5.8, -2.2, .4)], [r(y) for y in (-8.6, -5.4, -2.2, 1.0, 4.2, 7.4)], [], [(0, 7.1, "wand_bank_blau"), (7.1, 13.2, B), (13.2, 22, BH)])
+    seite((-X, Y1), (-X, Y0), [Y1 - y for y in (-8.6, -5.8, -2.2, .4)], [Y1 - y for y in (-8.6, -5.4, -2.2, 1.0, 4.2, 7.4)], [], [(0, 8.8, BH), (8.8, 14.9, B), (14.9, 22, B)])
     hof = loch(X - 12.9, 1.05, 0, 2.15, 0, True, S)
-    T = seite((X, Y1), (-X, Y1), [X + 9.6], [X - x for x in (-12.4, -9.0, -5.4, -1.8, 1.8, 5.4, 9.0, 12.4)], [hof], [(0, 9.6, B), (9.6, 20.4, "wand_beton_bank"), (20.4, 30, B)])
+    T = seite((X, Y1), (-X, Y1), [X + 9.6], [X - x for x in (-12.4, -9.0, -5.4, -1.8, 1.8, 5.4, 9.0, 12.4)], [hof], [(0, 9.6, BH), (9.6, 20.4, "wand_beton_bank"), (20.4, 30, BH)])
     drehtuer(H, "hof", at(12.9, Y1, 0, math.pi) @ at(0, .16, 0), 1.05, 2.15, .16, "tresorstahl_dunkel", text="Hoftür")
     # Gesimse rundum
     for p, e in (((-X, Y0), (X, Y0)), ((X, Y0), (X, Y1)), ((X, Y1), (-X, Y1)), ((-X, Y1), (-X, Y0))):
@@ -232,10 +232,10 @@ def waende(H):
     # Rückwand der Halle mit rundem Tresorportal
     p = lambda x: x + XI
     tr = loch(p(0), 3.3, 0, 3.0, 0, True, "tresorstahl_dunkel")
-    mauer(H, "bau_innen", (-XI, YN), (XI, YN), 0, HH, .5, BM, B, [tr], innen=[(0, p(-VX), B), (p(-VX), p(VX), "wand_beton_bank"), (p(VX), 2 * XI, B)], enden=(False, False))
-    mauer(H, "bau_innen", (-VX - .3, YI1), (-VX - .3, YN + .5), 0, HS, .3, B, "wand_beton_bank", enden=(False, False)), mauer(H, "bau_innen", (VX + .3, YN + .5), (VX + .3, YI1), 0, HS, .3, B, "wand_beton_bank", enden=(False, False))
+    mauer(H, "bau_innen", (-XI, YN), (XI, YN), 0, HH, .5, BM, B, [tr], innen=[(0, p(-VX), BH), (p(-VX), p(VX), "wand_beton_bank"), (p(VX), 2 * XI, BH)], enden=(False, False))
+    mauer(H, "bau_innen", (-VX - .3, YI1), (-VX - .3, YN + .5), 0, HS, .3, BH, "wand_beton_bank", enden=(False, False)), mauer(H, "bau_innen", (VX + .3, YN + .5), (VX + .3, YI1), 0, HS, .3, BH, "wand_beton_bank", enden=(False, False))
     # Nordwest: Flur, WC, Küche. Nordost: Geldbearbeitung und Hofschleuse
-    T = innen(H, (-11.4, YI1), (-11.4, YN + .5), HS, "fliesen_wc", B, [t_(YI1 - 6.6)], t=.16)
+    T = innen(H, (-11.4, YI1), (-11.4, YN + .5), HS, "fliesen_wc", BH, [t_(YI1 - 6.6)], t=.16)
     drehtuer(H, "wc", T @ at(YI1 - 6.6, 0, 0), .98, 2.12, .16, "eiche_dunkel", "messing_matt", schild=["WC"], text="WC", griff="messing")
 
 
@@ -458,16 +458,16 @@ def schalter(H):
     for e in (-1, 1):                                            # Messingtor zwischen den Schaltern
         q = Netz()
         for x in np.linspace(.04, 1.04, 9):
-            q.tube([(x, 0, .12), (x, 0, .98)], .010, "messing", 8, False)
-        for z in (.12, .30, .98):
+            q.tube([(x, 0, .12), (x, 0, 1.10)], .010, "messing", 8, False)
+        for z in (.12, .30, 1.10):
             q.rbox((.54, 0, z), (1.08, .03, .035), "messing", .008, 2)
         krone(q, at(.54, -.012, .60), .30, "messing", True)
-        H.teil(f"tuer_tor_{'l' if e < 0 else 'r'}", q if e < 0 else q, at(e * 1.12, 1.15, 0, 0 if e < 0 else math.pi), art="dreh", grad=88 if e < 0 else -88, text="Tor", offen=1.0 if e < 0 else 0.0)
+        H.teil(f"tuer_tor_{'l' if e < 0 else 'r'}", q, at(e * 1.12, 1.15, 0, 0 if e < 0 else math.pi), art="dreh", grad=88 if e < 0 else -88, text="Tor", offen=1.0 if e < 0 else 0.0)
         b.rbox((e * 1.18, 1.15, .56), (.10, .10, 1.12), "messing", .012, 2), b.revolve([(.0005, -.07), (.05, -.05), (.07, 0), (.05, .05), (.0005, .07)], "messing", 20, "z", (e * 1.18, 1.15, 1.19)), H.wand(e * 1.18 - .05, 1.1, 0, e * 1.18 + .05, 1.2, 1.2)
-        for z in (.12, .30, .98):
+        for z in (.12, .30, 1.10):
             b.rbox((e * 1.72, 1.15, z), (1.02, .03, .035), "messing", .008, 2)
         for x in np.linspace(1.30, 2.16, 8):
-            b.tube([(e * x, 1.15, .12), (e * x, 1.15, .98)], .010, "messing", 8, False)
+            b.tube([(e * x, 1.15, .12), (e * x, 1.15, 1.10)], .010, "messing", 8, False)
         H.wand(e * 1.2, 1.1, 0, e * 2.25, 1.2, 1.0)
     # Gurtpfosten für die Schlange
     for s in (-1, 1):
@@ -798,7 +798,8 @@ def personal(H):
     besprechungstisch(H, at(-8.3, 7.3, 0), 1.7, .85, "platte_hell")
     for x, y, r in ((-8.8, 6.65, math.pi), (-7.8, 6.65, math.pi), (-8.8, 7.95, 0), (-7.8, 7.95, 0)):
         schalenstuhl(H, at(x, y, 0, r), ("sitz_blau", "sitz_senf")[int(x * 10) % 2])
-    snackautomat(H, at(-VX - .3, 9.0, 0, -HALF), "platte_nacht", "PAUSE"), wanduhr(H, -10.4, YI1 - .004, 2.4, 0)
+    snackautomat(H, at(-VX - .3, 9.0, 0, -HALF), "platte_nacht", "PAUSE"), wanduhr(H, -7.0, YN + .504, 2.35, math.pi)
+    aushang(H, at(-9.0, YN + .5, 1.65, math.pi), 1.5, 1.0, 27), tafel(H, at(-11.4, 9.0, 1.75, HALF), "p_haus", .62, None, "messing_matt")
     wc_raum(H, "bank", -XI, YN + .5, -11.4, YI1, 3.0, ("o", 6.1, 7.1), 2)
 
 
@@ -818,6 +819,20 @@ def geldraum(H):
             H.viel("geldbuendel_" + ("50", "100")[k % 2], lambda k=k: buendel(("schein_50", "schein_100")[k % 2]), at(x - .65 + (k % 5) * .165, YI1 - .30, .741 + (k // 5) * .0175, HALF))
         drehstuhl(H, at(x, YI1 - 1.35, 0, math.pi), "stuhl_schwarz")
     stahlregal(H, at(5.35, 8.0, 0, HALF), 1.6, 2.0, .5, 4, ware_kartons, 5), stahlregal(H, at(XI, 7.4, 0, -HALF) @ at(0, -.5, 0), 1.5, 2.0, .5, 4, ware_kartons, 8)
+    # Transportwagen, Kassetten, Dienstplan, Kamerabilder und Uhr
+    monitorwand(H, at(XI, 9.6, 1.55, -HALF), ["mon_karte", "mon_akte"], 1, .80, .46), aushang(H, at(11.6, YN + .5, 1.65, math.pi), 1.5, 1.0, 31), wanduhr(H, 9.6, YN + .504, 2.35, math.pi)
+    tafel(H, at(8.2, YN + .5, 1.7, math.pi), "kamera", .30, None, "gestell_schwarz"), tafel(H, at(11.4, YI1, 1.75), "p_anlage", .62, None, "messing_matt"), feuerloescher_wand(H, at(13.6, YN + .5, 0, math.pi))
+    for x, y, rz in ((10.2, 7.3, .3), (12.3, 8.6, -1.2)):
+        q = Netz()
+        for z in (.22, .62, 1.0):
+            q.rbox((0, 0, z), (.92, .55, .03), "stahl_gebuerstet", .008, 1)
+        for ex in (-1, 1):
+            q.tube([(ex * .44, -.25, .12), (ex * .44, -.25, 1.12), (ex * .44, .25, 1.12), (ex * .44, .25, .12)], .014, "stahl_gebuerstet", 8)
+            for ey in (-.25, .25):
+                q.revolve([(.0005, -.015), (.055, -.015), (.055, .015), (.0005, .015)], "gummi_grau", 14, "x", (ex * .44, ey, .056))
+        for k, z in enumerate((.235, .635, .635, 1.015)):
+            q.rbox(((-.22, -.22, .22, .2)[k], 0, z + .09), (.38, .46, .18), ("kiste_blau", "tresorstahl_dunkel", "kiste_blau", "tresorstahl_dunkel")[k], .012, 1), q.rbox(((-.22, -.22, .22, .2)[k], -.24, z + .12), (.12, .02, .03), "gestell_schwarz", .004, 1)
+        b.add(q, at(x, y, 0, rz)), H.wand(x - .4, y - .4, 0, x + .4, y + .4, 1.1)
     for i in range(5):
         b.add(geldsack(), at(6.6 + (i % 3) * .36, 6.0 + (i // 3) * .33, 0, i * 1.3))
 
@@ -902,7 +917,7 @@ def aussen(H):
         pfostenzaun(H, a, e)
     for x, y, a in ((-16.4, 22.4, 0), (0, 22.4, 0), (18.0, 22.4, 0), (33.4, 8.0, -HALF), (20.6, -10.0, HALF)):
         mastleuchte(H, x, y, a, 5.5)
-    for x in (-10, 0, 12.9):
+    for x in (-12.4, 0, 11.4):
         lampe_aussenwand(H, at(x, Y1, 3.0, math.pi))
     for x in (-1.6, 0, 1.6, -3.2, 3.2):
         polleraussen(H, x, -24.4)

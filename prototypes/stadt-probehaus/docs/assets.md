@@ -468,3 +468,13 @@ Alles unter `assets/haus/` entsteht aus den Skripten in `blender/` (eigene Arbei
 | menschen/pol_*, fw_*, kl_* (Uniformen, Schutzweste, Kittel) | Körper, Haut, Haare und Grundkleidung MakeHuman (CC0, siehe oben), Dienstkleidung und Aufdrucke aus `tools/uniformen.py` | CC0 / eigen |
 | textures/gravel_stones, metal_plate | Poly Haven (https://polyhaven.com/a/gravel_stones, https://polyhaven.com/a/metal_plate) | CC0 |
 | schrift/Barlow-*, PatrickHand | Google Fonts (Jeremy Tribby, Patrick Wagesreiter), Text in `blender/schriften/OFL.txt` | SIL OFL 1.1 |
+
+## Bank, Supermarkt, Tankstelle und Ladepark (prototypes/stadt-gewerbe)
+
+| Asset | Quelle | Lizenz |
+|---|---|---|
+| haus/bank, haus/supermarkt, haus/tankstelle, haus/ladepark (Gebäude, Möbel, Tresor, Theken, Kassen, Zapfsäulen, Waschstraße, Ladesäulen) | eigene Arbeit (`blender/bank.py`, `supermarkt.py`, `tankstelle.py`, `ladepark.py`, `waren.py`, `lader.py`, `gewerbekern.py`) | eigen |
+| Obst und Gemüse als Scan (Apfel, Birne, Zitrone, Limette, Kiwi, Avocado, Granatapfel, Zwiebel, Süßkartoffel, Ingwer, Litschi, Banane) | Poly Haven (food_apple_01, food_pears_asian_01, lemon, food_lime_01, food_kiwi_01, food_avocado_01, food_pomegranate_01, yellow_onion, sweet_potato, food_ginger_01, food_lychee_01, bananas), beim Bauen verkleinert | CC0 |
+| Übriges Obst, Gemüse, Brot, Käse, Wurst, Verpackungen | eigene Arbeit (`blender/waren.py`, `supermarkt.py`) | eigen |
+| bilder/gewerbe/ware.jpg, schild.jpg (Etiketten, Schilder, Bildschirme, Plakate; alle Marken erfunden) | eigene Arbeit (`tools/etiketten.py`, `blender/lebensmittel.py`), Lebensmittelbilder zum Teil aus den Poly-Haven-Scans oben | eigen, Scans CC0 |
+| Schriften in den Bildtafeln (Archivo Black, Barlow Condensed, Bree Serif, Caveat Brush, DM Serif Display, Fredoka, Inter, Lilita One, Montserrat, Oswald, Poppins und weitere Pakete von @fontsource) | Google Fonts über npm | SIL OFL 1.1 |

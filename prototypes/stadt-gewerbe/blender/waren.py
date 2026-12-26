@@ -284,7 +284,7 @@ _scan = {}
 
 def scan(modell, dreiecke, teil=0, groesse=None):
     """Poly-Haven-Modell laden, vereinfachen und als Netz mit Material scan_<modell> liefern; Boden bei z = 0, Mitte bei 0/0."""
-    k = (modell, dreiecke, teil)
+    k = (modell, dreiecke, teil, groesse)
     if k in _scan:
         return Netz().add(_scan[k])
     alt = set(bpy.data.objects)
@@ -303,6 +303,8 @@ def scan(modell, dreiecke, teil=0, groesse=None):
     e.calc_loop_triangles()
     U = e.uv_layers.active.data
     c = np.array([v.co for v in e.vertices])
+    if groesse:                                                  # größtes Maß in Metern
+        c = c * groesse / float((c.max(0) - c.min(0)).max())
     mi, ma = c.min(0), c.max(0)
     off = np.array([(mi[0] + ma[0]) / 2, (mi[1] + ma[1]) / 2, mi[2]])
     P, N, UV, F = [], [], [], []
@@ -374,7 +376,7 @@ def paprika(mat):
 OBST = {  # Name: (Funktion, Abstand x, Abstand y, Lagen, Kippen)
     "apfel": (lambda: scan("food_apple_01", 240), .078, .078, 2, 1), "birne": (lambda: scan("food_pears_asian_01", 260), .085, .085, 2, 1), "zitrone": (lambda: scan("lemon", 200), .075, .062, 3, 1), "limette": (lambda: scan("food_lime_01", 200), .06, .056, 3, 1),
     "kiwi": (lambda: scan("food_kiwi_01", 200), .065, .055, 3, 1), "avocado": (lambda: scan("food_avocado_01", 240), .078, .10, 2, 1), "granatapfel": (lambda: scan("food_pomegranate_01", 300), .10, .10, 2, 1), "zwiebel": (lambda: scan("yellow_onion", 220), .08, .08, 2, 1),
-    "suesskartoffel": (lambda: scan("sweet_potato", 260), .085, .15, 2, .5), "ingwer": (lambda: scan("food_ginger_01", 300), .13, .10, 2, .5), "litschi": (lambda: scan("food_lychee_01", 160), .042, .042, 3, 1), "banane": (lambda: scan("bananas", 900), .20, .19, 2, .2),
+    "suesskartoffel": (lambda: scan("sweet_potato", 260), .085, .15, 2, .5), "ingwer": (lambda: scan("food_ginger_01", 300, 0, .13), .13, .10, 2, .5), "litschi": (lambda: scan("food_lychee_01", 160, 0, .04), .042, .042, 3, 1), "banane": (lambda: scan("bananas", 900), .20, .19, 2, .2),
     "orange": (lambda: rund(.038, "obst_orange", 14, 9, .97, .12, None), .078, .078, 2, 1), "tomate": (lambda: rund(.034, "obst_tomate", 14, 9, .84, .30, "blatt_dunkel"), .070, .070, 2, .15), "kartoffel": (lambda: rund(.034, "obst_kartoffel", 10, 7, .78), .070, .070, 3, 1),
     "gurke": (lambda: lang("obst_gurke", .32, .021, False), .046, .34, 3, .06), "moehre": (lambda: lang("obst_moehre", .19, .015, True, "blatt_hell"), .036, .22, 3, .10), "lauch": (lambda: lang("blatt_hell", .42, .018, False), .040, .42, 3, .05),
     "salat": (lambda: kopf("blatt_salat", .105), .22, .21, 1, .15), "rotkohl": (lambda: kopf("obst_rotkohl", .09), .19, .19, 1, .15), "kohl": (lambda: kopf("blatt_hell", .095), .20, .20, 1, .15),
@@ -521,7 +523,7 @@ def truhe(w=2.0, d=.95, h=.88, farbe="geraet_weiss"):
     q = Netz()
     for x0, y0, a, b in ((0, -d / 2 + .035, w, .07), (0, d / 2 - .035, w, .07), (-w / 2 + .035, 0, .07, d - .12), (w / 2 - .035, 0, .07, d - .12)):
         q.rbox((x0, y0, .12 + (h - .12) / 2), (a, b, h - .12), farbe, .015, 2)
-    q.rbox((0, 0, .06), (w - .06, d - .06, .12), "gestell_schwarz", .006, 1), q.rbox((0, 0, .34), (w - .12, d - .12, .02), "regal_ruecken_kalt", .003, 1)
+    q.rbox((0, 0, .06), (w - .06, d - .06, .12), "gestell_schwarz", .006, 1), q.rbox((0, 0, .44), (w - .12, d - .12, .02), "regal_ruecken_kalt", .003, 1)
     for e in (-1, 1):
         q.rbox((0, e * (d / 2 + .004), h * .56), (w - .02, .010, .10), "band_eisblau", .003, 1), q.rbox((0, e * (d / 2 - .03), h + .006), (w, .05, .016), "gestell_schwarz", .004, 1), q.rbox((e * (w / 2 - .03), 0, h + .006), (.05, d - .06, .016), "gestell_schwarz", .004, 1)
         q.rbox((e * w / 4, 0, h + .020 + .006 * e), (.03, d - .10, .018), "gestell_schwarz", .004, 1), q.rbox((e * .05, 0, h + .020 + .006 * e), (.026, d - .10, .018), "gestell_schwarz", .004, 1)
@@ -549,6 +551,6 @@ def truhe_voll(H, T, sorten, seed=1, w=2.0, d=.95, h=.88):
             ny = max(1, int((d / 2 - .09) / h2))
             for j in range(ny):
                 for l in range(min(7, r.randint(int(.10 / t2) + 1, int(.22 / t2) + 1))):
-                    H.viel("ware_" + s2, f2, T @ at(x + a / 2, sy * (.012 + (j + .5) * h2), .352 + l * t2 + t2 / 2, 0 if sy < 0 else math.pi) @ at(r.uniform(-.004, .004), 0, 0, r.uniform(-.03, .03), -HALF) @ at(0, 0, -h2 / 2))
+                    H.viel("ware_" + s2, f2, T @ at(x + a / 2, sy * (.012 + (j + .5) * h2), .452 + l * t2 + t2 / 2, 0 if sy < 0 else math.pi) @ at(r.uniform(-.004, .004), 0, 0, r.uniform(-.03, .03), -HALF) @ at(0, 0, -h2 / 2))
         x += a + .012
         i += 1
