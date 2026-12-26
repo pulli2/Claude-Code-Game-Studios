@@ -37,7 +37,7 @@ func _ready() -> void:
 		base()
 	room_probes = false
 	var t := Time.get_time_dict_from_system()
-	zeit = t.hour * 3600.0 + t.minute * 60.0 + t.second
+	tageszeit = t.hour * 3600.0 + t.minute * 60.0 + t.second
 	netz = JSON.parse_string(FileAccess.get_file_as_string(DATEN))
 	if not welt:
 		_figur()
@@ -162,7 +162,7 @@ func _zuege() -> void:
 			if w.wende and z._am_ende():
 				z._wenden()
 			z.warte = 6.0 + 2.0 * nr
-			z.plan = zeit + z.warte + 5.0
+			z.plan = tageszeit + z.warte + 5.0
 			z.angekommen.connect(_an)
 			z.abgefahren.connect(_ab)
 			zuege.append(z)
@@ -281,7 +281,7 @@ func abfahrten_ab(n: String) -> Array:
 			if h.ort != n:
 				continue
 			var da := ankunft(z, h)
-			var t := zeit + da + (z.warte if z.station == h else LinienZug.HALT)
+			var t := tageszeit + da + (z.warte if z.station == h else LinienZug.HALT)
 			var ziel_ := z.ziel
 			out.append({"t": t, "zeit": zeit_text(t), "nr": z.nummer, "ziel": ziel_, "via": z.via, "gleis": h.gleis, "zug": z, "in": da, "info": "BEREIT" if z.station == h else "FÄHRT EIN" if da < 25.0 else ""})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.t < b.t)
@@ -352,7 +352,7 @@ func uebergeben(z: BahnZug) -> void:
 	l.v = 0.0
 	l.stand = BahnZug.Lage.STEHT
 	l.warte = 20.0
-	l.plan = zeit + 25.0
+	l.plan = tageszeit + 25.0
 	var n := l.fahrweg.naechster(l.s, 3.0)
 	if absf(n[1]) < 3.0:
 		l.station = n[0]
@@ -371,8 +371,8 @@ func _gefahr() -> void:
 		var q := t.affine_inverse() * p
 		var vorn := -q.z * r
 		if absf(q.x) < 1.75 and q.y < 1.5 and q.y > -1.0:
-			if vorn > 0.0 and vorn < 90.0 and zeit > float(z.get_meta("horn", 0.0)):
-				z.set_meta("horn", zeit + 6.0)
+			if vorn > 0.0 and vorn < 90.0 and tageszeit > float(z.get_meta("horn", 0.0)):
+				z.set_meta("horn", tageszeit + 6.0)
 				z.pfiff()
 			if vorn > -2.0 and vorn < 0.9 + absf(z.v) * 0.12:
 				hinstellen(hier())
@@ -421,7 +421,7 @@ func _dose() -> Mesh:
 
 # --- Ablauf ------------------------------------------------------------------------------------------------------------------
 func _physics_process(dt: float) -> void:
-	zeit += dt
+	tageszeit += dt
 	var p := spieler.global_position
 	for h: BahnHalt in halte_alle():
 		if h.global_position.distance_to(p) < 160.0:
@@ -439,4 +439,4 @@ func _physics_process(dt: float) -> void:
 func _process(_dt: float) -> void:
 	for h: BahnHalt in halte_alle():
 		if h.global_position.distance_to(auge()) < 200.0:
-			h.uhren_stellen(zeit)
+			h.uhren_stellen(tageszeit)

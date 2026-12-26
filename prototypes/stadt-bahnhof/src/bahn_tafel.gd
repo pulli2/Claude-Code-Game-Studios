@@ -210,7 +210,7 @@ func _abfahrt(w: float, h: float) -> void:
 	_r(0, 0, w, kopf, Color(0.010, 0.055, 0.075))
 	_t("ABFAHRT", w * 0.015, kopf * 0.80, kopf * 0.82)
 	_t("DÉPARTS", w * 0.16, kopf * 0.80, kopf * 0.82, GELB)
-	_t(ort.zeit_text(ort.uhr()), 0, kopf * 0.80, kopf * 0.82, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.985)
+	_t(ort.zeit_text(ort.spielzeit()), 0, kopf * 0.80, kopf * 0.82, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.985)
 	var gesamt := 0
 	for s: Array in SPALTEN:
 		gesamt += int(s[1])
@@ -246,7 +246,7 @@ func _gleis(g: int, w: float, h: float) -> void:
 	_t(z.nummer, 0, h * 0.28, h * 0.22, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w - h * 0.10)
 	_t(z.ziel, x, h * 0.66, h * 0.36, WEISS)
 	var i := ort.lage_text(z)
-	if i != "" and fmod(ort.uhr(), 8.0) < 4.0: # Meldung und Weg wechseln sich ab
+	if i != "" and fmod(ort.spielzeit(), 8.0) < 4.0: # Meldung und Weg wechseln sich ab
 		_t(i, x, h * 0.88, h * 0.16, GRUEN if i == "Zug steht bereit" else GELB, normal)
 	else:
 		_t("über " + z.via, x, h * 0.88, h * 0.15, Color(0.75, 0.82, 0.92), normal, HORIZONTAL_ALIGNMENT_LEFT, w - x - h * 0.06)
@@ -326,7 +326,7 @@ func _im_zug(z: BahnZug, w: float, h: float) -> void:
 	_r(0, 0, w, h, Color(0.008, 0.035, 0.050))
 	_r(0, 0, w, h * 0.24, Color(0.012, 0.085, 0.105))
 	_t(z.nummer, w * 0.03, h * 0.19, h * 0.17, GELB)
-	_t(ort.zeit_text(ort.uhr()), 0, h * 0.19, h * 0.17, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.97)
+	_t(ort.zeit_text(ort.spielzeit()), 0, h * 0.19, h * 0.17, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.97)
 	_t("nach " + z.ziel, w * 0.03, h * 0.48, h * 0.22)
 	if z.stand == BahnZug.Lage.STEHT:
 		_t("Abfahrt " + ort.zeit_text(z.plan), w * 0.03, h * 0.72, h * 0.16, GRUEN)
@@ -366,7 +366,7 @@ func _pult(i: int, w: float, h: float) -> void:
 			_t("HALT" if rot else "FAHRT", w * 0.48, h * 0.65, h * 0.22, ROT if rot else GRUEN)
 		3:
 			_t(z.nummer + "  " + z.ziel, w * 0.06, h * 0.24, h * 0.17, GELB)
-			_t(ort.zeit_text(ort.uhr()), w * 0.06, h * 0.50, h * 0.20)
+			_t(ort.zeit_text(ort.spielzeit()), w * 0.06, h * 0.50, h * 0.20)
 			_t("Türen " + ("offen" if z.tueren_offen else "zu"), w * 0.06, h * 0.72, h * 0.14, GELB if z.tueren_offen else GRUEN)
 			var d := ort.naechster_halt(z)
 			_t("Halt in %d m" % roundi(d) if d < 3000.0 else "Strecke frei", w * 0.06, h * 0.92, h * 0.14, GRAU)

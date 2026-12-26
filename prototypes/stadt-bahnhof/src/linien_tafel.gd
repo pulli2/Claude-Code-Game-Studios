@@ -54,7 +54,7 @@ func _gleis(g: int, w: float, h: float) -> void:
 	_t("fährt ein" if q.info == "FÄHRT EIN" else "steht bereit" if q.info == "BEREIT" else "in %d min" % maxi(1, minuten), 0, h * 0.28, h * 0.25, GRUEN if q.info != "" else WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w - h * 0.10)
 	_passt(q.ziel, x, h * 0.66, h * 0.38, w - x - h * 0.08, WEISS)
 	var dann: Dictionary = l[1] if l.size() > 1 else {}
-	if dann and fmod(ort.uhr(), 8.0) < 4.0:
+	if dann and fmod(ort.spielzeit(), 8.0) < 4.0:
 		_t("danach %s %s" % [dann.nr, dann.ziel], x, h * 0.88, h * 0.15, Color(0.75, 0.82, 0.92), normal, HORIZONTAL_ALIGNMENT_LEFT, w - x - h * 0.06)
 	else:
 		_t(("über " if q.via != "ohne Halt" else "") + q.via, x, h * 0.88, h * 0.15, Color(0.75, 0.82, 0.92), normal, HORIZONTAL_ALIGNMENT_LEFT, w - x - h * 0.06)
@@ -63,7 +63,7 @@ func _gleis(g: int, w: float, h: float) -> void:
 func _info(w: float, h: float) -> void:
 	var o := ort as Bahnlinie
 	_passt(o.titel_von(o.hier()), w * 0.04, h * 0.16, h * 0.14, w * 0.70, GELB)
-	_t(ort.zeit_text(ort.uhr()), 0, h * 0.16, h * 0.13, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.96)
+	_t(ort.zeit_text(ort.spielzeit()), 0, h * 0.16, h * 0.13, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.96)
 	var l := ort.abfahrten()
 	for i in mini(6, l.size()):
 		var y := h * (0.31 + i * 0.12)
@@ -95,7 +95,7 @@ func _im_zug(z: BahnZug, w: float, h: float) -> void:
 	_r(0, 0, w, h, Color(0.008, 0.035, 0.050))
 	_r(0, 0, w, h * 0.24, Color(0.012, 0.085, 0.105))
 	_t(z.nummer, w * 0.03, h * 0.19, h * 0.17, GELB)
-	_t(ort.zeit_text(ort.uhr()), 0, h * 0.19, h * 0.17, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.97)
+	_t(ort.zeit_text(ort.spielzeit()), 0, h * 0.19, h * 0.17, WEISS, null, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.97)
 	_passt("nach " + z.ziel, w * 0.03, h * 0.48, h * 0.20, w * 0.94, WEISS)
 	if l.station:
 		_passt(o.titel_von(l.station.ort), w * 0.03, h * 0.72, h * 0.16, w * 0.94, GRUEN)

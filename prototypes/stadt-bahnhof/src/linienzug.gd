@@ -185,7 +185,7 @@ func _nach_plan(dt: float) -> void:
 					_wenden()
 				stand = Lage.STEHT
 				warte = HALT
-				plan = ort.uhr() + HALT + 5.0
+				plan = ort.spielzeit() + HALT + 5.0
 				BahnKlang.play(wagen[0], "luft", -4.0, 40.0)
 				tueren(true, true)
 				angekommen.emit(self)
