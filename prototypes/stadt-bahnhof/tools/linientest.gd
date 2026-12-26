@@ -22,16 +22,25 @@ func pruefe(ok: bool, was: String) -> void:
 
 func _go() -> void:
 	var a := OS.get_cmdline_user_args()
-	o = Bahnlinie.new()
+	var w: Node = null
+	if "welt" in a: # in der ganzen Stadt (braucht deren Projekt)
+		w = (load("res://src/bahn_welt.tscn") as PackedScene).instantiate()
+		root.add_child(w)
+		o = w.get("bahn")
+	else:
+		o = Bahnlinie.new()
 	o.ohne_strecke = "umlauf" in a
 	if "umlauf" in a:
-		o.nur = ["stadtmitte"]
+		Bahnlinie.nur = ["stadtmitte"]
 	var t0 := Time.get_ticks_msec()
-	root.add_child(o)
+	if w == null:
+		root.add_child(o)
 	print("Aufbau %.1f s, %d Züge, %d Stationen" % [(Time.get_ticks_msec() - t0) / 1000.0, o.zuege.size(), o.stationen.size()])
 	await process_frame
 	await physics_frame
 	for m in a:
+		if m == "welt":
+			continue
 		await call("_" + m)
 	print("%d gut, %d Fehler" % [gut, schlecht])
 	quit(1 if schlecht else 0)
@@ -164,6 +173,10 @@ func _bedienen() -> void:
 		if h.art == "hbf":
 			continue
 		if h.art == "berg":
+			if not o.welt: # ohne Karte fehlt hier der Berg
+				var schnee := BoxShape3D.new()
+				schnee.size = Vector3(90, 1, 120)
+				o._static(schnee, h.global_position + Vector3(0, -1.36, 0))
 			await weg(h, "vom Bahnsteig über den Übergang ins Haus und zum Lift", [0, 2.5, 0], [[27, 2.5], [31, 1.2], [38, 0], [43, 0], [43, 7], [43, 12], [43, 26], [43, 31]], -0.86)
 			continue
 		await weg(h, "Treppe hinauf", [2.6, 0, -7.26], [[4.5, 0], [21, 0]], 0.0)

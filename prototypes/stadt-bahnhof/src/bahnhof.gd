@@ -1,5 +1,5 @@
 class_name StadtBahnhof
-extends StadtZentrum
+extends StadtOrt
 ## Hauptbahnhof der Stadt: Empfangsgebäude, Gleishalle, Güterbereich und acht Gleise mit fahrenden Zügen. Alles Bedienbare
 ## läuft über E. Koordinaten: x Osten, y Norden (Gebäude y 0..20, Gleise y 28..80), z hoch; Bahnsteig und Straße z = 0.
 

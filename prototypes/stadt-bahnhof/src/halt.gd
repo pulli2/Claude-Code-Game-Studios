@@ -13,6 +13,7 @@ var akzent := HaltBau.AKZENT
 var ort: StadtOrt
 var bau: HaltBau
 var baue: Array[HaltBau] = [] ## alle Modelle der Station; am Hauptbahnhof mehrere
+var vorplatz: BahnhofBau ## Platz vor dem Hauptbahnhof
 var tore := {} ## Automatiktüren
 var uhren: Array = []
 var aufzuege: Array[BahnAufzug] = []
@@ -32,6 +33,10 @@ func aufbauen(o: StadtOrt) -> void:
 		bau.load_from(o, n)
 		baue.append(bau)
 		_beleben()
+	if art == "hbf" and ort is StadtBahnhof:
+		o.house_frame = global_transform # Kollision in Weltkoordinaten
+		vorplatz = BahnUmfeld.new(ort as StadtBahnhof).vorplatz(self)
+		o.house_frame = Transform3D.IDENTITY
 	o.into = vorher
 
 

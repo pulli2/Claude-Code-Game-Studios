@@ -2,7 +2,7 @@ class_name Bahnlinie
 extends StadtBahnhof
 ## Das Schienennetz von Sunrock City: elf Stationen, vier Linien, Hochbahn, Bergbahn. Aufbau aus src/bahnlinie.json
 ## (tools/bahnlinie_plan.py). Weltkoordinaten der Karte: x zu den Bergen, z nach Osten, y Höhe.
-## `welt`: mit Stadt, Straßen und Bergen, soweit deren Szenen im Projekt liegen; sonst steht die Bahn auf einer schlichten Ebene.
+## `umgebung`: die Stadtkarte (BahnWelt), die Licht, Boden und Figur stellt; ohne sie steht die Bahn auf einer schlichten Ebene.
 
 const WAGEN := 256 ## Kollisionsebene der Linienzüge: an Bord stößt die Figur nur an den Zug, nicht an das Gelände im Tunnel
 const DATEN := "res://src/bahnlinie.json"
@@ -10,7 +10,10 @@ const VERBAND := ["regio_kopf", "-regio_kopf"]
 const START := "stadtmitte"
 const FERN := 700.0
 
-@export var welt := false
+var umgebung: StadtOrt
+var welt: bool:
+	get:
+		return umgebung != null
 
 var netz: Dictionary
 var strecke: LinienBau
@@ -19,21 +22,25 @@ var berghaus: BahnHalt
 var wege := {} ## Linie -> LinienWeg
 var stellwerk := {}
 var gelaende: Node3D ## Berge, wenn vorhanden
-var nur: Array = [] ## für Tests und Bilder: nur diese Stationen aufstellen (leer = alle)
+static var nur: Array = [] ## für Tests und Bilder: nur diese Stationen aufstellen (leer = alle)
 var ohne_strecke := false
 var _takt_nr := 0
 
 
 func _ready() -> void:
-	base()
+	if welt:
+		into = self
+		env = umgebung.env
+		sun = umgebung.sun
+		row = StadtHaeuser.new(self, false)
+	else:
+		base()
 	room_probes = false
 	var t := Time.get_time_dict_from_system()
 	zeit = t.hour * 3600.0 + t.minute * 60.0 + t.second
 	netz = JSON.parse_string(FileAccess.get_file_as_string(DATEN))
-	_figur()
-	if welt:
-		BahnWelt.aufbauen(self)
-	else:
+	if not welt:
+		_figur()
 		_ebene()
 		_mood()
 	_stationen()
@@ -52,10 +59,10 @@ func _ready() -> void:
 	for w: BahnWagen in find_children("*", "BahnWagen", true, false):
 		BahnLast._wagen(w)
 	hinstellen(START)
+	_begruessen()
 
 
-func _figur() -> void:
-	super()
+func _begruessen() -> void:
 	spieler.hud.say("Willkommen bei der Bahn in %s. H zeigt die Tasten." % stadt, 7)
 
 

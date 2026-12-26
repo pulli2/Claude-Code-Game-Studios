@@ -12,12 +12,28 @@ func _go() -> void:
 	var a := OS.get_cmdline_user_args()
 	var w := int(a[1])
 	root.size = Vector2i(w, w * 9 / 16)
-	var o := Bahnlinie.new()
-	o.welt = "welt" in a
+	var o: Bahnlinie
+	var nur := []
 	for p in a:
 		if p.begins_with("stationen="):
-			o.nur = Array(p.trim_prefix("stationen=").split(","))
-	root.add_child(o)
+			nur = Array(p.trim_prefix("stationen=").split(","))
+	if "welt" in a: # in der ganzen Stadt (braucht deren Projekt); Speicher sparen mit OHNE=… und BEREICH=x,y,Halbmesser
+		(load("res://src/platz.gd") as GDScript).set("ohne", OS.get_environment("OHNE").split(","))
+		if OS.get_environment("BEREICH"):
+			var q := OS.get_environment("BEREICH").split_floats(",")
+			(load("res://src/viertel.gd") as GDScript).set("bereich", Vector3(q[0], q[1], q[2]))
+		Bahnlinie.nur = nur
+		RenderingServer.directional_shadow_atlas_set_size(4096, true)
+		root.positional_shadow_atlas_size = 2048
+		var stadt := (load("res://src/bahn_welt.tscn") as PackedScene).instantiate()
+		root.add_child(stadt)
+		o = stadt.get("bahn")
+		(stadt.get("zeit") as Node).set("laeuft", false)
+	else:
+		o = Bahnlinie.new()
+	Bahnlinie.nur = nur
+	if not o.is_inside_tree():
+		root.add_child(o)
 	o.spieler.hud.visible = false
 	o.spieler.set_physics_process(false)
 	o.set_physics_process(false)
@@ -37,8 +53,8 @@ func _go() -> void:
 				o._ziele(z)
 	var cam := Camera3D.new()
 	cam.far = 6000.0
-	cam.attributes = o._exposure()
-	cam.attributes.auto_exposure_speed = 25.0
+	cam.attributes = o.spieler.eye.attributes if o.welt else o._exposure()
+	(cam.attributes as CameraAttributesPractical).auto_exposure_speed = 25.0
 	o.add_child(cam)
 	cam.make_current()
 	for p in a.slice(2):
