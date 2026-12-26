@@ -25,7 +25,7 @@ func bauen(plan: Dictionary) -> void:
 	_kollision()
 	_striche(plan.striche)
 	_gras(0.0, 22.0, 34.0, 7, 0.0)
-	_gras(9.0, 84.0, 3.4, 5, 3.0)
+	_gras(9.0, 84.0, 5.0, 5, 2.4)
 
 
 ## Höhe des Bodens in m an einem Punkt der Szene.

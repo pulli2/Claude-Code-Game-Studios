@@ -58,7 +58,7 @@ void fragment() {
 		vec3 g2 = texture(gras, u / 7.9 + 0.3).rgb;
 		g = mix(g, g2, 0.4);
 		float trocken = smoothstep(0.35, 0.75, wolke.x * 0.6 + wolke.y * 0.4);
-		g *= mix(vec3(0.50, 0.68, 0.40), vec3(0.82, 0.78, 0.52), trocken);
+		g *= mix(vec3(0.42, 0.60, 0.33), vec3(0.68, 0.70, 0.43), trocken);
 		farbe = g * (0.7 + 0.5 * wolke.y);
 		n = (texture(gras_n, u / 2.6).rg * 2.0 - 1.0) * 0.9;
 		float w_s = a.b;
@@ -80,7 +80,7 @@ void fragment() {
 			m *= mix(1.0, 0.52, tief);
 			vec2 mn = (texture(matsch_n, u / 2.8).rg * 2.0 - 1.0) * 1.3;
 			// In tiefen Spuren und Senken steht Wasser
-			float pf = smoothstep(0.60, 0.72, wolke.y * 0.55 + wolke.x * 0.25 + tief * 0.42 - h * 0.35) * w;
+			float pf = smoothstep(0.66, 0.78, wolke.y * 0.55 + wolke.x * 0.25 + tief * 0.42 - h * 0.35) * w;
 			farbe = mix(farbe, mix(m, m * 0.42, pf), w);
 			n = mix(n, mn * (1.0 - pf * 0.96), w);
 			rauh = mix(rauh, mix(0.82, 0.05, pf), w);
@@ -106,7 +106,7 @@ void fragment() {
 		float t = hash(z);
 		vec2 q = t > 0.5 ? u : u.yx;
 		vec3 s = texture(beton, q / 3.1 + t * 7.0).rgb;
-		s = vec3(mix(lum(s), 0.42, 0.25)) * vec3(1.0, 0.965, 0.90) * 0.78;
+		s = vec3(mix(lum(s), 0.42, 0.25)) * vec3(1.0, 0.965, 0.90) * 0.60;
 		s *= 0.80 + 0.30 * hash(z + 3.7) ;
 		s *= 0.70 + 0.42 * wolke.x + 0.22 * wolke.y;
 		vec2 sn = (texture(beton_n, q / 3.1 + t * 7.0).rg * 2.0 - 1.0) * 0.8;
@@ -123,7 +123,7 @@ void fragment() {
 		s = mix(s, vec3(0.075, 0.105, 0.030) * (0.6 + wolke.z), gruen * 0.85);
 		// abgeplatzte Ecken und Haarrisse
 		float platz = smoothstep(0.35, 0.8, texture(spur, u / 4.1).g) * smoothstep(0.7, 0.1, d);
-		s = mix(s, s * vec3(0.55, 0.52, 0.47), platz);
+		s = mix(s, s * vec3(0.55, 0.52, 0.47), platz * 0.6);
 		float riss = smoothstep(0.5, 0.75, texture(spur, u.yx / 6.1 + t).b) * step(0.62, hash(z + 9.1));
 		s *= 1.0 - 0.5 * riss;
 		farbe = mix(farbe, s, w_b);
@@ -140,7 +140,7 @@ void fragment() {
 		farbe = mix(farbe, vec3(0.016), rand * 0.8);
 		rauh = mix(rauh, 0.45, rand);
 		// Gummi- und Kettenabrieb
-		float gummi = b2.r * (0.45 + 0.75 * wolke.z) * fest;
+		float gummi = smoothstep(0.10, 0.62, b2.r) * (0.35 + 0.8 * wolke.z) * (0.75 + 0.25 * sin(dot(u, vec2(0.6, 0.8)) * 46.0) * nah) * fest;
 		farbe = mix(farbe, farbe * 0.26 + vec3(0.004), clamp(gummi, 0.0, 0.88));
 		rauh = mix(rauh, 0.62, gummi * 0.6);
 		// Öl

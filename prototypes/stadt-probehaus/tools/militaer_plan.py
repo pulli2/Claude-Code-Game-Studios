@@ -420,6 +420,9 @@ for g in G:
         w = math.radians(g[3])
         dq.polygon([P(g[1] + a * math.cos(w) - c * math.sin(w), g[2] - a * math.sin(w) - c * math.cos(w)) for a, c in ((-b, -.4), (b, -.4), (b, t), (-b, t))], fill=255)
 hoch *= 1 - np.asarray(sperr, np.float32) / 255
+unter = np.asarray(sperr.filter(ImageFilter.MinFilter(3)).resize((X1 - X0 + 1, Z1 - Z0 + 1), Image.BOX), np.float32) / 255
+unter[np.abs(hz - 34) < 40] *= hx[np.abs(hz - 34) < 40] < 0   # Zelte stehen auf dem Schotter
+h = np.where(unter > .5, np.minimum(h, 0) * 0 - .04, h)          # unter den Bodenplatten liegt das Gelände tiefer
 z8 = lambda a: (np.clip(a, 0, 1) * 255).astype(np.uint8)
 ziel, quelle = sys.argv[1], sys.argv[2]
 Image.fromarray(np.dstack([z8(A), z8(C), z8(S), z8(M)]), "RGBA").save(ziel + "/boden_a.png")

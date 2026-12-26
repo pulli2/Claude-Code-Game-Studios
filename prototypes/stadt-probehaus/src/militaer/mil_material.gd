@@ -2,14 +2,14 @@ class_name MilMaterial
 extends RefCounted
 ## Materialien der Militärfahrzeuge und des Stützpunkts. Die Blender-Modelle bringen nur Namen mit.
 
-const GRUEN := Color(0.172, 0.192, 0.098)
-const BRAUN := Color(0.150, 0.092, 0.054)
-const SCHWARZ := Color(0.032, 0.034, 0.030)
+const GRUEN := Color(0.245, 0.270, 0.150)
+const BRAUN := Color(0.215, 0.145, 0.092)
+const SCHWARZ := Color(0.066, 0.068, 0.060)
 
 ## Name -> Werte für src/shaders/militaer.gdshader
 const LACK := {
 	"lack": {"grund": GRUEN, "tarn": 1.0, "rauh": 0.66},
-	"lack_b": {"grund": Color(0.115, 0.125, 0.070), "rauh": 0.6},
+	"lack_b": {"grund": Color(0.180, 0.195, 0.110), "rauh": 0.6},
 	"dunkel": {"grund": Color(0.020, 0.021, 0.021), "rauh": 0.7, "abrieb": 0.3},
 	"russ": {"grund": Color(0.026, 0.023, 0.021), "rauh": 0.9, "abrieb": 0.1, "staub": 0.3},
 	"gummi": {"grund": Color(0.026, 0.026, 0.027), "rauh": 0.84, "abrieb": 0.0, "fein": 5.0, "tiefe": 0.5},
@@ -18,8 +18,8 @@ const LACK := {
 	"stoff": {"grund": Color(0.155, 0.150, 0.092), "rauh": 0.95, "abrieb": 0.0, "bump": "rough_linen", "fein": 5.0, "tiefe": 1.6},
 	"stoff_b": {"grund": Color(0.215, 0.180, 0.110), "rauh": 0.95, "abrieb": 0.0, "bump": "rough_linen", "fein": 5.0, "tiefe": 1.6},
 	"segel": {"grund": Color(0.128, 0.136, 0.078), "rauh": 0.93, "abrieb": 0.35, "blank": Color(0.17, 0.17, 0.12), "bump": "rough_linen", "fein": 3.0, "tiefe": 1.3},
-	"t_stoff": {"grund": GRUEN, "tarn": 1.0, "rauh": 0.95, "abrieb": 0.0, "staub": 0.6, "bump": "rough_linen", "fein": 6.0, "tiefe": 1.4, "tarngroesse": 3.6},
-	"t_gurt": {"grund": Color(0.105, 0.110, 0.066), "rauh": 0.9, "abrieb": 0.0, "bump": "rough_linen", "fein": 9.0},
+	"t_stoff": {"grund": Color(0.30, 0.32, 0.19), "tarn": 1.0, "rauh": 0.95, "abrieb": 0.0, "staub": 0.6, "bump": "rough_linen", "fein": 6.0, "tiefe": 1.4, "tarngroesse": 3.6},
+	"t_gurt": {"grund": Color(0.205, 0.205, 0.125), "rauh": 0.9, "abrieb": 0.0, "bump": "rough_linen", "fein": 9.0},
 	"gurt": {"grund": Color(0.060, 0.062, 0.038), "rauh": 0.9, "abrieb": 0.0, "bump": "rough_linen", "fein": 9.0},
 	"sitz": {"grund": Color(0.050, 0.054, 0.042), "rauh": 0.82, "abrieb": 0.0, "staub": 0.4, "bump": "fabric_leather_01", "fein": 3.0, "tiefe": 0.9},
 	"kanister": {"grund": Color(0.100, 0.112, 0.060), "rauh": 0.5},

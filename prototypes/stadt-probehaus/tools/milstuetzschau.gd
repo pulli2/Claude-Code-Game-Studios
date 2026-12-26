@@ -40,6 +40,16 @@ func _initialize() -> void:
 	cam = Camera3D.new()
 	cam.far = 4500.0
 	root.add_child(cam)
+	if OS.has_environment("SCHNELL"): # nur für die eigene Durchsicht
+		warte = 3
+		root.msaa_3d = Viewport.MSAA_DISABLED
+		RenderingServer.directional_shadow_atlas_set_size(2048, true)
+		root.positional_shadow_atlas_size = 2048
+		var e: Environment = szene.env.environment
+		e.ssao_enabled = false
+		e.ssil_enabled = false
+		e.ssr_enabled = false
+		e.glow_enabled = false
 
 
 func _stelle(c: Array) -> void:
@@ -60,7 +70,7 @@ func _process(_d: float) -> bool:
 		szene.player.set_process(false)
 		for l in szene.find_children("*", "CanvasLayer", true, false):
 			l.visible = false
-	if bild < 10:
+	if bild < 10 and bild > 0:
 		_stelle(cams[0])
 		return false
 	var i := (bild - 10) / warte
