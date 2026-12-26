@@ -4,6 +4,7 @@ extends Node3D
 ## `art` ist die Bauart (strand, stadt, flughafen, berg und das Haus dazu, berghaus). Die Station läuft nur mit einem Ort (Bahnlinie), der Figur und Züge kennt.
 
 const STRASSE := -7.26 ## Oberkante der Insel unter den Hochbahnsteigen
+const MODELLE := {"hbf": ["bahnhof_haus", "bahnhof_gleise"]}
 const GLEIS := 5.65 ## Abstand der Gleise von der Mitte des Bahnsteigs
 
 var art := "strand"
@@ -11,6 +12,7 @@ var titel := ""
 var akzent := HaltBau.AKZENT
 var ort: StadtOrt
 var bau: HaltBau
+var baue: Array[HaltBau] = [] ## alle Modelle der Station; am Hauptbahnhof mehrere
 var tore := {} ## Automatiktüren
 var uhren: Array = []
 var aufzuege: Array[BahnAufzug] = []
@@ -22,14 +24,21 @@ func aufbauen(o: StadtOrt) -> void:
 	ort = o
 	var vorher := o.into
 	o.into = self
-	bau = HaltBau.new()
-	bau.halt_name = titel
-	bau.akzent = akzent
-	add_child(bau)
-	bau.load_from(o, "halt_" + art)
+	for n: String in MODELLE.get(art, ["halt_" + art]):
+		bau = HaltBau.new()
+		bau.halt_name = titel
+		bau.akzent = akzent
+		add_child(bau)
+		bau.load_from(o, n)
+		baue.append(bau)
+		_beleben()
+	o.into = vorher
+
+
+## Pflanzen, Feuer, Spiegelsonden, Uhren, Türen und Aufzüge des zuletzt geladenen Modells.
+func _beleben() -> void:
 	for q: Dictionary in bau.data.get("pflanzen", []):
 		_pflanze(q)
-	o.into = vorher
 	for k: Dictionary in bau.data.get("feuer", []):
 		_feuer(BahnhofBau.at(k.p), k.b)
 	for r: Dictionary in bau.data.get("raeume", []):
@@ -41,9 +50,15 @@ func aufbauen(o: StadtOrt) -> void:
 			var u := bau.parts[n] as Node3D
 			uhren.append([u, n.right(1), u.transform])
 	for g: String in bau.gruppen:
-		if g.begins_with("tuer"):
+		if g.contains("tuer"):
 			var l: Array = bau.gruppen[g]
 			tore[g] = {"teile": l, "mitte": BahnhofBau.at((l[0].get_meta("teil") as Dictionary).mitte), "a": 0.0}
+	if ort is StadtBahnhof and (ort as StadtBahnhof).spieler:
+		for e: Dictionary in bau.data.get("aufzuege", []):
+			var a := BahnAufzug.new()
+			add_child(a)
+			a.aufstellen(ort as StadtBahnhof, bau, e)
+			aufzuege.append(a)
 
 
 func _pflanze(q: Dictionary) -> void:
@@ -117,3 +132,16 @@ func tore_laufen(p: Vector3, dt: float) -> void:
 			d.a = a
 			for t: BahnTeil in d.teile:
 				t.set_amount(smoothstep(0.0, 1.0, a))
+
+
+func uhren_stellen(s: float) -> void:
+	for u: Array in uhren:
+		var a := 0.0
+		match u[1]:
+			"h":
+				a = fposmod(s / 43200.0, 1.0)
+			"m":
+				a = floorf(fposmod(s / 60.0, 60.0)) / 60.0
+			"s":
+				a = minf(fposmod(s, 60.0) / 58.5, 1.0)
+		(u[0] as Node3D).transform = (u[2] as Transform3D) * Transform3D(Basis(Vector3.BACK, -a * TAU), Vector3.ZERO)

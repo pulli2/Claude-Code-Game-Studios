@@ -1,0 +1,62 @@
+extends SceneTree
+## Prüfbilder des Streckennetzes in Weltkoordinaten (x, Höhe, z):
+## godot -s tools/linienbild.gd -- <ordner> <breite> [stationen=a,b] [welt] [zug=name@station[+m]] … <name:x:y:z:zx:zy:zz[:öffnung]> …
+## stationen= stellt nur diese auf; zug= setzt einen Zug mit offenen Türen an seinen Halt (oder m Meter dahinter, dann zu).
+
+
+func _init() -> void:
+	_go.call_deferred()
+
+
+func _go() -> void:
+	var a := OS.get_cmdline_user_args()
+	var w := int(a[1])
+	root.size = Vector2i(w, w * 9 / 16)
+	var o := Bahnlinie.new()
+	o.welt = "welt" in a
+	for p in a:
+		if p.begins_with("stationen="):
+			o.nur = Array(p.trim_prefix("stationen=").split(","))
+	root.add_child(o)
+	o.spieler.hud.visible = false
+	o.spieler.set_physics_process(false)
+	o.set_physics_process(false)
+	for z: LinienZug in o.zuege:
+		z.set_physics_process(false)
+	for p in a:
+		if not p.begins_with("zug="):
+			continue
+		var q := p.trim_prefix("zug=").split("@")
+		var plus := float(q[1].get_slice("+", 1)) if q[1].contains("+") else 0.0
+		for z: LinienZug in o.zuege:
+			if z.name == q[0]:
+				z.station = z.fahrweg.halte.filter(func(h: Dictionary) -> bool: return h.ort == q[1].get_slice("+", 0))[0]
+				z.s = z.station.s + plus
+				z.setzen()
+				z.tueren(plus == 0.0)
+				o._ziele(z)
+	var cam := Camera3D.new()
+	cam.far = 6000.0
+	cam.attributes = o._exposure()
+	cam.attributes.auto_exposure_speed = 25.0
+	o.add_child(cam)
+	cam.make_current()
+	for p in a.slice(2):
+		if p.contains("=") or p == "welt":
+			continue
+		var q: Array = [p.get_slice(":", 0)] + Array(p.split(":")).slice(1).map(func(t: String) -> float: return float(t))
+		cam.position = Vector3(q[1], q[2], q[3])
+		var ziel := Vector3(q[4], q[5], q[6])
+		cam.look_at(ziel, Vector3.UP if absf((ziel - cam.position).normalized().y) < 0.99 else Vector3.FORWARD)
+		cam.fov = q[7] if q.size() > 7 else 70.0
+		o.spieler.global_position = cam.position - Vector3.UP * 1.65
+		for h: BahnHalt in o.halte_alle():
+			if h.global_position.distance_to(cam.position) < 100.0:
+				h.tore_laufen(cam.position, 2.0)
+		o.tafel._liste.map(o.tafel._auf)
+		for i in 9:
+			await process_frame
+		root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], q[0]])
+		print("%s: %d Zeichenaufrufe, %d Dreiecke" % [q[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("Bilder fertig")
+	quit()
