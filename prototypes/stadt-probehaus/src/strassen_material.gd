@@ -2,7 +2,7 @@ class_name StadtStrassenMaterial
 extends RefCounted
 ## Materialien des Straßennetzes nach den Namen aus tools/strassennetz.py. UVs sind in Metern, Tafeln haben UVs von 0 bis 1.
 
-const WASSER := -3.55 ## Wasserspiegel des Flusses
+const WASSER := -1.55 ## Wasserspiegel des Flusses
 
 ## Beton und Naturstein über strassenbeton.gdshader: Textur, Kachel in m, Ton, Regenfahnen, Moos, Entfärbung
 const STEIN := {
