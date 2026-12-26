@@ -170,11 +170,15 @@ func wirf() -> void:
 
 ## Setzt die Figur auf einen Platz: augen = Augpunkt mit Blick nach -z (Welt). Jedes Bild neu aufrufen, solange der Platz fährt.
 func setze(augen: Transform3D, fahrer := false) -> void:
+	var neu := sitz.is_empty()
 	sitz = {"augen": augen, "fahrer": fahrer}
+	if neu:
+		_zeige_netze()
 
 
 func steh_auf() -> void:
 	sitz = {}
+	_zeige_netze()
 	ruecken(p.global_position)
 
 
@@ -191,8 +195,16 @@ func nur_schatten(an: bool) -> void:
 	if an == _schatten:
 		return
 	_schatten = an
+	_zeige_netze()
+
+
+## Auf einem Fahrzeugplatz sieht man in der Ich-Sicht Arme und Beine, nur der Kopf fehlt; zu Fuß wirft die Figur dort nur Schatten.
+func _zeige_netze() -> void:
+	var am_platz := _schatten and not sitz.is_empty()
+	haltung.ohne_kopf = am_platz
 	for m in _netze:
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if an else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var weg_damit := _schatten and (not am_platz or m.name in [&"Hair", &"Eyes", &"Eyelashes"])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if weg_damit else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 ## 0 = unsichtbar, 1 = fest; die Kamera blendet aus, wenn sie zu nah kommt.

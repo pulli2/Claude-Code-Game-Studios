@@ -47,6 +47,7 @@ func _go() -> void:
 	await _schaukel()
 	await _rutsche()
 	await _ich()
+	await _am_steuer()
 	print("Fehler: ", fehler)
 	quit(mini(fehler, 1))
 
@@ -360,6 +361,29 @@ func _ich() -> void:
 	_taste(KEY_V, false)
 	await _warte(5)
 	_pruefe(not p.ich and p.eye.position.z > 2.0, "V: wieder von hinten")
+
+
+## Fahrerplatz in der Ich-Sicht: Arme und Beine sind zu sehen, der Kopf nicht.
+func _am_steuer() -> void:
+	await _hin(Vector3(0, 0, 20), 0.0)
+	p.ich_sicht(true)
+	var augen := Transform3D(Basis.IDENTITY, Vector3(0, 1.25, 20))
+	for i in 40:
+		p.figur.setze(augen, true)
+		await _warte(1)
+	p.eye.top_level = true
+	p.eye.global_transform = augen * Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3.ZERO)
+	await _warte(2)
+	await _bild("am_steuer")
+	var netze := {}
+	for m: MeshInstance3D in p.figur.find_children("*", "MeshInstance3D", true, false):
+		netze[String(m.name)] = m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_pruefe(netze.Body and netze.Tops and not netze.Hair, "Am Steuer: Körper zu sehen, Kopf nicht")
+	p.eye.top_level = false
+	p.figur.steh_auf()
+	_pruefe(not p.figur._netze.any(func(m: MeshInstance3D) -> bool: return m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON), "Ausgestiegen: Ich-Sicht wieder nur mit Schatten")
+	p.ich_sicht(false)
+	await _warte(2)
 
 
 # --- Übungshalle -----------------------------------------------------------------------------------------------------

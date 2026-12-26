@@ -8,6 +8,7 @@ var lehnen := 0.0
 var buecken := 0.0 ## 0 = aufrecht, 1 = tief gebückt, um etwas vom Boden zu greifen
 var hand: Array[Dictionary] = [{"ziel": Vector3.ZERO, "w": 0.0, "roh": Vector3.ZERO}, {"ziel": Vector3.ZERO, "w": 0.0, "roh": Vector3.ZERO}] ## links, rechts: Punkt in der Welt, Stärke, Ort laut Bewegung
 var kopf_knochen := -1
+var ohne_kopf := false ## Ich-Sicht im Fahrzeug: Kopf auf einen Punkt im Hals schrumpfen, sonst schaut man von innen dagegen
 var letzte := {"LeftHand": Vector3.ZERO, "RightHand": Vector3.ZERO, "LeftToeBase": Vector3.ZERO, "RightToeBase": Vector3.ZERO} ## Knochen nach dem Feinschliff (Skelettraum), für Tests
 var _k := {}
 var _fuss: Array[Dictionary] = [{"h": 0.0, "n": Vector3.UP, "o": Vector3.ZERO, "b": Vector3.ZERO}, {"h": 0.0, "n": Vector3.UP, "o": Vector3.ZERO, "b": Vector3.ZERO}]
@@ -114,6 +115,9 @@ func _process_modification_with_delta(_dt: float) -> void:
 			var z: Vector3 = lokal * (hand[i].ziel as Vector3)
 			z -= (z - schulter).normalized() * 0.11 / mass # Handgelenk sitzt vor dem Griff
 			_glied(s, _k[n + "Arm"], _k[n + "ForeArm"], _k[n + "Hand"], c.origin.lerp(z, w), Vector3(0.5 if i == 0 else -0.5, -1.0, -0.35).normalized(), w)
+	if ohne_kopf:
+		var g := s.get_bone_global_pose(_k.Neck)
+		s.set_bone_global_pose(_k.Head, Transform3D(g.basis.scaled(Vector3.ONE * 0.001), g.origin))
 	for n: String in letzte:
 		letzte[n] = s.get_bone_global_pose(_k[n]).origin
 

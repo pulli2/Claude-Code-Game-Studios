@@ -241,3 +241,4 @@ Fugen und Risse wiederholen sich weiterhin, das fällt nicht mehr auf. Wirkt auc
 | 165 | Kamera beim Klettern gedreht: Remy ließ die Wand los und fiel | Klettern und Rutschen richten sich nach der Laufrichtung und der Wand, nicht nach der Kamera; Prüfung in `remytest.gd` |
 | 166 | Baumkronen: ein Blatt direkt vor der Kamera verdeckte das halbe Bild | Blätter bis 1,7 m vor der Kamera lösen sich auf, nur von hinten gesehen (`blatt_frei` in `laub.gdshaderinc`) |
 | 167 | Alle Prüfläufe mit dem fertigen Stand wiederholt | 0 Fehler, nur der Stuhl aus 161 bleibt. Bildrate auf echter Grafikkarte noch offen; Bilder hier mit Texturen in 1K gezeichnet. Bilder: `production/qa/evidence/remy_*.jpg` |
+| 168 | Ich-Sicht im Fahrzeug: keine Hände zu sehen | auf einem Platz (`figur.setze`) sind Arme und Beine sichtbar, nur der Kopf fehlt; in der Übungshalle geprüft, in den Fahrzeugen selbst noch offen |
