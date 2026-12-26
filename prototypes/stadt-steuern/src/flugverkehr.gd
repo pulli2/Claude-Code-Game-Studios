@@ -273,9 +273,11 @@ func _in_bewegung() -> int:
 
 func _anfordern(h: Node, p: Flugzeug) -> bool:
 	var reihe: Array[Flugzeug] = _anstehen[h]
+	if belegt[h] == p: # hat die Freigabe schon; wer sich dann noch einmal anstellt, blockiert den Platz für alle
+		return true
 	if not p in reihe:
 		reihe.append(p)
-	if belegt[h] != null and belegt[h] != p or reihe[0] != p:
+	if belegt[h] != null or reihe[0] != p:
 		return false
 	reihe.erase(p)
 	belegt[h] = p

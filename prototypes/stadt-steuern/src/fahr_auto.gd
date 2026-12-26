@@ -3,11 +3,11 @@ extends FahrKoerper
 ## Ein Auto der Stadt, in dem die Figur sitzt: selbst fahren, wohin man will, oder mitfahren, dann rollt es im Verkehr mit.
 ## Entsteht beim Einsteigen aus einem geparkten oder fahrenden StadtStrassenAuto und bleibt danach stehen, wo man es lässt.
 
-## je Modell: Titel, Höchsttempo (km/h), Leistung (W), Masse (kg), Fahrerauge, Rückbank [z] oder leer
+## je Modell: Titel, Höchsttempo (km/h), Leistung (W), Masse (kg), Fahrerauge, Rückbank [z] oder leer, Lenkrad [Mitte, Halbmesser, Neigung]
 const ARTEN := {
-	"bmw_e30": ["Limousine", 205.0, 95000.0, 1200.0, Vector3(-0.36, 1.12, 0.18), 0.95],
-	"skoda_octavia": ["Kombi", 210.0, 110000.0, 1400.0, Vector3(-0.38, 1.20, 0.12), 0.95],
-	"mercedes_sprinter": ["Transporter", 155.0, 95000.0, 2300.0, Vector3(-0.52, 1.92, -1.18), INF],
+	"bmw_e30": ["Limousine", 205.0, 95000.0, 1200.0, Vector3(-0.36, 1.12, 0.18), 0.95, [Vector3(-0.32, 0.86, -0.36), 0.178, 0.42]],
+	"skoda_octavia": ["Kombi", 210.0, 110000.0, 1400.0, Vector3(-0.38, 1.20, 0.12), 0.95, [Vector3(-0.41, 0.89, -0.52), 0.19, 0.42]],
+	"mercedes_sprinter": ["Transporter", 155.0, 95000.0, 2300.0, Vector3(-0.52, 1.92, -1.18), INF, [Vector3(-0.51, 1.53, -1.64), 0.22, 0.75]],
 }
 
 static var _achsen := {}
@@ -84,7 +84,7 @@ func _bauen(a: StadtStrassenAuto) -> void:
 	breite = a.breite
 	var auge: Vector3 = art[4]
 	var x := a.breite / 2.0 + 0.55
-	plaetze.append({"name": "Fahrer", "art": "fahrer", "pos": auge, "dreh": 0.0, "ausstieg": Vector3(-x, 0.1, auge.z), "neigung": -0.04})
+	plaetze.append({"name": "Fahrer", "art": "fahrer", "pos": auge, "dreh": 0.0, "ausstieg": Vector3(-x, 0.1, auge.z), "neigung": -0.04, "lenkrad": art[6]})
 	plaetze.append({"name": "Beifahrer", "art": "mitfahrer", "pos": auge * Vector3(-1, 1, 1), "dreh": 0.0, "ausstieg": Vector3(x, 0.1, auge.z)})
 	if float(art[5]) < INF:
 		for sx: float in [-1.0, 1.0]:

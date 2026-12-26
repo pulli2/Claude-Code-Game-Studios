@@ -179,7 +179,8 @@ func _strecke(a: Flugzeug, dt: float) -> void:
 	_speed(a, _cruise, dt, 1.0 if alt < soll * 0.7 and v < _cruise else -1.0)
 	_climb(a, clampf((soll - alt) * 0.10, -5.0, 9.0 if v > float(f.vapp) * 1.12 else 3.5))
 	if lage == Lage.KREIS:
-		a._hold.y = deg_to_rad(22.0) * side
+		var hin := rel.length() > radius * 2.4 and rel.normalized().dot(-a.global_basis.z) > 0.85 # abgetrieben: erst wieder heran
+		a._hold.y = deg_to_rad(3.0 if hin else 22.0) * side
 		_kreis -= dt
 		if _kreis <= 0.0:
 			_kreis = 2.0

@@ -205,6 +205,12 @@ static func bauteile(modell: String) -> Dictionary:
 		var stoff := (out.kasten as Mesh).surface_get_material(i) as BaseMaterial3D
 		if stoff and stoff.emission_enabled: # Im Modell strahlt der Rückleuchtenspiegel zehnfach weiß, auch bei Tag
 			stoff.emission_enabled = false
+		if stoff and stoff.resource_name == "BMW_E30_M3_BLACKOUT": # ganz schwarzes Metall schluckt innen jedes Licht
+			stoff.albedo_color = Color(0.11, 0.11, 0.115)
+			stoff.metallic = 0.0
+			stoff.roughness = 0.7
+		elif stoff and stoff.resource_name == "Interrieur":
+			stoff.metallic = 0.0
 		if (out.kasten as Mesh).surface_get_material(i).resource_name == LACK[modell]:
 			out.lack = i
 	for r: Array in raeder:

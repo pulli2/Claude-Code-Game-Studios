@@ -42,6 +42,7 @@ var _dichte := 1.0
 var _von := Transform3D.IDENTITY ## Lage vor dem Hinsetzen oder Aufstehen
 var _wechsel := 0.0
 var _ruhig := 0.0
+var griff: Array[Vector3] = [] ## am Steuer: linkes und rechtes Handgelenk in der Welt; FahrSpieler setzt sie jedes Bild
 var _kletterhand := 0.0 ## wie fest die Hände an der Wand liegen
 
 
@@ -369,6 +370,10 @@ func _arme(dt: float) -> void:
 			var s := -1.0 if i == 0 else 1.0
 			haltung.hand[i].ziel = p.held.global_transform * p.held_mitte + quer * s * minf(p.held_breite, 0.32) + Vector3.DOWN * 0.03
 			haltung.hand[i].w = _hebt
+	if griff.size() == 2 and not sitz.is_empty():
+		for i in 2:
+			haltung.hand[i].ziel = griff[i]
+			haltung.hand[i].w = 1.0
 	_kletterhand = move_toward(_kletterhand, 1.0 if _zustand == "klettern" else 0.0, dt * 5.0)
 	if _kletterhand > 0.0 and _zustand == "klettern":
 		for i in 2:

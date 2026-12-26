@@ -28,6 +28,10 @@ func _go() -> void:
 		root.msaa_3d = Viewport.MSAA_DISABLED
 		RenderingServer.directional_shadow_atlas_set_size(2048, true)
 		root.positional_shadow_atlas_size = 2048
+		for n: ReflectionProbe in s.find_children("*", "ReflectionProbe", true, false):
+			n.free()
+	if a[1] == "strassen": # ohne Grafikkarte reicht der Speicher sonst nicht
+		s.stuetzpunkt.free()
 	if "zeit" in s and s.zeit:
 		s.zeit.laeuft = false
 		s.zeit.stelle(float(OS.get_environment("UHR")) if OS.has_environment("UHR") else 14.5)
@@ -38,7 +42,7 @@ func _go() -> void:
 	await _step(4)
 	var alle: Dictionary = {"militaer": {"heran": _heran, "panzer": _panzer, "luke": _luke, "jeep": _jeep, "jeep_remy": _jeep_remy, "jeep_nah": _jeep_nah, "lkw": _lkw, "schuetze": _schuetze, "transport": _transport},
 		"bergland": {"schnee": _schnee, "schnee_ich": _schnee_ich, "raupe": _raupe, "raupe_ich": _raupe_ich},
-		"bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "strassen": {"auto_steht": _auto_steht, "auto_remy": _auto_remy, "auto": _auto, "auto_ich": _auto_ich, "transporter_ich": _transporter_ich, "bmw_ich": _bmw_ich, "karte": _karte},
+		"bahnhof": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "bahn_welt": {"fahrgast": _fahrgast, "stand": _stand, "lok": _lok}, "strassen": {"auto_steht": _auto_steht, "auto_remy": _auto_remy, "auto": _auto, "auto_ich": _auto_ich, "transporter_ich": _transporter_ich, "bmw_ich": _bmw_ich, "karte": _karte},
 		"umland": {"karte": _karte, "berg_vorfeld": _berg_vorfeld, "cockpit": _cockpit, "flug": _flug, "kabine": _kabine}}[a[1]]
 	for n: String in alle:
 		if a.size() > 2 and not n in a.slice(2):
@@ -202,13 +206,17 @@ func _raupe_ich() -> void:
 
 
 # --- Bahn ------------------------------------------------------------------------------------------------------------
+func _zuege() -> Array:
+	return s.bahn.zuege if "bahn" in s else s.zuege
+
+
 func _zug(n: String) -> LinienZug:
-	return (s.bahn.zuege as Array).filter(func(z: LinienZug) -> bool: return String(z.name).begins_with(n))[0]
+	return (_zuege() as Array).filter(func(z: LinienZug) -> bool: return String(z.name).begins_with(n))[0]
 
 
 func _stand() -> void:
 	p.ich_sicht(true)
-	var z: LinienZug = s.bahn.zuege[0]
+	var z: BahnZug = _zuege()[0]
 	p.setzen(z.plaetze[z.steuerplatz()])
 	z.fahrstufe = 1.0
 	await _step(600)
@@ -216,7 +224,7 @@ func _stand() -> void:
 
 func _fahrgast() -> void:
 	p.ich_sicht(true)
-	var z: LinienZug = s.bahn.zuege[0]
+	var z: BahnZug = _zuege()[0]
 	var i := z.plaetze.find_custom(func(q: Dictionary) -> bool: return q.art != "fahrer")
 	p.setzen(z.plaetze[i])
 	p.look = Vector2(0.7, -0.05)
@@ -225,7 +233,7 @@ func _fahrgast() -> void:
 
 func _lok() -> void:
 	_dritte()
-	var z: LinienZug = s.bahn.zuege[1]
+	var z: BahnZug = _zuege()[1]
 	p.setzen(z.plaetze[z.steuerplatz()])
 	p.outside = true
 	p._orbit = Vector2(0.6, 0.12)

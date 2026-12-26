@@ -44,7 +44,7 @@ func _init() -> void:
 	_innen.position = Vector3(0, 0.12, 0.1)
 	_innen.omni_range = 2.6
 	_innen.omni_attenuation = 0.7
-	_innen.light_energy = 0.32
+	_innen.light_energy = 1.3
 	_innen.light_specular = 0.15
 	_innen.light_color = Color(0.93, 0.97, 1.0)
 	_innen.visible = false
@@ -250,6 +250,11 @@ func _figur_sitzt() -> void:
 		return
 	sichtbar(not platz.get("verborgen", false))
 	figur.nur_schatten(not outside)
+	figur.griff.clear()
+	if platz.has("lenkrad"): # [Mitte, Halbmesser, Neigung]: Hände auf Viertel vor drei
+		var rad := _basis() * Transform3D(Basis(Vector3.RIGHT, -float(platz.lenkrad[2])), platz.lenkrad[0])
+		for seite: float in [-1.0, 1.0]:
+			figur.griff.append(rad * Vector3(seite * (float(platz.lenkrad[1]) - 0.012), 0.0, 0.02))
 	figur.setze(_basis() * Transform3D(Basis(Vector3.UP, float(platz.get("dreh", 0.0))), platz.pos), platz.get("art", "") == "fahrer")
 
 
