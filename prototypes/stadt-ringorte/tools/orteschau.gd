@@ -30,7 +30,8 @@ func _go() -> void:
 	cam.near = 0.08
 	root.add_child(cam)
 	cam.make_current()
-	s.ski.gelaende.set_camera(cam)
+	if s.ski:
+		s.ski.gelaende.set_camera(cam)
 	for v: String in a.slice(3):
 		var f := v.split(":")
 		var p := Vector3(float(f[1]), 0, float(f[3]))
@@ -44,7 +45,7 @@ func _go() -> void:
 			s.call("_umkreis", s.to_local(cam.position))
 		cam.attributes = s.player.eye.attributes.duplicate()
 		(cam.attributes as CameraAttributesPractical).auto_exposure_speed = 40.0
-		for i in 9: await process_frame
+		for i in 5: await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg(a[0] + "/%s.jpg" % f[0], 0.92)
 		print(f[0], "  Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "  Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "  s ", (Time.get_ticks_msec() - t0) / 1000)

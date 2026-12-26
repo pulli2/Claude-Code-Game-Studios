@@ -79,6 +79,9 @@ const T := {
 	"reifen": {"color": Color(0.026, 0.026, 0.027), "rough": 0.9, "nor": "rubber_tiles", "tile": 0.5, "tief": 0.4},
 	"foerdergurt": {"color": Color(0.045, 0.044, 0.043), "rough": 0.85, "nor": "rubber_tiles", "tile": 0.7, "tief": 0.3},
 	"plane_weiss": {"tex": "fabric_leather_02", "tile": 1.4, "tint": Color(2.3, 2.3, 2.25), "rough": 0.75},
+	"plane_rot": {"tex": "fabric_leather_02", "tile": 1.4, "tint": Color(1.15, 0.10, 0.07), "rough": 0.8, "durch": 0.35},
+	"plane_gelb": {"tex": "fabric_leather_02", "tile": 1.4, "tint": Color(1.7, 1.05, 0.14), "rough": 0.8, "durch": 0.35},
+	"apfelrot": {"color": Color(0.55, 0.03, 0.03), "rough": 0.22},
 	"plane_blau": {"tex": "fabric_leather_02", "tile": 1.4, "tint": Color(0.06, 0.25, 0.75), "rough": 0.75},
 	"rueckleuchte": {"color": Color(0.42, 0.01, 0.01), "rough": 0.12},
 	"blinker": {"color": Color(0.80, 0.26, 0.01), "rough": 0.12},
@@ -192,7 +195,7 @@ static func _aus(n: String, c: Dictionary) -> StandardMaterial3D:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if c.has("durch"): # Licht scheint durch Blätter
 		m.backlight_enabled = true
-		m.backlight = (c.color as Color) * float(c.durch)
+		m.backlight = (c.get("color", c.get("tint")) as Color) * float(c.durch)
 	if c.has("alpha"):
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.albedo_color.a = c.alpha

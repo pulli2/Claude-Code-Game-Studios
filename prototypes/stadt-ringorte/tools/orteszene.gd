@@ -1,6 +1,11 @@
 extends StadtUmland
 ## Prüfszene ohne Häuserzeilen, Stützpunkt und Flughäfen: nur Straßennetz, Verkehr, Berge und die Orte an der Ringstraße.
 
+func _gruen() -> void:
+	if RingOrte.nur in ["skidorf", "aussicht"]:
+		super()
+
+
 func _ready() -> void:
 	position = Vector3(WELT.x, 0, WELT.y)
 	base()
@@ -18,10 +23,13 @@ func _ready() -> void:
 	_gras()
 	verkehr = StadtStrassenVerkehr.new(plan.wege, player)
 	add_child(verkehr)
-	ski = StadtBerge.an(self, player)
-	UmlandNaht.senken(ski.gelaende)
-	UmlandNaht.strassenboden(netz)
-	(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
+	if RingOrte.nur in ["skidorf", "aussicht"]: # sonst spart die Prüfung den Speicher der Berge
+		ski = StadtBerge.an(self, player)
+		UmlandNaht.senken(ski.gelaende)
+		UmlandNaht.strassenboden(netz)
+		(StadtStrassenMaterial.get_mat("gelaende") as ShaderMaterial).set_shader_parameter("berg_ab", UmlandNaht.AB)
+	env.environment.ssil_enabled = false
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	ringorte = RingOrte.new()
 	ringorte.position = -position
 	add_child(ringorte)

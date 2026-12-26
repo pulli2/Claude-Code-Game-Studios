@@ -44,6 +44,17 @@ func _ready() -> void:
 	_autos()
 	_pflanzen()
 	_lampen(plan.get("lampen", []))
+	for k: Array in plan.get("spiegel", []): # [x, z, Breite, Tiefe, Höhe]: Umgebung für Fenster, Lack und Pfützen
+		var r := ReflectionProbe.new()
+		r.size = Vector3(k[2], k[4], k[3])
+		r.position = Vector3(k[0], hoehe(k[0], k[1]) + float(k[4]) * 0.5 - 1.0, k[1])
+		r.origin_offset = Vector3(0, 3.2 - float(k[4]) * 0.5, 0)
+		r.max_distance = 900.0
+		r.blend_distance = 6.0
+		r.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+		r.enable_shadows = false
+		r.cull_mask = 1
+		add_child(r)
 	if plan.has("teich"): # [x, z, Halbmesser, Hub]
 		var t: Array = plan.teich
 		var w := MeshInstance3D.new()

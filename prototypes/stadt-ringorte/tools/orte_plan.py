@@ -26,7 +26,7 @@ def glb_masse(datei):
     return aus
 
 
-MASS = {d + "/" + n: m for d in ("dorf", "maschinen", "rast", "hof", "aussicht") for n, m in glb_masse(P + "assets/orte/" + d + ".glb").items()}
+MASS = {d + "/" + n: m for d in ("dorf", "maschinen", "rast", "hof", "aussicht", "markt") for n, m in glb_masse(P + "assets/orte/" + d + ".glb").items()}
 _s = json.load(open(P + "assets/haus/strassen.json"))
 WALD = [(b[1] + WX, WZ - b[2]) for b in _s["baeume"] + _s["straeucher"]] + [(b[1] + WX, WZ - b[2]) for b in _s["wald"]]  # was schon vom Straßennetz steht
 LATERNEN = [(b[0] + WX, WZ - b[1]) for b in _s["laternen"]]
@@ -65,6 +65,12 @@ class Ort:
 
     def strasse(s, x, z):
         return float(s.weg[int(np.clip(round((z - s.z0) * 2), 0, s.nz - 1)), int(np.clip(round((x - s.x0) * 2), 0, s.nx - 1))])
+
+    def pflaster(s, x, z, r=2):
+        """Wie stark ist der Boden ringsum befestigt oder Weg? Dort wächst nichts von selbst."""
+        a, b = int(round((x - s.x0) * 2)), int(round((z - s.z0) * 2))
+        q = slice(max(b - r, 0), b + r + 1), slice(max(a - r, 0), a + r + 1)
+        return max(float(s.k[j][q].max(initial=0)) for j in ((1, 2) if s.n == "steinbruch" else (1, 2, 3)))
 
     # --- Bodenkarten
     def bild(s, f, weich=0.0):
@@ -192,7 +198,7 @@ class Ort:
                 break
             x, z = s.q.uniform(x0, x1), s.q.uniform(z0, z1)
             f = Point(x, z)
-            if not flaeche.contains(f) or not s.frei(f.buffer(r), 0, strasse):
+            if not flaeche.contains(f) or s.pflaster(x, z) > .25 or not s.frei(f.buffer(r), 0, strasse):
                 continue
             w = s.q.uniform(*g)
             da += s.baum(s.q.choice(arten), x, z, w, r) if baum else s.pflanze(s.q.choice(arten), x, z, w, dy, None, r)
@@ -206,6 +212,9 @@ class Ort:
 
     def weg_(s, art, pts, rund=False, seite=0.0, handy=False):
         s.p["wege"].append([art if isinstance(art, list) else [art], [[round(a, 2), round(b, 2)] for a, b in pts], rund, seite, handy])
+
+    def spiegel(s, x, z, b, t, h=14):
+        s.p.setdefault("spiegel", []).append([x, z, b, t, h])
 
     def fertig(s, extra=None):
         dreck = cv2.GaussianBlur(np.random.default_rng(3).random((s.nz, s.nx)).astype(np.float32), (0, 0), 3)
@@ -236,6 +245,7 @@ def leute_reihum(k):
 # =========================================================================================================== Raststätte
 def raststaette():
     o = Ort("raststaette", 5)
+    o.spiegel(1062, 2630, 60, 60); o.spiegel(1080, 2700, 100, 50)
     # Beläge: Fahrgasse, Stellplätze, Lkw-Platz, Wirtschaftshof
     o.belag(1, Polygon([(1033, 2606.8), (1167, 2606.8), (1167, 2620), (1033, 2620)]))
     o.belag(1, box(1040, 2619, 1086, 2626)); o.belag(1, box(1034, 2686, 1123, 2713)); o.belag(1, box(1048, 2661, 1084, 2682))
@@ -337,6 +347,7 @@ def raststaette():
 # ================================================================================================================= Dorf
 def dorf():
     o = Ort("dorf", 11)
+    o.spiegel(2055, 1668, 60, 76, 18); o.spiegel(2078, 1602, 40, 56)
     r = (.9966, .0835)  # Richtung des zweiten Straßenstücks
     quer = lambda x, d: (x, 1681.0 + (x - 2140) * r[1] / r[0] + d)  # Punkt neben der Straße: Achse bei (2140, 1681)
     HAUSER = [("haus_a", 2069.4, 1586, 90), ("haus_d", 2069.4, 1605, 90), ("haus_f", 2069.4, 1623, 90), ("haus_b", 2090.6, 1585.5, 270), ("haus_e", 2090.6, 1602.5, 270), ("haus_c", 2090.6, 1621, 270)]
@@ -373,29 +384,52 @@ def dorf():
     for a in range(4):
         w = math.radians(45 + a * 90); o.teil("dorf/bank", 2052 + 4.6 * math.sin(w), 1668 + 4.6 * math.cos(w), 45 + a * 90)
     for k in range(6):  # Biergarten vor dem Gasthof
-        x, z = 2053.5 + (k % 3) * 3.6, 2700 if False else 1698.6 - (k // 3) * 3.4
-        o.teil("rast/picknick", x, z, 4 * (-1) ** k)
-    for x, z in ((2064.6, 1694), (2053, 1691.6)):
+        x, z = 2053.4 + (k % 3) * 4.0, 1698.4 - (k // 3) * 3.8
+        o.teil("rast/picknick", x, z, 4 * (-1) ** k); o.teil("markt/schirm_" + ("rot", "gruen")[k % 2], x + 1.45, z + .9, k * 20)
+    for x, z in ((2067.6, 1688.4), (2047, 1688.6)):
         o.baum("linde_strasse_a", x, z, .9, 1.0); o.teil("rast/sandkasten", x, z, 0, .55, 0, None, False)
     o.baum("linde_strasse_a", 2068.5, 1660, 1.0, 1.0); o.teil("rast/sandkasten", 2068.5, 1660, 0, .7, 0, None, False)
     for k, (x, z, d) in enumerate(((2039.2, 1663.5, 90), (2039.2, 1675, 90), (2070, 1643.5, 200))):
         o.teil("dorf/bank", x, z, d)
-    # Markttag: Stände auf dem Platz
-    for k, (x, z, d) in enumerate(((2043, 1652.5, 20), (2050.5, 1650.5, 0), (2042.5, 1684, 150))):
-        o.teil("hof/hofladen", x, z, d); w = math.radians(d); o.person(leute_reihum(k * 5 + 1), "stehen", x - .3 * math.sin(w), z - .3 * math.cos(w) - .5 * math.cos(w), d, .08)
-        o.person(leute_reihum(k * 5 + 3), "umschauen", x + 1.7 * math.sin(w) + .5, z + 1.7 * math.cos(w), d + 180)
-    for x, z in ((2046.6, 1654.9), (2047.3, 1655.3), (2039.8, 1656)):
-        o.ding("wooden_crate_01", x, z, o.q.uniform(0, 90), 1); o.ding("food_apple_01", x, z, 0, 1, .32) if False else None
-    o.teil("hof/tafel_hofladen", 2046.4, 1649.3 + 4.6, 20)
-    for k in range(9):
-        o.teil("hof/kuerbis", 2045.2 + (k % 3) * .42, 1655.8 + (k // 3) * .42, k * 40, o.q.uniform(.8, 1.2), 0, None, False)
+    # Markttag: zwei Standreihen, dazwischen eine Gasse mit Lichterketten und Wimpeln
+    def stand(k, x, z, d, kunden=2):
+        o.teil(f"markt/stand_{k}", x, z, d); w = math.radians(d); v, q = (math.sin(w), math.cos(w)), (math.cos(w), -math.sin(w)); P_ = lambda a, b: (x + q[0] * a + v[0] * b, z + q[1] * a + v[1] * b)
+        i = len(o.p["leute"]); o.person(leute_reihum(i * 5 + 1), "stehen", *P_(-.3, -.32), d)
+        for e in range(kunden):
+            o.person(leute_reihum(i * 7 + e * 3 + 2), ("umschauen", "reden", "zuhoeren", "handy")[(i + e) % 4], *P_(-.9 + e * 1.3, 1.55 + .3 * (e % 2)), d + 180 + (-12, 14)[e % 2])
+    for k, (x, z, d, n) in enumerate(((2047.4, 1639.6, 0, 2), (2051.6, 1639.6, 0, 1), (2055.8, 1639.6, 0, 2), (2067.2, 1640.4, 330, 1), (2047.6, 1650.6, 180, 2), (2051.8, 1650.6, 180, 1), (2056.0, 1650.6, 180, 2), (2069.6, 1652.6, 270, 2), (2070.6, 1657.2, 285, 1))):
+        stand((k * 3 + k // 4) % 4, x, z, d, n)
+    for k, (x, z, d) in enumerate(((2042.4, 1645.2, 0), (2050.4, 1645.2, 0), (2058.4, 1645.2, 0))):
+        o.teil("markt/kette", x + 4, z, d, 1, 0, None, False)
+    for x in (2042.4, 2050.4, 2058.4, 2066.4):
+        o.teil("markt/kettenmast", x, 1645.2)
+    for a, b in (((2050.4, 1691), (2058.4, 1691)), ((2058.4, 1691), (2066.4, 1691)), ((2050.4, 1701.9), (2058.4, 1701.9)), ((2058.4, 1701.9), (2066.4, 1701.9))):
+        o.teil("markt/kette", (a[0] + b[0]) / 2, a[1], 0, 1, 0, None, False)
+    for x in (2050.4, 2058.4, 2066.4):
+        for z in (1691, 1701.9):
+            o.teil("markt/kettenmast", x, z)
+    for x, z in ((2054.4, 1645), (2062, 1646.6)):
+        o.lampe(x, z, 3.2, 9, 1.1)
+    for x, z in ((2054.4, 1695.6), (2062.4, 1695.6)):
+        o.lampe(x, z, 3.2, 9, 1.1)
+    for k, (x, z) in enumerate(((2046.0, 1662.4), (2058, 1662.4), (2046, 1673.6), (2058, 1673.6), (2036.4, 1660.4), (2036.4, 1677.6), (2071.6, 1666.8), (2074.8, 1672.6), (2080, 1678.4), (2042.6, 1704), (2057.6, 1704), (2061.6, 1684.4))):
+        o.teil(f"markt/kuebel_{k % 3}", x, z, k * 40)
+    o.teil("markt/fahrradstaender", 2039.6, 1690.6, 90)
+    for k in range(4):
+        o.teil("markt/fahrrad_" + "ab"[k % 2], 2039.4, 1691.5 - k * .6, 2, 1, 0, None, False)
+    for k, (x, z, d) in enumerate(((2033.6, 1638 + 4.6, 90), (2064, 1664.6, 200))):
+        o.teil("dorf/bank", x, z, d) if o.frei(Point(x, z).buffer(.9)) else None
+    for x, z in ((2046.6, 1654.9), (2047.6, 1655.3), (2049.3, 1636.6)):
+        o.ding("wooden_crate_01", x, z, o.q.uniform(0, 90), 1)
+    for x, z in ((2076.8, 1645), (2031.4, 1648.6), (2031.4, 1633.9 + .8), (2040.6, 1681.2)):
+        o.baum("linde_strasse_b", x, z, .8, 1.0) and o.teil("rast/sandkasten", x, z, 0, .55, 0, None, False)
     for x, z in ((2044, 1660), (2060, 1674), (2057, 1645), (2070, 1672), (2036.5, 1645), (2042, 1692.5)):
         o.ding("street_lamp_01", x, z, o.q.choice((0, 90)), 1); o.lampe(x, z, 3.4, 10, 1.7)
     for z in (1580, 1597, 1613.5):
         for x in (2073.6, 2086.4):
-            o.ding("street_lamp_02", x, z + (4 if x > 2080 else 0), 90 if x < 2080 else 270, 1, 0, .3); o.lampe(x, z + (4 if x > 2080 else 0), 3.4, 9, 1.3)
+            o.ding("street_lamp_01", x, z + (4 if x > 2080 else 0), 90 if x < 2080 else 270, 1, 0, .3); o.lampe(x, z + (4 if x > 2080 else 0), 3.4, 9, 1.3)
     for x in (2130, 2153, 2175, 2196):
-        a = quer(x + 2, -6.9); o.ding("street_lamp_02", *a, 0, 1, 0, .3); o.lampe(*a, 3.4, 9, 1.3)
+        a = quer(x + 2, -6.9); o.ding("street_lamp_01", *a, 0, 1, 0, .3); o.lampe(*a, 3.4, 9, 1.3)
     for k, (x, z) in enumerate(((2074.6, 1636), (2074.6, 1639), (2074.6, 1642), (2075, 1645.5), (2075.2, 1649), (2076, 1653), (2078, 1658), (2080.6, 1663))):
         o.teil("rast/poller", x - .4, z, 0)
     # Kirche mit Friedhof
@@ -463,6 +497,7 @@ def dorf():
 # ============================================================================================================ Bauernhof
 def hof():
     o = Ort("hof", 21)
+    o.spiegel(966, 2470, 74, 66)
     # Hofplatz: Kopfsteinpflaster, betonierte Fahrspuren, Matsch am Stall
     o.belag(1, Polygon([(934.5, 2449), (1000, 2449), (1000, 2492), (934.5, 2492)])); o.belag(2, Polygon([(932, 2464), (985, 2464), (985, 2476), (932, 2476)])); o.belag(2, box(960, 2476, 976, 2500)); o.belag(2, box(954, 2440, 982, 2449.5)); o.belag(1, box(980, 2418, 998, 2449.5)); o.belag(2, Point(990, 2430).buffer(3.4)); o.belag(2, Point(990, 2422).buffer(3.0))
     o.spur([(932, 2467), (962, 2468), (968, 2499)], 1.7, .8); o.spur([(932, 2472), (988, 2471), (990, 2436)], 1.7, .7); o.spur([(935, 2456), (955, 2453), (980, 2453)], 1.6, .8)
@@ -517,7 +552,7 @@ def hof():
         o.baum("linde_strasse_a", x, z, 1.05, 1.0); o.teil("rast/sandkasten", x, z, 0, .7, 0, None, False)
     o.teil("dorf/bank", 951.2, 2479, 270)
     for x, z in ((958, 2478.4), (985, 2464 - 1.2), (946, 2491), (978, 2447.6 + 1)):
-        o.ding("street_lamp_02", x, z, 0, 1, 0, .3); o.lampe(x, z, 3.4, 10, 1.6)
+        o.ding("street_lamp_01", x, z, 0, 1, 0, .3); o.lampe(x, z, 3.4, 10, 1.6)
     # Weide mit Kühen
     W = [(702, 2372), (922, 2372), (922, 2474), (700, 2474)]
     o.reihe("dorf/weidezaun", W, 3.0, True, luecke=((922, 2468, 2.2),)); o.teil("hof/gatter", 922, 2468, 90); o.linie(4, [(927.5, 2468), (918, 2468), (900, 2455), (880, 2442)], 2.4, .8, .95); o.spur([(927.5, 2468), (918, 2468), (900, 2455)], 1.6, .8)
@@ -579,6 +614,7 @@ def hof():
 # ============================================================================================================ Steinbruch
 def steinbruch():
     o = Ort("steinbruch", 31)
+    o.spiegel(1788, 2846, 40, 40, 12); o.spiegel(1885, 2722, 50, 36)
     import orte_form
     platz = orte_form.SOHLE
     o.belag(5, platz.buffer(-1), 3.0, .35); o.belag(3, platz.buffer(-5), 4, .45)
@@ -637,6 +673,7 @@ def steinbruch():
 # ========================================================================================================== Aussichtspunkt
 def aussicht():
     o = Ort("aussicht", 41)
+    o.spiegel(2496, 730, 60, 70)
     C = (2505.0, 735.0)
     kreis = lambda r, a0, a1, n=30, c=C: [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
     # Winkel: 0 = +x (Berge), 90 = +z, 180 = -x (Stadt und Meer), 270 = -z
@@ -687,11 +724,19 @@ def aussicht():
 # ================================================================================================================ Skidorf
 def skidorf():
     o = Ort("skidorf", 51)
+    o.spiegel(2792, -852, 58, 76)
     pl = box(2764, -888, 2820, -818)
     o.belag(1, pl.difference(box(2764, -888, 2768, -818)).difference(box(2816, -888, 2820, -818)).buffer(1.5), .25); o.belag(5, box(2758, -894, 2826, -812).difference(pl.buffer(-1)), 1.2)
     o.belag(2, box(2766, -826, 2820, -818)); kreis = [(2790 + 11 * math.sin(a), -858 + 11 * math.cos(a)) for a in np.linspace(math.pi, 3 * math.pi, 40)]
     for l in (kreis, [(2790, -892), (2790, -869)], [(2779, -856), (2774, -832), (2806, -832), (2801, -856)]):
         o.spur(l, 1.8, .8); o.linie(4, l, 2.2, .7, .35)
+    insel = Point(2790, -858).buffer(6.2); o.ohne((1, 4, 8), insel); o.belag(5, insel)
+    for k in range(13):
+        w = k * 2 * math.pi / 13; o.teil("aussicht/schneewall", 2790 + 5.7 * math.sin(w), -858 + 5.7 * math.cos(w), math.degrees(w), .92, -.05, None, False)
+    o.baum("fichte_a", 2790, -858, .95, 1.0)
+    for k in range(3):
+        w = math.radians(60 + 120 * k); o.baum("fichte_b", 2790 + 3.4 * math.sin(w), -858 + 3.4 * math.cos(w), .5, .8)
+    o.teil("aussicht/steinbank", 2790, -851.4 - .4, 0) if False else None
     # Stellplätze links und rechts, Reihe am Gehweg
     for s_, x in ((1, 2769.5), (-1, 2814.5)):
         for k in range(19):
